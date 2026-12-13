@@ -559,6 +559,10 @@ class LinearGrowingModule(GrowingModule):
             f"The input must be stored to compute the update of S. (error in {self.name})"
         )
         input_flat = flatten_positions(self.input_extended, position_mask)
+        if not self.use_bias:
+            self._accumulate_extension_input_mean(
+                input_flat.sum(dim=0), input_flat.shape[0], self.input.shape[0]
+            )
         return (
             torch.einsum("ij,ik->jk", input_flat, input_flat),
             self.input.shape[0],

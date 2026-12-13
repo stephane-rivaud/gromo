@@ -1489,11 +1489,18 @@ class GrowingModule(torch.nn.Module):
             self.layer.bias = value
         elif key == "extended_output_layer":
             torch.nn.Module.__setattr__(self, key, value)
-            # Reference moments of the unit-scale new pre-activation, taken while
-            # the statistics that produced the extension are still available.
-            self.__dict__["_extension_moments"] = (
-                None if value is None else self._compute_extension_moments()
-            )
+            # Moments of this layer's input, taken while the statistics that
+            # produced the extension are still available. They do not depend on
+            # the new rows, so the moments of the new pre-activation are computed
+            # from the current rows when needed (`_current_extension_moments`).
+            # When the statistics are gone (sub-selection after
+            # `reset_computation`), the snapshot of the same growth step is kept.
+            if value is None:
+                self.__dict__["_extension_input_moments"] = None
+            else:
+                snapshot = self._snapshot_extension_input_moments()
+                if snapshot is not None:
+                    self.__dict__["_extension_input_moments"] = snapshot
         else:
             # Warning: if you use __dict__ to set an attribute instead of
             # Module.__setattr__, the attribute will not be registered as a
@@ -1553,90 +1560,167 @@ class GrowingModule(torch.nn.Module):
             function = function[0] if len(function) > 0 else None
         return function if isinstance(function, GrowingBatchNorm) else None
 
-    @torch.no_grad()
-    def _compute_extension_moments(self) -> dict[str, Any] | None:
-        """Per-channel mean and variance of the unit-scale new pre-activation.
+    def _moment_dtype(self, device: torch.device) -> torch.dtype:
+        """Dtype of the identity-init moments: float64, float32 on MPS."""
+        return torch.float32 if device.type == "mps" else torch.float64
 
-        The new pre-activation is ``z = extended_output_layer(x)``, over samples
-        and positions. With ``x~ = [x, 1]`` (bias column) and the tensor S of this
-        layer, ``S = sum_positions x~ x~^T / n_samples``: the number of positions
-        per sample is ``S[-1, -1]``, ``E[z] = alpha~ . S[:, -1] / S[-1, -1]`` and
-        ``E[z^2] = alpha~^T S alpha~ / S[-1, -1]`` (source ``"tensor_s"``).
-        Without a bias column, S gives ``E[z^2]`` only and the mean comes from the
-        last stored input batch; without S, both come from that batch.
+    @torch.no_grad()
+    def _accumulate_extension_input_mean(
+        self,
+        feature_sum: torch.Tensor,
+        number_of_rows: int,
+        number_of_samples: int,
+    ) -> None:
+        """Accumulate the input mean that S lacks when the layer has no bias.
+
+        Called by ``compute_s_update`` with the sum of the input rows of one batch
+        (one row per sample and position, no bias column). It stores
+        ``[sum_rows x, number_of_rows]`` summed over the batches of the current
+        S, and the number of samples; their ratio is ``[E_sample[sum_positions x],
+        positions per sample]``, on the same footing as S. It only runs for the
+        identity init (``GROMO_BN_GROWTH`` V2 or V3) of a layer followed by a
+        GrowingBatchNorm, and resets on the first update of S.
+
+        Parameters
+        ----------
+        feature_sum : torch.Tensor
+            sum of the input rows of the batch, shape (d,)
+        number_of_rows : int
+            number of rows (samples times positions) in the batch
+        number_of_samples : int
+            number of samples in the batch
+        """
+        if not bn_growth_identity_init() or self._leading_growing_batch_norm() is None:
+            return
+        statistic = getattr(self, "_tensor_s", None)
+        first_update = (
+            statistic is None
+            or getattr(statistic, "_tensor", None) is None
+            or self.__dict__.get("_extension_input_sum") is None
+        )
+        dtype = self._moment_dtype(feature_sum.device)
+        batch_sum = torch.cat(
+            (
+                feature_sum.detach().to(dtype),
+                torch.tensor(
+                    [float(number_of_rows)], dtype=dtype, device=feature_sum.device
+                ),
+            )
+        )
+        if first_update:
+            self.__dict__["_extension_input_sum"] = batch_sum
+            self.__dict__["_extension_input_samples"] = number_of_samples
+        else:
+            self.__dict__["_extension_input_sum"] += batch_sum
+            self.__dict__["_extension_input_samples"] += number_of_samples
+
+    @torch.no_grad()
+    def _snapshot_extension_input_moments(self) -> dict[str, Any] | None:
+        """Moments of this layer's input, for the identity init of new channels.
+
+        Taken from this layer's own tensor S (a plain `TensorStatistic`), and, when
+        the layer has no bias column, the input mean accumulated with it (see
+        `_accumulate_extension_input_mean`). They do not depend on the new rows.
 
         Returns
         -------
         dict[str, Any] | None
-            ``{"mean", "var", "source"}`` (float64 tensors of shape (k,)), or None
-            when no GrowingBatchNorm follows the layer or nothing is available
+            ``{"second_moment", "input_mean", "has_bias_column"}``, or None when the
+            identity init is off, no GrowingBatchNorm follows the layer, or the
+            statistics are unavailable
+        """
+        if not bn_growth_identity_init() or self._leading_growing_batch_norm() is None:
+            return None
+        statistic = getattr(self, "_tensor_s", None)
+        if type(statistic) is not TensorStatistic or statistic.samples == 0:
+            return None
+        try:
+            second_moment = statistic().detach()
+        except ValueError:
+            return None
+        dtype = self._moment_dtype(second_moment.device)
+        has_bias_column = bool(getattr(self, "use_bias", self.layer.bias is not None))
+        input_mean = None
+        if not has_bias_column:
+            input_sum = self.__dict__.get("_extension_input_sum")
+            input_samples = self.__dict__.get("_extension_input_samples")
+            if input_sum is None or input_samples != statistic.samples:
+                return None
+            input_mean = (input_sum / input_samples).to(dtype)
+        return {
+            "second_moment": second_moment.to(dtype),
+            "input_mean": input_mean,
+            "has_bias_column": has_bias_column,
+        }
+
+    @torch.no_grad()
+    def _current_extension_moments(self) -> dict[str, Any] | None:
+        """Per-channel mean and variance of the unit-scale new pre-activation.
+
+        Computed from the current rows of ``extended_output_layer``, so in-place
+        rescaling, normalisation, pairing and sub-selection are reflected. With
+        ``alpha~ = [alpha, b]``, ``x~ = [x, 1]`` and ``S = E_sample[sum_positions
+        x~ x~^T]`` (the bias column of S, or the accumulated input mean), the
+        number of positions per sample p is the ``(1, 1)`` entry, and::
+
+            E[z] = alpha~ . S[:, -1] / p,    E[z^2] = alpha~^T S alpha~ / p.
+
+        Rows that are exactly zero (zero-padded neurons) get mean 0 and variance 1,
+        so their gain is ``s sqrt(1 + eps)``, not ``s sqrt(eps)``.
+
+        Returns
+        -------
+        dict[str, Any] | None
+            ``{"mean", "var", "source"}`` (tensors of shape (k,)), or None when no
+            GrowingBatchNorm follows the layer or no input moments are available
         """
         extension = self.extended_output_layer
-        if extension is None or self._leading_growing_batch_norm() is None:
-            return None
-        alpha = extension.weight.detach().flatten(1).to(torch.float64)
-        number_of_new = alpha.shape[0]
-        use_bias_column = bool(getattr(self, "use_bias", self.layer.bias is not None))
-
-        tensor_s = None
-        try:
-            statistic = self.tensor_s
-            if type(statistic) is TensorStatistic and statistic.samples > 0:
-                tensor_s = statistic().detach().to(torch.float64)
-        except (ValueError, NotImplementedError, AssertionError):
-            tensor_s = None
-        expected_size = alpha.shape[1] + (1 if use_bias_column else 0)
-        if tensor_s is not None and tuple(tensor_s.shape) != (
-            expected_size,
-            expected_size,
+        snapshot = self.__dict__.get("_extension_input_moments")
+        if (
+            extension is None
+            or snapshot is None
+            or self._leading_growing_batch_norm() is None
         ):
-            tensor_s = None
-
-        if tensor_s is not None and use_bias_column:
-            bias = (
-                extension.bias.detach().to(torch.float64)
-                if extension.bias is not None
-                else torch.zeros(number_of_new, dtype=torch.float64, device=alpha.device)
-            )
+            return None
+        second_moment = snapshot["second_moment"]
+        dtype, device = second_moment.dtype, second_moment.device
+        alpha = extension.weight.detach().flatten(1).to(device=device, dtype=dtype)
+        number_of_new, input_size = alpha.shape
+        bias = (
+            extension.bias.detach().to(device=device, dtype=dtype)
+            if extension.bias is not None
+            else torch.zeros(number_of_new, dtype=dtype, device=device)
+        )
+        if snapshot["has_bias_column"]:
+            if tuple(second_moment.shape) != (input_size + 1, input_size + 1):
+                return None
             alpha_tilde = torch.cat((alpha, bias[:, None]), dim=1)
-            positions_per_sample = tensor_s[-1, -1]
-            mean = alpha_tilde @ tensor_s[:, -1] / positions_per_sample
-            second_moment = (
-                torch.einsum("ka,ab,kb->k", alpha_tilde, tensor_s, alpha_tilde)
-                / positions_per_sample
-            )
+            positions_per_sample = second_moment[-1, -1]
+            mean = alpha_tilde @ second_moment[:, -1] / positions_per_sample
+            second = (
+                (alpha_tilde @ second_moment) * alpha_tilde
+            ).sum(dim=1) / positions_per_sample
             source = "tensor_s"
         else:
-            try:
-                stored_input = self.input
-            except (ValueError, AssertionError):
-                stored_input = None
-            if stored_input is None:
+            input_mean = snapshot["input_mean"]
+            if tuple(second_moment.shape) != (input_size, input_size) or tuple(
+                input_mean.shape
+            ) != (input_size + 1,):
                 return None
-            new_pre_activation = extension(stored_input.to(extension.weight.dtype))
-            if isinstance(extension, torch.nn.Linear):
-                per_channel = new_pre_activation.reshape(-1, number_of_new).T
-            else:
-                per_channel = new_pre_activation.transpose(0, 1).reshape(
-                    number_of_new, -1
-                )
-            per_channel = per_channel.to(torch.float64)
-            mean = per_channel.mean(dim=1)
-            if tensor_s is not None:  # no bias column: S gives E[z^2] only
-                positions_per_sample = per_channel.shape[1] / stored_input.shape[0]
-                second_moment = (
-                    torch.einsum("ka,ab,kb->k", alpha, tensor_s, alpha)
-                    / positions_per_sample
-                )
-                source = "tensor_s (second moment) + last stored batch (mean)"
-            else:
-                second_moment = (per_channel**2).mean(dim=1)
-                source = "last stored batch"
-        return {
-            "mean": mean,
-            "var": (second_moment - mean**2).clamp_min(0.0),
-            "source": source,
-        }
+            positions_per_sample = input_mean[-1]
+            alpha_mean = alpha @ input_mean[:-1]
+            mean = (alpha_mean + bias * positions_per_sample) / positions_per_sample
+            second = (
+                ((alpha @ second_moment) * alpha).sum(dim=1)
+                + 2 * bias * alpha_mean
+                + bias**2 * positions_per_sample
+            ) / positions_per_sample
+            source = "tensor_s + accumulated input mean"
+        variance = (second - mean**2).clamp_min(0.0)
+        zero_rows = (alpha == 0).all(dim=1) & (bias == 0)
+        mean = torch.where(zero_rows, torch.zeros_like(mean), mean)
+        variance = torch.where(zero_rows, torch.ones_like(variance), variance)
+        return {"mean": mean, "var": variance, "source": source}
 
     def _apply_extended_post_layer_function(
         self,
@@ -1694,7 +1778,7 @@ class GrowingModule(torch.nn.Module):
             if norm is not None and bn_growth_identity_init():
                 norm_kwargs = {
                     "extension_scale": extension_scale,
-                    "extension_moments": getattr(self, "_extension_moments", None),
+                    "extension_moments": self._current_extension_moments(),
                 }
             else:
                 supplementary_pre_activity = extension_scale * supplementary_pre_activity
@@ -2469,7 +2553,6 @@ class GrowingModule(torch.nn.Module):
             f"The layer {self.name} should have an extended output layer to "
             f"sub-select the output dimension."
         )
-        moments = getattr(self, "_extension_moments", None)
         if not zeros_if_not_enough:
             if keep_neurons == 0:
                 self.extended_output_layer = None
@@ -2482,20 +2565,10 @@ class GrowingModule(torch.nn.Module):
                         else None
                     ),
                 )
-                if self._extension_moments is None and moments is not None:
-                    # the statistics are gone: keep the moments of the kept rows
-                    self.__dict__["_extension_moments"] = {
-                        "mean": moments["mean"][:keep_neurons],
-                        "var": moments["var"][:keep_neurons],
-                        "source": moments["source"],
-                    }
         else:
             self.extended_output_layer.weight.data[keep_neurons:] = 0.0
             if self.extended_output_layer.bias is not None:
                 self.extended_output_layer.bias.data[keep_neurons:] = 0.0
-            if moments is not None:  # zeroed rows: z = 0 exactly
-                moments["mean"][keep_neurons:] = 0.0
-                moments["var"][keep_neurons:] = 0.0
 
     def sub_select_optimal_added_parameters(
         self,
@@ -2625,7 +2698,7 @@ class GrowingModule(torch.nn.Module):
                 f" extension of size {extension_size} was requested."
             )
             norm = self._leading_growing_batch_norm()
-            moments = getattr(self, "_extension_moments", None)
+            moments = self._current_extension_moments()
             norm_parameters = None
             if (
                 norm is not None

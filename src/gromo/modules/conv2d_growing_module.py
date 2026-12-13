@@ -1109,6 +1109,12 @@ class Conv2dGrowingModule(GrowingModule):
             f"The input must be stored to compute the update of S. (error in {self.name})"
         )
         unfolded_extended_input = self.unfolded_extended_input
+        if not self.use_bias:
+            self._accumulate_extension_input_mean(
+                unfolded_extended_input.sum(dim=(0, 2)),
+                unfolded_extended_input.shape[0] * unfolded_extended_input.shape[2],
+                self.input.shape[0],
+            )
         return (
             torch.einsum(
                 "iam, ibm -> ab",

@@ -202,7 +202,7 @@ class TestBNGrowthVariants(unittest.TestCase):
                             block, inputs = prepare_block(
                                 kind, hidden, use_bias, track_running_stats=track
                             )
-                            moments = block.first_layer._extension_moments
+                            moments = block.first_layer._current_extension_moments()
                             self.assertIsNotNone(moments)
                             self.assert_scored_equals_installed(
                                 block,
@@ -318,7 +318,7 @@ class TestBNGrowthVariants(unittest.TestCase):
             for kind in ("linear", "conv"):
                 for hidden in (0, 2):
                     block, inputs = prepare_block(kind, hidden, use_bias=True)
-                    moments = block.first_layer._extension_moments
+                    moments = block.first_layer._current_extension_moments()
                     self.assertEqual(moments["source"], "tensor_s")
                     with torch.no_grad():
                         new = block.first_layer.extended_output_layer(
@@ -342,7 +342,7 @@ class TestBNGrowthVariants(unittest.TestCase):
         with use_variant("V3"):
             block, _ = prepare_block("linear", 2)
             first_layer = block.first_layer
-            moments = first_layer._extension_moments
+            moments = first_layer._current_extension_moments()
             new_rows = first_layer.extended_output_layer.weight.detach().clone()
             grown = installed_block(block, amplitude)
             norm = growing_norm(grown)
@@ -377,7 +377,7 @@ class TestBNGrowthVariants(unittest.TestCase):
             for variant in ("baseline", "V1", "V2", "V3"):
                 with use_variant(variant):
                     block, inputs = prepare_block(kind, 2, norm=False)
-                    self.assertIsNone(block.first_layer._extension_moments)
+                    self.assertIsNone(block.first_layer._current_extension_moments())
                     outputs[variant] = (
                         scored_output(block, inputs, 0.8, True),
                         installed_output(block, inputs, 0.8, True),
@@ -412,7 +412,7 @@ class TestBNGrowthVariants(unittest.TestCase):
         """Without reference moments, V3 warns and behaves as V1 (still exact)."""
         with use_variant("V3"):
             block, inputs = prepare_block("conv", 2)
-            block.first_layer.__dict__["_extension_moments"] = None
+            block.first_layer.__dict__["_extension_input_moments"] = None
             with warnings.catch_warnings(record=True) as caught:
                 warnings.simplefilter("always")
                 scored_output(block, inputs, 0.5, False)
@@ -424,13 +424,13 @@ class TestBNGrowthVariants(unittest.TestCase):
 
     def test_sub_selection_keeps_moments(self) -> None:
         """Sub-selecting the new neurons after reset keeps the matching moments;
-        zeroing a neuron sets its moments to zero (z = 0)."""
+        a zeroed neuron gets mean 0 and variance 1 (gain s sqrt(1 + eps))."""
         with use_variant("V3"):
             block, inputs = prepare_block("linear", 2)
-            moments = block.first_layer._extension_moments
+            moments = block.first_layer._current_extension_moments()
             kept = copy.deepcopy(block)
             kept.second_layer.sub_select_optimal_added_parameters(keep_neurons=1)
-            kept_moments = kept.first_layer._extension_moments
+            kept_moments = kept.first_layer._current_extension_moments()
             torch.testing.assert_close(kept_moments["mean"], moments["mean"][:1])
             torch.testing.assert_close(kept_moments["var"], moments["var"][:1])
             self.assert_scored_equals_installed(kept, inputs, True, "kept 1")
@@ -438,8 +438,8 @@ class TestBNGrowthVariants(unittest.TestCase):
             zeroed.second_layer.sub_select_optimal_added_parameters(
                 keep_neurons=1, zeros_if_not_enough=True
             )
-            zeroed_moments = zeroed.first_layer._extension_moments
-            self.assertEqual(zeroed_moments["var"][1].item(), 0.0)
+            zeroed_moments = zeroed.first_layer._current_extension_moments()
+            self.assertEqual(zeroed_moments["var"][1].item(), 1.0)
             self.assertEqual(zeroed_moments["mean"][1].item(), 0.0)
             self.assert_scored_equals_installed(zeroed, inputs, True, "zeroed 1")
 
@@ -489,7 +489,7 @@ class TestBNGrowthResNetZeroHidden(unittest.TestCase):
                 detach_stale_tensors(model)
                 block = model.currently_updated_layer
                 self.assertEqual(block.first_layer.out_channels, 0)
-                moments = block.first_layer._extension_moments
+                moments = block.first_layer._current_extension_moments()
                 self.assertIsNotNone(moments)
                 for train in (False, True):
                     for amplitude in (0.0, 0.5, 2.0):
@@ -502,6 +502,161 @@ class TestBNGrowthResNetZeroHidden(unittest.TestCase):
                             atol=1e-12,
                             msg=f"track={track} train={train} s={amplitude}",
                         )
+
+
+
+def multi_batch_block(
+    kind: str, use_bias: bool, number_of_batches: int = 3, seed: int = 0
+) -> tuple[torch.nn.Module, torch.Tensor]:
+    """A block whose candidate comes from statistics over several batches.
+
+    Returns
+    -------
+    tuple[torch.nn.Module, torch.Tensor]
+        the block holding the candidate (statistics reset) and all the batches,
+        concatenated
+    """
+    torch.manual_seed(seed)
+    block, _ = prepare_block(kind, 2, use_bias, seed=seed)
+    block.delete_update()
+    if kind == "linear":
+        batches = [torch.randn(16, 5) + 0.7 * index for index in range(number_of_batches)]
+        targets = [torch.randn(16, 3) for _ in range(number_of_batches)]
+    else:
+        batches = [
+            torch.randn(4, 3, 6, 6) + 0.7 * index for index in range(number_of_batches)
+        ]
+        targets = [torch.randn(4, 3, 6, 6) for _ in range(number_of_batches)]
+    block.train()
+    block.init_computation()
+    for inputs, target in zip(batches, targets):
+        block.zero_grad()
+        ((block(inputs) - target) ** 2).sum().backward()
+        block.update_computation()
+    block.compute_optimal_updates(maximum_added_neurons=2, dtype=torch.float64)
+    block.reset_computation()
+    detach_stale_tensors(block)
+    return block, torch.cat(batches)
+
+
+class TestBNGrowthLazyMoments(unittest.TestCase):
+    """The identity init follows the current rows and all the statistics batches."""
+
+    def setUp(self) -> None:
+        self.previous_dtype = torch.get_default_dtype()
+        torch.set_default_dtype(torch.float64)
+        warnings.simplefilter("ignore", UserWarning)
+
+    def tearDown(self) -> None:
+        torch.set_default_dtype(self.previous_dtype)
+        warnings.resetwarnings()
+
+    def assert_new_channels_are_scaled_rows(
+        self, block: torch.nn.Module, inputs: torch.Tensor, amplitude: float, label: str
+    ) -> None:
+        """After a V3 install at s, the norm in eval mode maps the new rows' output
+        z to s z exactly (running statistics are the reference moments), and the
+        installed running statistics are the moments of the current rows."""
+        first_layer = block.first_layer
+        with torch.no_grad():
+            unit_new = first_layer.extended_output_layer(block.pre_activation(inputs))
+        per_channel = unit_new.transpose(0, 1).reshape(unit_new.shape[1], -1)
+        grown = installed_block(block, amplitude)
+        norm = growing_norm(grown)
+        torch.testing.assert_close(
+            norm.running_mean[-2:], per_channel.mean(1), rtol=1e-9, atol=1e-12,
+            msg=f"{label}: running mean",
+        )
+        torch.testing.assert_close(
+            norm.running_var[-2:], per_channel.var(1, unbiased=False), rtol=1e-9,
+            atol=1e-12, msg=f"{label}: running var",
+        )
+        captured = {}
+        handle = norm.register_forward_hook(
+            lambda _m, _i, output: captured.__setitem__("output", output)
+        )
+        grown.eval()
+        with torch.no_grad():
+            grown(inputs)
+        handle.remove()
+        torch.testing.assert_close(
+            captured["output"][:, -2:], amplitude * unit_new, rtol=1e-8, atol=1e-10,
+            msg=f"{label}: amplitude",
+        )
+
+    def test_in_place_rescale_is_followed(self) -> None:
+        """Rescaling the new rows in place after the statistics are reset (as
+        normalisation or scale_layer_extension do) changes the installed moments."""
+        with use_variant("V3"):
+            for kind in ("linear", "conv"):
+                for use_bias in (True, False):
+                    block, inputs = multi_batch_block(kind, use_bias)
+                    extension = block.first_layer.extended_output_layer
+                    with torch.no_grad():
+                        extension.weight.mul_(3.0)
+                        if extension.bias is not None:
+                            extension.bias.mul_(3.0)
+                    self.assert_new_channels_are_scaled_rows(
+                        block, inputs, 0.5, f"{kind} bias={use_bias} x3"
+                    )
+
+    def test_data_attribute_edit_is_followed(self) -> None:
+        """An edit through ``.data`` (no version bump) is followed too."""
+        with use_variant("V3"):
+            block, inputs = multi_batch_block("conv", False)
+            block.first_layer.extended_output_layer.weight.data[0] *= -2.0
+            self.assert_new_channels_are_scaled_rows(block, inputs, 0.7, "conv .data")
+
+    def test_normalize_optimal_updates_is_followed(self) -> None:
+        """Candidate normalisation rescales the rows; the install follows."""
+        with use_variant("V3"):
+            for kind in ("linear", "conv"):
+                for normalization_type in (
+                    "legacy_normalization",
+                    "equalize_second_layer",
+                    "equalize_extensions",
+                ):
+                    block, inputs = multi_batch_block(kind, False)
+                    before = block.first_layer.extended_output_layer.weight.detach().clone()
+                    block.normalize_optimal_updates(normalization_type=normalization_type)
+                    after = block.first_layer.extended_output_layer.weight.detach()
+                    label = f"{kind} {normalization_type}"
+                    if torch.allclose(before, after):
+                        continue  # this normalisation leaves the rows unchanged
+                    self.assert_new_channels_are_scaled_rows(block, inputs, 1.3, label)
+
+    def test_moments_cover_every_statistics_batch(self) -> None:
+        """Without a bias column, the mean comes from all the batches of S, not the
+        last stored batch (the batches have different means here)."""
+        with use_variant("V3"):
+            for kind in ("linear", "conv"):
+                for use_bias in (True, False):
+                    block, inputs = multi_batch_block(kind, use_bias)
+                    moments = block.first_layer._current_extension_moments()
+                    with torch.no_grad():
+                        new = block.first_layer.extended_output_layer(
+                            block.pre_activation(inputs)
+                        )
+                    per_channel = new.transpose(0, 1).reshape(new.shape[1], -1)
+                    label = f"{kind} bias={use_bias}"
+                    torch.testing.assert_close(
+                        moments["mean"], per_channel.mean(1), rtol=1e-9, atol=1e-12,
+                        msg=label,
+                    )
+                    torch.testing.assert_close(
+                        moments["var"], per_channel.var(1, unbiased=False),
+                        rtol=1e-9, atol=1e-12, msg=label,
+                    )
+
+    def test_baseline_and_v1_take_no_snapshot(self) -> None:
+        """The moments are only collected for the identity init (V2, V3)."""
+        for variant in ("baseline", "V1"):
+            with use_variant(variant):
+                block, _ = multi_batch_block("conv", False)
+                self.assertIsNone(
+                    block.first_layer.__dict__.get("_extension_input_moments")
+                )
+                self.assertIsNone(block.first_layer.__dict__.get("_extension_input_sum"))
 
 
 if __name__ == "__main__":
