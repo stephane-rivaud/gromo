@@ -34,6 +34,7 @@ import math
 import os
 import pickle
 import platform
+import signal
 import socket
 import sys
 import tarfile
@@ -574,6 +575,20 @@ def grow_once(
     row_scale = 1.0 if identity_init else best_amplitude
     record["identity_init"] = identity_init
 
+    record["rejected"] = best_amplitude == 0.0 or added == 0
+    if record["rejected"]:
+        # s* = 0 would install neurons with zero fan-out (and zero fan-in or zero
+        # gain): they never receive a gradient. Count the event as failed instead.
+        layer.delete_update()
+        model.currently_updated_layer_index = None
+        for evaluation_mode in ("eval", "train"):
+            record[f"loss_installed_{evaluation_mode}"] = record[f"loss_before_{evaluation_mode}"]
+            record[f"gap_{evaluation_mode}"] = None
+            record[f"survival_{evaluation_mode}"] = {"median": None, "min": None, "max": None}
+        record["parameters"] = count_parameters(model)
+        record["seconds"] = time.time() - started
+        return record
+
     model.apply_change()
     layer.delete_update()
     model.currently_updated_layer_index = None
@@ -618,11 +633,37 @@ def cosine_learning_rate(base: float, epoch: int, epochs: int) -> float:
     return base * 0.5 * (1.0 + math.cos(math.pi * epoch / epochs))
 
 
+def finite_or_none(value: Any) -> Any:
+    """Replace non-finite floats by None, recursively, so the JSON stays strict."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: finite_or_none(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [finite_or_none(item) for item in value]
+    return value
+
+
 def write_json(path: Path, payload: dict[str, Any]) -> None:
-    """Write JSON atomically."""
+    """Write strict JSON atomically (non-finite floats become null)."""
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(payload, indent=1, allow_nan=True))
+    temporary.write_text(json.dumps(finite_or_none(payload), indent=1, allow_nan=False))
     temporary.replace(path)
+
+
+class Terminated(Exception):
+    """Raised by the SIGTERM handler (Slurm time limit, cancellation, preemption)."""
+
+
+def raise_terminated(signal_number: int, _frame: Any) -> None:
+    """SIGTERM handler: unwind so the run records status ``killed``.
+
+    Raises
+    ------
+    Terminated
+        always
+    """
+    raise Terminated(f"received signal {signal_number}")
 
 
 def environment_record(device: torch.device) -> dict[str, Any]:
@@ -647,6 +688,11 @@ def environment_record(device: torch.device) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     """Run one configuration.
 
+    The run's JSON is written before anything that can fail on the node (data
+    loading, the first CUDA kernel), then after every epoch. Its status ends as
+    ``done``, ``failed`` (exception) or ``killed`` (SIGTERM: time limit,
+    cancellation, preemption); a JSON left at ``running`` means a hard kill.
+
     Returns
     -------
     int
@@ -655,10 +701,16 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parse_arguments(argv)
     os.environ["GROMO_BN_GROWTH"] = arguments.variant
     warnings.filterwarnings("once", category=UserWarning)
+    signal.signal(signal.SIGTERM, raise_terminated)
     device = torch.device(arguments.device)
     torch.manual_seed(arguments.seed)
     np.random.seed(arguments.seed)
-    torch.backends.cudnn.benchmark = True
+    # Same algorithms and full fp32 on every GPU model, so the arms of one seed
+    # only differ by the arm until the first growth decision.
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
     amplitudes = (
         tuple(float(value) for value in arguments.amplitudes.split(","))
         if arguments.amplitudes
@@ -671,32 +723,31 @@ def main(argv: list[str] | None = None) -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     name = run_name(arguments)
     output_path = output_dir / f"{name}.json"
-
-    data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
-    generator = torch.Generator(device=device)
-    generator.manual_seed(arguments.seed)
-    probe_generator = torch.Generator(device=device)
-    probe_generator.manual_seed(10_000 + arguments.seed)
-    model = build_model(arguments.model, device)
-
-    base_lr = arguments.sgd_lr if arguments.optimizer == "sgd" else arguments.adam_lr
     payload: dict[str, Any] = {
         "run": name,
         "config": vars(arguments),
         "environment": environment_record(device),
-        "initial_parameters": count_parameters(model),
         "epochs": [],
         "growth": [],
         "status": "running",
     }
-    test_loss, test_accuracy = evaluate(model, data, arguments.limit_test_batches)
-    payload["initial_test"] = {"loss": test_loss, "accuracy": test_accuracy}
     write_json(output_path, payload)
-    print(f"{name}: {payload['environment']['gpu']} params={payload['initial_parameters']}", flush=True)
+    print(f"{name}: {payload['environment']['gpu']} on {payload['environment']['host']}", flush=True)
 
     started = time.time()
-    optimizer = make_optimizer(model, arguments, base_lr)
     try:
+        model = build_model(arguments.model, device)
+        data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
+        generator = torch.Generator(device=device)
+        generator.manual_seed(arguments.seed)
+        probe_generator = torch.Generator(device=device)
+        probe_generator.manual_seed(10_000 + arguments.seed)
+        base_lr = arguments.sgd_lr if arguments.optimizer == "sgd" else arguments.adam_lr
+        payload["initial_parameters"] = count_parameters(model)
+        test_loss, test_accuracy = evaluate(model, data, arguments.limit_test_batches)
+        payload["initial_test"] = {"loss": test_loss, "accuracy": test_accuracy}
+        write_json(output_path, payload)
+        optimizer = make_optimizer(model, arguments, base_lr)
         for epoch in range(arguments.epochs):
             learning_rate = cosine_learning_rate(base_lr, epoch, arguments.epochs)
             for group in optimizer.param_groups:
@@ -711,7 +762,7 @@ def main(argv: list[str] | None = None) -> int:
                 outputs = model(inputs)
                 loss = F.cross_entropy(outputs, labels)
                 if not torch.isfinite(loss):
-                    raise FloatingPointError(f"non-finite training loss at epoch {epoch}")
+                    raise FloatingPointError(f"non-finite training loss at epoch {epoch + 1}")
                 loss.backward()
                 optimizer.step()
                 total += loss.item() * labels.shape[0]
@@ -756,10 +807,12 @@ def main(argv: list[str] | None = None) -> int:
                 payload["growth"].append(growth_record)
                 epoch_record["parameters_after_growth"] = growth_record["parameters"]
                 optimizer = make_optimizer(model, arguments, learning_rate)
+                gap = growth_record["gap_train"]
                 print(
                     f"epoch {epoch + 1}: grew {growth_record['layer_name']} "
                     f"+{growth_record['added_neurons']} s*={growth_record['amplitude']:.4g} "
-                    f"gap_train={growth_record['gap_train']:.4g} "
+                    f"rejected={growth_record['rejected']} "
+                    f"gap_train={'-' if gap is None else f'{gap:.4g}'} "
                     f"test {test_accuracy:.4f}->{accuracy_after:.4f}",
                     flush=True,
                 )
@@ -772,14 +825,23 @@ def main(argv: list[str] | None = None) -> int:
                 f"params={epoch_record['parameters']} ({epoch_record['seconds']:.1f}s)",
                 flush=True,
             )
+        final_loss, final_accuracy = evaluate(model, data, None)
+        payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
+        payload["final_parameters"] = count_parameters(model)
+        payload["rejected_events"] = sum(1 for event in payload["growth"] if event["rejected"])
+    except Terminated as error:
+        payload["status"] = "killed"
+        payload["error"] = str(error)
+        payload["seconds"] = time.time() - started
+        write_json(output_path, payload)
+        print(f"killed {name}: {error}", flush=True)
+        return 143
     except Exception as error:  # record the failure, then re-raise
         payload["status"] = "failed"
         payload["error"] = f"{type(error).__name__}: {error}"
+        payload["seconds"] = time.time() - started
         write_json(output_path, payload)
         raise
-    final_loss, final_accuracy = evaluate(model, data, None)
-    payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
-    payload["final_parameters"] = count_parameters(model)
     payload["status"] = "done"
     payload["seconds"] = time.time() - started
     write_json(output_path, payload)
