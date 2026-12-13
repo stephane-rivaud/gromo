@@ -281,11 +281,10 @@ class GrowingBlock(GrowingContainer):
 
             return x + identity
         elif self.first_layer.extended_output_layer is not None:
-            suppl_pre_activity_first_layer = (
-                self.scaling_factor * self.first_layer.extended_output_layer(x)
-            )
             _, ext_first_layer = self.first_layer._apply_extended_post_layer_function(
-                None, suppl_pre_activity_first_layer
+                None,
+                self.first_layer.extended_output_layer(x),
+                extension_scale=self.scaling_factor,
             )
             assert (
                 ext_first_layer is not None

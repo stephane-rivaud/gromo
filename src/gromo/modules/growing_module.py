@@ -17,6 +17,7 @@ import torch.nn.modules.activation as activation_mod
 import torch.nn.modules.dropout as dropout_mod
 
 from gromo.config.loader import load_config
+from gromo.modules.growing_normalisation import GrowingBatchNorm, bn_growth_identity_init
 from gromo.utils.kfac import KFACVariant
 from gromo.utils.shrinkage import ShrinkageOption, check_shrinkage, fixed_shrinkage
 from gromo.utils.tensor_statistic import KroneckerFactorStatistic, TensorStatistic
@@ -1486,6 +1487,13 @@ class GrowingModule(torch.nn.Module):
             self.layer.weight = value
         elif key == "bias":
             self.layer.bias = value
+        elif key == "extended_output_layer":
+            torch.nn.Module.__setattr__(self, key, value)
+            # Reference moments of the unit-scale new pre-activation, taken while
+            # the statistics that produced the extension are still available.
+            self.__dict__["_extension_moments"] = (
+                None if value is None else self._compute_extension_moments()
+            )
         else:
             # Warning: if you use __dict__ to set an attribute instead of
             # Module.__setattr__, the attribute will not be registered as a
@@ -1528,10 +1536,113 @@ class GrowingModule(torch.nn.Module):
 
         return self.post_layer_function(pre_activity)
 
+    def _leading_growing_batch_norm(self) -> GrowingBatchNorm | None:
+        """The GrowingBatchNorm applied first to this layer's output, if any.
+
+        Returns
+        -------
+        GrowingBatchNorm | None
+            ``post_layer_function`` itself or its first sub-module when it is a
+            GrowingBatchNorm (and no deprecated ``extended_post_layer_function``
+            was given), else None
+        """
+        if self._has_explicit_extended_post_layer_function:
+            return None
+        function = self.post_layer_function
+        if isinstance(function, torch.nn.Sequential):
+            function = function[0] if len(function) > 0 else None
+        return function if isinstance(function, GrowingBatchNorm) else None
+
+    @torch.no_grad()
+    def _compute_extension_moments(self) -> dict[str, Any] | None:
+        """Per-channel mean and variance of the unit-scale new pre-activation.
+
+        The new pre-activation is ``z = extended_output_layer(x)``, over samples
+        and positions. With ``x~ = [x, 1]`` (bias column) and the tensor S of this
+        layer, ``S = sum_positions x~ x~^T / n_samples``: the number of positions
+        per sample is ``S[-1, -1]``, ``E[z] = alpha~ . S[:, -1] / S[-1, -1]`` and
+        ``E[z^2] = alpha~^T S alpha~ / S[-1, -1]`` (source ``"tensor_s"``).
+        Without a bias column, S gives ``E[z^2]`` only and the mean comes from the
+        last stored input batch; without S, both come from that batch.
+
+        Returns
+        -------
+        dict[str, Any] | None
+            ``{"mean", "var", "source"}`` (float64 tensors of shape (k,)), or None
+            when no GrowingBatchNorm follows the layer or nothing is available
+        """
+        extension = self.extended_output_layer
+        if extension is None or self._leading_growing_batch_norm() is None:
+            return None
+        alpha = extension.weight.detach().flatten(1).to(torch.float64)
+        number_of_new = alpha.shape[0]
+        use_bias_column = bool(getattr(self, "use_bias", self.layer.bias is not None))
+
+        tensor_s = None
+        try:
+            statistic = self.tensor_s
+            if type(statistic) is TensorStatistic and statistic.samples > 0:
+                tensor_s = statistic().detach().to(torch.float64)
+        except (ValueError, NotImplementedError, AssertionError):
+            tensor_s = None
+        expected_size = alpha.shape[1] + (1 if use_bias_column else 0)
+        if tensor_s is not None and tuple(tensor_s.shape) != (
+            expected_size,
+            expected_size,
+        ):
+            tensor_s = None
+
+        if tensor_s is not None and use_bias_column:
+            bias = (
+                extension.bias.detach().to(torch.float64)
+                if extension.bias is not None
+                else torch.zeros(number_of_new, dtype=torch.float64, device=alpha.device)
+            )
+            alpha_tilde = torch.cat((alpha, bias[:, None]), dim=1)
+            positions_per_sample = tensor_s[-1, -1]
+            mean = alpha_tilde @ tensor_s[:, -1] / positions_per_sample
+            second_moment = (
+                torch.einsum("ka,ab,kb->k", alpha_tilde, tensor_s, alpha_tilde)
+                / positions_per_sample
+            )
+            source = "tensor_s"
+        else:
+            try:
+                stored_input = self.input
+            except (ValueError, AssertionError):
+                stored_input = None
+            if stored_input is None:
+                return None
+            new_pre_activation = extension(stored_input.to(extension.weight.dtype))
+            if isinstance(extension, torch.nn.Linear):
+                per_channel = new_pre_activation.reshape(-1, number_of_new).T
+            else:
+                per_channel = new_pre_activation.transpose(0, 1).reshape(
+                    number_of_new, -1
+                )
+            per_channel = per_channel.to(torch.float64)
+            mean = per_channel.mean(dim=1)
+            if tensor_s is not None:  # no bias column: S gives E[z^2] only
+                positions_per_sample = per_channel.shape[1] / stored_input.shape[0]
+                second_moment = (
+                    torch.einsum("ka,ab,kb->k", alpha, tensor_s, alpha)
+                    / positions_per_sample
+                )
+                source = "tensor_s (second moment) + last stored batch (mean)"
+            else:
+                second_moment = (per_channel**2).mean(dim=1)
+                source = "last stored batch"
+        return {
+            "mean": mean,
+            "var": (second_moment - mean**2).clamp_min(0.0),
+            "source": source,
+        }
+
     def _apply_extended_post_layer_function(
         self,
         pre_activity: torch.Tensor | None,
         supplementary_pre_activity: torch.Tensor | None,
+        extension_scale: torch.Tensor | float | None = None,
     ) -> tuple[torch.Tensor | None, torch.Tensor | None]:
         """Apply the post-layer function to both main and extension pre-activations.
 
@@ -1562,6 +1673,13 @@ class GrowingModule(torch.nn.Module):
         supplementary_pre_activity: torch.Tensor | None
             Extension pre-activation tensor (M channels / features) produced by
             ``extended_output_layer``, or ``None`` when there is no extension.
+        extension_scale: torch.Tensor | float | None
+            None when ``supplementary_pre_activity`` is already at amplitude s.
+            Otherwise it is the unit-scale extension and this is s: it is applied
+            here, unless the post-layer function starts with a GrowingBatchNorm
+            and an identity-init variant is selected (``GROMO_BN_GROWTH`` V2 or
+            V3), in which case the norm receives the unit-scale extension, s and
+            the reference moments.
 
         Returns
         -------
@@ -1570,6 +1688,16 @@ class GrowingModule(torch.nn.Module):
             when the corresponding input was ``None``.
         """
         fn = self.post_layer_function
+        norm_kwargs: dict[str, Any] = {}
+        if extension_scale is not None and supplementary_pre_activity is not None:
+            norm = self._leading_growing_batch_norm()
+            if norm is not None and bn_growth_identity_init():
+                norm_kwargs = {
+                    "extension_scale": extension_scale,
+                    "extension_moments": getattr(self, "_extension_moments", None),
+                }
+            else:
+                supplementary_pre_activity = extension_scale * supplementary_pre_activity
         if self._has_explicit_extended_post_layer_function:
             return (
                 fn(pre_activity) if pre_activity is not None else None,
@@ -1580,13 +1708,17 @@ class GrowingModule(torch.nn.Module):
                 ),
             )
         elif isinstance(fn, SupportsExtendedForward):
-            return fn.extended_forward(pre_activity, supplementary_pre_activity)
+            return fn.extended_forward(
+                pre_activity, supplementary_pre_activity, **norm_kwargs
+            )
         elif isinstance(fn, torch.nn.Sequential):
             x: torch.Tensor | None = pre_activity
             x_ext: torch.Tensor | None = supplementary_pre_activity
             for module in fn:
                 if isinstance(module, SupportsExtendedForward):
-                    x, x_ext = module.extended_forward(x, x_ext)
+                    # only the leading GrowingBatchNorm receives norm_kwargs
+                    x, x_ext = module.extended_forward(x, x_ext, **norm_kwargs)
+                    norm_kwargs = {}
                 else:
                     if x is not None:
                         x = module(x)
@@ -1669,11 +1801,10 @@ class GrowingModule(torch.nn.Module):
                     )
 
         if self.extended_output_layer and use_extended_output:
-            supplementary_pre_activity = (
-                self.output_extension_scaling * self.extended_output_layer(x)
-            )
             activity, supplementary_activity = self._apply_extended_post_layer_function(
-                pre_activity, supplementary_pre_activity
+                pre_activity,
+                self.extended_output_layer(x),
+                extension_scale=self.output_extension_scaling,
             )
             assert activity is not None  # pre_activity is always a Tensor here
         else:
@@ -2338,6 +2469,7 @@ class GrowingModule(torch.nn.Module):
             f"The layer {self.name} should have an extended output layer to "
             f"sub-select the output dimension."
         )
+        moments = getattr(self, "_extension_moments", None)
         if not zeros_if_not_enough:
             if keep_neurons == 0:
                 self.extended_output_layer = None
@@ -2350,10 +2482,20 @@ class GrowingModule(torch.nn.Module):
                         else None
                     ),
                 )
+                if self._extension_moments is None and moments is not None:
+                    # the statistics are gone: keep the moments of the kept rows
+                    self.__dict__["_extension_moments"] = {
+                        "mean": moments["mean"][:keep_neurons],
+                        "var": moments["var"][:keep_neurons],
+                        "source": moments["source"],
+                    }
         else:
             self.extended_output_layer.weight.data[keep_neurons:] = 0.0
             if self.extended_output_layer.bias is not None:
                 self.extended_output_layer.bias.data[keep_neurons:] = 0.0
+            if moments is not None:  # zeroed rows: z = 0 exactly
+                moments["mean"][keep_neurons:] = 0.0
+                moments["var"][keep_neurons:] = 0.0
 
     def sub_select_optimal_added_parameters(
         self,
@@ -2482,37 +2624,75 @@ class GrowingModule(torch.nn.Module):
                 f"The layer {self.name} has no output extension but an"
                 f" extension of size {extension_size} was requested."
             )
-            self.layer_out_extension(
-                weight=scaling_factor * self.extended_output_layer.weight,
-                bias=(
-                    scaling_factor * self.extended_output_layer.bias
-                    if self.extended_output_layer.bias is not None
-                    else None
-                ),
-            )
+            norm = self._leading_growing_batch_norm()
+            moments = getattr(self, "_extension_moments", None)
+            norm_parameters = None
+            if (
+                norm is not None
+                and extension_size > 0
+                and norm.identity_init_applies(moments, extension_size)
+            ):
+                assert moments is not None
+                # Identity init: rows at unit scale, amplitude in the new channels
+                norm_parameters = norm.identity_init_parameters(
+                    scaling_factor, moments["mean"], moments["var"]
+                )
+                self.layer_out_extension(
+                    weight=self.extended_output_layer.weight.detach().clone(),
+                    bias=(
+                        self.extended_output_layer.bias.detach().clone()
+                        if self.extended_output_layer.bias is not None
+                        else None
+                    ),
+                )
+            else:
+                self.layer_out_extension(
+                    weight=scaling_factor * self.extended_output_layer.weight,
+                    bias=(
+                        scaling_factor * self.extended_output_layer.bias
+                        if self.extended_output_layer.bias is not None
+                        else None
+                    ),
+                )
 
             # Grow potential BatchNorm parameters
-            self._grow_post_layer_function(extension_size=extension_size)
+            self._grow_post_layer_function(
+                extension_size=extension_size, norm_parameters=norm_parameters
+            )
 
             # Update the size of the next module
             if isinstance(self.next_module, MergeGrowingModule):
                 self.next_module.update_size()
                 self.next_module._grow_post_merge_function(extension_size=extension_size)
 
-    def _grow_post_layer_function(self, extension_size: int) -> None:
+    def _grow_post_layer_function(
+        self,
+        extension_size: int,
+        norm_parameters: dict[str, torch.Tensor] | None = None,
+    ) -> None:
         """Apply growth to sized activation functions
 
         Parameters
         ----------
         extension_size: int
             size of extension
+        norm_parameters: dict[str, torch.Tensor] | None
+            keyword arguments of ``grow`` for the leading GrowingBatchNorm (the
+            identity init, see `GrowingBatchNorm.identity_init_parameters`); None
+            for the default init
         """
+        leading_norm = self._leading_growing_batch_norm()
         if isinstance(self.post_layer_function, torch.nn.Sequential):
-            for module in self.post_layer_function:
-                if hasattr(module, "grow"):
-                    module.grow(extension_size)  # type: ignore
-        elif hasattr(self.post_layer_function, "grow"):
-            self.post_layer_function.grow(extension_size)  # type: ignore
+            modules = list(self.post_layer_function)
+        else:
+            modules = [self.post_layer_function]
+        for module in modules:
+            if not hasattr(module, "grow"):
+                continue
+            if norm_parameters is not None and module is leading_norm:
+                module.grow(extension_size, **norm_parameters)  # type: ignore
+            else:
+                module.grow(extension_size)  # type: ignore
 
     def apply_change(
         self,
