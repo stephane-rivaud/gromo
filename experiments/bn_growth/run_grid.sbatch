@@ -10,8 +10,9 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --time=05:00:00
-# Pascal GPUs (sm_60/sm_61) have no kernels in the locked torch build.
-#SBATCH --exclude=margpu0[24-27,29]
+# The locked torch build (CUDA 13) has no kernels below sm_75: exclude the
+# V100 (margpu001, margpu004, and 002-003 by assumption) and Pascal nodes.
+#SBATCH --exclude=margpu00[1-4],margpu0[24-27,29]
 # SIGTERM two minutes before the time limit; python (exec'd below) records it.
 #SBATCH --signal=B:TERM@120
 set -euo pipefail
@@ -29,6 +30,16 @@ fi
 echo "host=$(hostname) task=${SLURM_ARRAY_TASK_ID:-0} sha=${MARGARET_SHA:-unknown}"
 echo "gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader | head -1) data=${DATA_ROOT}"
 echo "job_dir=${MARGARET_JOB_DIR:-unset}"
+
+# Fail in seconds on any other GPU older than sm_75.
+"${PYTHON}" - <<'EOF'
+import sys
+import torch
+capability = torch.cuda.get_device_capability()
+if capability < (7, 5):
+    sys.exit(f"GPU {torch.cuda.get_device_name()} is sm_{capability[0]}{capability[1]}: add this node to --exclude")
+print(f"torch {torch.__version__} cuda {torch.version.cuda} sm_{capability[0]}{capability[1]}")
+EOF
 
 exec "${PYTHON}" -u experiments/bn_growth/cifar_growth.py \
   --device cuda \

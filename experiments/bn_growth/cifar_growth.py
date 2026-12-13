@@ -575,7 +575,7 @@ def grow_once(
     row_scale = 1.0 if identity_init else best_amplitude
     record["identity_init"] = identity_init
 
-    record["rejected"] = best_amplitude == 0.0 or added == 0
+    record["rejected"] = best_amplitude == 0.0
     if record["rejected"]:
         # s* = 0 would install neurons with zero fan-out (and zero fan-in or zero
         # gain): they never receive a gradient. Count the event as failed instead.
