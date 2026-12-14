@@ -114,6 +114,8 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--limit-train-batches", type=int, default=None)
     parser.add_argument("--limit-test-batches", type=int, default=None)
+    parser.add_argument("--min-gpu-memory-gb", type=float, default=0.0,
+                        help="exit (code 3, no JSON) on a GPU with less total memory")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -651,6 +653,19 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def reset_peak_memory(device: torch.device) -> None:
+    """Reset the CUDA peak-memory counter (no-op off CUDA)."""
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+
+
+def peak_memory_gib(device: torch.device) -> float | None:
+    """Peak CUDA memory allocated since the last reset, in GiB (None off CUDA)."""
+    if device.type != "cuda":
+        return None
+    return torch.cuda.max_memory_allocated(device) / 2**30
+
+
 class Terminated(Exception):
     """Raised by the SIGTERM handler (Slurm time limit, cancellation, preemption)."""
 
@@ -723,6 +738,15 @@ def main(argv: list[str] | None = None) -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     name = run_name(arguments)
     output_path = output_dir / f"{name}.json"
+    if device.type == "cuda" and arguments.min_gpu_memory_gb > 0:
+        total_gb = torch.cuda.get_device_properties(device).total_memory / 2**30
+        if total_gb < arguments.min_gpu_memory_gb:
+            print(
+                f"{name}: {torch.cuda.get_device_name(device)} has {total_gb:.1f} GiB "
+                f"< --min-gpu-memory-gb {arguments.min_gpu_memory_gb}: not running",
+                flush=True,
+            )
+            return 3
     payload: dict[str, Any] = {
         "run": name,
         "config": vars(arguments),
@@ -754,6 +778,7 @@ def main(argv: list[str] | None = None) -> int:
                 group["lr"] = learning_rate
             model.train()
             epoch_started = time.time()
+            reset_peak_memory(device)
             total, correct, count = 0.0, 0, 0
             for inputs, labels in training_batches(
                 data, arguments.batch_size, generator, arguments.limit_train_batches
@@ -778,6 +803,7 @@ def main(argv: list[str] | None = None) -> int:
                 "test_accuracy": test_accuracy,
                 "parameters": count_parameters(model),
                 "seconds": time.time() - epoch_started,
+                "peak_memory_gib": peak_memory_gib(device),
             }
             grows = (epoch + 1) % arguments.growth_every == 0 and epoch + 1 <= arguments.last_growth_epoch
             if grows:
@@ -794,11 +820,16 @@ def main(argv: list[str] | None = None) -> int:
                 probe = torch.randperm(
                     data["test_x"].shape[0], generator=probe_generator, device=device
                 )[: arguments.scoring_batch_size]
+                reset_peak_memory(device)
                 growth_record = grow_once(
                     model, arguments, statistics_batches, scoring_batches,
                     data["test_x"][probe], amplitudes,
                 )
                 growth_record["epoch"] = epoch + 1
+                growth_record["peak_memory_gib"] = peak_memory_gib(device)
+                del statistics_batches, scoring_batches
+                if device.type == "cuda":
+                    torch.cuda.empty_cache()
                 test_after, accuracy_after = evaluate(model, data, arguments.limit_test_batches)
                 growth_record.update(
                     test_loss_before=test_loss, test_accuracy_before=test_accuracy,

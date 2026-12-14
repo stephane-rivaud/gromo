@@ -18,6 +18,8 @@
 set -euo pipefail
 
 PYTHON="${UV_PROJECT_ENVIRONMENT:?UV_PROJECT_ENVIRONMENT is not set}/bin/python"
+# Growth statistics on a widened 32x32 stage allocate large, varying blocks.
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 DATA_ROOT="${CIFAR10_ROOT:-/scratch/${USER}/datasets/cifar10}"
 if [ ! -f "${DATA_ROOT}/cifar-10-batches-py/data_batch_1" ]; then
   FOUND=$(timeout 60 find /data/tau/iceberg_1/shared/datasets -maxdepth 2 -type d \
