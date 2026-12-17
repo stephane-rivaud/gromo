@@ -32,7 +32,27 @@ Follow-up arms (``--followup-index``, see ``followup_configurations``):
   channels' BatchNorm gain to at least the floor and divide their outgoing
   weights by the same factor, which keeps the function (see
   ``apply_identity_gain_floor``); ``--gain-floor-scope regrowth`` applies it only
-  to installs into a block that already has channels.
+  to installs into a block that already has channels, ``first`` only to
+  installs into an empty block.
+
+Round-4 options, none of which changes training unless named so:
+
+* ``--optimizer adamw`` (with ``--adamw-weight-decay``), and the learning rates
+  and SGD weight decay set per follow-up index (these change training);
+* ``--stop-after-epoch``: stop after that epoch's growth, keeping the cosine
+  schedule over ``--epochs``, so the run is a prefix of the full run;
+* ``--line-search-all``: before selection, the line search of every candidate
+  layer with only that layer's update active (logging only, see
+  ``line_search_all_candidates``);
+* ``--protect-regrowth-fanout TAU``: after each growth, restore the old outgoing
+  weights of earlier regrowth channels of the grown block whose gain is below
+  ``TAU``, so the growth's update of existing weights skips them (changes
+  training; see ``grow_once``);
+* ``--final-ablation``: after training, the test accuracy with the channels of
+  each growth event, and of groups of events, removed (see ``final_ablation``).
+
+Every growth record also holds the channel state of every tracked event right
+after the growth (``channels_after_growth``).
 
 Example (smoke test)::
 
@@ -77,6 +97,12 @@ ARMS = (("baseline", "eval"), ("V3", "eval"), ("baseline", "train"), ("V3", "tra
 GRID_MODELS = ("resnet18", "resnet18post")
 MODELS = ("resnet18", "resnet18post", "vgg11")
 GRID_OPTIMIZERS = ("sgd", "adam")
+OPTIMIZERS = ("sgd", "adam", "adamw")
+#: Defaults of the optimizer settings that round 4 varies; a run name records
+#: every value that differs from them.
+DEFAULT_SGD_LR = 0.05
+DEFAULT_ADAM_LR = 1e-3
+DEFAULT_WEIGHT_DECAY = 5e-4
 GRID_SEEDS = (0, 1, 2)
 #: Arms of the ResNet-18 + Adam cell in the follow-up grid. With train scoring
 #: they form a 2x2 design: honest scoring (V1) x identity init (V2). With eval
@@ -110,7 +136,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--grid-optimizers", default=",".join(GRID_OPTIMIZERS))
     parser.add_argument("--grid-seeds", default=",".join(map(str, GRID_SEEDS)))
     parser.add_argument("--model", choices=MODELS, default="resnet18")
-    parser.add_argument("--optimizer", choices=GRID_OPTIMIZERS, default="sgd")
+    parser.add_argument("--optimizer", choices=OPTIMIZERS, default="sgd")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--variant", choices=("baseline", "V1", "V2", "V3"), default="V3")
     parser.add_argument("--scoring", choices=("eval", "train"), default="eval")
@@ -129,9 +155,14 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--update-dtype", choices=("float32", "float64"), default="float32")
     parser.add_argument("--amplitudes", default=None,
                         help="comma-separated amplitude grid (default 0 and 2^-8..2^10)")
-    parser.add_argument("--sgd-lr", type=float, default=0.05)
-    parser.add_argument("--adam-lr", type=float, default=1e-3)
-    parser.add_argument("--weight-decay", type=float, default=5e-4)
+    parser.add_argument("--sgd-lr", type=float, default=DEFAULT_SGD_LR)
+    parser.add_argument("--adam-lr", type=float, default=DEFAULT_ADAM_LR,
+                        help="learning rate of Adam and AdamW")
+    parser.add_argument("--weight-decay", type=float, default=DEFAULT_WEIGHT_DECAY,
+                        help="SGD's (coupled) weight decay; Adam has none")
+    parser.add_argument("--adamw-weight-decay", type=float, default=None,
+                        help="AdamW's decoupled weight decay (required with --optimizer adamw: "
+                        "torch's default, 1e-2, is never used silently)")
     parser.add_argument("--data-root", default=os.environ.get("CIFAR10_ROOT", "dataset"))
     parser.add_argument("--download", action="store_true",
                         help="download CIFAR-10 into --data-root if it is missing")
@@ -147,10 +178,10 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--eval-batch-size", type=int, default=1000,
                         help="test-set batch size (eval mode only: no effect on training)")
     parser.add_argument("--followup-index", type=int, default=None,
-                        help="index into followup_configurations(); overrides --model, "
-                        "--optimizer, --seed, --variant, --scoring, --zero-width-bn-fix, "
-                        "--force-from-run, --keep-optimizer-state, --identity-gain-floor "
-                        "and --gain-floor-scope")
+                        help="index into followup_configurations(); overrides every option "
+                        "its configuration sets (model, optimizer and its settings, seed, "
+                        "variant, scoring, the follow-up arms and the round-4 options), "
+                        "but not --force-source-dir")
     parser.add_argument("--zero-width-bn-fix", action="store_true",
                         help="update a zero-width block's pre-activation BatchNorm "
                         "statistics during training")
@@ -168,9 +199,23 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                         help="raise identity-init channels' BatchNorm gain to at least this "
                         "value, dividing their outgoing weights by the same factor "
                         "(V2 and V3 only)")
-    parser.add_argument("--gain-floor-scope", choices=("all", "regrowth"), default="all",
-                        help="apply --identity-gain-floor to every install, or only to "
-                        "installs into a block that already has channels")
+    parser.add_argument("--gain-floor-scope", choices=("all", "regrowth", "first"), default="all",
+                        help="apply --identity-gain-floor to every install, only to "
+                        "installs into a block that already has channels (regrowth), or "
+                        "only to installs into an empty block (first)")
+    parser.add_argument("--stop-after-epoch", type=int, default=None,
+                        help="stop after this epoch (and its growth), keeping the learning-rate "
+                        "schedule of --epochs; the run ends with status 'stopped'")
+    parser.add_argument("--line-search-all", action="store_true",
+                        help="log the line search of every candidate layer before selection")
+    parser.add_argument("--protect-regrowth-fanout", type=float, default=None, metavar="TAU",
+                        help="after each growth, restore the outgoing weights of earlier "
+                        "regrowth channels of the grown block whose gain is below TAU")
+    parser.add_argument("--final-ablation", action="store_true",
+                        help="after training, evaluate with each growth event's channels removed")
+    parser.add_argument("--ablation-recalibration-batches", type=int, default=50,
+                        help="training batches that re-estimate the BatchNorm statistics "
+                        "in the final ablation")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -187,6 +232,15 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
             parser.error("--identity-gain-floor needs identity init (--variant V2 or V3)")
         if not arguments.identity_gain_floor > 0:
             parser.error("--identity-gain-floor must be positive")
+    if arguments.optimizer == "adamw":
+        if arguments.adamw_weight_decay is None or arguments.adamw_weight_decay < 0:
+            parser.error("--optimizer adamw needs a non-negative --adamw-weight-decay")
+    elif arguments.adamw_weight_decay is not None:
+        parser.error("--adamw-weight-decay is only for --optimizer adamw")
+    if arguments.protect_regrowth_fanout is not None and not arguments.protect_regrowth_fanout > 0:
+        parser.error("--protect-regrowth-fanout must be positive")
+    if arguments.stop_after_epoch is not None and arguments.stop_after_epoch < 1:
+        parser.error("--stop-after-epoch must be at least 1")
     if arguments.smoke:
         arguments.epochs = 3
         arguments.growth_every = 1
@@ -198,6 +252,10 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         arguments.limit_train_batches = arguments.limit_train_batches or 10
         arguments.limit_test_batches = arguments.limit_test_batches or 4
         arguments.max_added_neurons = min(arguments.max_added_neurons, 4)
+        if arguments.stop_after_epoch is not None:
+            arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
+    if arguments.stop_after_epoch is not None and arguments.stop_after_epoch > arguments.epochs:
+        parser.error("--stop-after-epoch is after the last epoch")
     return arguments
 
 
@@ -267,6 +325,35 @@ def followup_configurations() -> list[dict[str, Any]]:
     * 66-71: V3 with a gain floor of 0.2 on regrowths only (installs into a
       block that already has channels), free choice, then replaying V3's sequence.
 
+    Round 4 (indices 72-152, eval scoring, seeds 0-2 per item; plan in
+    ``docs/plans/2026-12-bn-growth-round4-plan.md`` of the analysis). Every run
+    logs the line search of every candidate layer. Probes (72-143) stop early;
+    "forced" probes grow Stage 0 Block 0 (layer 0) at events 0-3, which is where
+    Adam V3 grows at its first six events in every seed, so the reference probes
+    repeat earlier runs exactly up to their stop:
+
+    * 72-92 (A0): the baseline, stopped after event 0 (epoch 2), under seven
+      optimizer settings: Adam (lr 1e-3), AdamW (lr 1e-3, decoupled decay 0.25,
+      the per-step shrink of SGD's lr 0.05 x decay 5e-4 with Nesterov momentum
+      0.9), SGD (lr 0.05, decay 5e-4), SGD without decay, Adam at lr 1e-4, SGD at
+      lr 0.005 with and without decay. References: indices 0, 6, 12 (Adam) and
+      25-27 (SGD) up to event 0;
+    * 93-116 (A1): V3, then V3 with every install's gain floored at 1, forced,
+      stopped after epoch 8, under Adam, SGD, AdamW 0.25 and SGD without decay.
+      References: Adam V3 = indices 1, 7, 13; Adam gf1 = 63-65; SGD V3 = 42-44;
+    * 117-134 (A2): Adam, V3 forced, stopped after epoch 8, with a floor on
+      first installs only at 0.2, 0.3, 0.5, 0.7 and 1, then a floor of 1 on
+      regrowths only;
+    * 135-143 (A3): V3 forced, stopped after epoch 8: Adam with the optimizer
+      state carried (reference: indices 54-56), the same with regrowth
+      protection at 0.05, then SGD with protection at 0.05 (its control is A1's
+      SGD V3);
+    * 144-149 (B2): Adam V3 replaying V3's sequence for 50 epochs with a floor
+      of 1 on first installs only, then on regrowths only, with the final
+      ablation (partners: indices 1, 7, 13 and 63-65);
+    * 150-152 (B3): SGD V3 replaying Adam V3's sequence with every install's
+      gain floored at 1, with the final ablation (partners: indices 42-47).
+
     Returns
     -------
     list[dict[str, Any]]
@@ -274,7 +361,14 @@ def followup_configurations() -> list[dict[str, Any]]:
     """
     base = {"model": "resnet18", "zero_width_bn_fix": False, "force_from_run": None,
             "keep_optimizer_state": False, "identity_gain_floor": None,
-            "gain_floor_scope": "all"}
+            "gain_floor_scope": "all",
+            # Round-4 keys, at their defaults: every index sets them, so no
+            # command-line value of these flags leaks into an index.
+            "sgd_lr": DEFAULT_SGD_LR, "adam_lr": DEFAULT_ADAM_LR,
+            "weight_decay": DEFAULT_WEIGHT_DECAY, "adamw_weight_decay": None,
+            "force_layers": None, "stop_after_epoch": None,
+            "protect_regrowth_fanout": None, "line_search_all": False,
+            "final_ablation": False}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -342,6 +436,60 @@ def followup_configurations() -> list[dict[str, Any]]:
                                   "force_from_run": f"resnet18_adam_V3_eval_seed{seed}"
                                   if replay else None}
                 )
+    # Round 4.
+    logged = evaluation | {"line_search_all": True}
+    forced_probe = logged | {"force_layers": "0,0,0,0", "stop_after_epoch": 8}
+    settings = {
+        "adam": {"optimizer": "adam"},
+        "adamw": {"optimizer": "adamw", "adamw_weight_decay": 0.25},
+        "sgd": {"optimizer": "sgd"},
+        "sgd_no_decay": {"optimizer": "sgd", "weight_decay": 0.0},
+        "adam_lr1e-4": {"optimizer": "adam", "adam_lr": 1e-4},
+        "sgd_lr0.005": {"optimizer": "sgd", "sgd_lr": 0.005},
+        "sgd_lr0.005_no_decay": {"optimizer": "sgd", "sgd_lr": 0.005, "weight_decay": 0.0},
+    }
+    for setting in settings.values():
+        for seed in GRID_SEEDS:
+            configurations.append(
+                logged | setting | {"seed": seed, "variant": "baseline", "stop_after_epoch": 2}
+            )
+    for setting_name in ("adam", "sgd", "adamw", "sgd_no_decay"):
+        for floor in (None, 1.0):
+            for seed in GRID_SEEDS:
+                configurations.append(
+                    forced_probe | settings[setting_name]
+                    | {"seed": seed, "variant": "V3", "identity_gain_floor": floor}
+                )
+    for floor, scope in ((0.2, "first"), (0.3, "first"), (0.5, "first"), (0.7, "first"),
+                         (1.0, "first"), (1.0, "regrowth")):
+        for seed in GRID_SEEDS:
+            configurations.append(
+                forced_probe | {"optimizer": "adam", "seed": seed, "variant": "V3",
+                                "identity_gain_floor": floor, "gain_floor_scope": scope}
+            )
+    for optimizer, keep, protect in (("adam", True, None), ("adam", True, 0.05),
+                                     ("sgd", False, 0.05)):
+        for seed in GRID_SEEDS:
+            configurations.append(
+                forced_probe | {"optimizer": optimizer, "seed": seed, "variant": "V3",
+                                "keep_optimizer_state": keep,
+                                "protect_regrowth_fanout": protect}
+            )
+    for scope in ("first", "regrowth"):
+        for seed in GRID_SEEDS:
+            configurations.append(
+                logged | {"optimizer": "adam", "seed": seed, "variant": "V3",
+                          "identity_gain_floor": 1.0, "gain_floor_scope": scope,
+                          "force_from_run": f"resnet18_adam_V3_eval_seed{seed}",
+                          "final_ablation": True}
+            )
+    for seed in GRID_SEEDS:
+        configurations.append(
+            logged | {"optimizer": "sgd", "seed": seed, "variant": "V3",
+                      "identity_gain_floor": 1.0, "gain_floor_scope": "all",
+                      "force_from_run": f"resnet18_adam_V3_eval_seed{seed}",
+                      "final_ablation": True}
+        )
     return configurations
 
 
@@ -368,13 +516,26 @@ def run_name(arguments: argparse.Namespace) -> str:
         f"{arguments.model}_{arguments.optimizer}_{arguments.variant}_"
         f"{arguments.scoring}_seed{arguments.seed}"
     )
+    # Optimizer settings that differ from the defaults (round 4).
+    learning_rate, default_rate = (
+        (arguments.sgd_lr, DEFAULT_SGD_LR) if arguments.optimizer == "sgd"
+        else (arguments.adam_lr, DEFAULT_ADAM_LR)
+    )
+    if learning_rate != default_rate:
+        name += f"_lr{learning_rate:g}"
+    if arguments.optimizer == "sgd" and arguments.weight_decay != DEFAULT_WEIGHT_DECAY:
+        name += f"_wd{arguments.weight_decay:g}"
+    if arguments.optimizer == "adamw":
+        name += f"_wd{arguments.adamw_weight_decay:g}"
     if arguments.zero_width_bn_fix:
         name += "_zwfix"
     if arguments.keep_optimizer_state:
         name += "_keepopt"
     if arguments.identity_gain_floor is not None:
-        prefix = "rgf" if arguments.gain_floor_scope == "regrowth" else "gf"
+        prefix = {"all": "gf", "regrowth": "rgf", "first": "fgf"}[arguments.gain_floor_scope]
         name += f"_{prefix}{arguments.identity_gain_floor:g}"
+    if arguments.protect_regrowth_fanout is not None:
+        name += f"_prot{arguments.protect_regrowth_fanout:g}"
     if arguments.force_from_run is not None:
         _model, source_optimizer, source_variant = arguments.force_from_run.split("_")[:3]
         if source_optimizer == arguments.optimizer:
@@ -383,6 +544,10 @@ def run_name(arguments: argparse.Namespace) -> str:
             name += f"_replay-{source_optimizer}-{source_variant}"
     elif arguments.force_layers is not None:
         name += "_forced"
+    if arguments.line_search_all:
+        name += "_lsall"
+    if arguments.stop_after_epoch is not None:
+        name += f"_stop{arguments.stop_after_epoch}"
     return name
 
 
@@ -868,6 +1033,159 @@ def apply_identity_gain_floor(
     }
 
 
+def _snapshot_tensors(modules: list[nn.Module | None]) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    """Every parameter and buffer of ``modules`` (once each) with a clone of its value."""
+    snapshot: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+    for module in modules:
+        if module is None:
+            continue
+        for tensor in itertools.chain(module.parameters(), module.buffers()):
+            if id(tensor) not in snapshot:
+                snapshot[id(tensor)] = (tensor, tensor.detach().clone())
+    return list(snapshot.values())
+
+
+def _update_scalars(second_layer: nn.Module) -> dict[str, Any]:
+    """Clones of the update quantities of ``second_layer`` that are not module tensors.
+
+    ``normalize_optimal_updates`` scales ``parameter_update_decrease`` and
+    ``eigenvalues_extension`` in place.
+    """
+    saved: dict[str, Any] = {}
+    for key in ("parameter_update_decrease", "eigenvalues_extension"):
+        value = getattr(second_layer, key, None)
+        saved[key] = value.detach().clone() if torch.is_tensor(value) else value
+    return saved
+
+
+def _restore_update_scalars(second_layer: nn.Module, saved: dict[str, Any]) -> None:
+    """Undo ``_update_scalars``'s quantities in place (the tensors keep their identity)."""
+    for key, value in saved.items():
+        current = getattr(second_layer, key, None)
+        if torch.is_tensor(current) and torch.is_tensor(value):
+            with torch.no_grad():
+                current.copy_(value)
+        else:
+            setattr(second_layer, key, value)
+
+
+@torch.no_grad()
+def line_search_all_candidates(
+    model: nn.Module,
+    arguments: argparse.Namespace,
+    scoring_batches: list[tuple[torch.Tensor, torch.Tensor]],
+    amplitudes: tuple[float, ...],
+) -> dict[str, Any]:
+    """Line search of every candidate layer, each alone, before selection.
+
+    Selection deletes every other layer's update, so the realised loss drop of
+    a layer TINY did not choose is otherwise never seen. For each growing
+    layer in turn: its update is normalised as the chosen one would be (on the
+    layer's own tensors, restored afterwards: the normalisation is not
+    idempotent), its scaling factor runs over ``amplitudes`` while every other
+    layer's is 0 (an extended forward runs every layer's extension, and a
+    factor of 0 removes it exactly), and the loss is recorded in the scoring
+    mode; then the train-mode and eval-mode losses at that layer's best
+    amplitude. Everything the search changes is restored and checked, so the
+    rest of the growth event is unchanged; scaling factors are left at 0,
+    which the chosen layer's own line search overwrites.
+
+    The extended forward is what the install gives, except in one case: the
+    baseline's extended forward passes the new channels around the BatchNorm,
+    while its install batch-normalises them with gain 1 and bias 0, which
+    differs in train mode. V1's extended forward normalises them exactly as
+    that install does, so ``loss_best_train_installed`` is measured under V1
+    for the baseline (and equals ``loss_best_train`` for V1 and V3; V2 has no
+    faithful extended forward in train mode and gets None).
+
+    Returns
+    -------
+    dict[str, Any]
+        per layer (in ``_growing_layers`` order, named in ``layer_names``):
+        curve, best amplitude, added neurons, losses at the best amplitude in
+        both modes and the installed train-mode loss there; the losses before
+        growth in both modes
+
+    Raises
+    ------
+    RuntimeError
+        if a restored tensor or the first-order improvement differs from its
+        value before the search
+    """
+    from gromo.modules.growing_normalisation import BN_GROWTH_ENVIRONMENT_VARIABLE, bn_growth_variant
+
+    started = time.time()
+    mode = arguments.scoring
+    variant = bn_growth_variant()
+    record: dict[str, Any] = {
+        "mode": mode, "amplitudes": list(amplitudes), "variant": variant,
+        "layer_names": [
+            str(getattr(growth_target(layer)[1], "name", type(layer).__name__))
+            for layer in model._growing_layers
+        ],
+    }
+    for evaluation_mode in ("eval", "train"):
+        with growth_mode(model, evaluation_mode):
+            record[f"loss_before_{evaluation_mode}"] = mean_loss(model, scoring_batches, extended=False)
+    curves, best, added_neurons, best_losses = [], [], [], {"eval": [], "train": []}
+    installed_train: list[float | None] = []
+    for index, layer in enumerate(model._growing_layers):
+        previous_module, second_layer = growth_target(layer)
+        improvement = float(layer.first_order_improvement)
+        saved_tensors = _snapshot_tensors([
+            layer, previous_module, second_layer,
+            getattr(second_layer, "optimal_delta_layer", None),
+            getattr(second_layer, "extended_input_layer", None),
+            getattr(previous_module, "extended_output_layer", None),
+        ])
+        saved_scalars = _update_scalars(second_layer)
+        extension = previous_module.extended_output_layer
+        added = 0 if extension is None else int(extension.weight.shape[0])
+        if arguments.candidate_normalization != "none" and added > 0:
+            layer.normalize_optimal_updates(normalization_type=arguments.candidate_normalization)
+        model.set_scaling_factor(0.0)
+        curve = []
+        with growth_mode(model, mode):
+            for amplitude in amplitudes:
+                layer.set_scaling_factor(amplitude)
+                curve.append(mean_loss(model, scoring_batches, extended=True))
+        finite = [(loss, amplitude) for loss, amplitude in zip(curve, amplitudes) if math.isfinite(loss)]
+        best_amplitude = min(finite)[1] if finite else 0.0
+        layer.set_scaling_factor(best_amplitude)
+        for evaluation_mode in ("eval", "train"):
+            with growth_mode(model, evaluation_mode):
+                best_losses[evaluation_mode].append(mean_loss(model, scoring_batches, extended=True))
+        if variant == "baseline":
+            os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = "V1"
+            try:
+                with growth_mode(model, "train"):
+                    installed_train.append(mean_loss(model, scoring_batches, extended=True))
+            finally:
+                os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = variant
+        elif variant in ("V1", "V3"):
+            installed_train.append(best_losses["train"][-1])
+        else:
+            installed_train.append(None)
+        model.set_scaling_factor(0.0)
+        for tensor, value in saved_tensors:
+            tensor.copy_(value)
+        _restore_update_scalars(second_layer, saved_scalars)
+        if float(layer.first_order_improvement) != improvement:
+            raise RuntimeError(f"line search of layer {index}: first-order improvement changed")
+        for tensor, value in saved_tensors:
+            if not torch.equal(tensor, value):
+                raise RuntimeError(f"line search of layer {index}: a tensor was not restored")
+        curves.append(curve)
+        best.append(best_amplitude)
+        added_neurons.append(added)
+    record.update(
+        curves=curves, best_amplitude=best, added_neurons=added_neurons,
+        loss_best_eval=best_losses["eval"], loss_best_train=best_losses["train"],
+        loss_best_train_installed=installed_train, seconds=time.time() - started,
+    )
+    return record
+
+
 def grow_once(
     model: nn.Module,
     arguments: argparse.Namespace,
@@ -876,11 +1194,22 @@ def grow_once(
     probe_inputs: torch.Tensor,
     amplitudes: tuple[float, ...],
     forced_index: int | None = None,
+    tracked_channels: list[tuple[int, nn.Module, int, int]] | None = None,
 ) -> tuple[dict[str, Any], nn.Module]:
     """One TINY growth event, scored and measured.
 
     ``forced_index`` grows that layer instead of the one with the largest
     first-order improvement (the free choice is still recorded).
+
+    With ``--protect-regrowth-fanout TAU``, right after ``apply_change`` the
+    outgoing weights (conv2 columns) of the channels of earlier regrowth events
+    of the grown block (``tracked_channels`` entries of the same layer whose
+    range does not start at 0) whose BatchNorm gain is below ``TAU`` are set
+    back to their values before the growth. ``apply_change`` changes no other
+    existing entry (the norm's and the first layer's existing entries are kept,
+    new columns and rows are appended at the end), so this exactly removes the
+    growth's update of those channels' fan-out. The installed loss is measured
+    after the restore; the loss without it is recorded beside it.
 
     Returns
     -------
@@ -927,6 +1256,10 @@ def grow_once(
         for layer in model._growing_layers
     ]
     free_choice = max(range(len(improvements)), key=improvements.__getitem__)
+    if arguments.line_search_all:
+        record["line_search_all"] = line_search_all_candidates(
+            model, arguments, scoring_batches, amplitudes
+        )
     if forced_index is None:
         selected = model.select_best_update()
     else:
@@ -993,9 +1326,57 @@ def grow_once(
     floor = arguments.identity_gain_floor
     if floor is not None and not identity_init:
         raise ValueError(f"--identity-gain-floor: identity init does not apply at this event ({added} neurons)")
+
+    tau = arguments.protect_regrowth_fanout
+    protected: list[int] = []
+    protected_events: list[tuple[int, int, int]] = []
+    saved_columns = None
+    if tau is not None:
+        gain_before = None if norm is None or norm.weight is None else norm.weight.detach().abs()
+        for event, tracked_layer, start, end in tracked_channels or []:
+            if tracked_layer is not second_layer or start == 0 or gain_before is None:
+                continue
+            channels = [c for c in range(start, end) if float(gain_before[c]) < tau]
+            if channels:
+                protected.extend(channels)
+                protected_events.append((event, start, end))
+        if protected:
+            saved_columns = second_layer.weight.detach()[:, protected].clone()
+
     model.apply_change()
     layer.delete_update()
     model.currently_updated_layer_index = None
+
+    if tau is not None:
+        protection: dict[str, Any] = {
+            "tau": tau, "protected_channels": len(protected),
+            "protected_events": [event for event, _start, _end in protected_events],
+        }
+        if saved_columns is not None:
+            protection["channels_before_protection"] = [
+                {"event": event, **(channel_state(second_layer, start, end) or {})}
+                for event, start, end in protected_events
+            ]
+            for evaluation_mode in ("eval", "train"):
+                with growth_mode(model, evaluation_mode):
+                    protection[f"loss_unprotected_{evaluation_mode}"] = mean_loss(
+                        model, scoring_batches, extended=False
+                    )
+            with torch.no_grad():
+                weight = second_layer.weight
+                after = weight.detach()[:, protected]
+                change = (after - saved_columns).transpose(0, 1).reshape(len(protected), -1).double().norm(dim=1)
+                size = saved_columns.transpose(0, 1).reshape(len(protected), -1).double().norm(dim=1)
+                ratio = change / size.clamp_min(1e-30)
+                protection.update(
+                    column_change_ratio_median=ratio.median().item(),
+                    column_change_ratio_max=ratio.max().item(),
+                )
+                weight[:, protected] = saved_columns
+                if not torch.equal(weight.detach()[:, protected], saved_columns):
+                    raise RuntimeError("regrowth protection: the columns were not restored")
+            del saved_columns
+        record["protection"] = protection
 
     def measure_survival() -> None:
         for evaluation_mode in ("eval", "train"):
@@ -1011,7 +1392,8 @@ def grow_once(
         measure_survival()
         width = int(norm.weight.shape[0])
         regrowth = width - added > 0
-        if arguments.gain_floor_scope == "all" or regrowth:
+        scope = arguments.gain_floor_scope
+        if scope == "all" or (scope == "regrowth" and regrowth) or (scope == "first" and not regrowth):
             record["gain_floor"] = apply_identity_gain_floor(
                 previous_module, second_layer, width - added, width, floor
             )
@@ -1024,6 +1406,19 @@ def grow_once(
             record[f"loss_installed_{evaluation_mode}"] = mean_loss(model, scoring_batches, extended=False)
         record[f"gap_{evaluation_mode}"] = (
             record[f"loss_installed_{evaluation_mode}"] - record[f"loss_scored_{evaluation_mode}"]
+        )
+    if "line_search_all" in record:
+        # How well the search predicts the chosen layer's installed losses (a
+        # check of the search, not of the install: protection changes the
+        # installed network on purpose).
+        search = record["line_search_all"]
+        chosen = record["layer_index"]
+        installed = search["loss_best_train_installed"][chosen]
+        search["chosen_installed_minus_search_eval"] = (
+            record["loss_installed_eval"] - search["loss_best_eval"][chosen]
+        )
+        search["chosen_installed_minus_search_train"] = (
+            None if installed is None else record["loss_installed_train"] - installed
         )
     if floor is None:
         measure_survival()
@@ -1045,14 +1440,20 @@ def grow_once(
 def make_optimizer(model: nn.Module, arguments: argparse.Namespace, learning_rate: float) -> torch.optim.Optimizer:
     """A fresh optimizer over the current parameters.
 
+    SGD's coupled weight decay and AdamW's decoupled one apply to every
+    parameter, BatchNorm gains and biases included (one parameter group).
+
     Returns
     -------
     torch.optim.Optimizer
-        SGD with Nesterov momentum or Adam
+        SGD with Nesterov momentum, Adam, or AdamW
     """
     if arguments.optimizer == "sgd":
         return torch.optim.SGD(model.parameters(), lr=learning_rate, momentum=0.9,
                                nesterov=True, weight_decay=arguments.weight_decay)
+    if arguments.optimizer == "adamw":
+        return torch.optim.AdamW(model.parameters(), lr=learning_rate,
+                                 weight_decay=arguments.adamw_weight_decay)
     return torch.optim.Adam(model.parameters(), lr=learning_rate)
 
 
@@ -1241,6 +1642,139 @@ def resolve_forced_layers(
     }
 
 
+@torch.no_grad()
+def recalibrate_batch_norms(
+    model: nn.Module,
+    data: dict[str, torch.Tensor],
+    batches: int,
+    batch_size: int,
+    seed: int,
+    device: torch.device,
+) -> None:
+    """Re-estimate every BatchNorm's running statistics from training batches.
+
+    Each norm's statistics are reset and replaced by their plain average over
+    ``batches`` augmented training batches (momentum ``None``), drawn from a
+    generator of their own so that every call sees the same batches.
+    """
+    norms = batch_norms(model)
+    momenta = [norm.momentum for norm in norms]
+    for norm in norms:
+        norm.reset_running_stats()
+        norm.momentum = None
+    generator = torch.Generator(device=device)
+    generator.manual_seed(seed)
+    model.train()
+    for inputs, _labels in itertools.islice(training_batches(data, batch_size, generator), batches):
+        model(inputs)
+    for norm, momentum in zip(norms, momenta):
+        norm.momentum = momentum
+    model.eval()
+
+
+@torch.no_grad()
+def final_ablation(
+    model: nn.Module,
+    data: dict[str, torch.Tensor],
+    tracked_channels: list[tuple[int, nn.Module, int, int]],
+    growth_records: list[dict[str, Any]],
+    arguments: argparse.Namespace,
+    final_test: dict[str, float],
+    device: torch.device,
+) -> dict[str, Any]:
+    """Test accuracy with the channels of growth events removed.
+
+    A tracked event's channels are removed by zeroing their outgoing weights
+    (their columns in the second layer, which has no bias), so they no longer
+    reach the block's output. Each event alone, then groups: first installs,
+    all regrowths, and the regrowths with identity init and no gain raised by a
+    floor ("tiny"), with a raised gain ("floored"), or without identity init
+    ("baseline"). Each is evaluated twice: with the running statistics as
+    trained ("raw"), and after re-estimating every BatchNorm's statistics on
+    ``--ablation-recalibration-batches`` training batches ("recalibrated"; the
+    reference for it is the intact network recalibrated the same way). Zeroed
+    weights and all buffers are restored after each, and the intact network
+    is evaluated again at the end, which must give ``final_test`` exactly.
+
+    Returns
+    -------
+    dict[str, Any]
+        reference accuracies and losses, one entry per event and per group,
+        and the final check
+
+    Raises
+    ------
+    RuntimeError
+        if the network after the ablations does not reproduce ``final_test``
+    """
+    started = time.time()
+    saved_buffers = [(buffer, buffer.detach().clone()) for buffer in model.buffers()]
+
+    def restore_buffers() -> None:
+        for buffer, value in saved_buffers:
+            buffer.copy_(value)
+
+    def evaluate_both() -> dict[str, float]:
+        loss, accuracy = evaluate(model, data, None, arguments.eval_batch_size)
+        recalibrate_batch_norms(
+            model, data, arguments.ablation_recalibration_batches, arguments.batch_size,
+            20_000 + arguments.seed, device,
+        )
+        recalibrated_loss, recalibrated_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
+        restore_buffers()
+        return {"loss": loss, "accuracy": accuracy, "recalibrated_loss": recalibrated_loss,
+                "recalibrated_accuracy": recalibrated_accuracy}
+
+    def ablate(events: list[int]) -> dict[str, Any]:
+        members = [entry for entry in tracked_channels if entry[0] in events]
+        saved = [(layer, start, end, layer.weight.detach()[:, start:end].clone())
+                 for _event, layer, start, end in members]
+        for layer, start, end, _value in saved:
+            layer.weight[:, start:end] = 0.0
+        result = evaluate_both()
+        for layer, start, end, value in saved:
+            layer.weight[:, start:end] = value
+        result["events"] = events
+        result["channels"] = sum(end - start for _layer, start, end, _value in saved)
+        return result
+
+    record: dict[str, Any] = {
+        "recalibration_batches": arguments.ablation_recalibration_batches,
+        "reference": evaluate_both(),
+    }
+    record["events"] = [ablate([event]) for event, _layer, _start, _end in tracked_channels]
+
+    def kind(event: int, start: int) -> str:
+        growth = growth_records[event]
+        if start == 0:
+            return "first"
+        if not growth.get("identity_init"):
+            return "baseline"
+        floor = growth.get("gain_floor")
+        return "floored" if floor is not None and floor.get("raised", 0) > 0 else "tiny"
+
+    kinds = {event: kind(event, start) for event, _layer, start, _end in tracked_channels}
+    groups = {
+        "first_installs": [e for e, k in kinds.items() if k == "first"],
+        "regrowths": [e for e, k in kinds.items() if k != "first"],
+        "regrowths_tiny": [e for e, k in kinds.items() if k == "tiny"],
+        "regrowths_floored": [e for e, k in kinds.items() if k == "floored"],
+        "regrowths_baseline": [e for e, k in kinds.items() if k == "baseline"],
+    }
+    record["groups"] = {}
+    for group, events in groups.items():
+        if not events:
+            continue
+        same = next((other for other, result in record["groups"].items() if result["events"] == events), None)
+        record["groups"][group] = {"same_as": same, "events": events} if same else ablate(events)
+    check_loss, check_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
+    record["check"] = {"loss": check_loss, "accuracy": check_accuracy}
+    record["seconds"] = time.time() - started
+    if check_loss != final_test["loss"] or check_accuracy != final_test["accuracy"]:
+        raise RuntimeError(f"final ablation: the network changed ({record['check']} != {final_test})")
+    return record
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run one configuration.
 
@@ -1402,11 +1936,17 @@ def main(argv: list[str] | None = None) -> int:
                     torch.cuda.empty_cache()
                 growth_record, grown_layer = grow_once(
                     model, arguments, statistics_batches, scoring_batches,
-                    data["test_x"][probe], amplitudes, forced_index,
+                    data["test_x"][probe], amplitudes, forced_index, tracked_channels,
                 )
                 data["train_x"] = data["train_x"].to(training_device)
                 if "channel_range" in growth_record:
                     tracked_channels.append((event, grown_layer, *growth_record["channel_range"]))
+                # The state right after growth (after any floor or protection);
+                # epoch_record["channels"] is the state just before it.
+                growth_record["channels_after_growth"] = [
+                    {"event": tracked_event, **(channel_state(tracked_layer, start, end) or {})}
+                    for tracked_event, tracked_layer, start, end in tracked_channels
+                ]
                 growth_record["epoch"] = epoch + 1
                 growth_record["peak_memory_gib"] = peak_memory_gib(device)
                 del statistics_batches, scoring_batches
@@ -1446,10 +1986,25 @@ def main(argv: list[str] | None = None) -> int:
                 f"params={epoch_record['parameters']} ({epoch_record['seconds']:.1f}s)",
                 flush=True,
             )
+            if arguments.stop_after_epoch is not None and epoch + 1 >= arguments.stop_after_epoch:
+                payload["stopped_after_epoch"] = epoch + 1
+                break
         final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
         payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
         payload["final_parameters"] = count_parameters(model)
         payload["rejected_events"] = sum(1 for event in payload["growth"] if event["rejected"])
+        if arguments.final_ablation and "stopped_after_epoch" not in payload:
+            write_json(output_path, payload)
+            try:
+                payload["final_ablation"] = final_ablation(
+                    model, data, tracked_channels, payload["growth"], arguments,
+                    payload["final_test"], device,
+                )
+            except (RuntimeError, ValueError, torch.cuda.OutOfMemoryError) as error:
+                # Training and final_test are complete; keep them and record why
+                # the ablation is missing.
+                payload["final_ablation"] = {"error": f"{type(error).__name__}: {error}"}
+                print(f"final ablation failed: {error}", flush=True)
     except Terminated as error:
         payload["status"] = "killed"
         payload["error"] = str(error)
@@ -1463,10 +2018,12 @@ def main(argv: list[str] | None = None) -> int:
         payload["seconds"] = time.time() - started
         write_json(output_path, payload)
         raise
-    payload["status"] = "done"
+    # A stopped run is a prefix, never a replay source (resolve_forced_layers
+    # accepts status "done" only).
+    payload["status"] = "stopped" if "stopped_after_epoch" in payload else "done"
     payload["seconds"] = time.time() - started
     write_json(output_path, payload)
-    print(f"done {name}: test accuracy {final_accuracy:.4f}", flush=True)
+    print(f"{payload['status']} {name}: test accuracy {final_accuracy:.4f}", flush=True)
     return 0
 
 

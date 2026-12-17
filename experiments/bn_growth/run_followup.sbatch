@@ -6,7 +6,9 @@
 # --array=0-31; stage B (the placement replay, --array=32-37) is submitted with
 # --dependency=afterany:<stage A job> and --force-source-dir <stage A job dir>/results.
 # Round 3 is --array=38-71 with --force-source-dir <stage A job dir>/results (its
-# replays read stage A's finished runs, so it needs no dependency).
+# replays read stage A's finished runs, so it needs no dependency). Round 4 is
+# --array=72-152 with the same --force-source-dir: 72-143 are probes of 1-8
+# minutes, 144-152 full runs that replay stage A's V3 runs.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
