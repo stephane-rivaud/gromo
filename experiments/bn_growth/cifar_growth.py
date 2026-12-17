@@ -25,7 +25,14 @@ Follow-up arms (``--followup-index``, see ``followup_configurations``):
   pre-activation BatchNorm current during training, as running
   ``pre_activation`` on the zero-width path of ``GrowingBlock.forward`` would;
 * ``--force-from-run``: replay placement, growing at every event the layer that
-  another run (``--force-source-dir``) grew at that event.
+  another run (``--force-source-dir``) grew at that event;
+* ``--keep-optimizer-state``: carry the optimizer state across growth instead of
+  starting a fresh optimizer (see ``carry_optimizer_state``);
+* ``--identity-gain-floor``: after an identity-init install, raise the new
+  channels' BatchNorm gain to at least the floor and divide their outgoing
+  weights by the same factor, which keeps the function (see
+  ``apply_identity_gain_floor``); ``--gain-floor-scope regrowth`` applies it only
+  to installs into a block that already has channels.
 
 Example (smoke test)::
 
@@ -141,8 +148,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                         help="test-set batch size (eval mode only: no effect on training)")
     parser.add_argument("--followup-index", type=int, default=None,
                         help="index into followup_configurations(); overrides --model, "
-                        "--optimizer, --seed, --variant, --scoring, --zero-width-bn-fix "
-                        "and --force-from-run")
+                        "--optimizer, --seed, --variant, --scoring, --zero-width-bn-fix, "
+                        "--force-from-run, --keep-optimizer-state, --identity-gain-floor "
+                        "and --gain-floor-scope")
     parser.add_argument("--zero-width-bn-fix", action="store_true",
                         help="update a zero-width block's pre-activation BatchNorm "
                         "statistics during training")
@@ -153,6 +161,16 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--force-layers", default=None,
                         help="comma-separated layer indices to grow, one per event "
                         "(events past the list choose freely)")
+    parser.add_argument("--keep-optimizer-state", action="store_true",
+                        help="carry the optimizer state across growth (default: a fresh "
+                        "optimizer after every growth)")
+    parser.add_argument("--identity-gain-floor", type=float, default=None,
+                        help="raise identity-init channels' BatchNorm gain to at least this "
+                        "value, dividing their outgoing weights by the same factor "
+                        "(V2 and V3 only)")
+    parser.add_argument("--gain-floor-scope", choices=("all", "regrowth"), default="all",
+                        help="apply --identity-gain-floor to every install, or only to "
+                        "installs into a block that already has channels")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -164,6 +182,11 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         apply_followup_index(arguments)
     if arguments.force_from_run is not None and arguments.force_layers is not None:
         parser.error("--force-from-run and --force-layers are exclusive")
+    if arguments.identity_gain_floor is not None:
+        if arguments.variant not in ("V2", "V3"):
+            parser.error("--identity-gain-floor needs identity init (--variant V2 or V3)")
+        if not arguments.identity_gain_floor > 0:
+            parser.error("--identity-gain-floor must be positive")
     if arguments.smoke:
         arguments.epochs = 3
         arguments.growth_every = 1
@@ -222,12 +245,36 @@ def followup_configurations() -> list[dict[str, Any]]:
     * 32-37: V3 replaying the baseline's layer sequence, then the baseline
       replaying V3's, eval scoring, Adam, seeds 0-2 (no fix).
 
+    Round 3 (indices 38-71, eval scoring, no fix, seeds 0-2 per item) tests why
+    identity-init channels added to a grown block die. Its replays read stage
+    A's results, so it needs no dependency. "V3's sequence" is the layer
+    sequence of the Adam V3 run of the same seed (indices 1, 7, 13), whose
+    partners on that sequence are those runs and the baseline replaying it
+    (indices 35-37):
+
+    * 38-40: V3 with SGD, free choice (partners: indices 25-27);
+    * 41: SGD baseline, seed 0, a control: it repeats index 25 and must
+      reproduce it exactly (same run name, so keep the two job directories apart);
+    * 42-47: V3, then the baseline, with SGD, replaying V3's sequence (the
+      stage-0 lock-in), so that SGD regrows a block that already has
+      identity-init channels;
+    * 48-53: the baseline, then V3, with Adam and the optimizer state carried
+      across growth, free choice (partners: indices 0, 1, 6, 7, 12, 13);
+    * 54-59: V3, then the baseline, with the state carried, replaying V3's
+      sequence, which removes placement from the comparison;
+    * 60-65: V3 with every install's gain raised to at least 1, free choice,
+      then replaying V3's sequence;
+    * 66-71: V3 with a gain floor of 0.2 on regrowths only (installs into a
+      block that already has channels), free choice, then replaying V3's sequence.
+
     Returns
     -------
     list[dict[str, Any]]
         one dict of argument values per index
     """
-    base = {"model": "resnet18", "zero_width_bn_fix": False, "force_from_run": None}
+    base = {"model": "resnet18", "zero_width_bn_fix": False, "force_from_run": None,
+            "keep_optimizer_state": False, "identity_gain_floor": None,
+            "gain_floor_scope": "all"}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -262,6 +309,39 @@ def followup_configurations() -> list[dict[str, Any]]:
                 base | {"optimizer": "adam", "seed": seed, "variant": variant, "scoring": "eval",
                         "force_from_run": f"resnet18_adam_{source_variant}_eval_seed{seed}"}
             )
+    # Round 3.
+    evaluation = base | {"scoring": "eval"}
+    for seed in GRID_SEEDS:
+        configurations.append(evaluation | {"optimizer": "sgd", "seed": seed, "variant": "V3"})
+    configurations.append(evaluation | {"optimizer": "sgd", "seed": 0, "variant": "baseline"})
+    for variant in ("V3", "baseline"):
+        for seed in GRID_SEEDS:
+            configurations.append(
+                evaluation | {"optimizer": "sgd", "seed": seed, "variant": variant,
+                              "force_from_run": f"resnet18_adam_V3_eval_seed{seed}"}
+            )
+    for variant in ("baseline", "V3"):
+        for seed in GRID_SEEDS:
+            configurations.append(
+                evaluation | {"optimizer": "adam", "seed": seed, "variant": variant,
+                              "keep_optimizer_state": True}
+            )
+    for variant in ("V3", "baseline"):
+        for seed in GRID_SEEDS:
+            configurations.append(
+                evaluation | {"optimizer": "adam", "seed": seed, "variant": variant,
+                              "keep_optimizer_state": True,
+                              "force_from_run": f"resnet18_adam_V3_eval_seed{seed}"}
+            )
+    for floor, scope in ((1.0, "all"), (0.2, "regrowth")):
+        for replay in (False, True):
+            for seed in GRID_SEEDS:
+                configurations.append(
+                    evaluation | {"optimizer": "adam", "seed": seed, "variant": "V3",
+                                  "identity_gain_floor": floor, "gain_floor_scope": scope,
+                                  "force_from_run": f"resnet18_adam_V3_eval_seed{seed}"
+                                  if replay else None}
+                )
     return configurations
 
 
@@ -290,9 +370,17 @@ def run_name(arguments: argparse.Namespace) -> str:
     )
     if arguments.zero_width_bn_fix:
         name += "_zwfix"
+    if arguments.keep_optimizer_state:
+        name += "_keepopt"
+    if arguments.identity_gain_floor is not None:
+        prefix = "rgf" if arguments.gain_floor_scope == "regrowth" else "gf"
+        name += f"_{prefix}{arguments.identity_gain_floor:g}"
     if arguments.force_from_run is not None:
-        source_variant = arguments.force_from_run.split("_")[2]
-        name += f"_replay-{source_variant}"
+        _model, source_optimizer, source_variant = arguments.force_from_run.split("_")[:3]
+        if source_optimizer == arguments.optimizer:
+            name += f"_replay-{source_variant}"
+        else:
+            name += f"_replay-{source_optimizer}-{source_variant}"
     elif arguments.force_layers is not None:
         name += "_forced"
     return name
@@ -548,12 +636,22 @@ def channel_state(second_layer: nn.Module, start: int, end: int) -> dict[str, An
             quantities["eval_gain"] = gain / torch.sqrt(norm.running_var.detach().double() + norm.eps)
         if norm.bias is not None:
             quantities["bias"] = norm.bias.detach().double()
+        ratio = None
+        if norm.bias is not None:
+            # beta / |gamma| per channel: below -3 the ReLU after the norm almost
+            # never fires (the normalised input is rarely above 3).
+            ratio = norm.bias.detach().double() / gain
+            quantities["bias_over_gain"] = ratio
         new = torch.zeros(width, dtype=torch.bool, device=gain.device)
         new[start:end] = True
         state: dict[str, Any] = {"width": width, "start": start, "end": end}
         for key, values in quantities.items():
             state[f"{key}_new"] = values[new].median().item()
             state[f"{key}_other"] = values[~new].median().item() if (~new).any() else None
+        if ratio is not None:
+            dead = ratio < -3
+            state["dead_fraction_new"] = dead[new].double().mean().item()
+            state["dead_fraction_other"] = dead[~new].double().mean().item() if (~new).any() else None
     return state
 
 
@@ -711,6 +809,65 @@ def new_channel_survival(
     }
 
 
+def apply_identity_gain_floor(
+    previous_module: nn.Module,
+    second_layer: nn.Module,
+    start: int,
+    end: int,
+    floor: float,
+) -> dict[str, Any]:
+    """Raise the BatchNorm gain of channels ``[start, end)`` to at least ``floor``.
+
+    For a channel whose gain ``|gamma|`` is below the floor, ``gamma`` and
+    ``beta`` are multiplied by ``r = floor / |gamma|`` and the channel's outgoing
+    weights in ``second_layer`` are divided by ``r``. The norm's output for that
+    channel is then ``r`` times what it was, in training and in eval mode (the
+    running statistics are unchanged); what follows the norm (ReLU, then
+    dropout in gromo's ResNet blocks) commutes with a positive factor, and the
+    fan-out undoes it. So the network computes the same
+    function, and only how its scale is split between the gain and the fan-out
+    changes.
+
+    Returns
+    -------
+    dict[str, Any]
+        the floor, how many channels were raised, and the median, minimum and
+        maximum factor ``r`` (1 for channels left alone)
+
+    Raises
+    ------
+    ValueError
+        if the norm is followed by anything but ReLU and dropout, has no affine parameters, a
+        gain is zero, or the shapes disagree
+    """
+    function = previous_module.post_layer_function
+    norm = previous_module._leading_growing_batch_norm()
+    if norm is None or norm.weight is None or norm.bias is None:
+        raise ValueError("gain floor: no affine BatchNorm on the grown layer's output")
+    following = list(function)[1:] if isinstance(function, nn.Sequential) else []
+    homogeneous = (nn.ReLU, nn.Identity, nn.Dropout, nn.Dropout1d, nn.Dropout2d, nn.Dropout3d)
+    if not all(isinstance(module, homogeneous) for module in following):
+        raise ValueError(f"gain floor: the norm is followed by {following}, not by ReLU and dropout")
+    weight = second_layer.weight
+    if weight.shape[1] != norm.weight.shape[0] or not 0 <= start < end <= norm.weight.shape[0]:
+        raise ValueError("gain floor: fan-out and norm widths disagree")
+    with torch.no_grad():
+        gain = norm.weight[start:end].abs()
+        if not bool((gain > 0).all()):
+            raise ValueError("gain floor: a new channel has zero gain")
+        factor = torch.clamp(floor / gain, min=1.0)
+        norm.weight[start:end] *= factor
+        norm.bias[start:end] *= factor
+        weight[:, start:end] /= factor.view(1, -1, *([1] * (weight.dim() - 2)))
+    return {
+        "floor": floor,
+        "raised": int((factor > 1).sum().item()),
+        "factor_median": factor.median().item(),
+        "factor_min": factor.min().item(),
+        "factor_max": factor.max().item(),
+    }
+
+
 def grow_once(
     model: nn.Module,
     arguments: argparse.Namespace,
@@ -828,25 +985,48 @@ def grow_once(
             record[f"loss_installed_{evaluation_mode}"] = record[f"loss_before_{evaluation_mode}"]
             record[f"gap_{evaluation_mode}"] = None
             record[f"survival_{evaluation_mode}"] = {"median": None, "min": None, "max": None}
+        record["gain_floor"] = None
         record["parameters"] = count_parameters(model)
         record["seconds"] = time.time() - started
         return record, second_layer
 
+    floor = arguments.identity_gain_floor
+    if floor is not None and not identity_init:
+        raise ValueError(f"--identity-gain-floor: identity init does not apply at this event ({added} neurons)")
     model.apply_change()
     layer.delete_update()
     model.currently_updated_layer_index = None
 
+    def measure_survival() -> None:
+        for evaluation_mode in ("eval", "train"):
+            record[f"survival_{evaluation_mode}"] = new_channel_survival(
+                model, previous_module, probe_inputs, added, best_amplitude,
+                row_scale if row_scale != 0 else 1.0, evaluation_mode,
+            )
+
+    record["gain_floor"] = None
+    if floor is not None:
+        # Survival of the identity-init install itself (comparable with V3);
+        # the floor multiplies the norm's output for a raised channel by its factor.
+        measure_survival()
+        width = int(norm.weight.shape[0])
+        regrowth = width - added > 0
+        if arguments.gain_floor_scope == "all" or regrowth:
+            record["gain_floor"] = apply_identity_gain_floor(
+                previous_module, second_layer, width - added, width, floor
+            )
+        else:
+            record["gain_floor"] = {"floor": floor, "raised": 0, "factor_median": 1.0,
+                                    "factor_min": 1.0, "factor_max": 1.0}
+        record["gain_floor"].update(scope=arguments.gain_floor_scope, regrowth=regrowth)
     for evaluation_mode in ("eval", "train"):
         with growth_mode(model, evaluation_mode):
             record[f"loss_installed_{evaluation_mode}"] = mean_loss(model, scoring_batches, extended=False)
         record[f"gap_{evaluation_mode}"] = (
             record[f"loss_installed_{evaluation_mode}"] - record[f"loss_scored_{evaluation_mode}"]
         )
-    for evaluation_mode in ("eval", "train"):
-        record[f"survival_{evaluation_mode}"] = new_channel_survival(
-            model, previous_module, probe_inputs, added, best_amplitude,
-            row_scale if row_scale != 0 else 1.0, evaluation_mode,
-        )
+    if floor is None:
+        measure_survival()
     installed_norm = previous_module._leading_growing_batch_norm()
     if added > 0 and installed_norm is not None and installed_norm.weight is not None:
         width = int(installed_norm.weight.shape[0])
@@ -874,6 +1054,84 @@ def make_optimizer(model: nn.Module, arguments: argparse.Namespace, learning_rat
         return torch.optim.SGD(model.parameters(), lr=learning_rate, momentum=0.9,
                                nesterov=True, weight_decay=arguments.weight_decay)
     return torch.optim.Adam(model.parameters(), lr=learning_rate)
+
+
+def optimizer_state_by_name(
+    model: nn.Module, optimizer: torch.optim.Optimizer
+) -> dict[str, tuple[tuple[int, ...], dict[str, Any]]]:
+    """The optimizer state of every parameter that has one, keyed by parameter name.
+
+    Growth replaces parameters by new tensors under the same names, so the name
+    is what links a parameter before and after growth.
+
+    Returns
+    -------
+    dict[str, tuple[tuple[int, ...], dict[str, Any]]]
+        shape of the parameter and its state, per name
+    """
+    return {
+        name: (tuple(parameter.shape), optimizer.state[parameter])
+        for name, parameter in model.named_parameters()
+        if parameter in optimizer.state and optimizer.state[parameter]
+    }
+
+
+def carry_optimizer_state(
+    model: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    saved: dict[str, tuple[tuple[int, ...], dict[str, Any]]],
+) -> dict[str, int]:
+    """Give a fresh optimizer the state saved before growth.
+
+    A parameter of unchanged shape gets its state back. A grown parameter keeps
+    its old entries, which growth appends to, in the leading slice of every
+    per-entry state tensor. Its new entries start with a zero first moment
+    (``exp_avg``, ``momentum_buffer``) and, for Adam, a second moment
+    (``exp_avg_sq``) equal to the mean of the tensor's old entries: Adam's step
+    count is shared by the whole tensor, so a zero second moment would give new
+    entries steps several times the learning rate for hundreds of steps. A
+    parameter with no saved state (one that was empty before growth) starts fresh.
+
+    Returns
+    -------
+    dict[str, int]
+        how many parameters were ``kept``, ``extended`` and ``fresh``
+
+    Raises
+    ------
+    ValueError
+        if a parameter shrank or changed its number of dimensions
+    """
+    counts = {"kept": 0, "extended": 0, "fresh": 0}
+    for name, parameter in model.named_parameters():
+        entry = saved.get(name)
+        if entry is None:
+            counts["fresh"] += 1
+            continue
+        old_shape, old_state = entry
+        new_shape = tuple(parameter.shape)
+        if new_shape == old_shape:
+            optimizer.state[parameter] = {
+                key: value.clone() if torch.is_tensor(value) else value
+                for key, value in old_state.items()
+            }
+            counts["kept"] += 1
+            continue
+        if len(new_shape) != len(old_shape) or any(n < o for n, o in zip(new_shape, old_shape)):
+            raise ValueError(f"{name}: cannot carry state from {old_shape} to {new_shape}")
+        old_slice = tuple(slice(0, size) for size in old_shape)
+        state: dict[str, Any] = {}
+        for key, value in old_state.items():
+            if torch.is_tensor(value) and tuple(value.shape) == old_shape:
+                fill = value.mean().item() if key == "exp_avg_sq" and value.numel() > 0 else 0.0
+                extended = torch.full(new_shape, fill, dtype=value.dtype, device=value.device)
+                extended[old_slice] = value
+                state[key] = extended
+            else:
+                state[key] = value.clone() if torch.is_tensor(value) else value
+        optimizer.state[parameter] = state
+        counts["extended"] += 1
+    return counts
 
 
 def cosine_learning_rate(base: float, epoch: int, epochs: int) -> float:
@@ -1126,16 +1384,27 @@ def main(argv: list[str] | None = None) -> int:
                     data["test_x"].shape[0], generator=probe_generator, device=device
                 )[: arguments.scoring_batch_size]
                 reset_peak_memory(device)
+                saved_state = (
+                    optimizer_state_by_name(model, optimizer)
+                    if arguments.keep_optimizer_state else None
+                )
                 event = len(payload["growth"])
                 forced_index = (
                     forced_layers[event]
                     if forced_layers is not None and event < len(forced_layers)
                     else None
                 )
+                # The statistics and scoring batches are copies, so the training
+                # images can leave the GPU while growth needs the memory.
+                training_device = data["train_x"].device
+                data["train_x"] = data["train_x"].cpu()
+                if device.type == "cuda":
+                    torch.cuda.empty_cache()
                 growth_record, grown_layer = grow_once(
                     model, arguments, statistics_batches, scoring_batches,
                     data["test_x"][probe], amplitudes, forced_index,
                 )
+                data["train_x"] = data["train_x"].to(training_device)
                 if "channel_range" in growth_record:
                     tracked_channels.append((event, grown_layer, *growth_record["channel_range"]))
                 growth_record["epoch"] = epoch + 1
@@ -1153,6 +1422,11 @@ def main(argv: list[str] | None = None) -> int:
                 payload["growth"].append(growth_record)
                 epoch_record["parameters_after_growth"] = growth_record["parameters"]
                 optimizer = make_optimizer(model, arguments, learning_rate)
+                if saved_state is not None:
+                    growth_record["optimizer_state"] = carry_optimizer_state(
+                        model, optimizer, saved_state
+                    )
+                    del saved_state
                 gap = growth_record["gap_train"]
                 print(
                     f"epoch {epoch + 1}: grew {growth_record['layer_name']}"
