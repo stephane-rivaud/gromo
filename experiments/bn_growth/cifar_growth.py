@@ -325,7 +325,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     * 66-71: V3 with a gain floor of 0.2 on regrowths only (installs into a
       block that already has channels), free choice, then replaying V3's sequence.
 
-    Round 4 (indices 72-152, eval scoring, seeds 0-2 per item; plan in
+    Round 4 (indices 72-158, eval scoring, seeds 0-2 per item; plan in
     ``docs/plans/2026-12-bn-growth-round4-plan.md`` of the analysis). Every run
     logs the line search of every candidate layer. Probes (72-143) stop early;
     "forced" probes grow Stage 0 Block 0 (layer 0) at events 0-3, which is where
@@ -352,7 +352,10 @@ def followup_configurations() -> list[dict[str, Any]]:
       of 1 on first installs only, then on regrowths only, with the final
       ablation (partners: indices 1, 7, 13 and 63-65);
     * 150-152 (B3): SGD V3 replaying Adam V3's sequence with every install's
-      gain floored at 1, with the final ablation (partners: indices 42-47).
+      gain floored at 1, with the final ablation (partners: indices 42-47);
+    * 153-158 (B4, conditional): V3, then the baseline, with SGD at lr 0.005
+      (decay 5e-4), free choice, 50 epochs. Stage A found a stage-0 score lead
+      at event 0 under this setting (references at lr 0.05: indices 38-40 and 25-27).
 
     Returns
     -------
@@ -490,6 +493,11 @@ def followup_configurations() -> list[dict[str, Any]]:
                       "force_from_run": f"resnet18_adam_V3_eval_seed{seed}",
                       "final_ablation": True}
         )
+    for variant in ("V3", "baseline"):
+        for seed in GRID_SEEDS:
+            configurations.append(
+                logged | settings["sgd_lr0.005"] | {"seed": seed, "variant": variant}
+            )
     return configurations
 
 
