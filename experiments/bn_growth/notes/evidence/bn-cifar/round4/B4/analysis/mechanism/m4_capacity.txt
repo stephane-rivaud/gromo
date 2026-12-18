@@ -1,0 +1,116 @@
+Epoch-50 state per arm, layer and kind, pooled over seeds 0-2 (per-event medians, then median over events)
+arm                layer kind       n      gain   fan-out  gain*fan dead frac n dead sum 32*g*f
+B4 V3 lr0.005      S0B0  first      3     0.522     0.795     0.413     0.000      0     13.446
+B4 V3 lr0.005      S0B0  regrowth   8     0.035     0.233  8.52e-03     0.016      3      1.125
+B4 V3 lr0.005      S0B1  first      1     0.296     0.376     0.111     0.000      0      1.187
+B4 V3 lr0.005      S2B0  first      3     0.380     0.495     0.184     0.000      0      6.215
+B4 V3 lr0.005      S2B0  regrowth  42  6.28e-03     0.016  1.20e-04     0.000      3      1.027
+B4 V3 lr0.005      S2B1  first      3     0.599     0.632     0.379     0.000      0     11.163
+B4 base lr0.005    S0B0  first      3     0.877     0.795     0.695     0.000      0     22.506
+B4 base lr0.005    S2B0  first      3     0.848     0.680     0.581     0.000      0     18.515
+B4 base lr0.005    S2B0  regrowth  51     0.941     0.119     0.112     0.000      0     75.486
+B4 base lr0.005    S2B1  first      3     1.031     0.748     0.771     0.000      0     24.646
+first1 (adam)      S0B0  first      3     0.921     2.010     1.866     0.000      0     59.336
+first1 (adam)      S0B0  regrowth  38  6.12e-04     0.126  8.10e-05     1.000     38      0.033
+first1 (adam)      S0B1  first      1     0.940     1.220     1.146     0.000      0     12.225
+first1 (adam)      S0B1  regrowth   1  6.02e-04     0.111  6.69e-05     1.000      1   7.13e-04
+first1 (adam)      S2B0  first      2     0.909     0.839     0.741     0.000      0     15.803
+first1 (adam)      S2B0  regrowth  11  7.62e-04     0.059  5.23e-05     0.906     11   8.06e-03
+first1 (adam)      S2B1  first      2     1.062     1.523     1.624     0.000      0     34.649
+first1 (adam)      S2B1  regrowth   2  1.34e-03     0.099  1.33e-04     0.984      2   2.84e-03
+rgf1 (adam)        S0B0  first      3     0.343     2.607     0.891     0.000      0     28.532
+rgf1 (adam)        S0B0  regrowth  38     0.625     0.997     0.568     0.000      0    266.501
+rgf1 (adam)        S0B1  first      1     0.339     2.540     0.861     0.000      0      9.189
+rgf1 (adam)        S0B1  regrowth   1     0.804     0.983     0.790     0.000      0      8.425
+rgf1 (adam)        S2B0  first      2     0.181     1.338     0.188     0.000      0      4.010
+rgf1 (adam)        S2B0  regrowth  11     0.930     0.260     0.243     0.000      0     32.640
+rgf1 (adam)        S2B1  first      2     0.334     2.121     0.747     0.000      0     15.930
+rgf1 (adam)        S2B1  regrowth   2     0.915     0.586     0.539     0.000      0     11.501
+SGD gf1 (lr0.05)   S0B0  first      3     0.530     1.122     0.598     0.000      0     19.126
+SGD gf1 (lr0.05)   S0B0  regrowth  38     0.422     0.596     0.261     0.000      0    107.935
+SGD gf1 (lr0.05)   S0B1  first      1     0.719     1.039     0.747     0.000      0      7.966
+SGD gf1 (lr0.05)   S0B1  regrowth   1     0.599     0.689     0.412     0.000      0      4.399
+SGD gf1 (lr0.05)   S2B0  first      2     0.626     0.723     0.431     0.000      0      9.190
+SGD gf1 (lr0.05)   S2B0  regrowth  11     0.843     0.231     0.191     0.000      0     21.326
+SGD gf1 (lr0.05)   S2B1  first      2     0.732     1.143     0.837     0.000      0     17.856
+SGD gf1 (lr0.05)   S2B1  regrowth   2     0.794     0.429     0.339     0.000      0      7.226
+r3 V3 lr0.05       S2B0  first      2     0.233     1.626     0.379     0.016      0      8.078
+r3 V3 lr0.05       S2B0  regrowth  13     0.018     0.044  8.06e-04     0.000      0      5.870
+r3 V3 lr0.05       S2B1  first      2     0.579     1.568     0.908     0.000      0     19.372
+r3 V3 lr0.05       S3B0  first      3     0.318     0.675     0.215     0.062      0      6.954
+r3 V3 lr0.05       S3B0  regrowth  39  3.31e-03     0.101  7.70e-04     0.625     20      4.991
+r3 V3 lr0.05       S3B1  first      1     0.736     1.004     0.739     0.000      0      7.887
+r2 base lr0.05     S2B0  first      2     0.362     1.393     0.515         -   None     10.982
+r2 base lr0.05     S2B0  regrowth  13     0.448     0.676     0.254         -   None     36.515
+r2 base lr0.05     S2B1  first      2     0.659     1.483     0.989         -   None     21.107
+r2 base lr0.05     S3B0  first      3     0.408     0.745     0.278         -   None     13.173
+r2 base lr0.05     S3B0  regrowth  38     0.425     0.477     0.217         -   None     92.353
+r2 base lr0.05     S3B1  first      2     0.868     1.015     0.907         -   None     19.360
+
+(sum 32*g*f is per seed on average: sum over events of channels x median gain x median fan-out / 3)
+
+Per run, S2B0 (or S3B0) block: 'output-scale budget' sum(channels x median|gamma| x median fan-out)
+at epoch 50 for the first install and for the regrowths (proxy, not an ablation)
+   B4 V3 lr0.005      s0 S2B0: first 5.893  regrowths 0.313  regrowth share 0.050
+   B4 V3 lr0.005      s0 S0B0: first 12.942  regrowths 0.861  regrowth share 0.062
+   B4 V3 lr0.005      s1 S2B0: first 5.087  regrowths 2.288  regrowth share 0.310
+   B4 V3 lr0.005      s1 S0B0: first 13.228  regrowths 1.947  regrowth share 0.128
+   B4 V3 lr0.005      s2 S2B0: first 7.664  regrowths 0.478  regrowth share 0.059
+   B4 V3 lr0.005      s2 S0B0: first 14.167  regrowths 0.568  regrowth share 0.039
+   B4 base lr0.005    s0 S2B0: first 18.723  regrowths 74.402  regrowth share 0.799
+   B4 base lr0.005    s0 S0B0: first 23.090  regrowths 0.000  regrowth share 0.000
+   B4 base lr0.005    s1 S2B0: first 18.598  regrowths 82.089  regrowth share 0.815
+   B4 base lr0.005    s1 S0B0: first 22.201  regrowths 0.000  regrowth share 0.000
+   B4 base lr0.005    s2 S2B0: first 18.223  regrowths 69.967  regrowth share 0.793
+   B4 base lr0.005    s2 S0B0: first 22.227  regrowths 0.000  regrowth share 0.000
+   first1 (adam)      s0 S2B0: first 34.550  regrowths 0.020  regrowth share 0.001
+   first1 (adam)      s0 S0B0: first 61.175  regrowths 0.028  regrowth share 0.000
+   first1 (adam)      s1 S2B0: first 12.859  regrowths 4.17e-03  regrowth share 0.000
+   first1 (adam)      s1 S0B0: first 59.723  regrowths 0.036  regrowth share 0.001
+   first1 (adam)      s2 S0B0: first 57.110  regrowths 0.035  regrowth share 0.001
+   rgf1 (adam)        s0 S2B0: first 7.397  regrowths 83.838  regrowth share 0.919
+   rgf1 (adam)        s0 S0B0: first 28.632  regrowths 241.876  regrowth share 0.894
+   rgf1 (adam)        s1 S2B0: first 4.632  regrowths 14.082  regrowth share 0.752
+   rgf1 (adam)        s1 S0B0: first 28.521  regrowths 263.261  regrowth share 0.902
+   rgf1 (adam)        s2 S0B0: first 28.444  regrowths 259.316  regrowth share 0.901
+   SGD gf1 (lr0.05)   s0 S2B0: first 15.084  regrowths 49.608  regrowth share 0.767
+   SGD gf1 (lr0.05)   s0 S0B0: first 19.141  regrowths 34.015  regrowth share 0.640
+   SGD gf1 (lr0.05)   s1 S2B0: first 12.486  regrowths 14.370  regrowth share 0.535
+   SGD gf1 (lr0.05)   s1 S0B0: first 19.752  regrowths 63.513  regrowth share 0.763
+   SGD gf1 (lr0.05)   s2 S0B0: first 18.484  regrowths 76.279  regrowth share 0.805
+   r3 V3 lr0.05       s0 S2B0: first 11.343  regrowths 10.047  regrowth share 0.470
+   r3 V3 lr0.05       s0 S3B0: first 6.573  regrowths 0.077  regrowth share 0.012
+   r3 V3 lr0.05       s1 S3B0: first 7.421  regrowths 14.793  regrowth share 0.666
+   r3 V3 lr0.05       s2 S2B0: first 12.892  regrowths 7.562  regrowth share 0.370
+   r3 V3 lr0.05       s2 S3B0: first 6.867  regrowths 0.104  regrowth share 0.015
+   r2 base lr0.05     s0 S2B0: first 22.812  regrowths 100.395  regrowth share 0.815
+   r2 base lr0.05     s0 S3B0: first 8.909  regrowths 16.055  regrowth share 0.643
+   r2 base lr0.05     s1 S3B0: first 22.412  regrowths 177.197  regrowth share 0.888
+   r2 base lr0.05     s2 S2B0: first 10.135  regrowths 9.150  regrowth share 0.474
+   r2 base lr0.05     s2 S3B0: first 8.199  regrowths 83.806  regrowth share 0.911
+
+Stage-B group ablation costs for reference (pt, raw / recalibrated; from final_ablation):
+   first1 (adam)      s0: first_installs: +77.69 / +60.12; regrowths: +0.00 / +0.00
+   first1 (adam)      s1: first_installs: +76.40 / +61.18; regrowths: +0.01 / -0.04
+   first1 (adam)      s2: first_installs: +71.98 / +58.60; regrowths: +0.00 / +0.01
+   rgf1 (adam)        s0: first_installs: +69.49 / +34.40; regrowths: +76.58 / +23.72
+   rgf1 (adam)        s1: first_installs: +65.48 / +22.34; regrowths: +73.63 / +28.48
+   rgf1 (adam)        s2: first_installs: +67.88 / +29.48; regrowths: +66.64 / +29.22
+   SGD gf1 (lr0.05)   s0: first_installs: +77.92 / +45.76; regrowths: +64.28 / +21.96
+   SGD gf1 (lr0.05)   s1: first_installs: +68.34 / +32.28; regrowths: +68.55 / +27.43
+   SGD gf1 (lr0.05)   s2: first_installs: +70.02 / +32.02; regrowths: +72.74 / +29.86
+
+B4 baseline lr0.005: gain of its installs over time (median over events of the event's median |gamma|)
+   s0 first    n= 3 install 1.000 +2 0.990 +10 0.963 ep50 0.883 min ep50 0.861
+   s0 regrowth n=17 install 1.000 +2 0.986 +10 0.953 ep50 0.939 min ep50 0.845
+   s0 event 0 (S0B0 first install): install 1.000 +2 0.990 +10 0.963 ep50 0.883
+   s1 first    n= 3 install 1.000 +2 0.987 +10 0.966 ep50 0.877 min ep50 0.848
+   s1 regrowth n=17 install 1.000 +2 0.987 +10 0.954 ep50 0.941 min ep50 0.846
+   s1 event 0 (S0B0 first install): install 1.000 +2 0.987 +10 0.966 ep50 0.877
+   s2 first    n= 3 install 1.000 +2 0.987 +10 0.952 ep50 0.873 min ep50 0.843
+   s2 regrowth n=17 install 1.000 +2 0.986 +10 0.955 ep50 0.942 min ep50 0.847
+   s2 event 0 (S0B0 first install): install 1.000 +2 0.987 +10 0.952 ep50 0.873
+
+V3 lr0.005 S2B0 regrowths vs first1 tiny regrowths, epoch-50 medians and ranges (pooled over seeds)
+   B4 V3 lr0.005      S2B0: n=42 gain median 6.28e-03 [1.04e-03, 0.074]; fan-out median 0.016 [5.64e-03, 3.008]; dead (>=0.5) 3/42; dead fraction median 0.000; events with dead fraction 0: 35
+   first1 (adam)      all: n=52 gain median 6.48e-04 [1.09e-04, 2.25e-03]; fan-out median 0.111 [0.019, 0.188]; dead (>=0.5) 52/52; dead fraction median 0.969; events with dead fraction 0: 0

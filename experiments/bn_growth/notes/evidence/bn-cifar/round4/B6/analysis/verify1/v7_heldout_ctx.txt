@@ -1,0 +1,24 @@
+== event 0, V3-eval vs base-eval: eval-mode quantities ==
+ s0: chosen S0B0/S0B0, TINY S0B0/S0B0; score max|diff| 0.00e+00; loss_before_eval 0.00e+00; held_out_loss_before_eval 0.00e+00; best_amplitude 0.00e+00; loss_best_eval 1.49e-08; held_out_loss_best_eval 4.47e-08; loss_before_train 0.00e+00; held_out_loss_before_train 0.00e+00; curves(finite<1e3) 3.05e-05
+      (train-mode installed loss max|diff| 3.34e-01, for contrast)
+ s1: chosen S1B1/S1B1, TINY S0B0/S0B0; score max|diff| 0.00e+00; loss_before_eval 0.00e+00; held_out_loss_before_eval 0.00e+00; best_amplitude 0.00e+00; loss_best_eval 1.49e-08; held_out_loss_best_eval 2.98e-08; loss_before_train 0.00e+00; held_out_loss_before_train 0.00e+00; curves(finite<1e3) 1.14e-05
+      (train-mode installed loss max|diff| 2.86e-02, for contrast)
+ s2: chosen S3B0/S3B0, TINY S0B0/S0B0; score max|diff| 0.00e+00; loss_before_eval 0.00e+00; held_out_loss_before_eval 0.00e+00; best_amplitude 0.00e+00; loss_best_eval 2.98e-08; held_out_loss_best_eval 1.49e-08; loss_before_train 0.00e+00; held_out_loss_before_train 0.00e+00; curves(finite<1e3) 3.05e-05
+      (train-mode installed loss max|diff| 2.22e-01, for contrast)
+
+== exact 0/4 tie while both stage-0 blocks are empty (all B6 runs, all events) ==
+  events with stage 0 empty: 171; exact ties eval 171 train 171 held-out eval 171 held-out train 171 score 171 best amp 171; events with stage 0 non-empty: 69, eval tie 0
+
+== event-0 held-out advantage (held-out drop chosen - TINY), own mode, B6 runs ==
+  V3-train   s0: chosen S3B0 TINY S0B0 advantage +0.01031
+  V3-train   s1: chosen S3B0 TINY S0B0 advantage +0.03473
+  V3-train   s2: chosen S2B1 TINY S0B0 advantage +0.00688
+  V3-eval    s0: chosen S0B0 TINY S0B0 advantage +0.00000
+  V3-eval    s1: chosen S1B1 TINY S0B0 advantage +0.02338
+  V3-eval    s2: chosen S3B0 TINY S0B0 advantage +0.01161
+  base-train s0: chosen S2B1 TINY S0B0 advantage +0.34559
+  base-train s1: chosen S2B1 TINY S0B0 advantage +0.05369
+  base-train s2: chosen S2B1 TINY S0B0 advantage +0.22521
+  base-eval  s0: chosen S0B0 TINY S0B0 advantage +0.00000
+  base-eval  s1: chosen S1B1 TINY S0B0 advantage +0.02338
+  base-eval  s2: chosen S3B0 TINY S0B0 advantage +0.01161

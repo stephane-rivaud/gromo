@@ -1,0 +1,18 @@
+/scratch/strivaud/venvs/gromo-bn-proto/6c4760f91246/bin/python -u /scratch/strivaud/jobs/gromo-bn-proto/4dba1c21-20261218T111855Z/old-harness/cifar_growth_dd706ff_task0.py --device cpu --epochs 6 --growth-every 1 --last-growth-epoch 5 --batch-size 32 --limit-train-batches 6 --limit-test-batches 2 --stats-batches 2 --scoring-batches 2 --scoring-batch-size 32 --max-added-neurons 4 --eval-batch-size 100 --optimizer adam --variant V3 --line-search-all --data-root /scratch/strivaud/datasets/cifar10 --output-dir /scratch/strivaud/jobs/gromo-bn-proto/4dba1c21-20261218T111855Z/results/b6-checks/k2_v3adam_old_lsall
+resnet18_adam_V3_eval_seed0_lsall: None on marg019
+/scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/src/gromo/modules/growing_module.py:1335: UserWarning: The computation of the activation gradient does not work necessarily with <class 'gromo.modules.growing_dropout.GrowingDropout2d'> in a Sequential. We will try to compute it numerically.
+  warnings.warn(
+/scratch/strivaud/venvs/gromo-bn-proto/6c4760f91246/lib/python3.13/site-packages/torch/nn/modules/dropout.py:176: UserWarning: dropout2d: Received a 0-D input to dropout2d, which is deprecated and will result in an error in a future release. To retain the behavior and silence this warning, please use dropout instead. Note that dropout2d exists to provide channel-wise dropout on inputs with 2 spatial dimensions, a channel dimension, and an optional batch dimension (i.e. 3D or 4D inputs).
+  return F.dropout2d(input, self.p, self.training, self.inplace)
+epoch 1: grew RestrictedConv2dGrowingModule(Stage 3 Block 0(second_layer)) +4 s*=4 rejected=False gap_train=0 test 0.1200->0.1800
+epoch 1/6 lr=0.001 train=2.2834 test_acc=0.1200 params=183754 (1.8s)
+epoch 2: grew RestrictedConv2dGrowingModule(Stage 3 Block 0(second_layer)) +4 s*=1 rejected=False gap_train=0 test 0.2650->0.2350
+epoch 2/6 lr=0.000933 train=2.1218 test_acc=0.2650 params=211410 (2.5s)
+epoch 3: grew RestrictedConv2dGrowingModule(Stage 2 Block 1(second_layer)) +4 s*=2 rejected=False gap_train=0 test 0.2200->0.2000
+epoch 3/6 lr=0.00075 train=2.1487 test_acc=0.2200 params=239066 (2.3s)
+epoch 4: grew RestrictedConv2dGrowingModule(Stage 2 Block 1(second_layer)) +4 s*=1 rejected=False gap_train=0 test 0.2800->0.2850
+epoch 4/6 lr=0.0005 train=1.9699 test_acc=0.2800 params=257506 (1.9s)
+epoch 5: grew RestrictedConv2dGrowingModule(Stage 2 Block 1(second_layer)) +4 s*=8 rejected=False gap_train=5.96e-08 test 0.3200->0.3100
+epoch 5/6 lr=0.00025 train=1.9666 test_acc=0.3200 params=275946 (1.8s)
+epoch 6/6 lr=6.699e-05 train=1.8783 test_acc=0.3050 params=294386 (1.9s)
+done resnet18_adam_V3_eval_seed0_lsall: test accuracy 0.2802

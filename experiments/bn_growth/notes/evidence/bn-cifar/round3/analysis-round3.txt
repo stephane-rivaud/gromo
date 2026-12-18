@@ -1,0 +1,72 @@
+== status (34 runs in results)
+resnet18_adam_V3_eval_seed0_gf1                            done    NVIDIA GeForce RTX 2080 Ti margpu021 7fec4ea9  21.3 min growth peak 3.11 GiB rejected 0 
+resnet18_adam_V3_eval_seed0_gf1_replay-V3                  done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  20.7 min growth peak 4.59 GiB rejected 0 
+resnet18_adam_V3_eval_seed0_keepopt                        done    NVIDIA GeForce RTX 2080 Ti margpu023 7fec4ea9  23.0 min growth peak 6.17 GiB rejected 0 
+resnet18_adam_V3_eval_seed0_keepopt_replay-V3              done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  20.9 min growth peak 5.73 GiB rejected 0 
+resnet18_adam_V3_eval_seed0_rgf0.2                         done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  22.1 min growth peak 9.75 GiB rejected 0 
+resnet18_adam_V3_eval_seed0_rgf0.2_replay-V3               done    NVIDIA GeForce RTX 2080 Ti margpu022 7fec4ea9  23.5 min growth peak 5.73 GiB rejected 0 
+resnet18_adam_V3_eval_seed1_gf1                            done    NVIDIA GeForce RTX 2080 Ti margpu022 7fec4ea9  21.3 min growth peak 3.11 GiB rejected 0 
+resnet18_adam_V3_eval_seed1_gf1_replay-V3                  done    NVIDIA GeForce RTX 2080 Ti margpu023 7fec4ea9  20.3 min growth peak 5.34 GiB rejected 0 
+resnet18_adam_V3_eval_seed1_keepopt                        done    NVIDIA GeForce RTX 2080 Ti margpu023 7fec4ea9  21.6 min growth peak 6.17 GiB rejected 0 
+resnet18_adam_V3_eval_seed1_keepopt_replay-V3              done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  22.5 min growth peak 7.05 GiB rejected 0 
+resnet18_adam_V3_eval_seed1_rgf0.2                         done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  23.6 min growth peak 8.84 GiB rejected 0 
+resnet18_adam_V3_eval_seed1_rgf0.2_replay-V3               done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  22.6 min growth peak 7.05 GiB rejected 0 
+resnet18_adam_V3_eval_seed2_gf1                            done    NVIDIA GeForce RTX 2080 Ti margpu022 7fec4ea9  21.8 min growth peak 3.11 GiB rejected 0 
+resnet18_adam_V3_eval_seed2_gf1_replay-V3                  done    NVIDIA GeForce RTX 2080 Ti margpu023 7fec4ea9  20.1 min growth peak 5.25 GiB rejected 0 
+resnet18_adam_V3_eval_seed2_keepopt                        done    NVIDIA GeForce RTX 2080 Ti margpu023 7fec4ea9  22.2 min growth peak 6.17 GiB rejected 0 
+resnet18_adam_V3_eval_seed2_keepopt_replay-V3              done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  22.4 min growth peak 8.86 GiB rejected 0 
+resnet18_adam_V3_eval_seed2_rgf0.2                         done    NVIDIA GeForce RTX 2080 Ti margpu023 7fec4ea9  22.5 min growth peak 7.95 GiB rejected 0 
+resnet18_adam_V3_eval_seed2_rgf0.2_replay-V3               done    NVIDIA GeForce RTX 2080 Ti margpu021 7fec4ea9  21.6 min growth peak 8.86 GiB rejected 0 
+resnet18_adam_baseline_eval_seed0_keepopt                  done    NVIDIA GeForce RTX 2080 Ti margpu022 7fec4ea9  24.2 min growth peak 3.08 GiB rejected 0 
+resnet18_adam_baseline_eval_seed0_keepopt_replay-V3        done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  20.0 min growth peak 4.30 GiB rejected 0 
+resnet18_adam_baseline_eval_seed1_keepopt                  done    NVIDIA GeForce RTX 2080 Ti margpu022 7fec4ea9  21.3 min growth peak 3.08 GiB rejected 1 
+resnet18_adam_baseline_eval_seed1_keepopt_replay-V3        done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  19.3 min growth peak 4.67 GiB rejected 0 
+resnet18_adam_baseline_eval_seed2_keepopt                  done    NVIDIA GeForce RTX 2080 Ti margpu022 7fec4ea9  20.4 min growth peak 3.08 GiB rejected 0 
+resnet18_adam_baseline_eval_seed2_keepopt_replay-V3        done    NVIDIA GeForce RTX 2080 Ti margpu021 7fec4ea9  19.0 min growth peak 4.63 GiB rejected 0 
+resnet18_sgd_V3_eval_seed0                                 done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  17.0 min growth peak 3.07 GiB rejected 0 
+resnet18_sgd_V3_eval_seed0_replay-adam-V3                  done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  22.2 min growth peak 5.24 GiB rejected 0 
+resnet18_sgd_V3_eval_seed1                                 done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  12.8 min growth peak 3.12 GiB rejected 0 
+resnet18_sgd_V3_eval_seed1_replay-adam-V3                  done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  21.6 min growth peak 5.90 GiB rejected 0 
+resnet18_sgd_V3_eval_seed2                                 done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  17.5 min growth peak 3.07 GiB rejected 0 
+resnet18_sgd_V3_eval_seed2_replay-adam-V3                  done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  22.5 min growth peak 7.71 GiB rejected 0 
+resnet18_sgd_baseline_eval_seed0                           done    NVIDIA GeForce RTX 2080 Ti margpu017 7fec4ea9  17.8 min growth peak 3.07 GiB rejected 0 
+resnet18_sgd_baseline_eval_seed0_replay-adam-V3            done    NVIDIA GeForce RTX 2080 Ti margpu019 7fec4ea9  18.8 min growth peak 3.89 GiB rejected 0 
+resnet18_sgd_baseline_eval_seed1_replay-adam-V3            done    NVIDIA GeForce RTX 2080 Ti margpu021 7fec4ea9  18.8 min growth peak 4.50 GiB rejected 0 
+resnet18_sgd_baseline_eval_seed2_replay-adam-V3            done    NVIDIA GeForce RTX 2080 Ti margpu021 7fec4ea9  19.0 min growth peak 5.27 GiB rejected 0 
+
+== control: index 41 vs stage-A index 25
+train losses identical True, layers True, amplitudes True, final 91.24 vs 91.24
+
+== per arm, seeds 0/1/2: final %, epoch-16 %, stage-0 events, regrowths collapsed/total, median install gain, mean dead fraction at end
+adam baseline free (A)         final 90.54 / 90.95 / 90.95 | ep16 83.73 / 85.06 / 84.52 | stage0 [2, 2, 1] | collapsed [(0, 16), (0, 16), (0, 16)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+adam V3 free (A)               final 86.49 / 85.97 / 82.19 | ep16 70.10 / 70.26 / 68.53 | stage0 [10, 13, 20] | collapsed [(17, 17), (16, 17), (18, 18)] | gain 0.007 / 0.020 / 0.006 | dead 1.00 / 0.88 / 1.00
+adam baseline on V3 seq (B)    final 89.24 / 88.02 / 85.76 | ep16 72.36 / 71.22 / 70.51 | stage0 [10, 13, 20] | collapsed [(0, 17), (0, 17), (0, 18)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+sgd baseline free (A)          final 91.24 / 91.01 / 92.66 | ep16 82.85 / 79.53 / 81.87 | stage0 [0, 0, 0] | collapsed [(0, 17), (0, 18), (0, 16)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+sgd V3 free                    final 91.30 / 90.91 / 90.95 | ep16 79.75 / 78.50 / 79.44 | stage0 [0, 0, 0] | collapsed [(6, 17), (10, 18), (5, 17)] | gain 0.020 / 0.025 / 0.017 | dead 0.51 / 0.24 / 0.56
+sgd V3 on adam V3 seq          final 89.22 / 87.86 / 85.37 | ep16 66.10 / 66.08 / 64.79 | stage0 [10, 13, 20] | collapsed [(6, 17), (3, 17), (0, 18)] | gain 0.009 / 0.008 / 0.006 | dead 0.34 / 0.24 / 0.05
+sgd baseline on adam V3 seq    final 90.96 / 90.09 / 86.88 | ep16 68.70 / 67.14 / 64.96 | stage0 [10, 13, 20] | collapsed [(0, 17), (0, 17), (0, 18)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+adam baseline keep free        final 90.93 / 90.82 / 91.01 | ep16 84.05 / 84.99 / 85.23 | stage0 [2, 2, 1] | collapsed [(0, 16), (0, 15), (0, 16)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+adam V3 keep free              final 87.71 / 87.18 / 86.88 | ep16 70.41 / 70.33 / 68.70 | stage0 [11, 11, 11] | collapsed [(0, 17), (0, 17), (1, 17)] | gain 0.014 / 0.014 / 0.014 | dead 0.19 / 0.21 / 0.24
+adam V3 keep on V3 seq         final 87.80 / 86.09 / 84.31 | ep16 70.41 / 70.33 / 68.70 | stage0 [10, 13, 20] | collapsed [(1, 17), (0, 17), (0, 18)] | gain 0.021 / 0.009 / 0.008 | dead 0.18 / 0.25 / 0.10
+adam baseline keep on V3 seq   final 89.41 / 88.29 / 85.84 | ep16 73.20 / 71.72 / 68.36 | stage0 [10, 13, 20] | collapsed [(0, 17), (0, 17), (0, 18)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+adam V3 gf1 free               final 90.80 / 90.94 / 90.26 | ep16 84.17 / 83.99 / 83.01 | stage0 [2, 2, 2] | collapsed [(0, 16), (0, 16), (0, 16)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+adam V3 gf1 on V3 seq          final 89.11 / 87.89 / 85.60 | ep16 72.43 / 70.68 / 70.98 | stage0 [10, 13, 20] | collapsed [(0, 17), (0, 17), (0, 18)] | gain 1.000 / 1.000 / 1.000 | dead 0.00 / 0.00 / 0.00
+adam V3 rgf0.2 free            final 80.69 / 85.55 / 85.05 | ep16 71.11 / 70.03 / 71.30 | stage0 [20, 17, 15] | collapsed [(6, 19), (6, 17), (4, 18)] | gain 0.200 / 0.200 / 0.200 | dead 0.01 / 0.01 / 0.01
+adam V3 rgf0.2 on V3 seq       final 87.82 / 86.28 / 84.89 | ep16 71.11 / 70.03 / 71.30 | stage0 [10, 13, 20] | collapsed [(5, 17), (6, 17), (3, 18)] | gain 0.200 / 0.200 / 0.200 | dead 0.01 / 0.01 / 0.01
+
+== paired contrasts (x - y), seeds 0/1/2
+SGD: V3 - baseline, free                             final 0.06 / -0.10 / -1.71 | ep16 -3.10 / -1.03 / -2.43
+SGD: V3 - baseline, on adam V3 seq                   final -1.74 / -2.23 / -1.51 | ep16 -2.60 / -1.06 / -0.17
+Adam reset: V3 - baseline, free                      final -4.05 / -4.98 / -8.76 | ep16 -13.63 / -14.80 / -15.99
+Adam keep: V3 - baseline, free                       final -3.22 / -3.64 / -4.13 | ep16 -13.64 / -14.66 / -16.53
+Adam reset: V3 - baseline, on V3 seq                 final -2.75 / -2.05 / -3.57 | ep16 -2.26 / -0.96 / -1.98
+Adam keep: V3 - baseline, on V3 seq                  final -1.61 / -2.20 / -1.53 | ep16 -2.79 / -1.39 / 0.34
+keep - reset, V3 on V3 seq                           final 1.31 / 0.12 / 2.12 | ep16 0.31 / 0.07 / 0.17
+keep - reset, baseline on V3 seq                     final 0.17 / 0.27 / 0.08 | ep16 0.84 / 0.50 / -2.15
+gf1 - V3, on V3 seq                                  final 2.62 / 1.92 / 3.41 | ep16 2.33 / 0.42 / 2.45
+gf1 - baseline, on V3 seq                            final -0.13 / -0.13 / -0.16 | ep16 0.07 / -0.54 / 0.47
+rgf0.2 - V3, on V3 seq                               final 1.33 / 0.31 / 2.70 | ep16 1.01 / -0.23 / 2.77
+rgf0.2 - baseline, on V3 seq                         final -1.42 / -1.74 / -0.87 | ep16 -1.25 / -1.19 / 0.79
+gf1 free - baseline free                             final 0.26 / -0.01 / -0.69 | ep16 0.44 / -1.07 / -1.51
+rgf0.2 free - baseline free                          final -9.85 / -5.40 / -5.90 | ep16 -12.62 / -15.03 / -13.22
+V3 keep free - baseline free (reset)                 final -2.83 / -3.77 / -4.07 | ep16 -13.32 / -14.73 / -15.82

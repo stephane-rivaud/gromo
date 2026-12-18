@@ -1,0 +1,6 @@
+6cd02d36 fix(prototype): record GPU memory and avoid allocator fragmentation
+1c0dbf45 fix(prototype): reject only s = 0 growths and exclude pre-Turing GPUs
+43e95965 fix(prototype): harden the CIFAR growth harness for the cluster grid
+53fcf8cf feat(prototype): add the CIFAR-10 BatchNorm growth comparison
+7319c17a fix(prototype): compute the identity-init moments from the current rows
+4d70c340 feat(prototype): route new channels through a GrowingBatchNorm

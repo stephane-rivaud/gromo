@@ -1,0 +1,343 @@
+== Sanity: status, forced layers, layer_index, events, epochs, config ==
+resnet18_adam_V3_eval_seed0_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=None scope=all opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=None scope=all opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=None scope=all opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed0_fgf0.2_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=0.2 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_fgf0.2_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=0.2 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_fgf0.2_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=0.2 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed0_fgf0.3_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=0.3 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_fgf0.3_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=0.3 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_fgf0.3_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=0.3 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed0_fgf0.5_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=0.5 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_fgf0.5_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=0.5 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_fgf0.5_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=0.5 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed0_fgf0.7_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=0.7 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_fgf0.7_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=0.7 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_fgf0.7_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=0.7 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=1.0 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=1.0 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=1.0 scope=first opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=1.0 scope=regrowth opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=1.0 scope=regrowth opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=1.0 scope=regrowth opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=0 floor=1.0 scope=all opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=1 floor=1.0 scope=all opt=adam keep=False rejected=0
+resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8: status=stopped forced=[0, 0, 0, 0] layers=[0, 0, 0, 0] n_growth=4 n_epochs=8 seed=2 floor=1.0 scope=all opt=adam keep=False rejected=0
+
+== Event 0: floor and installed gain ==
+V3 s0: floor=None gain_new=0.0739 s*=2.0 added=32 | s1: floor=None gain_new=0.0381 s*=1.0 added=32 | s2: floor=None gain_new=0.0717 s*=2.0 added=32
+fgf0.2 s0: floor=(32, 2.64, 1.41, 4.0, 'first', False) gain_new=0.2000 s*=2.0 added=32 | s1: floor=(32, 5.09, 2.92, 7.6, 'first', False) gain_new=0.2000 s*=1.0 added=32 | s2: floor=(32, 2.72, 1.41, 4.14, 'first', False) gain_new=0.2000 s*=2.0 added=32
+fgf0.3 s0: floor=(32, 3.96, 2.12, 5.99, 'first', False) gain_new=0.3000 s*=2.0 added=32 | s1: floor=(32, 7.63, 4.38, 11.4, 'first', False) gain_new=0.3000 s*=1.0 added=32 | s2: floor=(32, 4.08, 2.12, 6.2, 'first', False) gain_new=0.3000 s*=2.0 added=32
+fgf0.5 s0: floor=(32, 6.6, 3.53, 9.99, 'first', False) gain_new=0.5000 s*=2.0 added=32 | s1: floor=(32, 12.72, 7.29, 19.0, 'first', False) gain_new=0.5000 s*=1.0 added=32 | s2: floor=(32, 6.8, 3.54, 10.34, 'first', False) gain_new=0.5000 s*=2.0 added=32
+fgf0.7 s0: floor=(32, 9.24, 4.95, 13.99, 'first', False) gain_new=0.7000 s*=2.0 added=32 | s1: floor=(32, 17.8, 10.21, 26.6, 'first', False) gain_new=0.7000 s*=1.0 added=32 | s2: floor=(32, 9.52, 4.95, 14.47, 'first', False) gain_new=0.7000 s*=2.0 added=32
+fgf1 s0: floor=(32, 13.2, 7.07, 19.98, 'first', False) gain_new=1.0000 s*=2.0 added=32 | s1: floor=(32, 25.44, 14.59, 38.0, 'first', False) gain_new=1.0000 s*=1.0 added=32 | s2: floor=(32, 13.6, 7.07, 20.68, 'first', False) gain_new=1.0000 s*=2.0 added=32
+rgf1 s0: floor=(0, 1.0, 1.0, 1.0, 'regrowth', False) gain_new=0.0739 s*=2.0 added=32 | s1: floor=(0, 1.0, 1.0, 1.0, 'regrowth', False) gain_new=0.0381 s*=1.0 added=32 | s2: floor=(0, 1.0, 1.0, 1.0, 'regrowth', False) gain_new=0.0717 s*=2.0 added=32
+gf1 s0: floor=(32, 13.2, 7.07, 19.98, 'all', False) gain_new=1.0000 s*=2.0 added=32 | s1: floor=(32, 25.44, 14.59, 38.0, 'all', False) gain_new=1.0000 s*=1.0 added=32 | s2: floor=(32, 13.6, 7.07, 20.68, 'all', False) gain_new=1.0000 s*=2.0 added=32
+
+== Score lead per event (numerator/denominator, argmax outside, overall argmax) ==
+V3 s0: leads=3.183/2.825/3.376/2.355 outside=[5, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0169/0.0079/0.0043/0.0066 den=0.0053/0.0028/0.0013/0.0028
+V3 s1: leads=3.578/3.245/2.956/2.363 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0051/0.0058/0.0142/0.0093 den=0.0014/0.0018/0.0048/0.0039
+V3 s2: leads=3.576/2.973/2.479/2.644 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0106/0.0130/0.0055/0.0039 den=0.0030/0.0044/0.0022/0.0015
+fgf0.2 s0: leads=3.183/2.739/2.776/2.124 outside=[5, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0169/0.0068/0.0030/0.0052 den=0.0053/0.0025/0.0011/0.0025
+fgf0.2 s1: leads=3.578/2.916/2.616/2.094 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0051/0.0097/0.0163/0.0075 den=0.0014/0.0033/0.0062/0.0036
+fgf0.2 s2: leads=3.576/3.120/2.408/2.238 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0106/0.0150/0.0060/0.0030 den=0.0030/0.0048/0.0025/0.0013
+fgf0.3 s0: leads=3.183/2.809/2.183/1.951 outside=[5, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0169/0.0062/0.0036/0.0043 den=0.0053/0.0022/0.0017/0.0022
+fgf0.3 s1: leads=3.578/2.688/2.308/2.064 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0051/0.0077/0.0140/0.0057 den=0.0014/0.0029/0.0060/0.0028
+fgf0.3 s2: leads=3.576/2.971/2.179/2.265 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0106/0.0177/0.0034/0.0029 den=0.0030/0.0060/0.0016/0.0013
+fgf0.5 s0: leads=3.183/2.079/1.981/1.400 outside=[5, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0169/0.0047/0.0020/0.0038 den=0.0053/0.0023/0.0010/0.0027
+fgf0.5 s1: leads=3.578/2.188/1.781/1.633 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0051/0.0066/0.0107/0.0054 den=0.0014/0.0030/0.0060/0.0033
+fgf0.5 s2: leads=3.576/2.439/1.623/1.762 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0106/0.0101/0.0029/0.0019 den=0.0030/0.0041/0.0018/0.0011
+fgf0.7 s0: leads=3.183/1.757/1.235/1.175 outside=[5, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0169/0.0031/0.0030/0.0038 den=0.0053/0.0017/0.0024/0.0033
+fgf0.7 s1: leads=3.578/1.656/1.359/1.107 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0051/0.0042/0.0065/0.0049 den=0.0014/0.0025/0.0048/0.0045
+fgf0.7 s2: leads=3.576/1.972/1.240/1.276 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0106/0.0156/0.0027/0.0014 den=0.0030/0.0079/0.0022/0.0011
+fgf1 s0: leads=3.183/1.122/0.791/0.680 outside=[5, 6, 6, 6] argmax=[0, 0, 6, 6] num=0.0169/0.0018/0.0015/0.0014 den=0.0053/0.0016/0.0019/0.0021
+fgf1 s1: leads=3.578/1.234/0.939/0.770 outside=[6, 6, 6, 6] argmax=[0, 0, 6, 6] num=0.0051/0.0041/0.0048/0.0020 den=0.0014/0.0034/0.0052/0.0025
+fgf1 s2: leads=3.576/1.176/0.837/0.852 outside=[6, 6, 6, 6] argmax=[0, 0, 6, 6] num=0.0106/0.0045/0.0013/0.0008 den=0.0030/0.0038/0.0016/0.0010
+rgf1 s0: leads=3.183/2.825/2.072/1.067 outside=[5, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0169/0.0079/0.0022/0.0032 den=0.0053/0.0028/0.0011/0.0030
+rgf1 s1: leads=3.578/3.245/1.654/1.072 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0051/0.0058/0.0095/0.0028 den=0.0014/0.0018/0.0057/0.0026
+rgf1 s2: leads=3.576/2.973/1.667/1.452 outside=[6, 6, 6, 6] argmax=[0, 0, 0, 0] num=0.0106/0.0130/0.0031/0.0017 den=0.0030/0.0044/0.0019/0.0012
+gf1 s0: leads=3.183/1.122/0.654/0.487 outside=[5, 6, 6, 6] argmax=[0, 0, 6, 6] num=0.0169/0.0018/0.0010/0.0009 den=0.0053/0.0016/0.0015/0.0018
+gf1 s1: leads=3.578/1.234/0.715/0.499 outside=[6, 6, 6, 6] argmax=[0, 0, 6, 6] num=0.0051/0.0041/0.0039/0.0016 den=0.0014/0.0034/0.0054/0.0033
+gf1 s2: leads=3.576/1.176/0.684/0.648 outside=[6, 6, 6, 6] argmax=[0, 0, 6, 6] num=0.0106/0.0045/0.0009/0.0007 den=0.0030/0.0038/0.0013/0.0011
+min denominator over all 0.0009902925230562687 | argmax outside stage 0 at events 1-3: {6}
+
+== Score-lead table and count of events 1-3 above 1 ==
+V3      ev0 3.18/3.58/3.58 | ev1 2.83/3.25/2.97 | ev2 3.38/2.96/2.48 | ev3 2.35/2.36/2.64 | #>1 [3, 3, 3]
+fgf0.2  ev0 3.18/3.58/3.58 | ev1 2.74/2.92/3.12 | ev2 2.78/2.62/2.41 | ev3 2.12/2.09/2.24 | #>1 [3, 3, 3]
+fgf0.3  ev0 3.18/3.58/3.58 | ev1 2.81/2.69/2.97 | ev2 2.18/2.31/2.18 | ev3 1.95/2.06/2.26 | #>1 [3, 3, 3]
+fgf0.5  ev0 3.18/3.58/3.58 | ev1 2.08/2.19/2.44 | ev2 1.98/1.78/1.62 | ev3 1.40/1.63/1.76 | #>1 [3, 3, 3]
+fgf0.7  ev0 3.18/3.58/3.58 | ev1 1.76/1.66/1.97 | ev2 1.24/1.36/1.24 | ev3 1.18/1.11/1.28 | #>1 [3, 3, 3]
+fgf1    ev0 3.18/3.58/3.58 | ev1 1.12/1.23/1.18 | ev2 0.79/0.94/0.84 | ev3 0.68/0.77/0.85 | #>1 [1, 1, 1]
+rgf1    ev0 3.18/3.58/3.58 | ev1 2.83/3.25/2.97 | ev2 2.07/1.65/1.67 | ev3 1.07/1.07/1.45 | #>1 [3, 3, 3]
+gf1     ev0 3.18/3.58/3.58 | ev1 1.12/1.23/1.18 | ev2 0.65/0.72/0.68 | ev3 0.49/0.50/0.65 | #>1 [1, 1, 1]
+event-1 improvements equal V3 vs rgf1 seed 0: True; event 2: False
+event-1 improvements equal V3 vs rgf1 seed 1: True; event 2: False
+event-1 improvements equal V3 vs rgf1 seed 2: True; event 2: False
+event-1 improvements equal fgf1 vs gf1 seed 0: True; event 2: False
+event-1 improvements equal fgf1 vs gf1 seed 1: True; event 2: False
+event-1 improvements equal fgf1 vs gf1 seed 2: True; event 2: False
+
+== First-install (event 0) median gain at epochs 4, 6, 8 (epoch records, before that epoch's growth) ==
+V3      ep4 0.151/0.130/0.146 | ep6 0.190/0.172/0.190 | ep8 0.209/0.194/0.218
+fgf0.2  ep4 0.230/0.228/0.230 | ep6 0.272/0.267/0.273 | ep8 0.291/0.286/0.302
+fgf0.3  ep4 0.298/0.306/0.308 | ep6 0.329/0.332/0.338 | ep8 0.355/0.349/0.354
+fgf0.5  ep4 0.467/0.457/0.464 | ep6 0.492/0.473/0.482 | ep8 0.499/0.484/0.485
+fgf0.7  ep4 0.638/0.632/0.651 | ep6 0.655/0.640/0.649 | ep8 0.661/0.652/0.650
+fgf1    ep4 0.918/0.919/0.932 | ep6 0.916/0.915/0.918 | ep8 0.913/0.922/0.917
+rgf1    ep4 0.151/0.130/0.146 | ep6 0.205/0.187/0.218 | ep8 0.254/0.241/0.267
+gf1     ep4 0.918/0.919/0.932 | ep6 0.949/0.939/0.953 | ep8 0.964/0.965/0.979
+first-install eval_gain_new at epochs 4/6/8 (reference only)
+  V3      0.130/0.130/0.134 | 0.087/0.107/0.116 | 0.123/0.142/0.134
+  fgf0.2  0.188/0.178/0.172 | 0.180/0.181/0.166 | 0.200/0.191/0.171
+  fgf0.3  0.255/0.228/0.199 | 0.242/0.223/0.203 | 0.268/0.233/0.203
+  fgf0.5  0.385/0.310/0.282 | 0.379/0.315/0.275 | 0.406/0.339/0.289
+  fgf0.7  0.526/0.433/0.387 | 0.520/0.402/0.368 | 0.561/0.451/0.381
+  fgf1    0.795/0.615/0.551 | 0.751/0.584/0.533 | 0.786/0.598/0.507
+  rgf1    0.130/0.157/0.168 | 0.087/0.127/0.152 | 0.123/0.158/0.175
+  gf1     0.795/0.670/0.637 | 0.751/0.645/0.610 | 0.786/0.647/0.592
+
+== Regrowths: install gain, floor, next record gain and dead fraction ==
+  V3 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01433 after_growth gain=0.01433 floor=None | next ep6 gain=0.00123 dead_frac=1.000 eval_gain=0.0031
+  V3 s0 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00715 after_growth gain=0.00715 floor=None | next ep8 gain=0.00145 dead_frac=0.969 eval_gain=0.0033
+  V3 s0 ev3: s*=0.5 added=32 range=[96, 128] install gain=0.01329 after_growth gain=0.01329 floor=None
+  V3 s1 ev1: s*=4.0 added=32 range=[32, 64] install gain=0.11986 after_growth gain=0.11986 floor=None | next ep6 gain=0.07133 dead_frac=0.000 eval_gain=0.0970
+  V3 s1 ev2: s*=0.125 added=32 range=[64, 96] install gain=0.04237 after_growth gain=0.04237 floor=None | next ep8 gain=0.00861 dead_frac=0.562 eval_gain=0.0111
+  V3 s1 ev3: s*=0.125 added=32 range=[96, 128] install gain=0.03469 after_growth gain=0.03469 floor=None
+  V3 s2 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01450 after_growth gain=0.01450 floor=None | next ep6 gain=0.00141 dead_frac=0.875 eval_gain=0.0034
+  V3 s2 ev2: s*=0.5 added=32 range=[64, 96] install gain=0.01416 after_growth gain=0.01416 floor=None | next ep8 gain=0.00239 dead_frac=0.938 eval_gain=0.0058
+  V3 s2 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00692 after_growth gain=0.00692 floor=None
+  fgf0.2 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01144 after_growth gain=0.01144 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00124 dead_frac=1.000 eval_gain=0.0026
+  fgf0.2 s0 ev2: s*=0.5 added=32 range=[64, 96] install gain=0.01219 after_growth gain=0.01219 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00125 dead_frac=1.000 eval_gain=0.0031
+  fgf0.2 s0 ev3: s*=0.5 added=32 range=[96, 128] install gain=0.01208 after_growth gain=0.01208 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.2 s1 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01169 after_growth gain=0.01169 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00182 dead_frac=0.906 eval_gain=0.0047
+  fgf0.2 s1 ev2: s*=0.5 added=32 range=[64, 96] install gain=0.01163 after_growth gain=0.01163 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00120 dead_frac=1.000 eval_gain=0.0028
+  fgf0.2 s1 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00608 after_growth gain=0.00608 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.2 s2 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01165 after_growth gain=0.01165 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00139 dead_frac=1.000 eval_gain=0.0029
+  fgf0.2 s2 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00603 after_growth gain=0.00603 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00201 dead_frac=0.875 eval_gain=0.0037
+  fgf0.2 s2 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00607 after_growth gain=0.00607 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.3 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01061 after_growth gain=0.01061 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00143 dead_frac=0.969 eval_gain=0.0035
+  fgf0.3 s0 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00559 after_growth gain=0.00559 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00108 dead_frac=1.000 eval_gain=0.0021
+  fgf0.3 s0 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00561 after_growth gain=0.00561 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.3 s1 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01055 after_growth gain=0.01055 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00126 dead_frac=0.906 eval_gain=0.0030
+  fgf0.3 s1 ev2: s*=0.5 added=32 range=[64, 96] install gain=0.01085 after_growth gain=0.01085 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00090 dead_frac=1.000 eval_gain=0.0018
+  fgf0.3 s1 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00568 after_growth gain=0.00568 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.3 s2 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.01049 after_growth gain=0.01049 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00102 dead_frac=0.969 eval_gain=0.0025
+  fgf0.3 s2 ev2: s*=0.5 added=32 range=[64, 96] install gain=0.01142 after_growth gain=0.01142 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00209 dead_frac=1.000 eval_gain=0.0049
+  fgf0.3 s2 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00579 after_growth gain=0.00579 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.5 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00930 after_growth gain=0.00930 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00126 dead_frac=0.969 eval_gain=0.0031
+  fgf0.5 s0 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00512 after_growth gain=0.00512 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00143 dead_frac=1.000 eval_gain=0.0028
+  fgf0.5 s0 ev3: s*=0.5 added=32 range=[96, 128] install gain=0.01018 after_growth gain=0.01018 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.5 s1 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00923 after_growth gain=0.00923 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00153 dead_frac=1.000 eval_gain=0.0034
+  fgf0.5 s1 ev2: s*=0.5 added=32 range=[64, 96] install gain=0.00976 after_growth gain=0.00976 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00128 dead_frac=1.000 eval_gain=0.0031
+  fgf0.5 s1 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00525 after_growth gain=0.00525 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.5 s2 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00928 after_growth gain=0.00928 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00110 dead_frac=1.000 eval_gain=0.0026
+  fgf0.5 s2 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00512 after_growth gain=0.00512 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00097 dead_frac=0.906 eval_gain=0.0023
+  fgf0.5 s2 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00522 after_growth gain=0.00522 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.7 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00843 after_growth gain=0.00843 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00133 dead_frac=1.000 eval_gain=0.0031
+  fgf0.7 s0 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00487 after_growth gain=0.00487 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00104 dead_frac=1.000 eval_gain=0.0024
+  fgf0.7 s0 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00490 after_growth gain=0.00490 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.7 s1 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00845 after_growth gain=0.00845 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00105 dead_frac=0.969 eval_gain=0.0022
+  fgf0.7 s1 ev2: s*=0.5 added=32 range=[64, 96] install gain=0.00928 after_growth gain=0.00928 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00124 dead_frac=1.000 eval_gain=0.0025
+  fgf0.7 s1 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00496 after_growth gain=0.00496 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf0.7 s2 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00835 after_growth gain=0.00835 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00093 dead_frac=1.000 eval_gain=0.0022
+  fgf0.7 s2 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00480 after_growth gain=0.00480 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00158 dead_frac=0.969 eval_gain=0.0029
+  fgf0.7 s2 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00502 after_growth gain=0.00502 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf1 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00797 after_growth gain=0.00797 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00101 dead_frac=1.000 eval_gain=0.0026
+  fgf1 s0 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00447 after_growth gain=0.00447 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00136 dead_frac=0.906 eval_gain=0.0031
+  fgf1 s0 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00456 after_growth gain=0.00456 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf1 s1 ev1: s*=0.5 added=32 range=[32, 64] install gain=0.00771 after_growth gain=0.00771 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00117 dead_frac=1.000 eval_gain=0.0026
+  fgf1 s1 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00422 after_growth gain=0.00422 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00143 dead_frac=0.938 eval_gain=0.0024
+  fgf1 s1 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00470 after_growth gain=0.00470 floor=(0, 1.0, 1.0, 1.0, True)
+  fgf1 s2 ev1: s*=0.25 added=32 range=[32, 64] install gain=0.00392 after_growth gain=0.00392 floor=(0, 1.0, 1.0, 1.0, True) | next ep6 gain=0.00074 dead_frac=1.000 eval_gain=0.0014
+  fgf1 s2 ev2: s*=0.25 added=32 range=[64, 96] install gain=0.00443 after_growth gain=0.00443 floor=(0, 1.0, 1.0, 1.0, True) | next ep8 gain=0.00187 dead_frac=0.875 eval_gain=0.0033
+  fgf1 s2 ev3: s*=0.25 added=32 range=[96, 128] install gain=0.00466 after_growth gain=0.00466 floor=(0, 1.0, 1.0, 1.0, True)
+  rgf1 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=1.00000 after_growth gain=1.00000 floor=(32, 67.57, 42.56, 93.03, True) | next ep6 gain=0.78939 dead_frac=0.000 eval_gain=0.6844
+  rgf1 s0 ev2: s*=0.5 added=32 range=[64, 96] install gain=1.00000 after_growth gain=1.00000 floor=(32, 66.27, 45.35, 83.03, True) | next ep8 gain=0.75156 dead_frac=0.000 eval_gain=0.6906
+  rgf1 s0 ev3: s*=0.5 added=32 range=[96, 128] install gain=1.00000 after_growth gain=1.00000 floor=(32, 62.51, 40.54, 81.01, True)
+  rgf1 s1 ev1: s*=4.0 added=32 range=[32, 64] install gain=1.00000 after_growth gain=1.00000 floor=(32, 8.15, 5.06, 10.65, True) | next ep6 gain=0.80779 dead_frac=0.000 eval_gain=0.6567
+  rgf1 s1 ev2: s*=0.125 added=32 range=[64, 96] install gain=1.00000 after_growth gain=1.00000 floor=(32, 23.46, 13.2, 29.91, True) | next ep8 gain=0.76400 dead_frac=0.000 eval_gain=0.5801
+  rgf1 s1 ev3: s*=0.125 added=32 range=[96, 128] install gain=1.00000 after_growth gain=1.00000 floor=(32, 28.16, 18.07, 34.54, True)
+  rgf1 s2 ev1: s*=0.5 added=32 range=[32, 64] install gain=1.00000 after_growth gain=1.00000 floor=(32, 67.98, 38.39, 92.74, True) | next ep6 gain=0.79400 dead_frac=0.000 eval_gain=0.6225
+  rgf1 s2 ev2: s*=0.5 added=32 range=[64, 96] install gain=1.00000 after_growth gain=1.00000 floor=(32, 67.13, 42.74, 82.52, True) | next ep8 gain=0.75148 dead_frac=0.000 eval_gain=0.6526
+  rgf1 s2 ev3: s*=0.5 added=32 range=[96, 128] install gain=1.00000 after_growth gain=1.00000 floor=(32, 63.67, 39.72, 79.02, True)
+  gf1 s0 ev1: s*=0.5 added=32 range=[32, 64] install gain=1.00000 after_growth gain=1.00000 floor=(32, 123.59, 86.56, 160.82, True) | next ep6 gain=0.79592 dead_frac=0.000 eval_gain=0.6335
+  gf1 s0 ev2: s*=0.5 added=32 range=[64, 96] install gain=1.00000 after_growth gain=1.00000 floor=(32, 98.44, 68.44, 123.66, True) | next ep8 gain=0.75908 dead_frac=0.000 eval_gain=0.6582
+  gf1 s0 ev3: s*=0.5 added=32 range=[96, 128] install gain=1.00000 after_growth gain=1.00000 floor=(32, 86.17, 56.1, 107.35, True)
+  gf1 s1 ev1: s*=0.5 added=32 range=[32, 64] install gain=1.00000 after_growth gain=1.00000 floor=(32, 127.03, 79.8, 160.75, True) | next ep6 gain=0.79324 dead_frac=0.000 eval_gain=0.6090
+  gf1 s1 ev2: s*=0.5 added=32 range=[64, 96] install gain=1.00000 after_growth gain=1.00000 floor=(32, 104.57, 55.16, 132.47, True) | next ep8 gain=0.73852 dead_frac=0.000 eval_gain=0.6557
+  gf1 s1 ev3: s*=0.5 added=32 range=[96, 128] install gain=1.00000 after_growth gain=1.00000 floor=(32, 85.72, 54.78, 104.91, True)
+  gf1 s2 ev1: s*=0.25 added=32 range=[32, 64] install gain=1.00000 after_growth gain=1.00000 floor=(32, 249.25, 145.93, 318.52, True) | next ep6 gain=0.79732 dead_frac=0.000 eval_gain=0.6321
+  gf1 s2 ev2: s*=0.5 added=32 range=[64, 96] install gain=1.00000 after_growth gain=1.00000 floor=(32, 100.21, 67.69, 122.03, True) | next ep8 gain=0.75719 dead_frac=0.000 eval_gain=0.6366
+  gf1 s2 ev3: s*=0.5 added=32 range=[96, 128] install gain=1.00000 after_growth gain=1.00000 floor=(32, 85.98, 54.73, 104.7, True)
+V3      install 0.00692-0.11986 next 0.00123-0.07133 dead 5/6 factor_median range None
+fgf0.2  install 0.00603-0.01219 next 0.00120-0.00201 dead 6/6 factor_median range None
+fgf0.3  install 0.00559-0.01142 next 0.00090-0.00209 dead 6/6 factor_median range None
+fgf0.5  install 0.00512-0.01018 next 0.00097-0.00153 dead 6/6 factor_median range None
+fgf0.7  install 0.00480-0.00928 next 0.00093-0.00158 dead 6/6 factor_median range None
+fgf1    install 0.00392-0.00797 next 0.00074-0.00187 dead 6/6 factor_median range None
+rgf1    install 1.00000-1.00000 next 0.75148-0.80779 dead 0/6 factor_median range (8.15296745300293, 67.98218536376953)
+gf1     install 1.00000-1.00000 next 0.73852-0.79732 dead 0/6 factor_median range (85.715576171875, 249.2525177001953)
+
+== Epoch 8: train loss, test accuracy (epoch record) and final_test (after epoch-8 growth) ==
+V3      train 0.9895/0.9800/0.9895 test% 62.47/62.71/65.78 final_test% 66.32/66.03/66.63
+fgf0.2  train 0.9822/0.9742/0.9743 test% 62.70/62.42/65.90 final_test% 66.26/65.12/66.52
+fgf0.3  train 0.9793/0.9713/0.9715 test% 64.11/64.04/66.10 final_test% 66.18/66.54/66.95
+fgf0.5  train 0.9714/0.9613/0.9718 test% 62.78/62.81/66.13 final_test% 65.97/66.32/66.75
+fgf0.7  train 0.9613/0.9594/0.9718 test% 62.75/61.50/66.61 final_test% 66.21/65.64/67.47
+fgf1    train 0.9617/0.9543/0.9660 test% 65.73/64.37/66.39 final_test% 67.55/66.96/67.19
+rgf1    train 0.9690/0.9629/0.9707 test% 63.09/64.15/66.77 final_test% 67.28/67.86/67.77
+gf1     train 0.9491/0.9443/0.9569 test% 66.56/62.68/67.52 final_test% 69.13/67.19/67.86
+seed 0 train-loss order: ['gf1', 'fgf0.7', 'fgf1', 'rgf1', 'fgf0.5', 'fgf0.3', 'fgf0.2', 'V3']
+seed 1 train-loss order: ['gf1', 'fgf1', 'fgf0.7', 'fgf0.5', 'rgf1', 'fgf0.3', 'fgf0.2', 'V3']
+seed 2 train-loss order: ['gf1', 'fgf1', 'rgf1', 'fgf0.3', 'fgf0.5', 'fgf0.7', 'fgf0.2', 'V3']
+fgf1 - gf1: train loss 0.0126/0.0099/0.0091 test acc ep8 -0.83/1.69/-1.13 pt, final_test -1.58/-0.23/-0.67 pt
+rgf1 - gf1: train loss 0.0200/0.0185/0.0138 test acc ep8 -3.47/1.47/-0.75 pt, final_test -1.85/0.67/-0.09 pt
+V3 - gf1: train loss 0.0404/0.0356/0.0326 test acc ep8 -4.09/0.03/-1.74 pt, final_test -2.81/-1.16/-1.23 pt
+
+== Floor dependence ==
+F=0.2-0.7 cells above 1: 36/36 min 1.107
+adjacent pairs with lead falling: 42/45; exceptions [(1, 0, 'fgf0.2', 'fgf0.3', 2.739, 2.809), (1, 2, 'V3', 'fgf0.2', 2.973, 3.12), (3, 2, 'fgf0.2', 'fgf0.3', 2.238, 2.265)]
+event 1 mean lead V3->fgf1: 3.01/2.93/2.82/2.24/1.79/1.18
+event 2 mean lead V3->fgf1: 2.94/2.60/2.22/1.79/1.28/0.86
+event 3 mean lead V3->fgf1: 2.45/2.15/2.09/1.60/1.19/0.77
+event 1 interpolated F* (0.7..1): [nan, nan, nan]
+event 2 interpolated F* (0.7..1): [0.8586856069081089, 0.9566262977018971, 0.8789483772767741]
+event 3 interpolated F* (0.7..1): [0.8061429624222861, 0.7955286946335506, 0.8953284251829472]
+fgf0.7 leads ev1 1.757/1.656/1.972 ev3 1.175/1.107/1.276
+
+== Log-log fit: lead vs first-install gain measured just before event k (6 arms x 3 seeds) ==
+event 1: slope -0.493 rms 0.140 (natural log); with rgf1+gf1 slope -0.495
+event 2: slope -0.768 rms 0.121 (natural log); with rgf1+gf1 slope -0.724
+event 3: slope -0.780 rms 0.127 (natural log); with rgf1+gf1 slope -0.756
+event 2: rgf1/V3 first-install gain ratio 1.084/1.088/1.148 -> predicted lead ratio 0.940/0.937/0.899 observed 0.614/0.560/0.673
+event 3: rgf1/V3 first-install gain ratio 1.211/1.241/1.225 -> predicted lead ratio 0.861/0.845/0.854 observed 0.453/0.454/0.549
+
+== 2x2 at floor 1 (log2 score lead) ==
+event 1: first 1.33/1.40/1.34 (mean 1.36) regrowth 0.00/0.00/0.00 (mean 0.00) interaction(full DiD) 0.00/0.00/0.00 mean 0.00 | V3/rgf1 1.00/1.00/1.00 fgf1/gf1 1.00/1.00/1.00 V3/fgf1 2.52/2.63/2.53 rgf1/gf1 2.52/2.63/2.53
+event 2: first 1.88/1.43/1.43 (mean 1.58) regrowth 0.49/0.62/0.43 (mean 0.51) interaction(full DiD) 0.43/0.44/0.28 mean 0.39 | V3/rgf1 1.63/1.79/1.49 fgf1/gf1 1.21/1.31/1.22 V3/fgf1 4.27/3.15/2.96 rgf1/gf1 3.17/2.31/2.44
+event 3: first 1.46/1.36/1.40 (mean 1.41) regrowth 0.81/0.88/0.63 (mean 0.77) interaction(full DiD) 0.66/0.51/0.47 mean 0.55 | V3/rgf1 2.21/2.20/1.82 fgf1/gf1 1.40/1.54/1.32 V3/fgf1 3.46/3.07/3.10 rgf1/gf1 2.19/2.15/2.24
+numerator / denominator by arm at events 2,3 (stage-0 max FO, outside max FO)
+  ev2 s0: V3 0.0043/0.0013  rgf1 0.0022/0.0011  fgf1 0.0015/0.0019  gf1 0.0010/0.0015
+  ev2 s1: V3 0.0142/0.0048  rgf1 0.0095/0.0057  fgf1 0.0048/0.0052  gf1 0.0039/0.0054
+  ev2 s2: V3 0.0055/0.0022  rgf1 0.0031/0.0019  fgf1 0.0013/0.0016  gf1 0.0009/0.0013
+  ev3 s0: V3 0.0066/0.0028  rgf1 0.0032/0.0030  fgf1 0.0014/0.0021  gf1 0.0009/0.0018
+  ev3 s1: V3 0.0093/0.0039  rgf1 0.0028/0.0026  fgf1 0.0020/0.0025  gf1 0.0016/0.0033
+  ev3 s2: V3 0.0039/0.0015  rgf1 0.0017/0.0012  fgf1 0.0008/0.0010  gf1 0.0007/0.0011
+
+== Round-2/3 context: V3-sequence counts of events 1-19 with lead > 1 ==
+  V3 (round 2) s0: events>1 (1-19) [1, 2, 3, 4, 5, 6, 7, 8, 10]; leads 1-19 2.83/3.38/2.35/2.15/2.08/1.89/1.27/1.23/0.97/1.00/0.99/0.64/0.57/0.43/0.50/0.42/0.40/0.40/0.34
+  V3 (round 2) s1: events>1 (1-19) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; leads 1-19 3.25/2.96/2.36/1.97/2.48/1.88/1.66/1.62/1.46/1.29/1.07/1.19/0.96/0.93/0.98/0.82/0.65/0.59/0.53
+  V3 (round 2) s2: events>1 (1-19) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; leads 1-19 2.97/2.48/2.64/2.24/1.64/1.42/1.39/1.48/1.38/1.21/1.24/1.12/1.33/1.11/1.43/1.48/1.20/1.11/1.26
+V3 (round 2): events 1-19 above 1 [9, 12, 19]; events 0-19 [10, 13, 20]; ev1-3 ['2.83/3.38/2.35', '3.25/2.96/2.36', '2.97/2.48/2.64']
+  gf1_replay-V3 s0: events>1 (1-19) [1]; leads 1-19 1.12/0.65/0.49/0.36/0.33/0.46/0.29/0.33/0.20/0.19/0.18/0.19/0.15/0.17/0.16/0.15/0.15/0.13/0.13
+  gf1_replay-V3 s1: events>1 (1-19) [1]; leads 1-19 1.23/0.72/0.50/0.35/0.47/0.38/0.32/0.50/0.37/0.41/0.28/0.29/0.28/0.27/0.26/0.23/0.23/0.16/0.16
+  gf1_replay-V3 s2: events>1 (1-19) [1]; leads 1-19 1.18/0.68/0.65/0.45/0.32/0.34/0.26/0.32/0.30/0.29/0.35/0.43/0.41/0.34/0.46/0.52/0.62/0.61/0.66
+gf1_replay-V3: events 1-19 above 1 [1, 1, 1]; events 0-19 [2, 2, 2]; ev1-3 ['1.12/0.65/0.49', '1.23/0.72/0.50', '1.18/0.68/0.65']
+  rgf0.2_replay-V3 s0: events>1 (1-19) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; leads 1-19 2.83/4.01/2.78/2.23/2.18/2.11/1.63/1.54/1.15/1.34/1.23/0.91/0.71/0.61/0.60/0.52/0.41/0.61/0.59
+  rgf0.2_replay-V3 s1: events>1 (1-19) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]; leads 1-19 3.25/2.87/2.43/1.87/2.64/1.91/1.46/1.68/1.47/1.29/1.22/1.18/1.05/0.97/1.04/0.94/0.80/0.63/0.50
+  rgf0.2_replay-V3 s2: events>1 (1-19) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; leads 1-19 2.97/2.91/3.46/2.22/1.74/1.65/1.40/1.37/1.42/1.49/1.70/1.42/1.63/1.39/1.63/1.69/1.69/1.62/1.75
+rgf0.2_replay-V3: events 1-19 above 1 [11, 14, 19]; events 0-19 [12, 15, 20]; ev1-3 ['2.83/4.01/2.78', '3.25/2.87/2.43', '2.97/2.91/3.46']
+  baseline_replay-V3 s0: events>1 (1-19) [1]; leads 1-19 1.02/0.60/0.43/0.39/0.29/0.39/0.32/0.40/0.25/0.27/0.29/0.27/0.19/0.24/0.23/0.21/0.21/0.19/0.19
+  baseline_replay-V3 s1: events>1 (1-19) [1]; leads 1-19 1.12/0.60/0.49/0.34/0.51/0.38/0.31/0.49/0.38/0.41/0.39/0.42/0.34/0.26/0.27/0.22/0.20/0.17/0.16
+  baseline_replay-V3 s2: events>1 (1-19) []; leads 1-19 0.85/0.52/0.46/0.43/0.32/0.37/0.25/0.22/0.28/0.27/0.33/0.33/0.40/0.33/0.41/0.52/0.57/0.61/0.60
+baseline_replay-V3: events 1-19 above 1 [1, 1, 0]; events 0-19 [2, 2, 1]; ev1-3 ['1.02/0.60/0.43', '1.12/0.60/0.49', '0.85/0.52/0.46']
+round-2 V3 vs A1 V3 seed 0: improvements equal through event 3: True
+round-2 V3 vs A1 V3 seed 1: improvements equal through event 3: True
+round-2 V3 vs A1 V3 seed 2: improvements equal through event 3: True
+
+== B6 side numbers: score vs realised (events 1-3, 24 probes) ==
+events 72; top layer differs eval 59 train 62; stage call differs eval 46 train 55; nan realised 0
+  realised eval lead V3: mean 0.922 range 0.781-1.036; mean score lead 2.802
+  realised eval lead fgf0.2: mean 0.971 range 0.739-1.153; mean score lead 2.559
+  realised eval lead fgf0.3: mean 0.887 range 0.463-1.083; mean score lead 2.380
+  realised eval lead fgf0.5: mean 0.852 range 0.621-1.108; mean score lead 1.876
+  realised eval lead fgf0.7: mean 0.844 range 0.710-1.016; mean score lead 1.420
+  realised eval lead fgf1: mean 0.875 range 0.762-1.131; mean score lead 0.933
+  realised eval lead rgf1: mean 1.009 range 0.860-1.188; mean score lead 2.003
+  realised eval lead gf1: mean 1.047 range 0.834-1.590; mean score lead 0.802
+realised eval and train leads per arm, seed, event 1-3
+  V3 s0: eval 1.023/0.781/0.917 train 0.367/0.343/0.578
+  V3 s1: eval 0.877/0.990/0.927 train 0.773/0.678/0.523
+  V3 s2: eval 0.860/1.036/0.881 train 0.461/0.759/0.738
+  fgf0.2 s0: eval 0.931/0.739/1.103 train 0.434/0.857/0.991
+  fgf0.2 s1: eval 0.983/0.960/0.850 train 0.457/0.637/0.320
+  fgf0.2 s2: eval 0.893/1.153/1.124 train 0.638/1.247/1.359
+  fgf0.3 s0: eval 0.932/1.065/0.814 train 0.472/0.461/0.484
+  fgf0.3 s1: eval 1.012/0.972/0.733 train 0.434/0.751/0.686
+  fgf0.3 s2: eval 0.906/1.083/0.463 train 0.518/0.930/0.381
+  fgf0.5 s0: eval 0.884/0.621/0.753 train 0.683/0.283/0.406
+  fgf0.5 s1: eval 0.994/0.881/0.920 train 0.482/0.853/0.211
+  fgf0.5 s2: eval 0.790/1.108/0.715 train 0.516/0.583/0.427
+  fgf0.7 s0: eval 1.016/0.861/0.710 train 1.245/0.328/0.264
+  fgf0.7 s1: eval 0.964/0.719/0.726 train 0.522/0.710/0.384
+  fgf0.7 s2: eval 0.900/0.852/0.850 train 0.225/0.408/0.318
+  fgf1 s0: eval 0.911/0.853/0.796 train 1.057/0.262/0.461
+  fgf1 s1: eval 1.131/0.788/0.905 train 0.322/0.831/0.490
+  fgf1 s2: eval 0.834/0.762/0.897 train 0.250/0.263/1.846
+  rgf1 s0: eval 1.023/0.988/0.958 train 0.367/0.681/0.737
+  rgf1 s1: eval 0.877/1.029/1.121 train 0.773/0.741/0.561
+  rgf1 s2: eval 0.860/1.038/1.188 train 0.461/1.117/0.924
+  gf1 s0: eval 0.911/1.099/0.851 train 1.057/0.724/0.488
+  gf1 s1: eval 1.131/1.071/0.941 train 0.322/0.778/0.768
+  gf1 s2: eval 0.834/0.991/1.590 train 0.250/0.783/0.822
+line-search variants: {'V3'} | loss_best_train == installed everywhere: True
+
+== Addendum: regrowth gain at the record one epoch after install (epochs 5 and 7) ==
+V3      gain 0.00123-0.06632 dead 5/6 values 0.00123/0.00145/0.06632/0.00907/0.00141/0.00258
+fgf0.2  gain 0.00123-0.00242 dead 6/6 values 0.00133/0.00125/0.00205/0.00123/0.00141/0.00242
+fgf0.3  gain 0.00095-0.00202 dead 6/6 values 0.00134/0.00108/0.00146/0.00095/0.00102/0.00202
+fgf0.5  gain 0.00097-0.00168 dead 6/6 values 0.00138/0.00139/0.00168/0.00133/0.00132/0.00097
+fgf0.7  gain 0.00093-0.00159 dead 6/6 values 0.00133/0.00110/0.00105/0.00136/0.00093/0.00159
+fgf1    gain 0.00078-0.00175 dead 6/6 values 0.00115/0.00164/0.00127/0.00145/0.00078/0.00175
+rgf1    gain 0.83876-0.86010 dead 0/6 values 0.85569/0.83876/0.86010/0.85067/0.85493/0.84400
+gf1     gain 0.84112-0.86270 dead 0/6 values 0.85649/0.84303/0.86270/0.84112/0.85880/0.84504
+
+== Addendum: epoch-8 train-loss contrasts, 6 digits ==
+fgf1 - gf1: [0.01259, 0.009938, 0.009064]
+rgf1 - gf1: [0.019969, 0.018542, 0.013814]
+fgf1 [0.961664, 0.954285, 0.965994]
+rgf1 [0.969043, 0.962889, 0.970744]
+gf1 [0.949074, 0.944347, 0.95693]
+
+== Addendum: numerator vs denominator split of the 2x2 effects (log2) ==
+ev2 s0: first-install effect = numerator +1.32 + denominator +0.56; regrowth effect = numerator +0.76 + denominator -0.27
+ev2 s1: first-install effect = numerator +1.41 + denominator +0.02; regrowth effect = numerator +0.45 + denominator +0.17
+ev2 s2: first-install effect = numerator +1.91 + denominator -0.48; regrowth effect = numerator +0.67 + denominator -0.24
+ev3 s0: first-install effect = numerator +2.02 + denominator -0.55; regrowth effect = numerator +0.88 + denominator -0.06
+ev3 s1: first-install effect = numerator +1.53 + denominator -0.17; regrowth effect = numerator +0.99 + denominator -0.10
+ev3 s2: first-install effect = numerator +1.77 + denominator -0.37; regrowth effect = numerator +0.73 + denominator -0.10
+
+== Addendum: crossing F* by event, per seed (trend check) ==
+seed 0: F* event 2 0.859 event 3 0.806 (down)
+seed 1: F* event 2 0.957 event 3 0.796 (down)
+seed 2: F* event 2 0.879 event 3 0.895 (up)
+
+== Addendum: gain ranges of V3 / fgf0.2 / fgf0.3 first install by epoch (do they overlap?) ==
+epoch 4: V3 0.130-0.151 | fgf0.2 0.228-0.230 | fgf0.3 0.298-0.308
+epoch 6: V3 0.172-0.190 | fgf0.2 0.267-0.273 | fgf0.3 0.329-0.338
+epoch 8: V3 0.194-0.218 | fgf0.2 0.286-0.302 | fgf0.3 0.349-0.355
+
+== Addendum: block openings in V3's sequence inside events 1-19 (B2 replays) ==
+seed 0: first growth event per layer {0: 0, 6: 9, 2: 11}
+seed 1: first growth event per layer {0: 0, 6: 13, 2: 16}
+seed 2: first growth event per layer {0: 0, 4: 7}
+round-3 rgf0.2_replay-V3 seed 2 event 6: layer 0 floor {'floor': 0.2, 'raised': 32, 'factor_median': 16.683897018432617, 'factor_min': 11.11260986328125, 'factor_max': 20.516298294067383, 'scope': 'regrowth', 'regrowth': True}
+round-3 rgf0.2_replay-V3 seed 2 event 7: layer 4 floor {'floor': 0.2, 'raised': 0, 'factor_median': 1.0, 'factor_min': 1.0, 'factor_max': 1.0, 'scope': 'regrowth', 'regrowth': False}
+round-3 rgf0.2_replay-V3 seed 2 event 8: layer 4 floor {'floor': 0.2, 'raised': 32, 'factor_median': 11.11457347869873, 'factor_min': 7.157723426818848, 'factor_max': 13.88268756866455, 'scope': 'regrowth', 'regrowth': True}
+round-3 rgf0.2_replay-V3 seed 2 event 9: layer 0 floor {'floor': 0.2, 'raised': 32, 'factor_median': 15.608200073242188, 'factor_min': 10.145529747009277, 'factor_max': 18.92030143737793, 'scope': 'regrowth', 'regrowth': True}
+
+== Addendum 2: simple effects (log2 fold) ==
+event 1: first|tiny reg (V3/fgf1) 1.33/1.40/1.34; first|floored reg (rgf1/gf1) 1.33/1.40/1.34; reg|tiny first (V3/rgf1) 0.00/0.00/0.00; reg|floored first (fgf1/gf1) 0.00/0.00/0.00
+event 2: first|tiny reg (V3/fgf1) 2.09/1.65/1.57; first|floored reg (rgf1/gf1) 1.66/1.21/1.29; reg|tiny first (V3/rgf1) 0.70/0.84/0.57; reg|floored first (fgf1/gf1) 0.27/0.39/0.29
+event 3: first|tiny reg (V3/fgf1) 1.79/1.62/1.63; first|floored reg (rgf1/gf1) 1.13/1.10/1.16; reg|tiny first (V3/rgf1) 1.14/1.14/0.86; reg|floored first (fgf1/gf1) 0.48/0.63/0.40
+
+== Addendum 2: regrowth gain levels at fixed tiny first install: V3 (dead tiny), rgf0.2 (round 3), rgf1 ==
+seed 0: layers [0, 0, 0, 0], ev0/ev1 improvements equal to V3: True/True; ev1-3 V3 2.83/3.38/2.35 | rgf0.2 2.83/4.01/2.78 | rgf1 2.83/2.07/1.07
+   rgf0.2 s0 ev1: gain at epoch 5 0.1200 dead_frac 0.0
+   rgf0.2 s0 ev2: gain at epoch 7 0.1123 dead_frac 0.0
+seed 1: layers [0, 0, 0, 0], ev0/ev1 improvements equal to V3: True/True; ev1-3 V3 3.25/2.96/2.36 | rgf0.2 3.25/2.87/2.43 | rgf1 3.25/1.65/1.07
+   rgf0.2 s1 ev1: gain at epoch 5 0.1278 dead_frac 0.0
+   rgf0.2 s1 ev2: gain at epoch 7 0.1116 dead_frac 0.0
+seed 2: layers [0, 0, 0, 0], ev0/ev1 improvements equal to V3: True/True; ev1-3 V3 2.97/2.48/2.64 | rgf0.2 2.97/2.91/3.46 | rgf1 2.97/1.67/1.45
+   rgf0.2 s2 ev1: gain at epoch 5 0.1207 dead_frac 0.0
+   rgf0.2 s2 ev2: gain at epoch 7 0.1134 dead_frac 0.0

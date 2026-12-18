@@ -1,0 +1,30 @@
+1. Event 0 (B4)
+   B4 V3 lr0.005    s0: S0B0 s*=2 test acc 0.4373 -> 0.4404; loss eval 1.5463 -> 1.5256; loss train 1.5253 -> 1.5175; gain 0.0729 fan-out 0.1297 eval-gain 2.000; survival_train median 0.263
+   B4 V3 lr0.005    s1: S0B0 s*=2 test acc 0.4289 -> 0.4416; loss eval 1.5867 -> 1.5518; loss train 1.5529 -> 1.5461; gain 0.0649 fan-out 0.1243 eval-gain 2.000; survival_train median 0.238
+   B4 V3 lr0.005    s2: S0B0 s*=2 test acc 0.4376 -> 0.4528; loss eval 1.5640 -> 1.5342; loss train 1.5510 -> 1.5436; gain 0.0703 fan-out 0.1490 eval-gain 2.000; survival_train median 0.272
+   B4 base lr0.005  s0: S0B0 s*=2 test acc 0.4373 -> 0.4404; loss eval 1.5463 -> 1.5256; loss train 1.5253 -> 1.5556; gain 1.0000 fan-out 0.1297 eval-gain 1.000; survival_train median 3.327
+   B4 base lr0.005  s1: S0B0 s*=2 test acc 0.4289 -> 0.4416; loss eval 1.5867 -> 1.5518; loss train 1.5529 -> 1.6082; gain 1.0000 fan-out 0.1243 eval-gain 1.000; survival_train median 3.496
+   B4 base lr0.005  s2: S0B0 s*=2 test acc 0.4376 -> 0.4528; loss eval 1.5640 -> 1.5342; loss train 1.5510 -> 1.6142; gain 1.0000 fan-out 0.1490 eval-gain 1.000; survival_train median 3.641
+
+2. Regrowths: s*, install gain, gain/s*, fan-out at install (medians pooled over seeds, by layer)
+   B4 V3 lr0.005    S0B0: n= 8 s* median 0.75 [0.25, 4]  gain 8.23e-03  gain/s* 0.009 [0.008, 0.032]  fan-out@install 0.043 [0.015, 0.219]
+   B4 V3 lr0.005    S2B0: n=42 s* median 0.125 [0.0625, 4]  gain 6.47e-03  gain/s* 0.028 [0.008, 0.118]  fan-out@install 0.015 [0.006, 0.293]
+   B4 base lr0.005  S2B0: n=51 s* median 0.25 [0.25, 0.5]  gain 1.00e+00  gain/s* 4.000 [2.000, 4.000]  fan-out@install 0.015 [0.013, 0.039]
+   r3 V3 lr0.05     S2B0: n=13 s* median 0.25 [0.125, 2]  gain 1.50e-02  gain/s* 0.053 [0.035, 0.077]  fan-out@install 0.028 [0.014, 0.204]
+   r3 V3 lr0.05     S3B0: n=39 s* median 0.5 [0.25, 1]  gain 2.51e-02  gain/s* 0.051 [0.027, 0.130]  fan-out@install 0.052 [0.029, 0.142]
+   r2 base lr0.05   S2B0: n=13 s* median 0.5 [0.25, 0.5]  gain 1.00e+00  gain/s* 2.000 [2.000, 4.000]  fan-out@install 0.030 [0.018, 0.040]
+   r2 base lr0.05   S3B0: n=38 s* median 0.5 [0.25, 0.5]  gain 1.00e+00  gain/s* 2.000 [2.000, 4.000]  fan-out@install 0.049 [0.020, 0.057]
+
+3. Immediate drops on the scoring batches (nats), summed per seed over: event 0, events 1-4, events 5-19
+   B4 V3 lr0.005    s0: ev0: eval +0.0207 train +0.0078  ev1-4: eval +0.2161 train +0.0201  ev5-19: eval +0.9198 train +0.0831
+   B4 V3 lr0.005    s1: ev0: eval +0.0349 train +0.0068  ev1-4: eval +0.2500 train +0.0340  ev5-19: eval +0.9317 train +0.0896
+   B4 V3 lr0.005    s2: ev0: eval +0.0298 train +0.0074  ev1-4: eval +0.1692 train +0.0423  ev5-19: eval +1.1659 train +0.0621
+   B4 base lr0.005  s0: ev0: eval +0.0207 train -0.0303  ev1-4: eval +0.3679 train +0.0397  ev5-19: eval +0.6340 train +0.0759
+   B4 base lr0.005  s1: ev0: eval +0.0349 train -0.0554  ev1-4: eval +0.3341 train +0.0271  ev5-19: eval +0.5012 train +0.0813
+   B4 base lr0.005  s2: ev0: eval +0.0298 train -0.0632  ev1-4: eval +0.2280 train +0.0611  ev5-19: eval +0.5642 train +0.0660
+   r3 V3 lr0.05     s0: ev0: eval +0.0382 train +0.0312  ev1-4: eval +0.3922 train -0.0073  ev5-19: eval +0.8445 train +0.0924
+   r3 V3 lr0.05     s1: ev0: eval +0.0997 train +0.0324  ev1-4: eval +0.3674 train +0.0788  ev5-19: eval +0.6643 train +0.1190
+   r3 V3 lr0.05     s2: ev0: eval +0.0337 train +0.0071  ev1-4: eval +0.5107 train +0.0484  ev5-19: eval +1.0581 train +0.0476
+   r2 base lr0.05   s0: ev0: eval +0.0382 train +0.0456  ev1-4: eval +0.1826 train +0.0256  ev5-19: eval +0.6662 train +0.1451
+   r2 base lr0.05   s1: ev0: eval +0.0997 train +0.0346  ev1-4: eval +0.3707 train +0.0707  ev5-19: eval +0.7133 train +0.1973
+   r2 base lr0.05   s2: ev0: eval +0.0337 train +0.0229  ev1-4: eval +0.3908 train +0.0619  ev5-19: eval +0.7376 train +0.1601

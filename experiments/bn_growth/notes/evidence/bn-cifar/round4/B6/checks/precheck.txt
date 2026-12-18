@@ -1,0 +1,10 @@
+PASS resnet18_adam_V3_eval_seed0_lsall_seldrop-train_stop2 vs resnet18_adam_V3_eval_seed0_forced_lsall_stop8: status stopped, 0 differences [], installed-search 0.0e+00/0.0e+00, gpu NVIDIA GeForce RTX 2080 Ti
+     event 0: TINY S0B0, grew S3B0 (drop-train); drops: S0B0 0.0061, S1B0 0.0026, S2B0 0.0094, S3B0 0.0232, S0B1 0.0061, S1B1 0.0069, S2B1 0.0140, S3B1 0.0144
+PASS resnet18_adam_baseline_eval_seed0_lsall_seldrop-train_stop2 vs resnet18_adam_baseline_eval_seed0_lsall_stop2: status stopped, 0 differences [], installed-search 2.2e-07/0.0e+00, gpu NVIDIA GeForce RTX 2080 Ti
+     event 0: TINY S0B0, grew S2B1 (drop-train); drops: S0B0 -0.3278, S1B0 -0.0514, S2B0 0.0176, S3B0 0.0160, S0B1 -0.3278, S1B1 -0.0105, S2B1 0.0273, S3B1 0.0108
+PASS resnet18_adam_V3_eval_seed0_lsall_seldrop-eval_stop2 vs resnet18_adam_V3_eval_seed0_forced_lsall_stop8: status stopped, 0 differences [], installed-search 0.0e+00/0.0e+00, gpu NVIDIA GeForce RTX 2080 Ti
+     event 0: TINY S0B0, grew S0B0 (drop-eval); drops: S0B0 0.1009, S1B0 0.0620, S2B0 0.0672, S3B0 0.0936, S0B1 0.1009, S1B1 0.0643, S2B1 0.0692, S3B1 0.0954
+PASS resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval_stop2 vs resnet18_adam_baseline_eval_seed0_lsall_stop2: status stopped, 0 differences [], installed-search 7.5e-08/0.0e+00, gpu NVIDIA GeForce RTX 2080 Ti
+     event 0: TINY S0B0, grew S0B0 (drop-eval); drops: S0B0 0.1009, S1B0 0.0620, S2B0 0.0672, S3B0 0.0936, S0B1 0.1009, S1B1 0.0643, S2B1 0.0692, S3B1 0.0954
+
+4/4 prechecks passed

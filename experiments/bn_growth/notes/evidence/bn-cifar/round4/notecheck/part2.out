@@ -1,0 +1,73 @@
+============================== SECTION 2: kill mechanism
+[adam] jump 16.61 / 17.40 / 18.71  s* [1.0, 1.0, 1.0]  s*^2/|g| 77.6 / 79.7 / 80.6  jump/(s*^2/|g|) 0.2140 / 0.2182 / 0.2321
+[adam] column_change_ratio_median 15.46 / 18.04 / 19.04  dead ep7 0.875 / 0.906 / 0.938  dead ep8 0.938 / 0.906 / 0.938
+[adam] prot |g| ep8/ep6 1.576 / 1.320 / 1.422  |g| ep8 0.0203 / 0.0166 / 0.0177  eval_gain ep8/ep6 0.770 / 0.752 / 0.682  prot dead ep8 [0.0, 0.0, 0.0]
+[adam] ep8 test acc prot-ctrl (pt) -0.14 / 0.95 / -0.09  train loss diff -0.0005 / 0.0000 / -0.0008
+[adam] event 2 eval fraction given up 0.107 / 0.086 / 0.217
+[adam] event 2 train fraction given up 0.353 / 0.214 / 0.243
+[adam] event 3 eval fraction given up 0.289 / 0.185 / 0.769
+[adam] event 3 train fraction given up 0.461 / 0.412 / 0.533
+[adam] event-3 pre-restore ev1 fan-out / ep8: 6.7 / 8.4 / 33.3  s* [1.0, 1.0, 2.0]
+    seed 0 ev3 train: before 0.964345 installed 0.960746
+    seed 1 ev3 train: before 0.936604 installed 0.932396
+    seed 2 ev3 train: before 0.909598 installed 0.902137
+[sgd] jump 169.82 / 168.12 / 140.63  s* [2.0, 2.0, 2.0]  s*^2/|g| 336.3 / 354.6 / 335.2  jump/(s*^2/|g|) 0.5049 / 0.4741 / 0.4195
+[sgd] column_change_ratio_median 174.53 / 153.98 / 140.58  dead ep7 0.900 / 1.000 / 0.844  dead ep8 0.900 / 1.000 / 0.875
+[sgd] prot |g| ep8/ep6 1.377 / 1.499 / 1.502  |g| ep8 0.0164 / 0.0169 / 0.0179  eval_gain ep8/ep6 1.683 / 1.886 / 1.774  prot dead ep8 [0.0, 0.0, 0.0]
+[sgd] ep8 test acc prot-ctrl (pt) -0.80 / -0.16 / 0.33  train loss diff 0.0006 / -0.0017 / 0.0000
+[sgd] event 2 eval fraction given up 0.103 / 0.389 / 0.252
+[sgd] event 2 train fraction given up -0.412 / 0.536 / 0.288
+[sgd] event 3 eval fraction given up 0.245 / 0.379 / 0.477
+[sgd] event 3 train fraction given up 0.484 / 1.059 / 0.075
+[sgd] event-3 pre-restore ev1 fan-out / ep8: 134.3 / 133.4 / 129.1  s* [2.0, 2.0, 2.0]
+    seed 0 ev3 train: before 0.986660 installed 0.982122
+    seed 1 ev3 train: before 0.958244 installed 0.958611
+    seed 2 ev3 train: before 0.938152 installed 0.931468
+-- Adam with the reset (A2 V3 probes): event-1/2 regrowths' dead fraction before the next growth
+  seed 0: ev1 ep5 dead 1.000 |g| 0.0012; ev1 ep6 dead 1.000 |g| 0.0012; ev2 ep7 dead 0.969 |g| 0.0015; ev2 ep8 dead 0.969 |g| 0.0015
+  seed 1: ev1 ep5 dead 0.000 |g| 0.0663; ev1 ep6 dead 0.000 |g| 0.0713; ev2 ep7 dead 0.500 |g| 0.0091; ev2 ep8 dead 0.562 |g| 0.0086
+  seed 2: ev1 ep5 dead 0.844 |g| 0.0014; ev1 ep6 dead 0.875 |g| 0.0014; ev2 ep7 dead 0.938 |g| 0.0026; ev2 ep8 dead 0.938 |g| 0.0024
+-- first1 (Adam reset, B2): regrowths dead at the record before the block's next growth
+  seed 0: dead before next same-block growth 13/14
+  seed 1: dead before next same-block growth 13/14
+  seed 2: dead before next same-block growth 15/15
+============================== SECTION 3: first install against regrowths
+V3        lead>1 ev1-19 [9, 12, 19]  max ev2-19 3.38 / 2.96 / 2.64  max ev4-19 2.15 / 2.48 / 2.24  acc 86.49 / 85.97 / 82.19  mean 84.88 +- 2.35
+rgf1      lead>1 ev1-19 [3, 3, 3]  max ev2-19 2.07 / 1.65 / 1.67  max ev4-19 0.96 / 0.67 / 0.82  acc 88.63 / 87.86 / 85.68  mean 87.39 +- 1.53
+first1    lead>1 ev1-19 [1, 1, 1]  max ev2-19 0.79 / 0.94 / 0.85  max ev4-19 0.60 / 0.64 / 0.68  acc 87.69 / 86.41 / 83.15  mean 85.75 +- 2.34
+gf1       lead>1 ev1-19 [1, 1, 1]  max ev2-19 0.65 / 0.72 / 0.68  max ev4-19 0.46 / 0.50 / 0.66  acc 89.11 / 87.89 / 85.60  mean 87.53 +- 1.78
+baseline  lead>1 ev1-19 [1, 1, 0]  max ev2-19 0.60 / 0.60 / 0.61  max ev4-19 0.40 / 0.51 / 0.61  acc 89.24 / 88.02 / 85.76  mean 87.67 +- 1.77
+rgf0.2    lead>1 ev1-19 [11, 14, 19]  max ev2-19 4.01 / 2.87 / 3.46  max ev4-19 2.23 / 2.64 / 2.22  acc 87.82 / 86.28 / 84.89  mean 86.33 +- 1.47
+first1 - gf1: -1.42 / -1.48 / -2.45  mean -1.78 +- 0.58
+rgf1 - gf1: -0.48 / -0.03 / 0.08  mean -0.14 +- 0.30
+V3 - gf1: -2.62 / -1.92 / -3.41  mean -2.65 +- 0.75
+gf1 - baseline: -0.13 / -0.13 / -0.16  mean -0.14 +- 0.02
+sum of single costs -1.90 / -1.51 / -2.37 mean -1.93 +- 0.43
+interaction -0.72 / -0.41 / -1.04 mean -0.72 +- 0.32  t -3.98  p(two-sided, df 2) 0.058
+seed 0 regrowth install median gain: first1 4.80e-03 (n 17), V3 7.15e-03 (n 17), ratio V3/first1 1.49
+seed 1 regrowth install median gain: first1 4.76e-03 (n 17), V3 2.03e-02 (n 17), ratio V3/first1 4.27
+seed 2 regrowth install median gain: first1 4.50e-03 (n 18), V3 6.08e-03 (n 18), ratio V3/first1 1.35
+first1: regrowths dead at epoch 50: 52/52; event-0 |g| at ep50 0.951 / 0.921 / 0.910; block openings (seed, event) [(0, 9), (0, 11), (1, 13), (1, 16), (2, 7)]
+rgf1: regrowths dead at epoch 50: 0/52; event-0 |g| at ep50 0.343 / 0.335 / 0.345; block openings (seed, event) [(0, 9), (0, 11), (1, 13), (1, 16), (2, 7)]
+rgf0.2: regrowths dead at epoch 50: 0/52; event-0 |g| at ep50 0.246 / 0.226 / 0.227; block openings (seed, event) [(0, 9), (0, 11), (1, 13), (1, 16), (2, 7)]
+rgf0.2 seed 0: per-regrowth max dead fraction over later records: [0.0, 0.03125, 0.03125, 0.0625, 0.0625, 0.03125, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+rgf0.2 seed 1: per-regrowth max dead fraction over later records: [0.0, 0.03125, 0.0, 0.03125, 0.09375, 0.0625, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+rgf0.2 seed 2: per-regrowth max dead fraction over later records: [0.0, 0.03125, 0.0625, 0.0625, 0.0, 0.03125, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+============================== SECTION 4: optimiser
+Adam 1e-3      score 3.18 / 3.58 / 3.58  realised eval 1.06 / 0.59 / 0.85 (below 1: 2/3)  train -12.02 / -0.67 / -6.65  ep2 train loss 1.4459-1.4620
+AdamW 0.25     score 2.34 / 2.65 / 2.70  realised eval 0.74 / 0.63 / 0.72 (below 1: 3/3)  train -6.30 / -0.77 / -8.97  ep2 train loss 1.4596-1.4733
+Adam 1e-4      score 1.33 / 1.54 / 1.61  realised eval 0.47 / 0.02 / 0.34 (below 1: 3/3)  train 0.29 / 0.19 / -0.16  ep2 train loss 1.7006-1.7148
+SGD 0.05 wd    score 0.49 / 0.48 / 0.39  realised eval 0.52 / 0.85 / 0.61 (below 1: 3/3)  train 0.19 / 0.77 / 0.64  ep2 train loss 1.4850-1.4963
+SGD 0.05 wd0   score 0.64 / 0.64 / 0.63  realised eval 0.75 / 0.43 / 0.69 (below 1: 3/3)  train -0.52 / 0.39 / 0.74  ep2 train loss 1.4796-1.4878
+SGD 0.005 wd   score 1.38 / 1.93 / 1.99  realised eval 0.45 / 0.63 / 1.11 (below 1: 2/3)  train -1.04 / -1.01 / -2.80  ep2 train loss 1.6195-1.6439
+SGD 0.005 wd0  score 1.50 / 1.87 / 2.09  realised eval 0.53 / 0.71 / 0.93 (below 1: 3/3)  train -0.00 / -1.20 / -1.72  ep2 train loss 1.6179-1.6419
+AdamW/Adam 0.736 / 0.741 / 0.754
+SGD wd/wd0 at 0.05 0.763 / 0.748 / 0.619
+SGD wd/wd0 at 0.005 0.920 / 1.033 / 0.953
+stage-0 FO Adam/SGD 18.59 / 4.96 / 10.28
+event 1: Spearman -0.903; (gain, ratio) sorted: (0.13,2.63) (0.15,2.53) (0.15,2.52) (0.23,2.36) (0.23,2.44) (0.23,2.65) (0.30,2.50) (0.31,2.18) (0.31,2.53) (0.46,1.77) (0.46,2.07) (0.47,1.85) (0.63,1.34) (0.64,1.57) (0.65,1.68) (0.92,1.00) (0.92,1.00) (0.93,1.00)
+event 2: Spearman -0.971; (gain, ratio) sorted: (0.17,4.13) (0.19,5.16) (0.19,3.62) (0.27,3.66) (0.27,4.25) (0.27,3.52) (0.33,3.34) (0.33,3.23) (0.34,3.18) (0.47,2.49) (0.48,2.37) (0.49,3.03) (0.64,1.90) (0.65,1.81) (0.65,1.89) (0.92,1.31) (0.92,1.21) (0.92,1.22)
+event 3: Spearman -0.950; (gain, ratio) sorted: (0.19,4.73) (0.21,4.84) (0.22,4.08) (0.29,4.19) (0.29,4.36) (0.30,3.45) (0.35,4.13) (0.35,3.50) (0.35,4.01) (0.48,3.27) (0.48,2.72) (0.50,2.88) (0.65,1.97) (0.65,2.22) (0.66,2.41) (0.91,1.40) (0.92,1.32) (0.92,1.54)
+Adam V3: increment to ep4 0.077 / 0.092 / 0.074  level ep4 0.151 / 0.130 / 0.146
+SGD V3: increment to ep4 0.329 / 0.231 / 0.312  level ep4 0.407 / 0.377 / 0.386
+SGD wd0 V3: increment to ep4 0.320 / 0.289 / 0.353  level ep4 0.476 / 0.440 / 0.429

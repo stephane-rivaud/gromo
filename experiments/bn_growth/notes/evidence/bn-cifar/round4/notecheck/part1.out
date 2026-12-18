@@ -1,0 +1,225 @@
+files 72 9
+
+=== inventory
+A status Counter({'stopped': 72})
+A gpu Counter({'NVIDIA GeForce RTX 2080 Ti': 72})
+A sha Counter({'977c112c': 72})
+A scoring Counter({'eval': 72}) model Counter({'resnet18': 72}) seed Counter({0: 24, 1: 24, 2: 24})
+A events Counter({4: 51, 1: 21}) rejected 0
+B status Counter({'done': 9})
+B gpu Counter({'NVIDIA GeForce RTX 2080 Ti': 9})
+B sha Counter({'977c112c': 9})
+B scoring Counter({'eval': 9}) model Counter({'resnet18': 9}) seed Counter({0: 3, 1: 3, 2: 3})
+B events Counter({20: 9}) rejected 0
+
+=== memory
+growth peak 8.863 epoch peak 3.015 resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall
+growth peak 7.632 epoch peak 2.807 resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall
+growth peak 7.053 epoch peak 2.612 resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall
+growth peak 6.627 epoch peak 2.514 resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall
+max epoch peak 3.0150561332702637
+
+=== installed minus search, unprotected events
+A events 225 curve== 225 s*== 225 max eval 5.96e-07 train 5.96e-08
+B events 180 curve== 180 s*== 180 max eval 7.45e-08 train 7.08e-08
+
+=== final ablation
+resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall check==final True ref==final True recal shift -0.10
+resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall check==final True ref==final True recal shift +0.03
+resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall check==final True ref==final True recal shift -0.18
+resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall check==final True ref==final True recal shift -0.02
+resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall check==final True ref==final True recal shift +0.10
+resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall check==final True ref==final True recal shift +0.02
+resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall check==final True ref==final True recal shift -0.07
+resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall check==final True ref==final True recal shift +0.03
+resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall check==final True ref==final True recal shift +0.11
+recal shift range -0.18000000000000238 0.10999999999999899
+
+=== agreement stage A
+stage A: n=225 agree eval 36 (16.0%) train 36 (16.0%); random eval 29.6 train 28.1; eval-best==train-best 50; median Spearman eval +0.060 train -0.190
+   resnet18_adam_V3_eval_seedX_fgf0.2_forced_lsall_stop8        n= 12 agree e   2 t   0 | Spearman e +0.20 t -0.44
+   resnet18_adam_V3_eval_seedX_fgf0.3_forced_lsall_stop8        n= 12 agree e   2 t   0 | Spearman e +0.08 t -0.32
+   resnet18_adam_V3_eval_seedX_fgf0.5_forced_lsall_stop8        n= 12 agree e   1 t   0 | Spearman e +0.20 t -0.37
+   resnet18_adam_V3_eval_seedX_fgf0.7_forced_lsall_stop8        n= 12 agree e   2 t   1 | Spearman e +0.29 t -0.31
+   resnet18_adam_V3_eval_seedX_fgf1_forced_lsall_stop8          n= 12 agree e   4 t   3 | Spearman e +0.11 t -0.40
+   resnet18_adam_V3_eval_seedX_forced_lsall_stop8               n= 12 agree e   1 t   0 | Spearman e +0.19 t -0.40
+   resnet18_adam_V3_eval_seedX_gf1_forced_lsall_stop8           n= 12 agree e   4 t   5 | Spearman e +0.23 t +0.10
+   resnet18_adam_V3_eval_seedX_keepopt_forced_lsall_stop8       n= 12 agree e   1 t   0 | Spearman e +0.11 t -0.33
+   resnet18_adam_V3_eval_seedX_keepopt_prot0.05_forced_lsall_stop8 n= 12 agree e   1 t   0 | Spearman e +0.11 t -0.27
+   resnet18_adam_V3_eval_seedX_rgf1_forced_lsall_stop8          n= 12 agree e   5 t   1 | Spearman e +0.20 t -0.29
+   resnet18_adam_baseline_eval_seedX_lr0.0001_lsall_stop2       n=  3 agree e   0 t   0 | Spearman e -0.40 t -0.25
+   resnet18_adam_baseline_eval_seedX_lsall_stop2                n=  3 agree e   1 t   0 | Spearman e +0.18 t -0.54
+   resnet18_adamw_V3_eval_seedX_wd0.25_forced_lsall_stop8       n= 12 agree e   2 t   3 | Spearman e +0.32 t -0.46
+   resnet18_adamw_V3_eval_seedX_wd0.25_gf1_forced_lsall_stop8   n= 12 agree e   1 t   0 | Spearman e -0.16 t -0.29
+   resnet18_adamw_baseline_eval_seedX_wd0.25_lsall_stop2        n=  3 agree e   0 t   0 | Spearman e -0.13 t -0.61
+   resnet18_sgd_V3_eval_seedX_forced_lsall_stop8                n= 12 agree e   0 t   3 | Spearman e -0.05 t +0.49
+   resnet18_sgd_V3_eval_seedX_gf1_forced_lsall_stop8            n= 12 agree e   3 t   5 | Spearman e +0.08 t +0.56
+   resnet18_sgd_V3_eval_seedX_prot0.05_forced_lsall_stop8       n= 12 agree e   2 t   3 | Spearman e +0.01 t +0.49
+   resnet18_sgd_V3_eval_seedX_wd0_forced_lsall_stop8            n= 12 agree e   1 t   5 | Spearman e +0.07 t +0.58
+   resnet18_sgd_V3_eval_seedX_wd0_gf1_forced_lsall_stop8        n= 12 agree e   2 t   4 | Spearman e -0.13 t +0.51
+   resnet18_sgd_baseline_eval_seedX_lr0.005_lsall_stop2         n=  3 agree e   1 t   0 | Spearman e -0.11 t -0.45
+   resnet18_sgd_baseline_eval_seedX_lr0.005_wd0_lsall_stop2     n=  3 agree e   0 t   0 | Spearman e -0.47 t -0.54
+   resnet18_sgd_baseline_eval_seedX_lsall_stop2                 n=  3 agree e   0 t   2 | Spearman e +0.06 t +0.54
+   resnet18_sgd_baseline_eval_seedX_wd0_lsall_stop2             n=  3 agree e   0 t   1 | Spearman e -0.04 t -0.04
+
+=== agreement stage B
+stage B: n=180 agree eval 28 (15.6%) train 45 (25.0%); random eval 22.8 train 22.5; eval-best==train-best 48; median Spearman eval -0.071 train +0.036
+   resnet18_adam_V3_eval_seedX_fgf1_replay-V3_lsall             n= 60 agree e  11 t  13 | Spearman e +0.05 t -0.18
+   resnet18_adam_V3_eval_seedX_rgf1_replay-V3_lsall             n= 60 agree e  10 t  15 | Spearman e -0.06 t +0.02
+   resnet18_sgd_V3_eval_seedX_gf1_replay-adam-V3_lsall          n= 60 agree e   7 t  17 | Spearman e -0.31 t +0.21
+
+=== gain-1 install arms
+stage A gf1 (all optimisers): n=48 agree eval 10 (20.8%) train 14 (29.2%); random eval 6.1 train 6.0; eval-best==train-best 11; median Spearman eval -0.054 train +0.190
+   resnet18_adam_V3_eval_seedX_gf1_forced_lsall_stop8           n= 12 agree e   4 t   5 | Spearman e +0.23 t +0.10
+   resnet18_adamw_V3_eval_seedX_wd0.25_gf1_forced_lsall_stop8   n= 12 agree e   1 t   0 | Spearman e -0.16 t -0.29
+   resnet18_sgd_V3_eval_seedX_gf1_forced_lsall_stop8            n= 12 agree e   3 t   5 | Spearman e +0.08 t +0.56
+   resnet18_sgd_V3_eval_seedX_wd0_gf1_forced_lsall_stop8        n= 12 agree e   2 t   4 | Spearman e -0.13 t +0.51
+stage B SGD gf1: n=60 agree eval 7 (11.7%) train 17 (28.3%); random eval 7.5 train 7.5; eval-best==train-best 25; median Spearman eval -0.310 train +0.214
+   resnet18_sgd_V3_eval_seedX_gf1_replay-adam-V3_lsall          n= 60 agree e   7 t  17 | Spearman e -0.31 t +0.21
+A0 baseline event 0: n=21 agree eval 2 (9.5%) train 3 (14.3%); random eval 2.9 train 2.6; eval-best==train-best 5; median Spearman eval -0.108 train -0.349
+   resnet18_adam_baseline_eval_seedX_lr0.0001_lsall_stop2       n=  3 agree e   0 t   0 | Spearman e -0.40 t -0.25
+   resnet18_adam_baseline_eval_seedX_lsall_stop2                n=  3 agree e   1 t   0 | Spearman e +0.18 t -0.54
+   resnet18_adamw_baseline_eval_seedX_wd0.25_lsall_stop2        n=  3 agree e   0 t   0 | Spearman e -0.13 t -0.61
+   resnet18_sgd_baseline_eval_seedX_lr0.005_lsall_stop2         n=  3 agree e   1 t   0 | Spearman e -0.11 t -0.45
+   resnet18_sgd_baseline_eval_seedX_lr0.005_wd0_lsall_stop2     n=  3 agree e   0 t   0 | Spearman e -0.47 t -0.54
+   resnet18_sgd_baseline_eval_seedX_lsall_stop2                 n=  3 agree e   0 t   2 | Spearman e +0.06 t +0.54
+   resnet18_sgd_baseline_eval_seedX_wd0_lsall_stop2             n=  3 agree e   0 t   1 | Spearman e -0.04 t -0.04
+
+=== miss size, stage B, layer-level disagreements
+de n 152 median 0.284 IQR 0.168-0.392 abs median 0.0122
+dt n 134 median 0.440 IQR 0.227-0.634 abs median 0.0044
+stage A de n 189 median 0.254
+stage A dt n 189 median 0.486
+
+=== top-2 eval gap per full run (median over events)
+resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall        4.737%
+resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall        5.622%
+resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall        4.883%
+resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall        4.808%
+resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall        6.089%
+resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall        4.274%
+resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall     5.628%
+resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall     3.904%
+resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall     8.537%
+
+=== modal best-scored layer per full run
+resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall        {'S2B0': 10.0, 'S2B1': 8.0, 'S0B0': 1.5}
+resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall        {'S2B0': 9.0, 'S2B1': 7.0, 'S0B0': 3.5}
+resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall        {'S2B1': 14.0, 'S2B0': 4.0, 'S0B0': 1.5}
+resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall        {'S2B1': 12.0, 'S2B0': 4.0, 'S0B0': 3.5}
+resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall        {'S2B1': 18.0, 'S0B0': 1.5, 'S0B1': 0.5}
+resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall        {'S2B1': 16.0, 'S0B0': 3.5, 'S0B1': 0.5}
+resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall     {'S3B0': 15.0, 'S2B1': 5.0}
+resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall     {'S3B0': 16.0, 'S2B1': 3.0, 'S3B1': 1.0}
+resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall     {'S3B0': 16.0, 'S2B1': 4.0}
+
+=== SGD gf1 full runs: stage-0 first by score / by eval drop
+resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall score stage0 first 0 eval-drop stage0 first e0-19 6 e1-19 6
+   median score span 220.5281255099605 median eval-drop span 1.8290373632813832
+resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall score stage0 first 0 eval-drop stage0 first e0-19 6 e1-19 6
+   median score span 238.37313840127268 median eval-drop span 1.8591226361646538
+resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall score stage0 first 0 eval-drop stage0 first e0-19 13 e1-19 13
+   median score span 285.5768480571048 median eval-drop span 1.8123803548687039
+
+=== rule 1: A1 Adam V3 events 1-3
+s0 e1 score 2.825 eval 1.023 train 0.367 L0-only eval 0.885 train 0.299
+s0 e2 score 3.376 eval 0.781 train 0.343 L0-only eval 0.696 train 0.212
+s0 e3 score 2.355 eval 0.917 train 0.578 L0-only eval 0.802 train 0.578
+s1 e1 score 3.245 eval 0.877 train 0.773 L0-only eval 0.877 train 0.773
+s1 e2 score 2.956 eval 0.990 train 0.678 L0-only eval 0.929 train 0.632
+s1 e3 score 2.363 eval 0.927 train 0.523 L0-only eval 0.927 train 0.523
+s2 e1 score 2.973 eval 0.860 train 0.461 L0-only eval 0.760 train 0.347
+s2 e2 score 2.479 eval 1.036 train 0.759 L0-only eval 0.885 train 0.583
+s2 e3 score 2.644 eval 0.881 train 0.738 L0-only eval 0.630 train 0.387
+
+=== rule 2: A0 Adam ref event 0, all A0 eval leads
+resnet18_adam_baseline_eval_seed0_lsall_stop2 score 3.183 eval 1.057 stage-0 train drop -0.3278
+resnet18_adam_baseline_eval_seed1_lsall_stop2 score 3.578 eval 0.592 stage-0 train drop -0.0254
+resnet18_adam_baseline_eval_seed2_lsall_stop2 score 3.576 eval 0.854 stage-0 train drop -0.2134
+A0 eval lead < 1: 19 of 21
+V3 install s0 train lead 0.262
+V3 install s1 train lead 0.106
+V3 install s2 train lead 0.521
+
+=== Adam gf1 (identity init at gain 1) stage-A leads, events 1-3
+s0 e1 S 1.12 E 0.91 T 1.06 | e2 S 0.65 E 1.10 T 0.72 | e3 S 0.49 E 0.85 T 0.49
+s1 e1 S 1.23 E 1.13 T 0.32 | e2 S 0.72 E 1.07 T 0.78 | e3 S 0.50 E 0.94 T 0.77
+s2 e1 S 1.18 E 0.83 T 0.25 | e2 S 0.68 E 0.99 T 0.78 | e3 S 0.65 E 1.59 T 0.82
+adamw V3 s0 e1 S 1.44 E 0.87 | e2 S 1.01 E 0.76 | e3 S 0.64 E 0.79
+adamw V3 s1 e1 S 1.59 E 0.78 | e2 S 1.15 E 1.05 | e3 S 0.76 E 0.80
+adamw V3 s2 e1 S 1.91 E 0.70 | e2 S 0.86 E 0.82 | e3 S 0.74 E 0.68
+sgd V3 s0 e1 S 0.21 E 0.64 | e2 S 0.10 E 0.93 | e3 S 0.04 E 0.85
+sgd V3 s1 e1 S 0.16 E 1.05 | e2 S 0.09 E 0.87 | e3 S 0.04 E 0.93
+sgd V3 s2 e1 S 0.17 E 0.93 | e2 S 0.09 E 0.92 | e3 S 0.04 E 0.89
+
+=== round-2 Adam V3 free runs: layers at events 0-5
+0 [0, 0, 0, 0, 0, 0]
+1 [0, 0, 0, 0, 0, 0]
+2 [0, 0, 0, 0, 0, 0]
+
+=== line_search_all equality in round-4 twin pairs
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_st vs ... events 0-1: [True, True]
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8       vs ... events 0-1: [True, True]
+resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8          vs ... events 0-0: [True]
+resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8          vs ... events 0-0: [True]
+resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall             vs ... events 0-3: [True, True, True, True]
+resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall             vs ... events 0-3: [True, True, True, True]
+resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall          vs ... events 0-3: [True, True, True, True]
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_st vs ... events 0-1: [True, True]
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8       vs ... events 0-1: [True, True]
+resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8          vs ... events 0-0: [True]
+resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8          vs ... events 0-0: [True]
+resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall             vs ... events 0-3: [True, True, True, True]
+resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall             vs ... events 0-3: [True, True, True, True]
+resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall          vs ... events 0-3: [True, True, True, True]
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_st vs ... events 0-1: [True, True]
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8       vs ... events 0-1: [True, True]
+resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8          vs ... events 0-0: [True]
+resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8          vs ... events 0-0: [True]
+resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall             vs ... events 0-3: [True, True, True, True]
+resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall             vs ... events 0-3: [True, True, True, True]
+resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall          vs ... events 0-3: [True, True, True, True]
+round-2 V3 has line_search_all: False
+round-2 V3 has line_search_all: False
+round-2 V3 has line_search_all: False
+
+=== stage B: score lead per event (events 1-19), first1 / rgf1
+fgf1 0 events>1: [1] max from e2 0.791 from e4 0.598
+fgf1 1 events>1: [1] max from e2 0.939 from e4 0.644
+fgf1 2 events>1: [1] max from e2 0.852 from e4 0.681
+rgf1 0 events>1: [1, 2, 3] max from e2 2.072 from e4 0.963
+rgf1 1 events>1: [1, 2, 3] max from e2 1.654 from e4 0.674
+rgf1 2 events>1: [1, 2, 3] max from e2 1.667 from e4 0.822
+
+=== 2x2 final accuracy
+first1 [87.69 86.41 83.15] 85.75 +- 2.34
+rgf1 [88.63 87.86 85.68] 87.39 +- 1.53
+gf1 [89.11 87.89 85.6 ] 87.53 +- 1.78
+V3 [86.49 85.97 82.19] 84.88 +- 2.35
+base [89.24 88.02 85.76] 87.67 +- 1.77
+first1-gf1 [-1.42 -1.48 -2.45] -1.78 +- 0.58
+rgf1-gf1 [-0.48 -0.03  0.08] -0.14 +- 0.30
+V3-gf1 [-2.62 -1.92 -3.41] -2.65 +- 0.75
+
+=== A3 protected - control at epoch 8 (test acc pt)
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_ ep8 -0.14 ep7 -0.64 final_test -0.29
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_ls ep8 -0.80 ep7 +4.15 final_test -0.93
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_ ep8 +0.95 ep7 -0.18 final_test -0.09
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_ls ep8 -0.16 ep7 -0.82 final_test -2.52
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_ ep8 -0.09 ep7 -0.86 final_test +0.01
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_ls ep8 +0.33 ep7 -0.08 final_test -1.43
+
+=== Spearman and top-1 train agreement by optimiser family, stage A
+adam lr0.0001    n=  3 Spearman e -0.40 t -0.25 agree e 0 (0%) t 0 (0%)
+adam lr0.001     n=123 Spearman e +0.18 t -0.36 agree e 24 (20%) t 10 (8%)
+adamw lr0.001    n= 27 Spearman e -0.13 t -0.35 agree e 3 (11%) t 3 (11%)
+sgd lr0.005      n=  6 Spearman e -0.12 t -0.49 agree e 1 (17%) t 0 (0%)
+sgd lr0.05       n= 66 Spearman e -0.04 t +0.52 agree e 8 (12%) t 23 (35%)
+
+=== A3 protected - control: test accuracy right after events 2 and 3
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_ after e2 -0.15 after e3 -0.29 final==after e3 True s* e3 prot/ctrl 1.0 0.25
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_ls after e2 -0.65 after e3 -0.93 final==after e3 True s* e3 prot/ctrl 2.0 0.25
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_ after e2 -0.55 after e3 -0.09 final==after e3 True s* e3 prot/ctrl 1.0 0.25
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_ls after e2 -1.57 after e3 -2.52 final==after e3 True s* e3 prot/ctrl 2.0 0.25
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_ after e2 -0.42 after e3 +0.01 final==after e3 True s* e3 prot/ctrl 2.0 0.25
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_ls after e2 -0.57 after e3 -1.43 final==after e3 True s* e3 prot/ctrl 2.0 0.25

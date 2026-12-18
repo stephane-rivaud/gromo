@@ -1,0 +1,32 @@
+B4 V3 lr0.005    seed 0: final_parameters 2,065,098 (epoch-50 record 2,065,098, initial 183,754); final test 86.04%
+   added_neurons per event: min 32 max 32 total 640; rejected events 0
+   channels per layer at the end: S0B0 128 (4 ev), S2B0 448 (14 ev), S0B1 32 (1 ev), S2B1 32 (1 ev)
+B4 V3 lr0.005    seed 1: final_parameters 2,212,554 (epoch-50 record 2,212,554, initial 183,754); final test 86.42%
+   added_neurons per event: min 32 max 32 total 640; rejected events 0
+   channels per layer at the end: S0B0 96 (3 ev), S2B0 512 (16 ev), S2B1 32 (1 ev)
+B4 V3 lr0.005    seed 2: final_parameters 2,138,826 (epoch-50 record 2,138,826, initial 183,754); final test 86.56%
+   added_neurons per event: min 32 max 32 total 640; rejected events 0
+   channels per layer at the end: S0B0 128 (4 ev), S2B0 480 (15 ev), S2B1 32 (1 ev)
+B4 base lr0.005  seed 0: final_parameters 2,360,010 (epoch-50 record 2,360,010, initial 183,754); final test 89.84%
+   added_neurons per event: min 32 max 32 total 640; rejected events 0
+   channels per layer at the end: S0B0 32 (1 ev), S2B0 576 (18 ev), S2B1 32 (1 ev)
+B4 base lr0.005  seed 1: final_parameters 2,360,010 (epoch-50 record 2,360,010, initial 183,754); final test 89.87%
+   added_neurons per event: min 32 max 32 total 640; rejected events 0
+   channels per layer at the end: S0B0 32 (1 ev), S2B0 576 (18 ev), S2B1 32 (1 ev)
+B4 base lr0.005  seed 2: final_parameters 2,360,010 (epoch-50 record 2,360,010, initial 183,754); final test 89.77%
+   added_neurons per event: min 32 max 32 total 640; rejected events 0
+   channels per layer at the end: S0B0 32 (1 ev), S2B0 576 (18 ev), S2B1 32 (1 ev)
+
+Parameters per added channel, by layer (growth[k].parameters - growth[k-1].parameters) / added:
+   S0B0: [1154.0]
+   S2B0: [3458.0]
+   S0B1: [1154.0]
+   S2B1: [4610.0]
+
+V3 - baseline, per seed (same seed):
+   seed 0: params -294,912 (0.875x); accuracy -3.80 pt; total channels 640 vs 640; channel shifts {'S0B0': 96, 'S2B0': -128, 'S0B1': 32}; params predicted from shifts x per-channel cost -294,912
+   seed 1: params -147,456 (0.938x); accuracy -3.45 pt; total channels 640 vs 640; channel shifts {'S0B0': 64, 'S2B0': -64}; params predicted from shifts x per-channel cost -147,456
+   seed 2: params -221,184 (0.906x); accuracy -3.21 pt; total channels 640 vs 640; channel shifts {'S0B0': 96, 'S2B0': -96}; params predicted from shifts x per-channel cost -221,184
+
+Count effect vs placement: every event in all 6 runs adds the same number of neurons (see above),
+so total channels are equal and the whole parameter difference is placement (which layer).

@@ -1,0 +1,592 @@
+[
+ {
+  "key": "q1",
+  "analysis": {
+   "verdicts": [
+    {
+     "rule": "\"The lock-in is a selection artefact\" (A1 Adam V3 probes resnet18_adam_V3_eval_seed{0,1,2}_forced_lsall_stop8, events 1-3; holds if, in at least 2 of 3 seeds, the realised lead is below 1 at half or more of the events whose score lead is above 1.5)",
+     "verdict": "HOLDS in eval mode (3 of 3 seeds) and in train mode (3 of 3 seeds). The two modes agree.",
+     "evidence": "All 9 events qualify: score lead 2.355-3.376. Eval-mode realised lead, events 1/2/3: seed 0 1.023/0.781/0.917 (below 1 at 2 of 3); seed 1 0.877/0.990/0.927 (3 of 3); seed 2 0.860/1.036/0.881 (2 of 3). Train mode (installed): seed 0 0.367/0.343/0.578; seed 1 0.773/0.678/0.523; seed 2 0.461/0.759/0.738 (3 of 3 in every seed). The only two eval leads above 1 (s0 e1 at 1.023, s2 e2 at 1.036) come from the never-grown, still-empty Stage0Block1 (layer 4: drops 0.0681 and 0.0787). The layer V3 actually grows (layer 0) has an eval lead of 0.885 at both events. Taking layer 0 alone, the eval lead is 0.630-0.929, so below 1 at 9 of 9 events, and the train lead is 0.212-0.773. The eval margins are small, though: stage 0's best drop is within 22% of the best drop elsewhere at every event."
+    },
+    {
+     "rule": "\"Adam's first-growth lead is real\" (A0 Adam reference resnet18_adam_baseline_eval_seed{s}_lsall_stop2, event 0; holds if the realised lead is above 1 in 3 of 3 seeds)",
+     "verdict": "DOES NOT HOLD, in eval mode (1 of 3 seeds) or in train mode (0 of 3). The two modes agree.",
+     "evidence": "Score lead 3.183/3.578/3.576. Eval-mode realised lead 1.057/0.592/0.854: stage-0 drop 0.1009/0.0292/0.0531 against the best other drop, 0.0954 (layer 7) / 0.0494 (layer 5) / 0.0622 (layer 3). Train mode with the baseline's installed (V1) loss: -12.019/-0.672/-6.651. Under the baseline install, stage 0 raises the train loss (stage-0 drop -0.3278/-0.0254/-0.2134), and layer 6 gives the best train drop in all 3 seeds. Under V3's install (the A1 V3 probes' event 0), the train lead is 0.262/0.106/0.521, so 0 of 3 either way. Event-0 identity: first_order_improvements are bit-identical across all 11 Adam-reference probes of each seed. The 10 V3-variant probes (A1 V3, A1 gf1, A2 x6, A3 x2) are bit-identical to each other in every line_search_all field. The A0 baseline differs from them only at float level in the eval curves (max relative difference 6.6e-8; loss_best_eval max |diff| 1.5e-8/1.5e-8/3.0e-8 for seeds 0/1/2), with the same best amplitudes and loss_before, so its eval leads are equal to 3 decimals. Train-mode losses differ by construction: seed 0 stage-0 train loss is 1.6609 under the baseline install against 1.3270 under V3, from 1.3331 before. Across all A0 settings where the score puts stage 0 first (15 probe-events), the eval lead exceeds 1 only twice: Adam reference seed 0 (1.057) and SGD lr 0.005 wd 5e-4 seed 2 (1.107)."
+    },
+    {
+     "rule": "B6 trigger: score and realised rankings disagree at 30% of events or more",
+     "verdict": "TRIGGERED under every reading: layer level or stage level, eval or train, raw or deduplicated.",
+     "evidence": "Raw, 225 stage-A probe-events: layer-level disagreement 189/225 (84%) eval and 189/225 (84%) train; stage-level 110/225 (49%) eval and 133/225 (59%) train. Counting each bit-identical decision once (168 unique decisions per mode): layer 142/168 (85%) eval and 137/168 (82%) train; stage 81/168 (48%) eval and 92/168 (55%) train. Counting a layer disagreement only when the score-best layer's drop is more than 5% below the best drop: 180/225 (80%) eval and 182/225 (81%) train. Adam lr 1e-3 events only (123): layer 80% eval and 92% train; stage 64% and 85%. Per arm, the stage level falls below 30% only in the SGD lr 0.05 arms (0-17% in both modes) and in A1 AdamW gf1 train mode (3/12, 25%). The median Spearman correlation between score and drop over all events is +0.06 in eval mode and -0.19 in train mode."
+    },
+    {
+     "rule": "Sanity: the chosen layer's installed losses against the search, and the chosen layer's curve against line_search_all",
+     "verdict": "PASS. Every non-zero difference is the protection, which changes the installed network by design.",
+     "evidence": "Over all 225 events, the largest |chosen_installed_minus_search_eval| is 0.1055 (resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8, event 3). The largest |..._train| is 8.52e-3 (resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8, event 3). Both come from the 12 events where protection was active. Without them, the largest eval value is 5.96e-7 (resnet18_sgd_baseline_eval_seed1_lsall_stop2, event 0) and the largest train value is 5.96e-8 (resnet18_adam_V3_eval_seed0_forced_lsall_stop8, event 1), including the floored events. The chosen layer's growth[k].line_search equals line_search_all.curves[chosen] exactly, on the same 20 amplitudes, at 225 of 225 events, and s* equals best_amplitude[chosen] at 225 of 225. In every event, loss_before_* in the search matches the growth record, and every curve's s=0 value equals loss_before_eval. No ratio had a denominator of zero or below. 14 events have a negative stage-0 train drop as the numerator, all of them A0 baseline probes."
+    }
+   ],
+   "tables_markdown": "**Rule 1: A1 Adam V3, events 1-3.** Lead = best stage-0 drop / best drop among the six other layers; the layer giving that best other drop is in brackets. \"Layer 0 only\" uses d[0] as the numerator.\n\n| seed, event | score lead | eval lead | train lead | layer 0 only, eval / train | best stage-0 layer, eval / train |\n|---|---|---|---|---|---|\n| s0 e1 | 2.825 | 1.023 (1) | 0.367 (3) | 0.885 / 0.299 | 4 / 4 |\n| s0 e2 | 3.376 | 0.781 (7) | 0.343 (6) | 0.696 / 0.212 | 4 / 4 |\n| s0 e3 | 2.355 | 0.917 (6) | 0.578 (6) | 0.802 / 0.578 | 4 / 0 |\n| s1 e1 | 3.245 | 0.877 (6) | 0.773 (7) | 0.877 / 0.773 | 0 / 0 |\n| s1 e2 | 2.956 | 0.990 (1) | 0.678 (5) | 0.929 / 0.632 | 4 / 4 |\n| s1 e3 | 2.363 | 0.927 (6) | 0.523 (3) | 0.927 / 0.523 | 0 / 0 |\n| s2 e1 | 2.973 | 0.860 (3) | 0.461 (6) | 0.760 / 0.347 | 4 / 4 |\n| s2 e2 | 2.479 | 1.036 (2) | 0.759 (2) | 0.885 / 0.583 | 4 / 4 |\n| s2 e3 | 2.644 | 0.881 (6) | 0.738 (6) | 0.630 / 0.387 | 4 / 4 |\n\n**Event 0 by setting (A0 baseline probes, seeds 0/1/2).** Train mode uses the installed (V1-forward) loss.\n\n| setting | score lead | eval lead | train lead |\n|---|---|---|---|\n| Adam lr 1e-3 (reference) | 3.183/3.578/3.576 | 1.057/0.592/0.854 | -12.02/-0.672/-6.651 |\n| same event, V3 install (A1) | same | same | 0.262/0.106/0.521 |\n| AdamW wd 0.25 | 2.343/2.653/2.698 | 0.741/0.631/0.724 | -6.303/-0.771/-8.972 |\n| Adam lr 1e-4 | 1.328/1.537/1.612 | 0.466/0.020/0.338 | 0.294/0.186/-0.162 |\n| SGD lr 0.05 wd 5e-4 (reference) | 0.492/0.479/0.393 | 0.523/0.848/0.614 | 0.190/0.768/0.642 |\n| SGD lr 0.05 wd 0 | 0.645/0.640/0.635 | 0.746/0.432/0.694 | -0.522/0.391/0.742 |\n| SGD lr 0.005 wd 5e-4 | 1.377/1.932/1.989 | 0.451/0.631/1.107 | -1.039/-1.013/-2.798 |\n| SGD lr 0.005 wd 0 | 1.496/1.871/2.086 | 0.527/0.712/0.928 | -0.004/-1.199/-1.717 |\n\n**B6: events where the score-best and drop-best layers disagree.**\n\n| subset | n | layer, eval | layer, train | stage, eval | stage, train |\n|---|---|---|---|---|---|\n| all stage-A events (raw) | 225 | 84% | 84% | 49% | 59% |\n| unique decisions | 168 | 85% | 82% | 48% | 55% |\n| A0 Adam reference / AdamW / Adam lr 1e-4 | 3 each | 2/3, 3/3, 3/3 | 3/3, 3/3, 3/3 | 2/3, 3/3, 3/3 | 3/3, 3/3, 3/3 |\n| A0 SGD reference / SGD wd 0 | 3 each | 3/3, 3/3 | 1/3, 2/3 | 0/3, 0/3 | 0/3, 0/3 |\n| A0 SGD lr 0.005 wd 5e-4 / lr 0.005 wd 0 | 3 each | 2/3, 3/3 | 3/3, 3/3 | 2/3, 3/3 | 3/3, 3/3 |\n| A1 Adam V3 / gf1 | 12 each | 11, 8 | 12, 7 | 9, 7 | 12, 5 |\n| A1 AdamW V3 / gf1 | 12 each | 10, 11 | 9, 12 | 7, 6 | 9, 3 |\n| A1 SGD V3 / gf1 | 12 each | 12, 9 | 9, 7 | 1, 2 | 0, 2 |\n| A1 SGD wd 0 V3 / gf1 | 12 each | 11, 10 | 7, 8 | 1, 2 | 0, 1 |\n| A2 (fgf0.2-1, rgf1) | 72 | 56 (78%) | 67 (93%) | 46 (64%) | 62 (86%) |\n| A3 (Adam keep, Adam keep prot, SGD prot) | 36 | 32 (89%) | 33 (92%) | 16 (44%) | 24 (67%) |\n\n**Plan's \"What changed\" decisions: layer 0 vs layer 6 (what the plan compared) against all 8 layers (A1 Adam V3 probes)**\n\n| decision | 0 vs 6: score / eval / train | all 8: score / eval / train | best other layer, eval / train |\n|---|---|---|---|\n| s0 e2 | 3.376 / 0.860 / 0.212 | 3.376 / 0.781 / 0.343 | 7 / 6 |\n| s1 e2 | 2.956 / 1.606 / 0.663 | 2.956 / 0.990 / 0.678 | 1 / 5 |\n| s2 e1 | 2.973 / 0.859 / 0.347 | 2.973 / 0.860 / 0.461 | 3 / 6 |",
+   "triggers": "**B6: triggered.** It triggers under every reading. Pooled over stage A, layer-level disagreement is 84% in eval mode and 84% in train mode, and stage-level disagreement is 49% and 59%. Counting each bit-identical decision once gives 85%/82% at layer level and 48%/55% at stage level. Even the weakest pooled reading (stage level, eval, unique decisions) is 48%, well above 30%. Per arm, the stage level stays under 30% only in the SGD lr 0.05 arms, where score and drop both say \"not stage 0\", and in AdamW gf1 train mode (25%). Every Adam lr 1e-3 arm is at 33% or more in both modes. Q1 also supports B6's premise:\n- the score's stage-0 lead (2.4-3.6) is not matched by the realised drop at V3's lock-in;\n- the realised stage-0 lead at events 1-3 is 0.78-1.04 in eval mode and 0.34-0.77 in train mode;\n- the eval margins are small, so selecting by realised drop could still pick stage 0 at some events. That is what B6's \"at most 3 stage-0 events per seed\" rule will measure.\n- B6 selects by the train-mode drop. Here that drop is measured at the eval-mode best amplitude, and B6's own implementation should say which amplitude it uses.\n\n**B4: Q1 cannot decide it.** Its trigger belongs to question 4. For reference, from the A0 score leads at event 0:\n- both SGD lr 0.005 settings cross above 1, against the SGD reference's 0.39-0.49: 1.38/1.93/1.99 with wd 5e-4 and 1.50/1.87/2.09 with wd 0;\n- no Adam-family setting falls below 1: Adam lr 1e-4 is at 1.33-1.61 and AdamW 0.25 at 2.34-2.70;\n- in those two SGD lr 0.005 settings, the realised eval lead is below 1 at 5 of 6 events, and the installed train lead is negative at 6 of 6. A B4 run there would test a score lead that the drop does not support.\n\n**B1: no direct bearing from Q1.** A by-product for question 2: at the 12 protected events, the installed-minus-search difference (which is the protection's effect) is 0.09-0.77 of the chosen layer's eval search drop. The maximum, 0.77, is resnet18_adam_V3_eval_seed2_keepopt_prot0.05 event 3. In train mode it is up to 1.06, at resnet18_sgd_V3_eval_seed1_prot0.05 event 3. That bears on question 2's clause \"protection gives up more than half the scored loss drop\". The plan's own measure for that clause is the logged loss_unprotected, so the Q2 analysis should decide it.",
+   "caveats": [
+    "How I count a lead whose denominator is zero or negative: the ratio num/den (num = max(d0, d4), den = the best of the other six) is formed only when den > 0. Otherwise \"lead above 1\" means num > den and \"below 1\" means num < den. For den > 0 that is exactly ratio > 1 or < 1. The printed value would be '+inf' if num > 0 >= den, and 'n/a' if both are <= 0. In practice no score or drop denominator was <= 0 in any of the 225 events. 14 numerators were negative: the stage-0 train drop in A0 baseline probes. Each gives a negative ratio, which counts as below 1.",
+    "Ties: a best-layer set contains every layer whose value is exactly the maximum. Layer-level agreement means the score's set and the drop's set intersect. The only ties are layers 0 and 4 at event 0: 51 score ties and 12 eval-drop ties, and none elsewhere. No best set mixes stage-0 and other layers.",
+    "The train-mode drop is measured at each layer's eval-mode best amplitude, because the probes score and search in eval mode. It is not train mode's own optimum. Under the baseline install this makes stage 0 raise the train loss at event 0 in 14 of the 21 A0 probes, for example seed 0 going from 1.3331 to 1.6609. Under V3's install, the same Adam event gives train leads of 0.262/0.106/0.521. The train-mode reading at event 0 therefore depends on the install variant. It fails the rule under both installs.",
+    "\"Rankings disagree\" is read as disagreement on the top choice, at layer level or at stage level. Layer-level disagreement among 8 close candidates is high even when the margin is small. The median shortfall of the score-best layer's drop against the best drop is 21% in eval mode and 47% in train mode, and disagreement beyond a 5% margin is still 80%/81%. The Spearman correlations are a supplementary reading.",
+    "Drops are in-sample: they come from the 8x256 scoring images that the amplitude is chosen on, over a power-of-2 grid of amplitudes. Scores come from the 16 statistics batches. Several eval margins are small, for example s1 e2: layer 1 0.1509 against layer 4 0.1494.",
+    "The stage-level realised lead credits stage 0 with layer 4 (Stage0Block1, empty and never grown). Layer 4 gives the best stage-0 drop at 6 of the 9 Adam V3 lock-in events in both modes, even though the score ranks layer 0 above layer 4 at all 9. Both eval leads above 1 in rule 1 come from layer 4.",
+    "Event 0 is repeated across probes: 72 records but 21 distinct networks. The V3-variant copies differ from the A0 baseline at float level in eval (relative difference up to 6.6e-8) and by construction in train. The raw fractions therefore weight event 0 at 72/225, and a deduplicated count (168 unique decisions) is given beside them. Events 1-3 also repeat: fgf1 e1 = gf1 e1, rgf1 e1 = V3 e1, and the protected arms' e1-e2 equal their controls'.",
+    "Events 1-3 come from runs forced onto layer 0. For the gf1, SGD and AdamW arms this is not the sequence those arms would choose, so their rankings describe V3's forced path, not their free paths.",
+    "3 seeds per arm, and every probe stops by epoch 8. Stage B results were not used."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q1.py",
+   "output_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q1.txt"
+  },
+  "verification": {
+   "checks": [
+    {
+     "claim": "Rule 1 ('lock-in is a selection artefact'), A1 Adam V3 probes resnet18_adam_V3_eval_seed{0,1,2}_forced_lsall_stop8, events 1-3: HOLDS in eval mode (3/3 seeds) and in train mode (3/3 seeds); the two modes agree.",
+     "agrees": true,
+     "recomputed": "All 9 events qualify (score lead 2.355-3.376). Eval realised lead e1/e2/e3: s0 1.023/0.781/0.917 (2 of 3 below 1), s1 0.877/0.990/0.927 (3 of 3), s2 0.860/1.036/0.881 (2 of 3), so 3/3 seeds hold. Train (installed): s0 0.367/0.343/0.578, s1 0.773/0.678/0.523, s2 0.461/0.759/0.738, all below 1, so 3/3 seeds hold.",
+     "note": "Seeds 0 and 2 hold in eval mode with exactly the minimum (2 of 3), but the rule would fail only if both seeds flipped one more event. Layer 0 alone over the best other layer: eval 0.630-0.929 (9/9 below 1), train 0.212-0.773, as the analyst reported. The rule's threshold, 'half or more', is applied correctly: 2 of 3 counts."
+    },
+    {
+     "claim": "Rule 1 detail: the two eval leads above 1 (s0 e1 1.023, s2 e2 1.036) come from layer 4 (drops 0.0681, 0.0787); the layer-0 eval lead is 0.885 at both events; stage 0's best eval drop is within 22% of the best other drop at every event.",
+     "agrees": true,
+     "recomputed": "s0 e1: L4 0.0681 vs L1 0.0666. s2 e2: L4 0.0787 vs L2 0.0759. L0-only 0.885 at both events. Minimum eval lead 0.781 (s0 e2).",
+     "note": "Exact match."
+    },
+    {
+     "claim": "Caveat: 'Layer 4 gives the best stage-0 drop at 6 of the 9 Adam V3 lock-in events in both modes'; the score ranks layer 0 above layer 4 at all 9.",
+     "agrees": false,
+     "recomputed": "Eval mode: layer 4 is the stage-0 best at 7 of 9 events (s0 e1, e2, e3; s1 e2; s2 e1, e2, e3). Train mode: 6 of 9 (at s0 e3 it is layer 0). Score L0 > L4 at 9/9 is correct.",
+     "note": "The analyst's own table, and line 531 of q1.txt, show eval = 4 at s0 e3, which makes 7. The caveat text is a transcription slip and does not change any verdict."
+    },
+    {
+     "claim": "Rule 2 ('Adam's first-growth lead is real'), A0 resnet18_adam_baseline_eval_seed{s}_lsall_stop2, event 0: DOES NOT HOLD in eval mode (1/3) or train mode (0/3); score lead 3.183/3.578/3.576; eval lead 1.057/0.592/0.854; train (installed) -12.019/-0.672/-6.651.",
+     "agrees": true,
+     "recomputed": "Score lead 3.183/3.578/3.576. Eval: stage-0 drop 0.1009/0.0292/0.0531 against the best other drop 0.0954 (L7) / 0.0494 (L5) / 0.0622 (L3), giving 1.057/0.592/0.854, so 1/3. Train installed: stage-0 drop -0.3278/-0.0254/-0.2134 against L6 0.0273/0.0377/0.0321, giving -12.019/-0.672/-6.651, so 0/3. Under V3's install (A1 V3 event 0) the train lead is 0.262/0.106/0.521, so 0/3 again. The pass-around loss_best_train reading (-3.145/0.022/-1.365) also gives 0/3.",
+     "note": "The verdict fails under every train-mode reading. The verdict is 'the rule's condition is not met'. The plan has no converse rule, and seed 0 is above 1 in eval mode."
+    },
+    {
+     "claim": "Event-0 identity: first_order_improvements are bit-identical across all 11 Adam-reference probes per seed; the 10 V3-variant copies are bit-identical in every line_search_all field; the A0 baseline differs only at float level (curves max rel 6.6e-8; loss_best_eval max |diff| 1.5e-8/1.5e-8/3.0e-8), with the same best amplitudes and loss_before; seed-0 stage-0 train loss 1.6609 (baseline) vs 1.3270 (V3), from 1.3331.",
+     "agrees": true,
+     "recomputed": "11 probes per seed (1 baseline, 10 V3); scores identical; V3 copies identical in all fields. Baseline vs V3 curves max rel 6.6e-8 / 4.1e-8 / 5.2e-8; loss_best_eval max |d| 1.5e-8 / 1.5e-8 / 3.0e-8; same best_amplitude and loss_before; eval lead 1.0573 both. Seed 0 train: 1.6609 vs 1.3270, before 1.3331.",
+     "note": "Exact match. At event 0, layers 0 and 4 are bit-equal in score, eval drop and train drop in 72/72 records, so the 0/4 tie handling creates no spurious disagreement."
+    },
+    {
+     "claim": "A0 by setting (score/eval/train leads), e.g. AdamW 2.343/2.653/2.698, Adam lr1e-4 eval 0.466/0.020/0.338, SGD lr0.005 eval 0.451/0.631/1.107; 15 A0 probe-events with score lead > 1, of which only 2 have eval lead > 1 (Adam ref s0 1.057, SGD lr0.005 wd5e-4 s2 1.107); 14 negative stage-0 train drops, all A0 baseline.",
+     "agrees": true,
+     "recomputed": "Every value in the analyst's A0 table matches to 3 decimals. 15 score-first probe-events, eval > 1 at exactly those 2. Negative stage-0 train drop in 14/21 A0 probes, at event 0 only.",
+     "note": "The B4 side remarks also match: both SGD lr 0.005 settings have score leads above 1 (1.377-2.086), eval below 1 at 5/6, train negative at 6/6."
+    },
+    {
+     "claim": "B6 pooled, 225 probe-events: layer-level disagreement 189/225 (84%) eval and 189/225 (84%) train; stage-level 110/225 (49%) eval and 133/225 (59%) train; TRIGGERED under every reading.",
+     "agrees": true,
+     "recomputed": "Layer 189/225 eval, 189/225 train; stage 110/225 eval, 133/225 train. Events 1-3 only: layer 129/153 and 123/153; stage 71/153 (46%) and 82/153 (54%).",
+     "note": "Every reading is above 30%. Top-choice disagreement among 8 candidates is close to the 87.5% a random score would give. The median Spearman of +0.06 (eval) agrees with that."
+    },
+    {
+     "claim": "B6 deduplicated: 168 unique decisions per mode; layer 142/168 (85%) eval and 137/168 (82%) train; stage 81/168 (48%) and 92/168 (55%). Beyond a 5% margin: 180/225 and 182/225. Median shortfall 21%/47%. Median Spearman +0.06 eval, -0.19 train.",
+     "agrees": true,
+     "recomputed": "168 unique (score, loss_before, loss_best) signatures per mode; 142/137 layer, 81/92 stage. 180/225 and 182/225. Shortfall medians 0.206 and 0.467. Spearman +0.060 and -0.190.",
+     "note": "The 168 keeps the A0 baseline's event 0 apart from its V3 copies (33 event-0 records), not 21 networks. Merging event 0 by network gives 156 decisions: eval layer 131/156 (84%), stage 76/156 (49%). The conclusion does not change."
+    },
+    {
+     "claim": "B6 per arm (A0 settings; A1 Adam V3/gf1 11,8|12,7|9,7|12,5; AdamW 10,11|9,12|7,6|9,3; SGD 12,9|9,7|1,2|0,2; SGD wd0 11,10|7,8|1,2|0,1; A2 56/67/46/62 of 72; A3 32/33/16/24 of 36); stage level below 30% only in the SGD lr 0.05 arms and in AdamW gf1 train (3/12); Adam lr 1e-3 (123 events) layer 80%/92%, stage 64%/85%; every Adam lr 1e-3 arm at 33% or more.",
+     "agrees": true,
+     "recomputed": "Every per-arm count matches. Adam-only (optimizer adam, lr 1e-3, n=123): layer 99 (80%) and 113 (92%), stage 79 (64%) and 105 (85%). The lowest Adam sub-arm is fgf1 at stage eval 4/12 = 33%. SGD prot0.05 stage is 1/12 in both modes, and AdamW gf1 train is 3/12.",
+     "note": "The label 'Adam lr 1e-3' means optimizer adam only. AdamW, also at lr 1e-3, is excluded, which is why AdamW gf1 (25%) is listed as an exception."
+    },
+    {
+     "claim": "Sanity: max |chosen_installed_minus_search_eval| = 0.1055 (resnet18_sgd_V3_eval_seed1_prot0.05, event 3); max |..._train| = 8.52e-3 (resnet18_adam_V3_eval_seed2_keepopt_prot0.05, event 3); both from the 12 protected events. Without them: eval 5.96e-7 (resnet18_sgd_baseline_eval_seed1_lsall_stop2, e0), train 5.96e-8, including floored events. line_search == curves[chosen] at 225/225; s* == best_amplitude[chosen] at 225/225; loss_before matches; every curve's s=0 value equals loss_before_eval.",
+     "agrees": true,
+     "recomputed": "Same maxima, at the same runs and events. There are exactly 12 protected events (events 2 and 3 of the 6 prot arms). Unprotected maxima are 5.96e-7 and 5.96e-8. The 72 floored events with raised channels reach at most 7.45e-8 eval and 4.47e-8 train. All 225/225 equalities hold, and I recomputed the logged differences from loss_installed and loss_best and they match.",
+     "note": "Confirmed that the gap at protected events is entirely the protection: loss_unprotected_* minus the search value is at most 4.5e-8 at all 12. Protected fraction of the search drop: eval 0.09-0.77 (max at adam seed2 keepopt_prot e3), train up to 1.06 (sgd seed1 prot e3). One train value is negative (-0.41 at sgd seed0 prot e2, where protection lowered the train loss), which the analyst did not mention."
+    },
+    {
+     "claim": "Plan's 'What changed' decisions are s0 e2, s1 e2, s2 e1. Layer 0 vs 6: score 3.376/2.956/2.973, eval 0.860/1.606/0.859, train 0.212/0.663/0.347. All 8 layers: eval 0.781/0.990/0.860 (best other L7/L1/L3), train 0.343/0.678/0.461 (L6/L5/L6).",
+     "agrees": true,
+     "recomputed": "I identified the decisions independently as the first divergence between round-2 resnet18_adam_V3_eval_seed{s} and _replay-baseline: s0 e2, s1 e2, s2 e1, where the replay grows layer 6. Scores at those events are bit-identical to the probes'. The round-2 installed ratios (3.376/0.860/0.212, 2.956/1.606/0.663, 2.973/0.859/0.347) equal the probe's line-search ratios to 3 decimals. The all-8 values match the analyst's.",
+     "note": "With all 8 layers, the eval lead at the plan's three decisions is 0.78-0.99, not 0.86-1.61. Over all 9 lock-in events it is 0.781-1.036 in eval and 0.343-0.773 in train. The all-8 train leads are higher than the 0-vs-6 ones at s0 e2 and s2 e1 because layer 4 (empty Stage0Block1) supplies the stage-0 numerator there."
+    },
+    {
+     "claim": "Edge cases: no score or drop denominator <= 0 in any of the 225 events; 14 negative train numerators counted as below 1; ties only layers 0/4 at event 0 (51 score ties, 12 eval-drop ties); no best set mixes stages.",
+     "agrees": true,
+     "recomputed": "Denominator <= 0: 0 for score, eval and train. Negative numerators: 14, all A0 at event 0. Exact ties: score (0,4) at e0 51 times; drop_eval (0,4) at e0 12 times; none in train. No mixed-stage best sets. No non-positive scores. No zero-added-neuron layers. Best amplitudes range 0.125-8, so none sit at a grid edge. free_choice_index is in the score argmax set at 225/225. Config seed matches the run name in 72/72; every probe is 'stopped' with 1 or 4 events at epochs 2(k+1); forced probes grew layer 0 at every event.",
+     "note": "The 51 vs 72 gap is not float noise: layers 0 and 4 are bit-equal at every event 0. The remaining 21 event-0 records are SGD lr 0.05 probes, where another layer scores higher."
+    }
+   ],
+   "new_issues": [
+    "Transcription slip in the caveats: layer 4 (the empty Stage0Block1) gives the best stage-0 drop at 7 of 9 Adam V3 lock-in events in eval mode (s0 e1, e2, e3; s1 e2; s2 e1, e2, e3) and 6 of 9 in train mode, not '6 of 9 in both modes'. The analyst's own table and q1.txt line 531 show 7 in eval. No verdict changes.",
+    "The '168 unique decisions' count keeps the A0 baseline's event 0 apart from its bit-identical-network V3 copies, giving 33 event-0 records. This sits awkwardly with the caveat's '21 distinct networks'. Merging event 0 by network gives 156 decisions: eval layer 131/156 (84%), stage 76/156 (49%). B6 still triggers.",
+    "The 'Adam lr 1e-3 (123 events)' subset is optimizer adam only. AdamW also runs at lr 1e-3 (150 events with it: layer 82%/91%, stage 63%/80%). The label should say Adam without decay.",
+    "Not stated by the analyst, now confirmed: the installed-minus-search gap at the 12 protected events is entirely the protection, since loss_unprotected minus the search value is at most 4.5e-8 at every one. One protected train-mode difference is negative (resnet18_sgd_V3_eval_seed0_prot0.05, event 2: -0.0008, -0.41 of the search drop), so 'up to 1.06' hides a sign change.",
+    "Robustness of rule 1 in eval mode: seeds 0 and 2 pass with exactly the minimum (2 of 3 events below 1). Their margins are 0.917 and 0.860/0.881, on in-sample drops over 8x256 images. The verdict holds, but in eval mode it rests on small margins. The train-mode verdict (9/9 below 1, max 0.773) is the robust one."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/verify_q1.py"
+  }
+ },
+ {
+  "key": "q2",
+  "analysis": {
+   "verdicts": [
+    {
+     "rule": "Q2 (a): at event 2, the fan-out of event 1's channels jumps at least x5 in at least 5 of the 6 controls. The jump is reported against s*^2/|gamma|.",
+     "verdict": "HOLDS, 6 of 6",
+     "evidence": "The jump is growth[2].channels_after_growth[event 1].fan_out_new divided by the epoch-6 record's value. Adam keep controls (resnet18_adam_V3_eval_seed{0,1,2}_keepopt_forced_lsall_stop8): 0.0733->1.218, 0.0774->1.346, 0.0717->1.340, so x16.6, x17.4, x18.7, all at s*=1. Their s*^2/|gamma| (|gamma| = event-1 median gain at epoch 6: 0.0129, 0.0125, 0.0124) is 77.6, 79.7, 80.6, so jump/(s*^2/|gamma|) = 0.214, 0.218, 0.232. SGD controls (resnet18_sgd_V3_eval_seed{s}_forced_lsall_stop8): 0.0236->4.003, 0.0230->3.871, 0.0282->3.962, so x169.8, x168.1, x140.6, at s*=2. Their s*^2/|gamma| is 336, 355, 335, ratio 0.50, 0.47, 0.42. Across all 6, the fan-out right after the update divided by s*^2 is 0.97-1.35. The jump ratio differs by optimiser because SGD's fan-out before growth is about 3x smaller. The protected arms' growth[2].protection.channels_before_protection equals the control's state after growth exactly, in all 6 pairs. Its column_change_ratio_median is 15.5/18.0/19.0 (Adam) and 174.5/154.0/140.6 (SGD)."
+    },
+    {
+     "rule": "Q2 condition: the controls reproduce their twins, with all 6 first regrowths dead",
+     "verdict": "MET: 6 of 6 identical to their twins, 6 of 6 dead",
+     "evidence": "Pairs: keepopt control vs round-3 resnet18_adam_V3_eval_seed{s}_keepopt_replay-V3, and SGD control vs round-3 resnet18_sgd_V3_eval_seed{s}_replay-adam-V3. q2.py rechecked exact equality of every field it uses (epoch records 1-8, channel medians, growth 0-3 s*, line search, losses): SAME for all 6 pairs. Event 1 dead_fraction_new at the epoch-8 record: Adam 0.938/0.906/0.938, SGD 0.900/1.000/0.875 (twins identical). It is already 0.875/0.906/0.938 and 0.900/1.000/0.844 at epoch 7. It is 0 at epoch 6 and right after event 2, because the growth leaves beta and gamma unchanged; the channels die during the epoch after the update. Event-1 gain epoch 6 -> 8: Adam 0.0129->0.00195, 0.0125->0.00186, 0.0124->0.00217; SGD 0.0119->0.0047, 0.0113->0.00495, 0.0119->0.00629. The plan's x17-19 and x128-155 match the twins' epoch-7/epoch-6 fan-out ratios: 16.59/17.39/18.68 and 154.8/153.3/128.2."
+    },
+    {
+     "rule": "Q2 (b): in the protected arm, at most 1 of the 6 first regrowths is dead at epoch 8 (2-4 is 'partial')",
+     "verdict": "HOLDS: 0 of 6 dead",
+     "evidence": "Event 1 dead_fraction_new is 0.0 at every point (epochs 6, 7 and 8, right after event 2, right after event 3) in all 6 protected runs: resnet18_adam_V3_eval_seed{s}_keepopt_prot0.05_forced_lsall_stop8 and resnet18_sgd_V3_eval_seed{s}_prot0.05_forced_lsall_stop8. Controls against protected is 6/6 against 0/6 for any dead threshold in (0, 0.875]; at 0.9 it is 5/6 against 0/6. At event 2 protection restored every event-1 channel: 32/32/32 (Adam) and 30/32/32 (SGD; seed 0's event 1 has 30 channels). Event 1's fan-out right after event 2 therefore equals its epoch-6 value exactly. The arms are paired: protected runs equal their controls exactly through epoch 6 and event 2's search."
+    },
+    {
+     "rule": "Q2 check: if protection gives up more than half the scored loss drop, the growth itself changed (given up = protection.loss_unprotected subtracted from loss_installed; scored drop = loss_scored subtracted from loss_before; events 2 and 3, both modes)",
+     "verdict": "Above half in 1 of 12 cases at event 2: SGD seed 1, train mode. So the growth itself changed there. At event 3, 3 of 12 cases are above half, but event 3 is not paired with the controls.",
+     "evidence": "Event 2, eval-mode fraction given up: Adam 0.107/0.086/0.217, SGD 0.103/0.389/0.252. Train mode: Adam 0.353/0.214/0.243, SGD -0.41/0.536/0.288. SGD seed 1 train is 0.00641/0.01196. The SGD seed 0 train fraction is negative: protection lowered the train loss. Event 3, eval: Adam 0.289/0.185/0.769, SGD 0.245/0.379/0.477. Event 3, train: Adam 0.461/0.412/0.533, SGD 0.484/1.059/0.075. loss_unprotected equals loss_scored to within 4.5e-8 in all 24 cases (V3's install is exact), so the ratio is the same whether the drop is the scored or the unprotected installed one. Test accuracy right after event 2 is lower with protection in 6 of 6: by 0.15/0.55/0.42 pt (Adam) and 0.65/1.57/0.57 pt (SGD). At event 3 the protected arms grow at s* = 1/1/2 (Adam) and 2/2/2 (SGD), against 0.25 in all 6 controls."
+    },
+    {
+     "rule": "Protected vs control at epoch 8 (train_loss, test_accuracy), and whether the protected event-1 channels keep growing their gain",
+     "verdict": "No consistent difference at epoch 8. The protected regrowths stay alive and their gain grows x1.3-1.6 over 2 epochs, but it stays tiny (0.016-0.020).",
+     "evidence": "Epoch-8 record, protected minus control. train_loss: Adam -0.0005/+0.0000/-0.0008, SGD +0.0006/-0.0017/+0.0000. test_accuracy: Adam -0.14/+0.95/-0.09 pt, SGD -0.80/-0.16/+0.33 pt (mixed sign). For scale, at epoch 7 SGD seed 0 differs by +4.15 pt. Event-1 gain at epoch 8 / epoch 6, protected: Adam 1.58/1.32/1.42 (0.0203/0.0166/0.0177), SGD 1.38/1.50/1.50 (0.0164/0.0169/0.0179). Controls: Adam 0.15/0.15/0.18, SGD 0.40/0.44/0.53. Protected fan-out at epoch 8 / epoch 6: Adam x2.1/x1.9/x1.9, SGD x1.34/x1.38/x1.21. median beta/|gamma| at epoch 8: Adam -0.32/-0.50/-0.33, SGD +0.19/+0.14/+0.18."
+    },
+    {
+     "rule": "Is A3 ambiguous? (the only trigger for B1)",
+     "verdict": "NOT AMBIGUOUS: B1 is not triggered",
+     "evidence": "(a) holds 6 of 6. (b) holds with 0 of 6 dead. The controls are identical to their twins, with 6 of 6 dead. Removing only event 2's update of event 1's conv2 columns turns 6/6 deaths (dead fraction 0.875-1.0) into 0/6 (0.0) on identical networks. The one event-2 case above half the scored drop (SGD seed 1, train, 0.536) is a caveat: in eval mode the same event gives up only 0.389. It does not change the binary outcome."
+    }
+   ],
+   "tables_markdown": "Event 1's channels (first regrowth of Stage0Block0); medians over the event's channels. \"dead\" = fraction of channels with beta/|gamma| < -3. Points: ep = epoch record; g2/g3 = right after event 2/3 (after protection).\n\n| arm | seed | gain ep6 | gain g2 | gain ep8 | gain g3 | fan-out ep6 | g2 | ep8 | g3 | dead ep6 | g2 | ep7 | ep8 | g3 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Adam keep ctrl | 0 | 0.0129 | 0.0129 | 0.00195 | 0.00195 | 0.0733 | 1.22 | 1.22 | 1.22 | 0 | 0 | 0.875 | 0.938 | 0.938 |\n| Adam keep ctrl | 1 | 0.0125 | 0.0125 | 0.00186 | 0.00186 | 0.0774 | 1.35 | 1.35 | 1.35 | 0 | 0 | 0.906 | 0.906 | 0.906 |\n| Adam keep ctrl | 2 | 0.0124 | 0.0124 | 0.00217 | 0.00217 | 0.0717 | 1.34 | 1.34 | 1.34 | 0 | 0 | 0.938 | 0.938 | 0.938 |\n| Adam keep prot | 0 | 0.0129 | 0.0129 | 0.0203 | 0.0203 | 0.0733 | 0.0733 | 0.155 | 0.155 | 0 | 0 | 0 | 0 | 0 |\n| Adam keep prot | 1 | 0.0125 | 0.0125 | 0.0166 | 0.0166 | 0.0774 | 0.0774 | 0.148 | 0.148 | 0 | 0 | 0 | 0 | 0 |\n| Adam keep prot | 2 | 0.0124 | 0.0124 | 0.0177 | 0.0177 | 0.0717 | 0.0717 | 0.137 | 0.137 | 0 | 0 | 0 | 0 | 0 |\n| SGD ctrl | 0 | 0.0119 | 0.0119 | 0.0047 | 0.0047 | 0.0236 | 4.00 | 3.33 | 3.33 | 0 | 0 | 0.900 | 0.900 | 0.900 |\n| SGD ctrl | 1 | 0.0113 | 0.0113 | 0.00495 | 0.00495 | 0.0230 | 3.87 | 3.22 | 3.22 | 0 | 0 | 1.000 | 1.000 | 1.000 |\n| SGD ctrl | 2 | 0.0119 | 0.0119 | 0.00629 | 0.00629 | 0.0282 | 3.96 | 3.29 | 3.29 | 0 | 0 | 0.844 | 0.875 | 0.875 |\n| SGD prot | 0 | 0.0119 | 0.0119 | 0.0164 | 0.0164 | 0.0236 | 0.0236 | 0.0316 | 0.0316 | 0 | 0 | 0 | 0 | 0 |\n| SGD prot | 1 | 0.0113 | 0.0113 | 0.0169 | 0.0169 | 0.0230 | 0.0230 | 0.0317 | 0.0317 | 0 | 0 | 0 | 0 | 0 |\n| SGD prot | 2 | 0.0119 | 0.0119 | 0.0179 | 0.0179 | 0.0282 | 0.0282 | 0.0342 | 0.0342 | 0 | 0 | 0 | 0 | 0 |\n\nEvent 2's update and the protection records. The jump is the event-1 fan-out after event 2 / at epoch 6; for prot rows it uses the state before the restore, which equals the control's state. \"given up\" = (loss_installed - loss_unprotected) / (loss_before - loss_scored).\n\n| arm | seed | s* ev2 | s*^2/gain | jump ev2 | jump/(s*^2/gain) | s* ev3 | protected ch ev2 / ev3 | given up ev2 eval / train | given up ev3 eval / train |\n|---|---|---|---|---|---|---|---|---|---|\n| Adam keep ctrl | 0/1/2 | 1/1/1 | 77.6/79.7/80.6 | 16.6/17.4/18.7 | 0.214/0.218/0.232 | 0.25/0.25/0.25 | - | - | - |\n| Adam keep prot | 0 | 1 | 77.6 | (16.6) | - | 1 | 32 / 64 | 0.11 / 0.35 | 0.29 / 0.46 |\n| Adam keep prot | 1 | 1 | 79.7 | (17.4) | - | 1 | 32 / 64 | 0.086 / 0.21 | 0.18 / 0.41 |\n| Adam keep prot | 2 | 1 | 80.6 | (18.7) | - | 2 | 32 / 64 | 0.22 / 0.24 | **0.77 / 0.53** |\n| SGD ctrl | 0/1/2 | 2/2/2 | 336/355/335 | 170/168/141 | 0.505/0.474/0.420 | 0.25/0.25/0.25 | - | - | - |\n| SGD prot | 0 | 2 | 336 | (170) | - | 2 | 30 (of 30) / 56 (of 62) | 0.10 / -0.41 | 0.24 / 0.48 |\n| SGD prot | 1 | 2 | 355 | (168) | - | 2 | 32 / 53 (of 55) | 0.39 / **0.54** | 0.38 / **1.06** |\n| SGD prot | 2 | 2 | 335 | (141) | - | 2 | 32 / 51 (of 53) | 0.25 / 0.29 | 0.48 / 0.075 |\n\nEpoch 8, protected vs control (epoch-8 record, before event 3).\n\n| arm | seed | train_loss ctrl | prot | diff | test acc ctrl % | prot % | diff pt | event-1 gain ep8/ep6 ctrl | prot |\n|---|---|---|---|---|---|---|---|---|---|\n| Adam keep | 0 | 0.9887 | 0.9882 | -0.0005 | 63.05 | 62.91 | -0.14 | 0.15 | 1.58 |\n| Adam keep | 1 | 0.9855 | 0.9856 | +0.0000 | 62.07 | 63.02 | +0.95 | 0.15 | 1.32 |\n| Adam keep | 2 | 0.9811 | 0.9803 | -0.0008 | 66.03 | 65.94 | -0.09 | 0.18 | 1.42 |\n| SGD | 0 | 1.0113 | 1.0118 | +0.0006 | 64.34 | 63.54 | -0.80 | 0.40 | 1.38 |\n| SGD | 1 | 1.0006 | 0.9990 | -0.0017 | 58.70 | 58.54 | -0.16 | 0.44 | 1.50 |\n| SGD | 2 | 1.0008 | 1.0009 | +0.0000 | 63.61 | 63.94 | +0.33 | 0.53 | 1.50 |",
+   "triggers": "This question bears only on B1. A3 is not ambiguous. (a) holds in 6 of 6 controls (x16.6-18.7 for Adam with kept state, x141-170 for SGD). (b) holds with 0 of 6 protected first regrowths dead. The controls are identical to their round-3 twins and 6 of 6 are dead. Since the plan triggers B1 only when A3 is ambiguous, B1 (full kill-mechanism runs) is not triggered. A3 says nothing about B6 (question 1's score against realised drop) or B4 (A0's event-0 lead).",
+   "caveats": [
+    "'Dead' means dead_fraction_new >= 0.5, where dead_fraction_new is the share of an event's channels with beta/|gamma| < -3. The result does not depend on that cut-off: controls are at 0.844-1.0 from epoch 7 on, and protected arms are at exactly 0.0 at every point, so any threshold in (0, 0.875] gives 6/6 against 0/6. gain_new and fan_out_new are medians over the event's channels; the per-channel distribution is not logged.",
+    "The growth does not kill the channels at once. apply_change leaves beta and gamma alone, so the dead fraction right after event 2 equals its epoch-6 value (0). The deaths show by the epoch-7 record. The probes show that event 2's update of event 1's conv2 columns is necessary for the death: removing only that update prevents all 6. They do not show that the update alone, without the following epoch of training, does the killing.",
+    "Coverage is narrow: one block (Stage0Block0), the first regrowth only, s* = 1 (Adam) or 2 (SGD) at event 2, and gains of 0.011-0.013, with 3 seeds per optimiser. Adam was run only with kept optimiser state. No protected arm exists for Adam with the reset, whose regrowths collapse on their own (round 3).",
+    "The s*^2/|gamma| scaling is barely tested. Gains span only 0.011-0.018, so the 1/|gamma| part cannot be seen. After the update, the absolute fan-out over s*^2 is 0.97-1.35 in every case: the event 2 controls, and the protected arms' event-3 states before the restore, where the gain is 1.3-1.6x higher. The s*^2 part is compared mainly across optimisers, where it is confounded with the optimiser and the pre-growth fan-out. The one within-Adam contrast is event 3 of the protected arms: seed 2 at s*=2 reaches 4.57, against 1.04-1.24 for seeds 0 and 1 at s*=1.",
+    "The arms are paired only through event 2. Afterwards the networks differ, and event 3 grows at s* = 1-2 in the protected arms against 0.25 in all 6 controls; under SGD it also adds different neuron counts. Event-3 comparisons and the states after event 3 are therefore not paired. The probes stop at epoch 8, so nothing after event 3 is recorded. Whether the protected regrowths survive later growths, or matter at epoch 50, is not measured.",
+    "Protection gives up part of event 2's gain. At event 2 the fraction is 0.09-0.39 of the scored eval drop and -0.41 to 0.54 of the train drop. One case is above half: SGD seed 1, train mode, 0.536. Train-mode scored drops are small (0.002-0.016 nats), so the train ratios are sensitive. At event 3, Adam seed 2 (eval 0.77, train 0.53) and SGD seed 1 (train 1.06) are above half, so the growth itself changed there. That does not affect the epoch-8 death count.",
+    "At event 3 the protection records give only the total number of protected channels: SGD 56 of 62, 53 of 55, 51 of 53, with no per-event split. In all 6 protected arms, event 1's median fan-out after event 3 equals its epoch-8 value exactly, so at least the median channel was restored.",
+    "Test accuracy from one epoch record is noisy. Between epoch 7 records, SGD seed 0's protected arm and control differ by +4.15 pt. The epoch-8 differences (-0.80 to +0.95 pt, mixed sign) are within that noise. Train-loss differences are at most 0.0017 nats. With n=3, a small accuracy effect of keeping these channels alive cannot be resolved; the regrowths stay at gain 0.016-0.020.",
+    "The plan's 'x17-19' for Adam corresponds to the twins' epoch-7/epoch-6 ratios of 16.59, 17.39 and 18.68. Seed 0 is x16.6, which the plan rounded to 17."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q2.py",
+   "output_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q2.txt"
+  },
+  "verification": {
+   "checks": [
+    {
+     "claim": "Q2 (a): the fan-out of event 1's channels jumps at least x5 at event 2 in at least 5 of the 6 controls. Verdict: HOLDS, 6 of 6.",
+     "agrees": true,
+     "recomputed": "Jump = growth[2].channels_after_growth[event 1].fan_out_new / epoch-6 record fan_out_new. Adam keep controls (resnet18_adam_V3_eval_seed{0,1,2}_keepopt_forced_lsall_stop8): 0.073334->1.2182 (x16.61), 0.077358->1.3462 (x17.40), 0.071656->1.3405 (x18.71), s*=1. SGD controls (resnet18_sgd_V3_eval_seed{0,1,2}_forced_lsall_stop8): 0.023572->4.0029 (x169.8), 0.023024->3.8707 (x168.1), 0.028172->3.9618 (x140.6), s*=2. 6 of 6 are at least x5.",
+     "note": "The field, the points (end-of-epoch-6 record before growth vs right after growth) and the run-to-seed mapping (checked against config.seed, force_layers, protect_regrowth_fanout, keep_optimizer_state, optimizer) are correct. Event 1's range is [32,64), except SGD seed 0 at [32,62) (30 channels). The analyst understated one point. The protection records give a per-channel check, not only a ratio of medians. column_change_ratio_median is 15.46/18.04/19.04 (Adam) and 174.5/154.0/140.6 (SGD), the max is 38-684, and the restored set is all of event 1. Since |after|/|before| >= change ratio - 1, the per-channel median jump is at least x14.5 (Adam) and x139 (SGD)."
+    },
+    {
+     "claim": "s*^2/|gamma| at event 2 (|gamma| = event 1's median gain at epoch 6): Adam 77.6/79.7/80.6, SGD 336/355/335. jump/(s*^2/|gamma|): Adam 0.214/0.218/0.232, SGD 0.505/0.474/0.420. Fan-out after the update over s*^2: 0.97-1.35.",
+     "agrees": true,
+     "recomputed": "Epoch-6 |gamma|: Adam 0.012883/0.012541/0.012409, SGD 0.011893/0.011279/0.011932. s*^2/|gamma|: 77.62/79.74/80.59 and 336.3/354.6/335.2. Ratios: 0.2140/0.2182/0.2321 and 0.5049/0.4741/0.4195. Fan-out after the update / s*^2: 1.218/1.346/1.340 (Adam) and 1.001/0.968/0.991 (SGD).",
+     "note": "Reproduced exactly. The 'SGD pre-growth fan-out about 3x smaller' explanation also checks out: 0.023-0.028 against 0.072-0.077, a factor of 2.5-3.4."
+    },
+    {
+     "claim": "Protected arms: growth[2].protection.channels_before_protection equals the control's state after growth in all 6 pairs. column_change_ratio_median is 15.5/18.0/19.0 (Adam) and 174.5/154.0/140.6 (SGD).",
+     "agrees": true,
+     "recomputed": "The event-1 entry of channels_before_protection is dict-identical to the control's growth[2].channels_after_growth[event 1] in all 6 pairs. Medians 15.46/18.04/19.04 and 174.53/153.98/140.58. Also, protection.loss_unprotected_eval/train minus the control's loss_installed_eval/train is exactly 0.0 in all 6 pairs.",
+     "note": "The pairing is confirmed. Epochs 1-6 and growth 0-1 are identical on every common key. Growth[2] scores, line search, s*, losses before and scored, and line_search_all are identical too. The only growth[2] fields that differ are chosen_installed_minus_search_eval/train, which differ by design."
+    },
+    {
+     "claim": "Twin condition: the 6 controls are identical to their round-3 twins, and all 6 first regrowths are dead at epoch 8 (Adam 0.938/0.906/0.938, SGD 0.900/1.000/0.875). Dead fractions are already 0.875/0.906/0.938 and 0.900/1.000/0.844 at epoch 7, and 0 at epoch 6 and right after event 2.",
+     "agrees": true,
+     "recomputed": "I compared every common key of epoch records 1-8 and growth 0-3 against resnet18_adam_V3_eval_seed{s}_keepopt_replay-V3 and resnet18_sgd_V3_eval_seed{s}_replay-adam-V3 (round 3): 0 differences in all 6 pairs. Event-1 dead_fraction_new at epoch 8: 0.9375/0.90625/0.9375 (Adam) and 0.9/1.0/0.875 (SGD), the same in the twins. At epoch 7: 0.875/0.906/0.9375 and 0.9/1.0/0.844. At epoch 6 and right after event 2 it is 0 in all 6. gamma, beta/|gamma| and eval_gain are unchanged by the growth.",
+     "note": "With dead = dead_fraction_new >= 0.5, 6 of 6 are dead. The twins' epoch-7/epoch-6 fan-out ratios are 16.59/17.39/18.68 and 154.8/153.3/128.2, matching the plan's x17-19 and x128-155."
+    },
+    {
+     "claim": "Event-1 gain from epoch 6 to epoch 8 in the controls: Adam 0.0129->0.00195, 0.0125->0.00186, 0.0124->0.00217. SGD 0.0119->0.0047, 0.0113->0.00495, 0.0119->0.00629.",
+     "agrees": true,
+     "recomputed": "0.012883->0.001954 (x0.152), 0.012541->0.001860 (x0.148), 0.012409->0.002172 (x0.175). 0.011893->0.004699 (x0.395), 0.011279->0.004949 (x0.439), 0.011932->0.006287 (x0.527).",
+     "note": "Reproduced."
+    },
+    {
+     "claim": "Q2 (b): at most 1 of the 6 protected first regrowths is dead at epoch 8. Verdict: HOLDS, 0 of 6. dead_fraction_new is 0.0 at every point. Protection restored 32/32/32 (Adam) and 30/32/32 (SGD) channels at event 2.",
+     "agrees": true,
+     "recomputed": "Event-1 dead_fraction_new is 0.0 at epoch 6, right after event 2, at epoch 7, at epoch 8 and right after event 3, in all 6 protected runs. growth[2].protection: protected_channels 32/32/32 (Adam) and 30/32/32 (SGD), protected_events [1]. growth[1].protection protects 0 channels. Event-1 fan-out right after event 2 equals its epoch-6 value exactly.",
+     "note": "Threshold sensitivity is confirmed. The sorted control fractions at epoch 8 are 0.875, 0.9, 0.906, 0.9375, 0.9375, 1.0. Any threshold in (0, 0.875] gives 6/6 against 0/6. At >= 0.9 it gives 5/6 against 0/6. 0 of 6 falls in the 'holds' band (2-4 would be partial)."
+    },
+    {
+     "claim": "Loss given up at event 2 / scored drop. Eval: Adam 0.107/0.086/0.217, SGD 0.103/0.389/0.252. Train: Adam 0.353/0.214/0.243, SGD -0.41/0.536/0.288. Only SGD seed 1 train is above half.",
+     "agrees": true,
+     "recomputed": "given up = loss_installed - protection.loss_unprotected; scored drop = loss_before - loss_scored. Eval: 0.1071/0.0856/0.2167 and 0.1030/0.3890/0.2515. Train: 0.3531/0.2143/0.2434 and -0.4122/0.5360 (0.00641/0.01196)/0.2878. 1 of 12 is above 0.5.",
+     "note": "Every denominator is positive: scored drops are 0.0019-0.217. For SGD seed 0 in train mode the protected install is better (given up -0.00079). |loss_unprotected - loss_scored| <= 4.47e-8 in all 24 cases, so the scored drop and the unprotected installed drop agree."
+    },
+    {
+     "claim": "Loss given up at event 3. Eval: Adam 0.289/0.185/0.769, SGD 0.245/0.379/0.477. Train: Adam 0.461/0.412/0.533, SGD 0.484/1.059/0.075. 3 of 12 above half; event 3 is unpaired.",
+     "agrees": true,
+     "recomputed": "Eval: 0.2891/0.1845/0.7687 and 0.2446/0.3787/0.4774. Train: 0.4607/0.4122/0.5332 and 0.4839/1.0593/0.0753. Above 0.5: Adam seed 2 eval, Adam seed 2 train, SGD seed 1 train. Protected channels at event 3: 64/64/64 (Adam), 56 of 62, 53 of 55, 51 of 53 (SGD).",
+     "note": "Reproduced. In SGD seed 1, train mode, event 3, the loss given up (0.00655) exceeds the scored drop (0.00619). The protected install's train loss (0.958611) is therefore above loss_before (0.958244): with protection, that growth raised the train-mode loss. The analyst gives the ratio of 1.06 but does not state this."
+    },
+    {
+     "claim": "Test accuracy right after event 2 is lower with protection in 6 of 6: by 0.15/0.55/0.42 pt (Adam) and 0.65/1.57/0.57 pt (SGD). Event 3 s* is 1/1/2 (Adam) and 2/2/2 (SGD) in the protected arms, against 0.25 in all 6 controls.",
+     "agrees": true,
+     "recomputed": "growth[2].test_accuracy_after, protected minus control: -0.15/-0.55/-0.42 and -0.65/-1.57/-0.57 pt. growth[3].amplitude: protected 1/1/2 and 2/2/2, controls 0.25 x6. SGD event-3 added neurons: controls 22/32/28, protected 15/22/17.",
+     "note": "Reproduced."
+    },
+    {
+     "claim": "Epoch 8, protected minus control. train_loss: Adam -0.0005/+0.0000/-0.0008, SGD +0.0006/-0.0017/+0.0000. test_accuracy: Adam -0.14/+0.95/-0.09 pt, SGD -0.80/-0.16/+0.33 pt. Epoch-7 SGD seed 0 differs by +4.15 pt. Verdict: no consistent difference.",
+     "agrees": true,
+     "recomputed": "Epoch-8 train_loss: 0.9887/0.9882, 0.9855/0.9856, 0.9811/0.9803 (Adam); 1.0113/1.0118, 1.0006/0.9990, 1.0008/1.0009 (SGD). Test accuracy: 63.05/62.91, 62.07/63.02, 66.03/65.94; 64.34/63.54, 58.70/58.54, 63.61/63.94. Epoch 7, SGD seed 0: 55.87 against 60.02 (+4.15).",
+     "note": "The sign is mixed and the train-loss differences are at most 0.0017 nats. I agree with 'no consistent difference' at n=3."
+    },
+    {
+     "claim": "The protected event-1 channels keep growing their gain: epoch 8 / epoch 6 is Adam 1.58/1.32/1.42 (0.0203/0.0166/0.0177) and SGD 1.38/1.50/1.50 (0.0164/0.0169/0.0179). Protected fan-out epoch 8 / epoch 6: Adam x2.1/x1.9/x1.9, SGD x1.34/x1.38/x1.21. Median beta/|gamma| at epoch 8: Adam -0.32/-0.50/-0.33, SGD +0.19/+0.14/+0.18.",
+     "agrees": true,
+     "recomputed": "|gamma| ratios: 1.576/1.320/1.422 and 1.377/1.499/1.502. Values at epoch 8: 0.02030/0.01656/0.01765 and 0.01637/0.01691/0.01793. Fan-out ratios: 2.115/1.909/1.917 and 1.339/1.377/1.215. beta/|gamma|: -0.323/-0.498/-0.331 and 0.192/0.136/0.177.",
+     "note": "Correct for gain_new (|gamma|), which is what was asked. The analyst missed one point. Under Adam, the eval-mode gain of the same channels falls over the same two epochs: eval_gain_new 0.1489->0.1146, 0.1242->0.0933, 0.1351->0.0921 (x0.77/0.75/0.68). Under SGD it rises x1.68/1.89/1.77. So 'keeps growing its gain' holds in train mode only for the Adam arm."
+    },
+    {
+     "claim": "The s*^2/|gamma| scaling is barely tested: gains span 0.011-0.018, so the 1/|gamma| part cannot be seen. After the update, fan-out / s*^2 is 0.97-1.35 in every case, including the protected arms' event-3 states before the restore. Within Adam, seed 2 at s*=2 reaches 4.57, against 1.04-1.24 at s*=1.",
+     "agrees": false,
+     "recomputed": "For event-1 channels the claim holds. Event-3 states before the restore: Adam 1.035/1.242/4.57 (fan-out/s*^2 1.035/1.242/1.143); SGD 4.24/4.232/4.418 (1.060/1.058/1.104). But the same event-3 protection records also hold event-2 channels updated by the same growth. Under SGD at s*=2, these have median |gamma| 0.0351/0.0351/0.0354, about 2.1x event 1's, and reach fan-out/s*^2 of only 0.646/0.688/0.626, against 1.06-1.10 for event 1.",
+     "note": "Partly wrong. Within one update in the same run, a 2.1x higher gain goes with about 0.6x the post-update fan-out, roughly |gamma|^-0.6. So some 1/|gamma| dependence is visible, although unpaired and with different pre-update fan-outs. The 0.97-1.35 range is true only for event-1 channels. Under Adam the gain contrast is small (1.1-1.4x) and so is the fan-out contrast (1.02-1.06 against 1.04-1.24)."
+    },
+    {
+     "claim": "A3 is not ambiguous, so B1 (full kill-mechanism runs) is not triggered.",
+     "agrees": true,
+     "recomputed": "(a) 6/6 controls jump x16.6-x169.8 (at least x5). (b) 0/6 protected dead at epoch 8, against 6/6 controls (0.875-1.0). The controls are identical to their twins, with all 6 dead. One event-2 case gives up more than half the scored drop: SGD seed 1, train mode, 0.536 (eval 0.389).",
+     "note": "I agree. The plan's 'more than half' rule asks only for a statement ('say so'), and the analyst gave it. Its one event-2 exceedance does not touch the 6/6 against 0/6 outcome. No run is missing: all 12 probes have epochs 1-8 and growth events 0-3, with status 'stopped'."
+    }
+   ],
+   "new_issues": [
+    "Eval-mode gain falls in the protected Adam arm. The event-1 channels' eval_gain_new (|gamma|/sqrt(running_var+eps)) drops from epoch 6 to epoch 8: 0.1489->0.1146, 0.1242->0.0933, 0.1351->0.0921 (x0.77/0.75/0.68), in resnet18_adam_V3_eval_seed{0,1,2}_keepopt_prot0.05_forced_lsall_stop8. Over the same two epochs |gamma| rises x1.32-1.58. Under SGD protection the eval gain rises x1.68-1.89. 'The protected regrowths keep growing their gain' holds for |gamma| only; in eval mode the Adam regrowths' scale shrinks.",
+    "The analyst says the 1/|gamma| part of s*^2/|gamma| 'cannot be seen', which is slightly too strong. The event-3 protection records of the SGD protected arms hold a within-update contrast at s*=2. Event-2 channels (median |gamma| 0.035, about 2.1x event 1's 0.016-0.018) reach fan-out/s*^2 of 0.65/0.69/0.63, against 1.06/1.06/1.10 for event-1 channels (resnet18_sgd_V3_eval_seed{0,1,2}_prot0.05_forced_lsall_stop8, growth[3].protection.channels_before_protection). The analyst's 'fan-out/s*^2 is 0.97-1.35 in every case' is true only for event-1 channels. The contrast is unpaired, and the pre-update fan-outs differ (0.075-0.083 against 0.032-0.034).",
+    "Event 3 would repeat the kill conditions in the protected arms. Before the event-3 restore, event 1's fan-out jumps from its epoch-8 value by x6.7/x8.4/x33.3 (Adam seeds 0/1/2, s*=1/1/2) and x134/x133/x129 (SGD, s*=2). Event 2's channels jump x9.6/x8.9/x37.7 and x32/x37/x30. Unprotected, all would meet rule (a)'s x5. The protected regrowths' survival beyond epoch 8 therefore depends on protection staying on, and the next growths in the protected arms come at s*=1-2, against 0.25 in the controls. The analyst notes that later survival is not measured, but not that event 3 already meets rule (a)'s jump condition.",
+    "Rule (a) also holds per channel, not only as a ratio of medians. growth[2].protection.column_change_ratio_median (per channel ||delta col||/||col before||, over all event-1 channels) is 15.46/18.04/19.04 (Adam) and 174.5/154.0/140.6 (SGD), so the per-channel median jump is at least x14.5 and x139. The analyst's caveat that 'the per-channel distribution is not logged' overlooks this per-channel statistic, which they quote elsewhere.",
+    "SGD seed 1, train mode, event 3 (resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8): with protection, the installed train loss (0.958611) is above loss_before (0.958244). The protected growth raised the train-mode loss. The analyst reports the ratio of 1.06 but not that the growth's train-mode drop became negative.",
+    "A stronger pairing check than the analyst's: protection.loss_unprotected_eval/train equal the control's growth[2].loss_installed_eval/train exactly (difference 0.0) in all 6 pairs. In growth[2], only chosen_installed_minus_search_eval/train differ between arms, by design. This confirms the analyst's claim and does not contradict it."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/verify_q2.py"
+  }
+ },
+ {
+  "key": "q4",
+  "analysis": {
+   "verdicts": [
+    {
+     "rule": "Reference check (A0 against the note and the round-2 twins)",
+     "verdict": "Matches",
+     "evidence": "Event-0 score leads: Adam reference (resnet18_adam_baseline_eval_seed{0,1,2}_lsall_stop2) 3.18 / 3.58 / 3.58. SGD reference (resnet18_sgd_baseline_eval_seed{0,1,2}_lsall_stop2) 0.49 / 0.48 / 0.39. All 8 first_order_improvements are identical to the round-2 twins resnet18_{adam,sgd}_baseline_eval_seed{s} at growth[0]. The note has no realised leads to check against. The new ones for the Adam reference, event 0, are eval 1.06 / 0.59 / 0.85 and installed train -12.0 / -0.67 / -6.65. The train values are negative because installing stage 0 in train mode raises the loss by 0.025-0.33 nats while the best other layer lowers it by 0.027-0.038."
+    },
+    {
+     "rule": "Q4 (i), creation of the lead, at the reference learning rates",
+     "verdict": "Adam's normalised step (holds at the reference learning rates only; the learning-rate modifiers qualify it)",
+     "evidence": "Event-0 score lead per seed (s0/s1/s2), all A0 stop2 probes:\n- Adam 1e-3: 3.18/3.58/3.58, above 1.5 in 3/3.\n- AdamW 1e-3 wd0.25: 2.34/2.65/2.70, above 1.5 in 3/3.\n- SGD 0.05 wd5e-4: 0.49/0.48/0.39, below 1 in 3/3.\n- SGD 0.05 wd0: 0.64/0.64/0.63, below 1 in 3/3.\nThe 'weight decay' label fails: SGD wd0 is above 1.5 in 0/3 and AdamW below 1 in 0/3.\n\nWeight decay only scales the lead. AdamW/Adam is 0.736/0.741/0.754, SGD wd5e-4/wd0 is 0.763/0.748/0.619, and at lr 0.005 the same ratio is 0.920/1.033/0.953. At equal decay status, the optimiser multiplies the lead by 4.9-5.6 (Adam/SGD wd0) and 4.8-6.9 (AdamW/SGD).\n\nThe training state does not explain it. At epoch 2 the train loss is 1.446-1.462 for Adam against 1.485-1.496 for SGD, and test accuracy 47.8-49.4% against 46.5-47.6%. The difference is in the stage-0 score: Adam's stage-0 first-order improvement is 18.6x / 5.0x / 10.3x SGD's, while its best other layer is only 2.87x / 0.66x / 1.13x.\n\nModifiers (event-0 score lead per seed):\n- Adam lr 1e-4: 1.33/1.54/1.61 (x0.42-0.45 of Adam 1e-3).\n- SGD lr 0.005 wd5e-4: 1.38/1.93/1.99 (x2.8-5.1 of the SGD reference).\n- SGD lr 0.005 wd0: 1.50/1.87/2.09.\nAt 10x lower learning rates both optimisers give a lead of 1.3-2.1 (Adam 1e-4 over SGD 0.005 is 0.80-0.97 per seed), with less-trained networks (train loss 1.70-1.71 and 1.62-1.64). So Adam does not create the lead by itself: it depends on optimiser and learning rate together.\n\nRealised event-0 eval leads are below 1 in 19 of 21 A0 probes, whatever the score lead. The exceptions are Adam s0 at 1.06 and SGD lr0.005 s2 at 1.11."
+    },
+    {
+     "rule": "B4 trigger, first part: event-0 score lead crosses 1 against the family reference",
+     "verdict": "Met by SGD lr0.005 wd5e-4 (3/3 seeds) and SGD lr0.005 wd0 (3/3); not met by AdamW wd0.25, Adam lr1e-4 or SGD lr0.05 wd0 (0/3 each)",
+     "evidence": "The references sit on opposite sides of 1 in every seed: Adam reference 3.18/3.58/3.58, all above 1; SGD reference 0.49/0.48/0.39, all below 1.\n\nAdam family (crossing = lead below 1):\n- Adam lr1e-4: 1.33/1.54/1.61, crosses 0/3.\n- AdamW: 2.34/2.65/2.70, crosses 0/3.\n\nSGD family (crossing = lead above 1):\n- SGD wd0: 0.64/0.64/0.63, crosses 0/3.\n- SGD lr0.005 wd5e-4: 1.38/1.93/1.99, crosses 3/3.\n- SGD lr0.005 wd0: 1.50/1.87/2.09, crosses 3/3.\n\nIn all six crossing probes the baseline chose S0B0 at event 0."
+    },
+    {
+     "rule": "Q4 (ii), keeping the lead: do the SGD points fall on Adam's curve?",
+     "verdict": "Partly. 'The optimiser acts through how fast the tiny gain grows' holds at event 1, where only the first install differs; it is not established at events 2-3.",
+     "evidence": "**How fast the gain grows.** The first install's gain_new over the first two epochs after install (channels_after_growth to the epoch-4 record):\n- Adam V3: +0.074 to +0.092, reaching 0.130-0.151.\n- AdamW V3: +0.067 to +0.081, reaching 0.116-0.140.\n- SGD V3: +0.231 to +0.329, reaching 0.377-0.407.\n- SGD wd0 V3: +0.289 to +0.353, reaching 0.429-0.476.\n\n**Adam's curve.** Adam V3 plus fgf0.2-fgf1, per event, n = 18 each. The ratio falls as the gain rises: 3 discordant pairs out of 135 within seed and event. Spearman is -0.90 / -0.97 / -0.95 at events 1/2/3. The log-log fits have slopes -0.49 / -0.77 / -0.78 and R2 0.83 / 0.91 / 0.90. At event 1 the curve is flat from gain 0.13 to 0.31 (ratio 2.18-2.65), then falls.\n\n**Event 1 (gain from the epoch-4 record).**\n- SGD: gain 0.377-0.407, ratios 1.59/1.79/1.39 against a prediction of 1.80/1.87/1.85. Residuals are -0.8/-0.3/-1.9 Adam residual SDs.\n- SGD wd0: ratios 1.76/2.00/1.62, residuals +0.3/+1.0/-0.5 SD.\n- All 6 are inside the 95% prediction interval, also with eval_gain as the gain measure.\n- Adam's own floors at the same gain give the same ratios: fgf0.5 at gain 0.46-0.47 gives 1.77-2.07.\n- So the round-3 gap (SGD 1.6-1.8 against Adam 2.5-2.6) comes from SGD's gain growing about 3-4x faster.\n\n**Events 2-3, with gain_new.**\n- SGD lies below the curve: residuals at event 2 are -3.0/-0.3/-1.5 SD; at event 3, -4.2/-3.0/-5.2 SD, all 3 outside the interval. Its ratios are 1.07-1.38 against a prediction of 2.07-2.22.\n- SGD wd0 is on the curve at event 2 and at -1.6/-2.8/-2.8 SD at event 3, 2 of 3 outside.\n\n**Events 2-3, with eval_gain.**\n- SGD is on the curve (|z| at most 2.1).\n- SGD wd0 is below at event 3: -3.3/-4.1/-4.5 SD, 3 of 3 outside.\n\nSo no single gain measure puts both SGD settings on Adam's curve at event 3.\n\n**The regrowths matter at events 2-3.** rgf1 has the same untouched first install as V3 but gain-1 regrowths. At similar first-install gain (0.19-0.27 against 0.17-0.22), its ratios are 2.15-3.17 against V3's 3.62-5.16. SGD V3's regrowths have gain 0.011-0.034 at epochs 6-8, against 0.001-0.002 for Adam V3 (seed 1: 0.07/0.04).\n\n**The plan's literal pooled fit** (all events, with rgf1; slope -0.49, R2 0.49, residual SD 0.30) puts all 18 SGD points inside its wide interval. But the SGD residuals are negative in 9/9 (mean x0.72) and the SGD wd0 residuals in 7/9 (mean x0.88).\n\n**Round-3 figures reproduced.** At event 1, SGD V3 over the SGD baseline (round 3) gives 1.82/1.70/1.60, and Adam V3 over gf1 gives 2.52/2.63/2.53. Against the new SGD gf1 comparator, SGD gives 1.59/1.79/1.39."
+    }
+   ],
+   "tables_markdown": "**A0, event 0 (baseline, stop2), per seed s0/s1/s2.** First-order (FO) scores are \u00d71e3; realised leads use loss drops (eval, and installed train).\n\n| setting | score lead | realised eval | realised train (installed) | ep2 train loss | ep2 test acc % | stage-0 FO | best other FO |\n|---|---|---|---|---|---|---|---|\n| Adam 1e-3 (ref) | 3.18/3.58/3.58 | 1.06/0.59/0.85 | -12.0/-0.67/-6.65 | 1.446-1.462 | 47.8/49.4/48.3 | 16.9/5.10/10.6 | 5.31/1.43/2.98 |\n| AdamW 1e-3 wd0.25 | 2.34/2.65/2.70 | 0.74/0.63/0.72 | -6.30/-0.77/-8.97 | 1.460-1.473 | 46.3/48.8/48.8 | 38.0/5.76/9.23 | 16.2/2.17/3.42 |\n| SGD 0.05 wd5e-4 (ref) | 0.49/0.48/0.39 | 0.52/0.85/0.61 | 0.19/0.77/0.64 | 1.485-1.496 | 47.6/46.5/47.0 | 0.91/1.03/1.04 | 1.85/2.15/2.64 |\n| SGD 0.05 wd0 | 0.64/0.64/0.63 | 0.75/0.43/0.69 | -0.52/0.39/0.74 | 1.480-1.488 | 47.8/46.9/48.2 | 0.88/0.92/1.20 | 1.36/1.44/1.89 |\n| Adam 1e-4 | 1.33/1.54/1.61 | 0.47/0.02/0.34 | 0.29/0.19/-0.16 | 1.701-1.715 | 42.0/42.5/42.4 | 0.53/0.68/0.88 | 0.40/0.44/0.55 |\n| SGD 0.005 wd5e-4 | 1.38/1.93/1.99 | 0.45/0.63/1.11 | -1.04/-1.01/-2.80 | 1.620-1.644 | 43.7/42.9/43.8 | 1.87/3.89/4.51 | 1.36/2.01/2.27 |\n| SGD 0.005 wd0 | 1.50/1.87/2.09 | 0.53/0.71/0.93 | -0.00/-1.20/-1.72 | 1.618-1.642 | 43.3/43.1/44.0 | 2.18/3.34/4.29 | 1.46/1.79/2.06 |\n\n**A1, ratio of V3's score lead to gf1's (same setting and seed), s0/s1/s2.** The last two columns give the lead ranges at events 1 / 2 / 3.\n\n| setting | e1 | e2 | e3 | V3 lead | gf1 lead |\n|---|---|---|---|---|---|\n| Adam | 2.52/2.63/2.53 | 5.16/4.13/3.62 | 4.84/4.73/4.08 | 2.83-3.25 / 2.48-3.38 / 2.35-2.64 | 1.12-1.23 / 0.65-0.72 / 0.49-0.65 |\n| AdamW wd0.25 | 2.62/2.31/2.84 | 3.57/4.43/3.23 | 4.29/5.28/3.98 | 1.44-1.91 / 0.86-1.15 / 0.64-0.76 | 0.55-0.69 / 0.26-0.28 / 0.14-0.19 |\n| SGD | 1.59/1.79/1.39 | 1.40/1.94/1.78 | 1.26/1.38/1.07 | 0.16-0.21 / 0.09-0.10 / 0.04 | 0.09-0.13 / 0.05-0.07 / 0.03-0.04 |\n| SGD wd0 | 1.76/2.00/1.62 | 1.63/2.07/2.36 | 1.49/1.26/1.28 | 0.29-0.41 / 0.29 / 0.14-0.19 | 0.15-0.23 / 0.12-0.18 / 0.10-0.15 |\n\n**First install's gain_new in the V3 arms: right after install, then the epoch-4, 6 and 8 records** (min-max over seeds).\n\n| setting | after install | ep4 | ep6 | ep8 | eval_gain ep4 / ep6 | gf1's gain ep4 / ep6 |\n|---|---|---|---|---|---|---|\n| Adam | 0.038-0.074 | 0.130-0.151 | 0.172-0.190 | 0.194-0.218 | 0.087-0.130 / 0.107-0.142 | 0.918-0.932 / 0.939-0.953 |\n| AdamW | 0.035-0.072 | 0.116-0.140 | 0.12-0.16 | 0.134-0.159 | 0.105-0.175 / 0.165-0.201 | 0.754-0.775 / 0.657-0.668 |\n| SGD | 0.074-0.147 | 0.377-0.407 | 0.519-0.569 | 0.612-0.670 | 0.434-0.512 / 0.540-0.598 | 0.775-0.827 / 0.796-0.852 |\n| SGD wd0 | 0.076-0.155 | 0.429-0.476 | 0.624-0.630 | 0.762-0.775 | 0.393-0.403 / 0.360-0.383 | 0.890-0.958 / 0.983-1.050 |\n\n**Pooled points: first-install gain at the record before event k, then the lead ratio to the gf1 of the same seed** (min-max over seeds). A2 arms are compared with Adam's gf1.\n\n| arm | e1 (ep4 record) | e2 (ep6 record) | e3 (ep8 record) |\n|---|---|---|---|\n| Adam V3 | 0.13-0.15 -> 2.52-2.63 | 0.17-0.19 -> 3.62-5.16 | 0.19-0.22 -> 4.08-4.84 |\n| fgf0.2 | 0.23 -> 2.36-2.65 | 0.27 -> 3.52-4.25 | 0.29-0.30 -> 3.45-4.36 |\n| fgf0.3 | 0.30-0.31 -> 2.18-2.53 | 0.33-0.34 -> 3.18-3.34 | 0.35 -> 3.50-4.13 |\n| fgf0.5 | 0.46-0.47 -> 1.77-2.07 | 0.47-0.49 -> 2.37-3.03 | 0.48-0.50 -> 2.72-3.27 |\n| fgf0.7 | 0.63-0.65 -> 1.34-1.68 | 0.64-0.65 -> 1.81-1.90 | 0.65-0.66 -> 1.97-2.41 |\n| fgf1 | 0.92-0.93 -> 1.00 | 0.92 -> 1.21-1.31 | 0.91-0.92 -> 1.32-1.54 |\n| rgf1 | identical to V3 | 0.19-0.22 -> 2.31-3.17 | 0.24-0.27 -> 2.15-2.24 |\n| AdamW V3 | 0.12-0.14 -> 2.31-2.84 | 0.12-0.16 -> 3.23-4.43 | 0.13-0.16 -> 3.98-5.28 |\n| SGD V3 | 0.38-0.41 -> 1.39-1.79 | 0.52-0.57 -> 1.40-1.94 | 0.61-0.67 -> 1.07-1.38 |\n| SGD wd0 V3 | 0.43-0.48 -> 1.62-2.00 | 0.62-0.63 -> 1.63-2.36 | 0.76-0.78 -> 1.26-1.49 |\n\n**Adam's curve per event** (Adam V3 plus fgf0.2-fgf1, n = 18, log ratio against log gain). z is the residual over Adam's residual SD, s0/s1/s2; * marks a point outside the 95% prediction interval.\n\n| event | slope | R2 | residual SD | SGD z | SGD wd0 z | AdamW z |\n|---|---|---|---|---|---|---|\n| 1 | -0.49 | 0.83 | 0.151 | -0.8/-0.3/-1.9 | +0.3/+1.0/-0.5 | -1.6/-2.4*/-0.5 |\n| 2 | -0.77 | 0.91 | 0.137 | -3.0*/-0.3/-1.5 | -1.1/+0.7/+1.6 | -3.8*/-2.8*/-3.9* |\n| 3 | -0.78 | 0.90 | 0.136 | -4.2*/-3.0*/-5.2* | -1.6/-2.8*/-2.8* | -3.4*/-2.4/-3.5* |\n\nWith eval_gain as the gain measure, SGD has 0/9 points outside the interval, while SGD wd0 is outside at event 3 in all three seeds (z -3.3/-4.1/-4.5).",
+   "triggers": "**B4.** The first part of the trigger is met by two settings, each in 3/3 seeds: SGD lr 0.005 wd5e-4 (event-0 lead 1.38/1.93/1.99) and SGD lr 0.005 wd0 (1.50/1.87/2.09). AdamW wd0.25, Adam lr 1e-4 and SGD lr 0.05 wd0 do not cross 1 in any seed.\n- B4 allows at most 2 settings, so both are eligible.\n- They are close to duplicates: at lr 0.005, weight decay moves the lead by only x0.92-1.03. One setting may be enough. SGD lr 0.005 wd5e-4 is the one that differs from the SGD reference in learning rate only.\n- The B4 prediction (V3 keeps stage 0 at 6 or more events, the baseline at 3 or fewer) is untested at lr 0.005. A1 has no probe at that learning rate.\n- At lr 0.05 under SGD, the tiny first-install gain grows about 3-4x faster than under Adam, and at event 1 that is what cuts retention. How fast it grows at lr 0.005 was not measured.\n- The baseline also faces a lead above 1 at event 0 in these settings: all six probes grew S0B0 at event 0.\n- AdamW does not trigger B4. Its forced V3 probes keep Adam's ratio to gf1, but their absolute lead falls to 0.86-1.15 at event 2 and 0.64-0.76 at event 3.\n\n**B6.** This question does not decide B6, which belongs to question 1. Context from event 0 of the A0 probes:\n- The score's top layer, with stage 0 counted as one, differs from the realised eval-best layer in 19/21 probes and from the installed-train-best layer in 18/21.\n- In the Adam reference, the realised eval lead is above 1 in 1/3 seeds (1.06/0.59/0.85), and the installed-train lead is negative in 3/3.\n\n**B1.** Nothing from question 4.",
+   "caveats": [
+    "Rule (i) is applied at the reference learning rates as the plan says. At 10x lower learning rates the optimiser gap disappears: Adam lr1e-4 gives 1.33-1.61 and SGD lr0.005 gives 1.38-2.09. So the 'Adam's normalised step' label describes Adam 1e-3 against SGD 0.05, not Adam as such. Each modifier is a single point at 10x lower lr.",
+    "Realised train-mode leads at event 0 for the baseline are often negative, because installing stage 0 raises the train-mode loss. Read only their sign, not the ratio's size. The realised eval lead is below 1 in 19 of 21 A0 probes, so the score lead that rule (i) and B4 use does not track the realised drop at event 0.",
+    "Under SGD the absolute stage-0 leads are tiny: V3 0.04-0.21 and gf1 0.03-0.13 at events 1-3 (SGD wd0: 0.10-0.41). The ratio of such small numbers is sensitive. SGD 'retention' is relative only and never brings stage 0 near 1.",
+    "The plan sets no numeric tolerance for 'falls on Adam's curve'. I used per-event 95% prediction intervals (t-based) and z = residual / Adam's residual SD. The plan's literal pooled fit (events 1-3 and rgf1 together) has a residual SD of 0.30 in log, an interval of roughly x0.55 to x1.8, and accepts all 18 SGD points. It still shows every SGD point below the line (9/9).",
+    "The events 2-3 conclusion depends on two choices. One is the gain measure (|gamma| or eval gain), which flips which SGD setting falls off the curve. The other is whether rgf1 belongs to the Adam curve: with it, the event 2-3 SDs grow to 0.23/0.27 and only 1 of 18 SGD points falls outside.",
+    "Points are not independent. There are 3 seeds x 3 events; all A2 arms share their seed's Adam gf1 comparator; A2 arms share history with V3 or gf1 up to epoch 2 or 4; fgf1 at event 1 equals gf1 (ratio exactly 1); rgf1 at event 1 equals V3. The permutation p-values treat points as exchangeable and are optimistic; 0.00005 is the resolution limit of 20000 permutations.",
+    "AdamW's first-install gains (0.116-0.159) sit at or below the low end of Adam's range (event 1 at least 0.130, events 2-3 at least 0.172), so their residuals are partly extrapolated.",
+    "For x I used each arm's gain at the record just before growth k: epochs 4, 6 and 8 for events 1, 2 and 3. The plan names epochs 4 and 6; I added epoch 8 for event 3. The eval_gain right after install is an install artefact (V3 equals s*, 1-4; gf1 is about 25-28), so I did not use it as x.",
+    "The regrowth gain under SGD V3 (0.011-0.034 at epochs 6-8, against 0.001-0.002 for Adam V3) is a candidate reason for SGD falling below Adam's curve at events 2-3, as rgf1 suggests. It is not tested directly.",
+    "No run was missing. Round-4 stage B was not used."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q4.py",
+   "output_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q4.txt"
+  },
+  "verification": {
+   "checks": [
+    {
+     "claim": "Reference check: the A0 event-0 score leads are Adam 3.18/3.58/3.58 and SGD 0.49/0.48/0.39, and every first_order_improvement equals the round-2 twin's at growth[0]",
+     "agrees": true,
+     "recomputed": "resnet18_adam_baseline_eval_seed{0,1,2}_lsall_stop2, event 0: 3.1834/3.5776/3.5764. resnet18_sgd_baseline_eval_seed{0,1,2}_lsall_stop2, event 0: 0.4921/0.4789/0.3929. All 8 first_order_improvements are equal (==) to followup/results/resnet18_{adam,sgd}_baseline_eval_seed{s}.json growth[0] in 6/6. foi[0]==foi[4] (the 0/4 tie) in all 21 A0 probes.",
+     "note": "The note has only score leads at event 0, so the realised leads have nothing to check against. That is correct."
+    },
+    {
+     "claim": "Adam reference event-0 realised leads: eval 1.06/0.59/0.85, installed train -12.0/-0.67/-6.65. The train sign comes from stage 0 raising the train loss by 0.025-0.33 while the best other layer lowers it by 0.027-0.038",
+     "agrees": true,
+     "recomputed": "Eval 1.058/0.592/0.854. Train (loss_best_train_installed) -12.02/-0.67/-6.65. Stage-0 train drops -0.3278/-0.0254/-0.2134; best other train drops 0.0273/0.0377/0.0321.",
+     "note": "In all 21 A0 probes the denominator (best drop outside stage 0) is positive: eval 0.0197-0.1528, train 0.0226-0.0591. Every negative ratio comes from a negative stage-0 drop, never from a negative or zero denominator."
+    },
+    {
+     "claim": "A0 event-0 score leads for all 7 settings x 3 seeds",
+     "agrees": true,
+     "recomputed": "AdamW 2.34/2.65/2.70; SGD wd0 0.64/0.64/0.63; Adam lr1e-4 1.33/1.54/1.61; SGD lr0.005 1.38/1.93/1.99; SGD lr0.005 wd0 1.50/1.87/2.09. SGD lr0.005 wd0 seed 0 is 1.4957, just below 1.5, but no claim uses 1.5 for the modifiers.",
+     "note": "The realised eval and installed-train leads in the A0 table match all 21 rows to 2 decimals."
+    },
+    {
+     "claim": "Rule (i) at the reference learning rates gives 'Adam's normalised step'; the 'weight decay' label fails",
+     "agrees": true,
+     "recomputed": "Adam 3.18/3.58/3.58 and AdamW 2.34/2.65/2.70 are all above 1.5 (3/3 each). SGD wd5e-4 0.49/0.48/0.39 and SGD wd0 0.64/0.64/0.63 are all below 1 (3/3 each). The weight-decay label needs SGD wd0 above 1.5 (0/3) and AdamW below 1 (0/3), so it fails.",
+     "note": "The label is literally met. The analyst's qualifier is fair: at 10x lower learning rates, Adam 1e-4 gives 1.33-1.61 and SGD 0.005 gives 1.38-2.09; Adam1e-4/SGD0.005 is 0.965/0.796/0.811."
+    },
+    {
+     "claim": "Weight decay only scales the lead; optimiser factor at equal decay",
+     "agrees": true,
+     "recomputed": "AdamW/Adam 0.736/0.741/0.754. SGD wd5e-4/wd0 0.763/0.748/0.619; at lr 0.005, 0.920/1.033/0.953. Adam/SGD wd0 4.94/5.59/5.64. AdamW/SGD 4.76/5.54/6.87.",
+     "note": "The analyst wrote 4.9-5.6 for Adam/SGD wd0; the exact maximum is 5.64 (seed 2). Rounding only."
+    },
+    {
+     "claim": "Epoch-2 training state and first-order magnitudes: train loss and accuracy are similar at the reference lrs; Adam's stage-0 FO is 18.6x/5.0x/10.3x SGD's while its best other FO is only 2.87x/0.66x/1.13x",
+     "agrees": true,
+     "recomputed": "Epoch-2 train loss: Adam 1.4459-1.4620, SGD 1.4850-1.4963. Test accuracy: Adam 47.79/49.41/48.27%, SGD 47.58/46.50/47.00%. Stage-0 FO x1e3: Adam 16.909/5.103/10.645, SGD 0.910/1.029/1.036, ratios 18.6/4.96/10.3. Best other FO: 5.312/1.426/2.976 against 1.849/2.149/2.636, ratios 2.87/0.66/1.13. Lower lr: Adam 1e-4 1.7006-1.7148; SGD 0.005 1.6195-1.6439 (wd0 1.6179-1.6419).",
+     "note": "Every value in the A0 table (train loss, accuracy, FO) matches."
+    },
+    {
+     "claim": "Realised eval lead below 1 in 19/21 A0 probes (exceptions Adam s0 1.06 and SGD lr0.005 s2 1.11). Score top differs from realised eval top in 19/21 and from installed-train top in 18/21",
+     "agrees": true,
+     "recomputed": "19/21 below 1, with exactly those two exceptions. Score top vs eval-drop top, stage 0 counted as one: 19/21 differ. Vs installed-train top: 18/21 differ. Layer 6 is the train-mode best in every Adam-family probe.",
+     "note": ""
+    },
+    {
+     "claim": "B4 trigger, first part: SGD lr0.005 wd5e-4 and SGD lr0.005 wd0 cross 1 in 3/3 seeds; AdamW, Adam lr1e-4 and SGD lr0.05 wd0 cross in 0/3. All six crossing probes chose S0B0 at event 0",
+     "agrees": true,
+     "recomputed": "Adam family (crossing means below 1): Adam lr1e-4 0/3, AdamW 0/3. SGD family (crossing means above 1): SGD wd0 0/3, SGD lr0.005 3/3, SGD lr0.005 wd0 3/3. layer_index at event 0 is 0 in all 6 crossing probes (indices 87-92), because the 0/4 tie resolves to the first index.",
+     "note": "A1 has no lr-0.005 probe (index map 93-116), so the B4 prediction at lr 0.005 is untested, as the analyst says."
+    },
+    {
+     "claim": "A1 V3/gf1 score-lead ratios at events 1/2/3 per setting and seed, and the lead ranges",
+     "agrees": true,
+     "recomputed": "Adam 2.52/2.63/2.53, 5.16/4.13/3.62, 4.84/4.73/4.08. AdamW 2.62/2.31/2.84, 3.57/4.43/3.23, 4.29/5.28/3.98. SGD 1.59/1.79/1.39, 1.40/1.94/1.78, 1.26/1.38/1.07. SGD wd0 1.76/2.00/1.62, 1.63/2.07/2.36, 1.49/1.26/1.28. All lead ranges match. All leads are positive, so there are no zero or negative denominators.",
+     "note": "Every probe is stopped with 4 growths forced to [0,0,0,0] and 8 epoch records."
+    },
+    {
+     "claim": "First-install gain table: after install, epochs 4/6/8 gain_new and eval_gain, and the gf1 gains",
+     "agrees": true,
+     "recomputed": "Adam V3 0.038-0.074 / 0.130-0.151 / 0.172-0.190 / 0.194-0.218. AdamW 0.035-0.072 / 0.116-0.140 / 0.125-0.155 / 0.134-0.159. SGD 0.074-0.147 / 0.377-0.407 / 0.519-0.569 / 0.612-0.670. SGD wd0 0.076-0.155 / 0.429-0.476 / 0.624-0.630 / 0.762-0.775. The eval_gain values and gf1 gains match. The after-install eval_gain is s* (1/2/4) for V3 and 25.4-27.2 for gf1, which confirms the install-artefact caveat.",
+     "note": "gain_new is the MEDIAN |gamma| (harness channel_state uses .median()), not the mean as the task's fact sheet says. No number changes."
+    },
+    {
+     "claim": "Gain increase from install to the epoch-4 record: Adam +0.074 to +0.092, SGD +0.231 to +0.329; 'SGD's gain grows about 3-4x faster'",
+     "agrees": true,
+     "recomputed": "Adam +0.077/+0.092/+0.074. AdamW +0.081/+0.080/+0.068. SGD +0.329/+0.230/+0.312. SGD wd0 +0.321/+0.288/+0.353. The increment ratio SGD/Adam is about 2.5-4.4. Multiplicative factors: Adam x2.0-3.4, SGD x2.6-5.2.",
+     "note": "'3-4x' is about right for absolute increments only. 'The round-3 gap comes from SGD's gain growing faster' is a causal reading; the evidence only shows consistency at event 1."
+    },
+    {
+     "claim": "Adam's per-event curve (V3 + fgf0.2-fgf1, n=18): slopes -0.49/-0.77/-0.78, R2 0.83/0.91/0.90, residual SD 0.151/0.137/0.136, Spearman -0.90/-0.97/-0.95, 3 discordant pairs out of 135",
+     "agrees": true,
+     "recomputed": "Slopes -0.491/-0.767/-0.784. R2 0.825/0.912/0.903. SD 0.151/0.137/0.136. Spearman -0.903/-0.971/-0.950. Discordant pairs 2+0+1 = 3/135.",
+     "note": "rgf1 at event 1 equals V3 and fgf1 at event 1 equals gf1 (FO identical, ratio exactly 1), both confirmed."
+    },
+    {
+     "claim": "SGD and SGD wd0 against Adam's per-event curve (gain_new): event 1 all inside; event 2 SGD -3.0*/-0.3/-1.5; event 3 SGD -4.2*/-3.0*/-5.2*, SGD wd0 -1.6/-2.8*/-2.8*. With eval_gain, SGD is inside everywhere and SGD wd0 is at event 3 -3.3*/-4.1*/-4.5*",
+     "agrees": true,
+     "recomputed": "All z-values, predictions (1.80/1.87/1.85 at event 1; 2.22/2.07/2.15 at event 3) and outside flags reproduce exactly (t(16)=2.120). The conclusion holds for other x choices. With x = epoch-4 gain at every event: event 3 SGD 3/3 and SGD wd0 3/3 outside. With x = epoch-6 gain: 3/3 and 3/3. With x = gain relative to the gf1 comparator: SGD 2/3, SGD wd0 3/3.",
+     "note": "The event-3 departure is robust. The event-2 departure is not: see the new issues (Adam V3 seed 2's own leave-one-out z is -2.6)."
+    },
+    {
+     "claim": "AdamW z on Adam's curve: e1 -1.6/-2.4*/-0.5, e2 -3.8*/-2.8*/-3.9*, e3 -3.4*/-2.4/-3.5*",
+     "agrees": true,
+     "recomputed": "Reproduced exactly with raw gain_new. With eval_gain, AdamW is ABOVE the curve at event 3 (+2.2/+3.3/+2.2, 3/3 outside); the analyst does not report this. With x = gain relative to AdamW's own gf1 comparator, AdamW is on the curve at every event (0/9 outside).",
+     "note": "The numbers are right, but the off-curve reading for AdamW depends on the x definition (see new issues)."
+    },
+    {
+     "claim": "rgf1 vs V3 at events 2-3: at similar first-install gain (0.19-0.27 against 0.17-0.22), rgf1's ratios are 2.15-3.17 against V3's 3.62-5.16",
+     "agrees": true,
+     "recomputed": "rgf1 at events 2-3: gains 0.187-0.267, ratios 2.15-3.17. On the V3+fgf curve its z is -2.5 to -5.6 (6/6 outside). V3 at events 2-3: gains 0.172-0.218, ratios 3.62-5.16. Including rgf1 in the per-event fits gives SDs 0.148/0.226/0.272 and puts 1/18 SGD points outside.",
+     "note": "The analyst's figures of 0.23/0.27 and 1 of 18 are confirmed."
+    },
+    {
+     "claim": "The plan's literal pooled fit (events 1-3, V3 + all A2 arms including rgf1): slope -0.49, R2 0.49, SD 0.30. It accepts all 18 SGD points, but SGD residuals are negative in 9/9 (mean x0.72) and SGD wd0 in 7/9 (x0.88)",
+     "agrees": true,
+     "recomputed": "n=63, slope -0.488, R2 0.489, SD 0.297. 0/18 SGD points outside. SGD negative 9/9, mean x0.723. SGD wd0 7/9, x0.882. Removing the rgf1 event-1 duplicates (n=60) gives slope -0.552, R2 0.546, SD 0.287, with the same SGD counts.",
+     "note": ""
+    },
+    {
+     "claim": "Round-3 figures reproduced at event 1: SGD V3/SGD baseline replay 1.82/1.70/1.60; Adam V3/gf1 2.52/2.63/2.53",
+     "agrees": true,
+     "recomputed": "From round3/results sgd_{V3,baseline}_replay-adam-V3 growth[1]: 1.820/1.695/1.596. Adam V3 (round 2) / gf1_replay-V3 (round 3): 2.519/2.631/2.529. The A1 SGD V3 event-1 lead equals its round-3 twin in all 3 seeds.",
+     "note": "Against the new SGD gf1 comparator, the SGD ratio at event 1 is 1.59/1.79/1.39."
+    },
+    {
+     "claim": "SGD V3's regrowths have gain 0.011-0.034 at epochs 6-8, against 0.001-0.002 for Adam V3 (seed 1: 0.07/0.04)",
+     "agrees": false,
+     "recomputed": "The analyst's measure is the event-0 entry's gain_other, a pooled median over all regrowth channels. By that measure SGD V3 is 0.011-0.024; the 0.034 is SGD wd0 seed 0 at epoch 8. Per regrowth (resnet18_sgd_V3_eval_seed{s}_forced_lsall_stop8): the event-1 regrowth is 0.0113-0.0119 at epoch 6, then 0.0047-0.0063 at epoch 8, with 84-100% of its channels dead from epoch 7. The event-2 regrowth is 0.0347-0.0365 at epoch 8, alive.",
+     "note": "The range is misattributed, and a pooled median over a dead regrowth and a live one hides that SGD's event-1 regrowth dies after event 2."
+    },
+    {
+     "claim": "Rule (ii) verdict 'Partly': 'the optimiser acts through how fast the tiny gain grows' holds at event 1 but is not established at events 2-3",
+     "agrees": true,
+     "recomputed": "Event 1: 6/6 SGD and SGD wd0 points inside the PI, with either gain measure. Event 3: no gain measure puts both SGD settings on the curve. gain_new: SGD 3/3 outside. eval_gain: SGD wd0 3/3 outside. Relative gain: 2/3 and 3/3. Event 2: only SGD seed 0 is outside (z -3.0).",
+     "note": "The substance is supported. However, the plan's rule is binary and 'Partly' is not one of its labels. Under the plan's literal pooled fit the rule is met (0/18 outside), and under per-event fits it is not met at event 3. The headline should state that the verdict depends on the fit. Event 2 should not be counted as a departure (see new issues)."
+    }
+   ],
+   "new_issues": [
+    "Regrowth-gain range misattributed. 'SGD V3's regrowths have gain 0.011-0.034 at epochs 6-8' mixes settings: by the analyst's own pooled gain_other median, SGD V3 is 0.011-0.024 and the 0.034 is SGD wd0 seed 0 at epoch 8. Per regrowth, SGD V3's event-1 regrowth falls from 0.011-0.012 (epoch 6) to 0.005-0.006 (epoch 8) and is 84-100% dead from epoch 7, the kill pattern of round 3. Only the event-2 regrowth (0.035-0.037 at epoch 8, alive) is larger than Adam's, and it can only affect event 3.",
+    "The regrowth-gain explanation for SGD falling below Adam's curve is weakened by Adam V3 seed 1. Its event-1 regrowth stays alive (dead fraction 0) with gain 0.071 at epoch 6 and 0.077 at epoch 8, larger than any SGD V3 regrowth at epoch 6. Yet its leave-one-out residual on the per-event V3+fgf curve (z -2.1 at event 2, -1.3 at event 3) is no lower than seed 2's (-2.6 / -1.9), whose regrowths are at 0.001-0.002. The analyst labels this an untested candidate but does not note this counter-evidence.",
+    "The event-2 departure is within Adam's own scatter. SGD seed 0 at event 2 is at z -3.0, while Adam V3 seed 2 left out of its own event-2 fit is at z -2.6, outside the PI (ratio 3.62 against a predicted 4.97). The per-event PIs are in-sample and built from 18 strongly dependent points, so they are tight. 'SGD lies below the curve at events 2-3' should be 'at event 3'; event 2 does not separate SGD from Adam.",
+    "The gf1 comparator is not the same gain-1 reference in every setting. Its first-install gain_new at epochs 4-8 is 0.918-0.979 for Adam, 0.764-0.875 for SGD, 0.890-1.152 for SGD wd0 and 0.569-0.775 for AdamW (AdamW decays the BN gain). With x = arm gain / comparator gain at the same record, AdamW falls on Adam's curve at every event (0/9 outside, against 5/6 outside at events 2-3 with raw gain_new). So the analyst's AdamW off-curve z-scores, and its pattern under eval_gain (above the curve at event 3, 3/3 outside, unreported), depend on the x definition. The SGD event-3 conclusion survives this check (SGD 2/3, SGD wd0 3/3 outside).",
+    "Verdict labelling: plan rule (ii) has one label ('the optimiser acts through how fast the tiny gain grows') or none. 'Partly' is the analyst's own category. Under the plan's literal pooled fit over events 1-3 the label is met (0/18 SGD points outside, but residuals negative in 9/9 SGD and 7/9 SGD wd0). Under per-event fits it is met at event 1 only. The headline should say the plan's label is met only under the pooled reading, and the analyst's caveat should be raised into the verdict.",
+    "Minor: gain_new and eval_gain_new are per-channel MEDIANS over the event's channels (cifar_growth.py channel_state uses .median()), not means as the task's fact sheet says. No number changes, but the write-up should not call it mean |gamma|."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/verify_q4.py"
+  }
+ },
+ {
+  "key": "q3",
+  "analysis": {
+   "verdicts": [
+    {
+     "rule": "Q3 'Regrowths decide' (rgf1 has at most 2 of events 1-19 with score lead > 1)",
+     "verdict": "Already excluded in every seed, provided the B2 rgf1 runs reproduce the A2 probes through event 3. That twin check is still pending. Counts can only grow, so 3 above 1 cannot fall back to 2.",
+     "evidence": "resnet18_adam_V3_eval_seed{0,1,2}_rgf1_forced_lsall_stop8, score lead at events 1/2/3: seed 0 2.825/2.072/1.067, seed 1 3.245/1.654/1.072, seed 2 2.973/1.667/1.452. That is 3 of 3 events above 1 in every seed."
+    },
+    {
+     "rule": "Q3 'The first install decides' (first1 at most 2 AND rgf1 at least 9 of events 1-19, in every seed)",
+     "verdict": "Open. The first1 side is on track. The rgf1 side is uncertain: its lead is falling fast towards 1.",
+     "evidence": "fgf1 (= first1's prefix) is above 1 only at event 1 in every seed. Events 1/2/3: seed 0 1.122/0.791/0.680, seed 1 1.234/0.939/0.770, seed 2 1.176/0.837/0.852. It can afford at most 1 more of events 4-19. rgf1 needs 6 of events 4-19 above 1 in every seed. Its event-3 leads are 1.067/1.072/1.452, down from 2.83/3.25/2.97 at event 1. For comparison, V3 on its own sequence reached 9/12/19 over events 1-19 (round-2 resnet18_adam_V3_eval_seed{0,1,2}) from event-3 leads of 2.35/2.36/2.64."
+    },
+    {
+     "rule": "Q3 'Tiny regrowths re-create the lead' (first1 and rgf1 both at least 5 of events 1-19)",
+     "verdict": "Open, but not on track on the first1 side. The direction is there; the level is not.",
+     "evidence": "fgf1 has 1 of 3 and has been below 1 since event 2 in every seed, so it needs 4 of the 16 later events. Tiny regrowths do push its lead above gf1's, and the gap grows: fgf1/gf1 = 1.21/1.31/1.22 at event 2 and 1.40/1.54/1.32 at event 3. Still, fgf1 is only 0.68-0.85 at event 3. rgf1 has 3 and needs 2 more."
+    },
+    {
+     "rule": "Q3 accuracy contrasts (first1 - gf1 = cost of tiny regrowths; rgf1 - gf1 = cost of a tiny first install)",
+     "verdict": "Not assessable: the rule is defined on final accuracy. At epoch 8 the train loss orders gf1 < fgf1 < rgf1 < V3 in every seed, so a tiny first install costs more train loss than tiny regrowths so far. Epoch-8 test accuracy is mixed in sign.",
+     "evidence": "Epoch-8 train loss, seeds 0/1/2: fgf1 - gf1 = +0.0126/+0.0100/+0.0091; rgf1 - gf1 = +0.0199/+0.0186/+0.0138 (V3 0.9895/0.9800/0.9895, gf1 0.9491/0.9443/0.9569). Epoch-8 test accuracy: fgf1 - gf1 = -0.83/+1.69/-1.13 pt; rgf1 - gf1 = -3.47/+1.47/-0.75 pt."
+    },
+    {
+     "rule": "Asked: is there a first-install floor F below which the stage-0 lead persists? (not a plan rule)",
+     "verdict": "Graded, not a threshold. Through event 3, every F of 0.7 or less keeps the lead above 1 at all events in all seeds (36 of 36 arm-seed-event cells for F = 0.2-0.7). F = 1 loses it from event 2. The lead falls smoothly with F, and the F at which it crosses 1 moves down from event to event.",
+     "evidence": "The lead falls with F at 42 of 45 adjacent pairs (V3 < 0.2 < 0.3 < 0.5 < 0.7 < 1). The 3 exceptions are among V3/0.2/0.3 at event 1 and event 3, where the measured gains overlap. Mean leads V3 -> fgf1: event 1 3.01/2.93/2.82/2.24/1.80/1.18; event 2 2.94/2.60/2.22/1.80/1.28/0.86; event 3 2.45/2.15/2.09/1.60/1.19/0.77. Linear interpolation puts the crossing of 1 at F* = 0.86/0.96/0.88 for event 2 and 0.81/0.80/0.90 for event 3; at event 1 there is none up to F = 1 (lead 1.12-1.23). Against the first-install gain measured just before each event, pooled log-log slopes are -0.49/-0.77/-0.78 (rms residual 0.14/0.12/0.13 log units). fgf0.7's margin is shrinking: 1.66-1.97 at event 1, 1.11-1.28 at event 3."
+    },
+    {
+     "rule": "Asked: which factor moves the lead more, comparing rgf1 with V3 and fgf1 with gf1 at events 1-3 (not a plan rule)",
+     "verdict": "The first-install gain, at every event and in every seed. Only the first-install floor takes the lead below 1 by event 3. The regrowth effect grows with each regrowth, and it is larger when the first install is tiny.",
+     "evidence": "Main effects in log2 of the score lead, events 1/2/3. First install: 1.36/1.58/1.41 (per seed 1.33-1.88). Regrowths: 0.00/0.51/0.77 (per seed 0.43-0.88). The event-1 regrowth effect is 0 by construction: rgf1 = V3 and fgf1 = gf1 bit for bit. Interaction: +0.39/+0.55. Fold changes: V3/rgf1 = 1.63/1.79/1.49 at event 2 and 2.21/2.20/1.82 at event 3; fgf1/gf1 = 1.21/1.31/1.22 and 1.40/1.54/1.32. Both effects act mostly by lowering stage 0's own first-order improvement. The denominator moves with mixed sign. rgf1's lower lead is not explained by its faster-growing first-install gain: that gain alone would give x0.90-0.94 at event 2 and x0.84-0.86 at event 3, against the observed x0.56-0.67 and x0.45-0.55."
+    }
+   ],
+   "tables_markdown": "Event-0 install. Pre-floor median gain, seeds 0/1/2: 0.0739/0.0381/0.0717. Every floored arm raised 32 of 32 channels; V3 and rgf1 raised none.\n\n| arm | floor factor, median s0/s1/s2 | installed median gain |\n|---|---|---|\n| fgf0.2 | 2.64/5.09/2.72 | 0.200 |\n| fgf0.3 | 3.96/7.63/4.08 | 0.300 |\n| fgf0.5 | 6.60/12.72/6.80 | 0.500 |\n| fgf0.7 | 9.24/17.80/9.52 | 0.700 |\n| fgf1, gf1 | 13.20/25.44/13.60 | 1.000 |\n\nScore lead, seeds 0/1/2. Event 0 is 3.18/3.58/3.58 in every arm. The best layer outside stage 0 is layer 6 at every event 1-3.\n\n| arm | ev1 | ev2 | ev3 | #>1 ev1-3 |\n|---|---|---|---|---|\n| V3 | 2.83/3.25/2.97 | 3.38/2.96/2.48 | 2.35/2.36/2.64 | 3/3/3 |\n| fgf0.2 | 2.74/2.92/3.12 | 2.78/2.62/2.41 | 2.12/2.09/2.24 | 3/3/3 |\n| fgf0.3 | 2.81/2.69/2.97 | 2.18/2.31/2.18 | 1.95/2.06/2.26 | 3/3/3 |\n| fgf0.5 | 2.08/2.19/2.44 | 1.98/1.78/1.62 | 1.40/1.63/1.76 | 3/3/3 |\n| fgf0.7 | 1.76/1.66/1.97 | 1.24/1.36/1.24 | 1.18/1.11/1.28 | 3/3/3 |\n| fgf1 | 1.12/1.23/1.18 | 0.79/0.94/0.84 | 0.68/0.77/0.85 | 1/1/1 |\n| rgf1 | 2.83/3.25/2.97 | 2.07/1.65/1.67 | 1.07/1.07/1.45 | 3/3/3 |\n| gf1 | 1.12/1.23/1.18 | 0.65/0.72/0.68 | 0.49/0.50/0.65 | 1/1/1 |\n\nFirst-install median gain in the epoch records (taken before that epoch's growth), seeds 0/1/2\n\n| arm | ep4 | ep6 | ep8 |\n|---|---|---|---|\n| V3 | 0.151/0.130/0.146 | 0.190/0.172/0.190 | 0.209/0.194/0.218 |\n| fgf0.2 | 0.230/0.228/0.230 | 0.272/0.267/0.273 | 0.291/0.286/0.302 |\n| fgf0.3 | 0.298/0.306/0.308 | 0.329/0.332/0.338 | 0.355/0.349/0.354 |\n| fgf0.5 | 0.467/0.457/0.464 | 0.492/0.473/0.482 | 0.499/0.484/0.485 |\n| fgf0.7 | 0.638/0.632/0.651 | 0.655/0.640/0.649 | 0.661/0.652/0.650 |\n| fgf1 | 0.918/0.919/0.932 | 0.916/0.915/0.918 | 0.913/0.922/0.917 |\n| rgf1 | 0.151/0.130/0.146 | 0.205/0.187/0.218 | 0.254/0.241/0.267 |\n| gf1 | 0.918/0.919/0.932 | 0.949/0.939/0.953 | 0.964/0.965/0.979 |\n\nRegrowths (events 1-3). \"Next record\" is the epoch after install, for events 1-2. \"Dead\" means half or more of the channels have beta/|gamma| < -3.\n\n| arm | gain at install | gain at next record | dead at next record |\n|---|---|---|---|\n| V3 | 0.0069-0.120 | 0.0012-0.066 | 5/6 (the one alive: seed 1 ev1, s*=4) |\n| fgf0.2 ... fgf1 | 0.0039-0.0122 | 0.00078-0.0024 | 6/6 in every arm |\n| rgf1 | 1.0 (factor 8.2-68.0) | 0.839-0.860 | 0/6 |\n| gf1 | 1.0 (factor 85.7-249.3) | 0.841-0.863 | 0/6 |\n\nEpoch 8, seeds 0/1/2\n\n| arm | train loss | test acc % |\n|---|---|---|\n| V3 | 0.9895/0.9800/0.9895 | 62.47/62.71/65.78 |\n| fgf0.2 | 0.9822/0.9742/0.9743 | 62.70/62.42/65.90 |\n| fgf0.3 | 0.9793/0.9713/0.9715 | 64.11/64.04/66.10 |\n| fgf0.5 | 0.9714/0.9613/0.9718 | 62.78/62.81/66.13 |\n| fgf0.7 | 0.9613/0.9594/0.9718 | 62.75/61.50/66.61 |\n| fgf1 | 0.9617/0.9543/0.9660 | 65.73/64.37/66.39 |\n| rgf1 | 0.9690/0.9629/0.9707 | 63.09/64.15/66.77 |\n| gf1 | 0.9491/0.9443/0.9569 | 66.56/62.68/67.52 |\n\n2x2 at floor 1, log2 effects on the score lead (per seed; interaction is the mean)\n\n| event | first install | regrowths | interaction |\n|---|---|---|---|\n| 1 | 1.33/1.40/1.34 | 0/0/0 | 0 |\n| 2 | 1.88/1.43/1.43 | 0.49/0.62/0.43 | +0.39 |\n| 3 | 1.46/1.36/1.40 | 0.81/0.88/0.63 | +0.55 |",
+   "triggers": "Question 3 does not decide any conditional run.\n\n- **B4:** no bearing. Its trigger is the A0 event-0 lead per optimiser setting.\n- **B1:** no bearing. It depends on whether A3 is ambiguous.\n- **B6:** question 1 owns the trigger (rankings disagree at 30% or more of events). A2 adds a strong indication. Over events 1-3 of the 24 Adam probes read here:\n  - the top layer by score differs from the top layer by realised drop at 59 of 72 events in eval mode and 62 of 72 in train mode;\n  - the stage-level call (lead above 1) differs at 46 of 72 and 55 of 72.\n  - The first-install floor moves the score lead strongly: mean over the 9 seed-events is 2.80 for V3 and 0.93 for fgf1. The realised eval lead barely moves: mean 0.84-1.05 in every arm (V3 0.92, fgf1 0.88, rgf1 1.01, gf1 1.05), with no trend in F.\n  - So the first install's gain acts on TINY's score more than on the measured drop. These are forced probes, so this is supporting evidence for B6, not the trigger itself.\n- **B2** (fixed, already running):\n  - 'Regrowths decide' is already excluded, provided the pending B2-vs-A2 twin check passes.\n  - The other two labels remain open.\n  - The trends point to an outcome the plan has no label for: first1 at most 2, with rgf1 between 3 and 8. The B2 analysis should therefore report the per-seed counts and the 2x2 log effects over events 1-19, not only the labels.",
+   "caveats": [
+    "This is an early look. The rule counts events 1-19, and A2 covers events 1-3. Only 'Regrowths decide' can be settled now, because counts only grow. That also requires the B2 runs to match A2 through event 3, which twins_stageA.txt still lists as pending. A2's forced layers (0,0,0,0) equal V3's sequence for events 0-3 in all seeds, so A2 events 1-3 should be B2 events 1-3.",
+    "The regrowth factor has only events 2 and 3 to show itself. At event 1, rgf1 = V3 and fgf1 = gf1 bit for bit (event-1 improvements are equal), so its effect there is 0 by construction. The regrowth effect also grows with each regrowth (log2 0 -> 0.51 -> 0.77), so 'the first install moves the lead more' may not hold over 19 events.",
+    "Under Adam with the reset, 'tiny regrowths' means dead regrowths. In V3 and the fgf arms, 29 of 30 event-1/2 regrowths are dead at the next epoch record, before the next growth. So rgf1 vs V3 and gf1 vs fgf1 compare live gain-1 channels with dead ones, not only different gains.",
+    "F is a nominal floor, not the gain at decision time. V3's own first install grows from 0.038-0.074 to 0.19-0.22 by epoch 8, while floors of 0.5 or more settle slightly below F (0.48-0.50, 0.65-0.66, 0.91-0.92 at epoch 8). V3, fgf0.2 and fgf0.3 overlap in measured gain, hence the 3 non-monotone pairs. The fits against measured gain pool 3 seeds x 6 correlated arms and are descriptive only.",
+    "The score lead is a ratio. Both floor effects act mainly through stage 0's own first-order improvement; the outside maximum (always layer 6) moves with mixed sign. In seed 1 the first install had s* = 1 and half the pre-floor gain of seeds 0 and 2 (0.038), so its floor factors are about twice as large, and its event-1 regrowth in V3/rgf1 had s* = 4 (rgf1 floor factor only 8.2).",
+    "Epoch-8 test accuracy is a one-epoch snapshot with a 2-4 pt seed spread, so it says nothing about the final-accuracy contrasts of the rule. The epoch-8 train loss is the running mean over that epoch's augmented batches.",
+    "n = 3 seeds. Every number comes from the 24 stage-A JSONs and the round-2/3 full runs used only for context (V3, gf1_replay-V3, rgf0.2_replay-V3, baseline_replay-V3). No run was missing, and no stage-B JSON was read."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q3.py",
+   "output_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/q3.txt"
+  },
+  "verification": {
+   "checks": [
+    {
+     "claim": "Verdict 'Regrowths decide' (rgf1 at most 2 of events 1-19): excluded in every seed, provided B2 rgf1 reproduces A2 through event 3",
+     "agrees": true,
+     "recomputed": "resnet18_adam_V3_eval_seed{0,1,2}_rgf1_forced_lsall_stop8 score lead ev1/2/3 = 2.825/2.072/1.067, 3.245/1.654/1.072, 2.973/1.667/1.452. That is 3 of 3 above 1 per seed. A2 forced layers [0,0,0,0] equal round-2 V3's events 0-3 in all seeds. Round-2 V3 and A1 V3 first_order_improvements are identical through event 3.",
+     "note": "Correct under the plan's text. But the exclusion rests on event 1, where rgf1 = V3 bit for bit (event-1 improvements equal), so it cannot respond to the regrowth floor. It also rests on event-3 margins of only 6.7% and 7.2% in seeds 0 and 1. Over events 2-19, where a floored regrowth exists, rgf1 has 2 so far, which would still allow 'at most 2'. So the exclusion comes from the rule's window, not from the data. Report it with that caveat."
+    },
+    {
+     "claim": "Verdict 'The first install decides': open; fgf1 above 1 only at event 1 (1.122/1.234/1.176), can afford 1 more; rgf1 needs 6 of events 4-19; V3 reached 9/12/19 from event-3 leads 2.35/2.36/2.64",
+     "agrees": true,
+     "recomputed": "fgf1 ev1/2/3: 1.122/0.791/0.680, 1.234/0.939/0.770, 1.176/0.837/0.852; count 1/1/1. Round-2 resnet18_adam_V3_eval_seed{s}: events 1-19 above 1 = 9/12/19 (10/13/20 if event 0 were included); ev3 leads 2.355/2.363/2.644.",
+     "note": "The arithmetic is right. 'first1 side on track' is plausible for seeds 0 and 1. It is less secure for seed 2: round-3 gf1_replay-V3 seed 2 leads rise to 0.62/0.61/0.66 at events 17-19, and the fgf1/gf1 fold is already 1.32-1.54 at event 3 and growing."
+    },
+    {
+     "claim": "Verdict 'Tiny regrowths re-create the lead': open, not on track on the first1 side; fgf1/gf1 = 1.21/1.31/1.22 (ev2), 1.40/1.54/1.32 (ev3); rgf1 needs 2 more",
+     "agrees": true,
+     "recomputed": "fgf1/gf1 ev2 1.21/1.31/1.22, ev3 1.40/1.54/1.32. fgf1 ev3 0.680-0.852. rgf1 count 3, so it needs 2 more for 5.",
+     "note": "Matches."
+    },
+    {
+     "claim": "Accuracy contrasts not assessable; epoch-8 train loss gf1 < fgf1 < rgf1 < V3 every seed; fgf1-gf1 = +0.0126/+0.0100/+0.0091, rgf1-gf1 = +0.0199/+0.0186/+0.0138; test acc fgf1-gf1 -0.83/+1.69/-1.13, rgf1-gf1 -3.47/+1.47/-0.75 pt",
+     "agrees": true,
+     "recomputed": "From the unrounded JSON values: fgf1-gf1 = 0.01259/0.009938/0.009064; rgf1-gf1 = 0.019969/0.018542/0.013814. The ordering holds in all seeds. Epoch-8 record test acc: fgf1-gf1 -0.83/+1.69/-1.13, rgf1-gf1 -3.47/+1.47/-0.75.",
+     "note": "The analyst subtracted rounded 4-digit values, so the differences are off by at most 0.0001. They used epochs[7].test_accuracy, which is taken before the epoch-8 growth. The post-growth full test (final_test) gives fgf1-gf1 = -1.58/-0.23/-0.67 (all negative) and rgf1-gf1 = -1.85/+0.67/-0.09. So the sign depends on which snapshot is used, which supports the 'not assessable' verdict."
+    },
+    {
+     "claim": "Verdict on the floor threshold: graded, not a threshold; 36/36 cells above 1 for F=0.2-0.7; lead falls at 42 of 45 adjacent pairs; mean leads; F* = 0.86/0.96/0.88 (ev2), 0.81/0.80/0.90 (ev3); none at ev1; log-log slopes -0.49/-0.77/-0.78, rms 0.14/0.12/0.13",
+     "agrees": true,
+     "recomputed": "36/36 (min 1.107, fgf0.7 s1 ev3). 42/45, exceptions: ev1 s0 fgf0.2 < fgf0.3 (2.739 < 2.809), ev1 s2 V3 < fgf0.2 (2.973 < 3.120), ev3 s2 fgf0.2 < fgf0.3 (2.238 < 2.265). Mean leads ev1 3.01/2.93/2.82/2.24/1.79/1.18; ev2 2.94/2.60/2.22/1.79/1.28/0.86; ev3 2.45/2.15/2.09/1.60/1.19/0.77. Exact values 1.795 explain 1.79 vs 1.80. F* ev2 0.859/0.957/0.879, ev3 0.806/0.796/0.895. Slopes -0.493/-0.768/-0.780, rms 0.140/0.121/0.127 (natural log, 6 arms x 3 seeds).",
+     "note": "I agree with the substance: the lead declines smoothly with F. Two of their supporting statements are wrong. (1) The exceptions are not 'where the measured gains overlap': V3, fgf0.2 and fgf0.3 gains are disjoint at every epoch (ep4 0.130-0.151 / 0.228-0.230 / 0.298-0.308; ep8 0.194-0.218 / 0.286-0.302 / 0.349-0.355). The lead is flat there at event 1: local slopes -0.28 to +0.11, so event 1 shows a knee near F of about 0.3. (2) 'F* moves down from event to event' fails in seed 2, where it goes from 0.879 to 0.895. It does move down in seeds 0 and 1 and on average."
+    },
+    {
+     "claim": "Verdict: the first-install gain moves the lead more, at every event and seed; main effects log2 first 1.36/1.58/1.41, regrowth 0.00/0.51/0.77, interaction +0.39/+0.55; V3/rgf1 1.63/1.79/1.49 and 2.21/2.20/1.82",
+     "agrees": true,
+     "recomputed": "First-install main effect per seed: ev1 1.33/1.40/1.34, ev2 1.88/1.43/1.43, ev3 1.46/1.36/1.40. Regrowth main effect: 0/0/0, 0.49/0.62/0.43, 0.81/0.88/0.63. Full difference-of-differences interaction, mean 0.39 (ev2) and 0.55 (ev3). V3/rgf1 ev2 1.63/1.79/1.49, ev3 2.21/2.20/1.82. Predicted rgf1/V3 from the gain alone: 0.940/0.937/0.899 (ev2) and 0.861/0.845/0.854 (ev3). Observed: 0.614/0.560/0.673 and 0.453/0.454/0.549.",
+     "note": "The verdict holds for the main effects and for both same-baseline comparisons. From V3 at ev3: fgf1 gives log2 1.79/1.62/1.63, rgf1 gives 1.14/1.14/0.86. From gf1 at ev3: 1.13/1.10/1.16 against 0.48/0.63/0.40. One cross comparison is nearly tied at event 3: the regrowth effect with a tiny first install (1.14/1.14/0.86) against the first-install effect with floored regrowths (1.13/1.10/1.16). The interaction is the full difference of simple effects. On the half-coding scale used for the main effects it would be +0.19/+0.28."
+    },
+    {
+     "claim": "Event-0 install: pre-floor median gain 0.0739/0.0381/0.0717; every floored arm raised 32/32; factor medians 2.64/5.09/2.72 ... 13.20/25.44/13.60; V3 and rgf1 raised none",
+     "agrees": true,
+     "recomputed": "growth[0].channels_installed.gain_new for V3: 0.0739/0.0381/0.0717. Every fgf and gf1 arm raised 32 channels with the stated factor_median values. rgf1 gain_floor raised 0 (regrowth False); V3 gain_floor None. s* at event 0 = 2/1/2.",
+     "note": "Matches."
+    },
+    {
+     "claim": "Score-lead table for all 8 arms at events 0-3; event 0 3.18/3.58/3.58 in every arm; best layer outside stage 0 is layer 6 at every event 1-3; counts of events 1-3 above 1 (3/3/3 except fgf1 and gf1 1/1/1)",
+     "agrees": true,
+     "recomputed": "All 96 arm-seed-event leads match to 2 decimals. The outside argmax is layer 6 in all 72 event 1-3 cells (layer 5 at event 0 in seed 0). The smallest denominator is 0.00099 (positive), so the leads have no edge cases.",
+     "note": "Matches."
+    },
+    {
+     "claim": "First-install median gain at epochs 4/6/8 for all arms",
+     "agrees": true,
+     "recomputed": "Every cell matches, e.g. V3 0.151/0.130/0.146, 0.190/0.172/0.190, 0.209/0.194/0.218; rgf1 ep8 0.254/0.241/0.267; gf1 ep8 0.964/0.965/0.979.",
+     "note": "Matches. The field is gain_new (|gamma|), not eval_gain_new."
+    },
+    {
+     "claim": "Regrowth table: install gains (V3 0.0069-0.120, fgf 0.0039-0.0122, rgf1/gf1 1.0 with factors 8.2-68.0 / 85.7-249.3); next-record gains V3 0.0012-0.066, fgf 0.00078-0.0024, rgf1 0.839-0.860, gf1 0.841-0.863; dead 5/6, 6/6, 0/6, 0/6",
+     "agrees": true,
+     "recomputed": "Matches when 'next record' is the epoch right after install (epochs 5 and 7). If it is the record before the next growth (epochs 6 and 8), the values are V3 0.0012-0.071, fgf 0.00074-0.0021, rgf1 0.751-0.808, gf1 0.739-0.797, with the same dead counts. The alive V3 regrowth is seed 1 event 1, s*=4. Its rgf1 factor_median is 8.15.",
+     "note": "The analyst stated the definition they used, so this is a choice, not an error."
+    },
+    {
+     "claim": "Caveat: 'In V3 and the fgf arms, 29 of 30 event-1/2 regrowths are dead at the next epoch record'",
+     "agrees": false,
+     "recomputed": "V3 5/6 plus fgf0.2, fgf0.3, fgf0.5, fgf0.7 and fgf1 at 6/6 each gives 35 of 36. Excluding fgf1 gives 29 of 30.",
+     "note": "This contradicts the analyst's own table, whose fgf row includes fgf1 with 6/6. With fgf1 included, the count is 35 of 36."
+    },
+    {
+     "claim": "Caveat: floors of 0.5 or more settle slightly below F at epoch 8 (0.48-0.50, 0.65-0.66, 0.91-0.92); V3 grows to 0.19-0.22; seed 1 had s*=1 and pre-floor gain 0.038, event-1 regrowth s*=4",
+     "agrees": true,
+     "recomputed": "fgf0.5 ep8 0.499/0.484/0.485; fgf0.7 0.661/0.652/0.650; fgf1 0.913/0.922/0.917; V3 0.209/0.194/0.218. Seed 1 event 0 s*=1.0, event 1 s*=4.0.",
+     "note": "Matches."
+    },
+    {
+     "claim": "B6 side numbers: top layer by score differs from top by realised drop at 59/72 (eval) and 62/72 (train); stage call differs at 46/72 and 55/72; mean score lead V3 2.80 vs fgf1 0.93; realised eval lead means V3 0.92, fgf1 0.88, rgf1 1.01, gf1 1.05 (all arms 0.84-1.05)",
+     "agrees": true,
+     "recomputed": "59, 62, 46, 55 of 72. Mean score lead 2.802 and 0.933. Realised eval lead means: V3 0.922, fgf0.2 0.971, fgf0.3 0.887, fgf0.5 0.852, fgf0.7 0.844, fgf1 0.875, rgf1 1.009, gf1 1.047. No NaN. loss_best_train equals loss_best_train_installed in every event (variant V3).",
+     "note": "Matches. 'No trend in F' is roughly right: there is a mild decline from 0.97 to 0.84 over F = 0.2-0.7, inside the per-cell spread of 0.46-1.15."
+    },
+    {
+     "claim": "Numerator/denominator: both effects act mostly by lowering stage 0's own first-order improvement; the denominator moves with mixed sign",
+     "agrees": true,
+     "recomputed": "In log2, the first-install effect splits as numerator +1.32 to +2.02 and denominator +0.56/+0.02/-0.48/-0.55/-0.17/-0.37 (ev2-3, seeds 0-2). The regrowth effect splits as numerator +0.45 to +0.99 and denominator -0.27/+0.17/-0.24/-0.06/-0.10/-0.10.",
+     "note": "Matches."
+    }
+   ],
+   "new_issues": [
+    "The B2 rule's 'first install' factor is broader than the event-0 install that A2 tests. Scope 'first' floors every install that opens a block (width - added = 0). V3's sequence, which B2 replays, opens layer 6 at event 9 and layer 2 at event 11 in seed 0, layer 6 at 13 and layer 2 at 16 in seed 1, and Stage 0 Block 1 (layer 4) at event 7 in seed 2. So in B2, rgf1 also leaves those openings at tiny gain and first1 floors them. Round-3 rgf0.2_replay-V3 seed 2 event 7 confirms this: raised 0, regrowth False. In seed 2, rgf1 will therefore have a tiny-gain stage-0 block from event 7, which by the A2 mechanism supports the stage-0 lead in events 8-19. The analyst's projection (first1 at most 2, rgf1 between 3 and 8) and the 2x2 interpretation over events 1-19 do not account for this.",
+    "The 'Regrowths decide' exclusion is mechanical. Event 1 of rgf1 equals V3 bit for bit and cannot reflect the regrowth floor, and the event-3 leads are only 1.067 and 1.072 in seeds 0 and 1. Over events 2-19, where floored regrowths exist, rgf1 has 2 so far, which still satisfies 'at most 2'. The verdict is right under the rule's text, but the exclusion comes from the event-1 window, not from evidence against the regrowth hypothesis.",
+    "The regrowth factor is non-monotone in gain, a point the analyst had the data for but did not use. Round-3 resnet18_adam_V3_eval_seed{s}_rgf0.2_replay-V3 has the same layers 0,0,0,0 and is identical to V3 through event 1. Its leads at events 2/3 are 4.01/2.78, 2.87/2.43 and 2.91/3.46, above V3's (3.38/2.35, 2.96/2.36, 2.48/2.64) at 5 of 6 seed-events. rgf1 is far below (2.07/1.07, 1.65/1.07, 1.67/1.45). Over events 1-19, rgf0.2 reaches 11/14/19 against V3's 9/12/19. rgf0.2's regrowths are alive one epoch after install (dead fraction 0, gain 0.112-0.128). So the caveat that rgf1 vs V3 compares 'live gain-1 channels with dead ones' does not explain the effect: live regrowths floored at 0.2 raise the lead. Only regrowths near gain 1 lower it.",
+    "Factual error in the floor verdict and caveat. The 3 non-monotone pairs are not 'where the measured gains overlap': V3, fgf0.2 and fgf0.3 first-install gains are disjoint at epochs 4, 6 and 8 (e.g. ep4 0.130-0.151 / 0.228-0.230 / 0.298-0.308). At event 1 the lead is flat over that range: local log-log slopes -0.28 to +0.11, against -0.48 to -1.44 above 0.3. That makes a knee near F of about 0.3 at event 1, rather than a uniformly smooth fall.",
+    "'The F at which it crosses 1 moves down from event to event' is not true in seed 2: F* goes from 0.879 at event 2 to 0.895 at event 3. It holds in seeds 0 and 1 (0.859 to 0.806, 0.957 to 0.796) and on average.",
+    "Internal inconsistency: the caveat says 29 of 30 event-1/2 regrowths in V3 and the fgf arms are dead, but the analyst's own table (V3 5/6, each of the five fgf arms 6/6) gives 35 of 36.",
+    "The interaction (+0.39/+0.55) is the full difference of simple effects, while the main effects are averages of simple effects. On the main-effect scale it would be +0.19/+0.28. That scale is worth stating when it is compared with main effects of 0.51-1.58.",
+    "The margin for 'first install moves the lead more' is shrinking. At event 3, the regrowth effect with a tiny first install (log2 V3/rgf1 = 1.14/1.14/0.86) is about equal to the first-install effect with floored regrowths (log2 rgf1/gf1 = 1.13/1.10/1.16). The verdict still holds for the main effects and for both comparisons from a common baseline.",
+    "Epoch-8 test accuracy depends on the snapshot. The analyst used the record before the epoch-8 growth. The full-test evaluation after it (final_test) gives fgf1 - gf1 = -1.58/-0.23/-0.67 pt (negative in every seed) instead of -0.83/+1.69/-1.13. This reinforces that the accuracy contrasts cannot be assessed from A2.",
+    "'Next record' is ambiguous. The analyst used the epoch right after install (epochs 5 and 7). Taking the record just before the next growth (epochs 6 and 8) gives rgf1 0.751-0.808 and gf1 0.739-0.797 instead of 0.839-0.860 and 0.841-0.863, with the same dead counts."
+   ],
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/analysis/verify_q3.py"
+  }
+ }
+]

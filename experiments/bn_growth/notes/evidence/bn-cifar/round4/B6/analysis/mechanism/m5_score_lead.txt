@@ -1,0 +1,14 @@
+| arm | seed | score lead, stage 0 empty | score lead, stage 0 opened |
+|---|---|---|---|
+| V3-train | 0 | n=11 >1:11 range 1.60-3.18 median 2.06 | n=9 >1:9 range 1.72-2.38 median 1.87 |
+| V3-train | 1 | n=20 >1:20 range 1.08-3.58 median 2.00 | - |
+| V3-train | 2 | n=20 >1:20 range 1.20-3.58 median 1.86 | - |
+| V3-eval | 0 | n=1 >1:1 range 3.18-3.18 median 3.18 | n=19 >1:18 range 0.90-4.14 median 1.25 |
+| V3-eval | 1 | n=20 >1:19 range 0.83-3.58 median 1.62 | - |
+| V3-eval | 2 | n=20 >1:20 range 1.01-3.58 median 2.09 | - |
+| base-train | 0 | n=20 >1:20 range 1.06-3.23 median 2.12 | - |
+| base-train | 1 | n=20 >1:20 range 1.31-3.91 median 2.65 | - |
+| base-train | 2 | n=20 >1:20 range 1.05-3.58 median 2.26 | - |
+| base-eval | 0 | n=1 >1:1 range 3.18-3.18 median 3.18 | n=19 >1:1 range 0.22-1.02 median 0.36 |
+| base-eval | 1 | n=12 >1:12 range 2.23-5.02 median 3.51 | n=8 >1:5 range 0.68-2.16 median 1.04 |
+| base-eval | 2 | n=6 >1:6 range 1.80-3.58 median 2.09 | n=14 >1:0 range 0.33-0.86 median 0.45 |

@@ -1,0 +1,174 @@
+B6 rules: stage 0, accuracy, capacity
+====================================================================================================
+Parameter accounting (21 runs; per-event increment = cost x channels, final = initial + sum): OK
+initial_parameters over the 21 runs: [183754]
+
+(1) STAGE 0: counts over events 0-19 and 4-19 (layer_index in {0,4}), stage-0 channels, event-0 choice
+----------------------------------------------------------------------------------------------------
+run                                           idx st0 0-19 st0 4-19 st0 ch rej   ev0 ev0 TINY
+V3-by-drop-train seed 0                       159        1        1     32   0  S3B0     S0B0
+V3-by-drop-train seed 1                       160        0        0      0   0  S3B0     S0B0
+V3-by-drop-train seed 2                       161        0        0      0   0  S2B1     S0B0
+baseline-by-drop-train seed 0                 162        0        0      0   0  S2B1     S0B0
+baseline-by-drop-train seed 1                 163        0        0      0   0  S2B1     S0B0
+baseline-by-drop-train seed 2                 164        0        0      0   0  S2B1     S0B0
+V3-by-drop-eval seed 0                        165       13       11    416   0  S0B0     S0B0
+V3-by-drop-eval seed 1                        166        0        0      0   0  S1B1     S0B0
+V3-by-drop-eval seed 2                        167        0        0      0   0  S3B0     S0B0
+baseline-by-drop-eval seed 0                  168        5        4    125   0  S0B0     S0B0
+baseline-by-drop-eval seed 1                  169        3        3     96   0  S1B1     S0B0
+baseline-by-drop-eval seed 2                  170        4        4    125   0  S3B0     S0B0
+V3 (score partner) seed 0                       1       10        6    320   0  S0B0     S0B0
+V3 (score partner) seed 1                       7       13        9    416   0  S0B0     S0B0
+V3 (score partner) seed 2                      13       20       16    640   0  S0B0     S0B0
+baseline (score partner) seed 0                 0        2        0     64   0  S0B0     S0B0
+baseline (score partner) seed 1                 6        2        0     64   0  S0B0     S0B0
+baseline (score partner) seed 2                12        1        0     32   0  S0B0     S0B0
+gf1 (score, gain 1) seed 0                     60        2        0     64   0  S0B0     S0B0
+gf1 (score, gain 1) seed 1                     61        2        0     64   0  S0B0     S0B0
+gf1 (score, gain 1) seed 2                     62        2        0     64   0  S0B0     S0B0
+
+Layer sequences (events 0-19):
+  V3       drop-train seed 0: S3B0 S3B0 S3B0 S3B1 S2B1 S1B0 S2B0 S3B0 S3B0 S1B0 S0B0 S3B0 S3B0 S3B0 S1B0 S2B1 S3B0 S3B0 S3B0 S2B0
+  V3       drop-train seed 1: S3B0 S3B0 S3B0 S3B0 S3B0 S3B0 S2B1 S3B0 S3B0 S3B0 S2B1 S2B0 S3B0 S1B1 S3B0 S3B0 S2B0 S1B1 S1B0 S3B0
+  V3       drop-train seed 2: S2B1 S3B0 S3B0 S2B1 S3B0 S2B1 S3B0 S1B0 S1B0 S1B0 S1B0 S3B0 S3B0 S3B1 S2B1 S2B1 S1B0 S3B0 S2B1 S2B1
+  baseline drop-train seed 0: S2B1 S3B0 S2B0 S2B1 S2B0 S2B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B1 S3B0 S2B0 S2B0 S2B0 S3B0 S1B1 S2B0
+  baseline drop-train seed 1: S2B1 S3B1 S3B0 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S3B0 S2B1 S2B1 S2B1 S3B0 S2B1 S2B1 S2B1
+  baseline drop-train seed 2: S2B1 S2B0 S2B0 S2B1 S1B1 S3B1 S1B0 S1B0 S1B0 S1B0 S3B1 S3B1 S2B0 S2B0 S3B1 S2B1 S3B0 S2B0 S2B0 S2B0
+  V3       drop-eval  seed 0: S0B0 S0B1 S2B1 S2B1 S1B0 S1B1 S0B1 S2B1 S0B1 S0B1 S0B0 S0B1 S0B0 S0B0 S0B1 S0B0 S0B0 S2B1 S0B1 S2B1
+  V3       drop-eval  seed 1: S1B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S1B1 S2B1 S1B1 S1B0 S1B1 S1B1 S2B1 S2B1 S1B0 S1B0 S3B1 S1B0
+  V3       drop-eval  seed 2: S3B0 S3B0 S3B0 S3B0 S1B1 S3B0 S3B1 S3B1 S3B0 S3B0 S3B0 S3B1 S3B1 S3B1 S3B0 S3B0 S3B0 S2B1 S2B1 S3B1
+  baseline drop-eval  seed 0: S0B0 S1B0 S2B1 S2B1 S2B1 S2B1 S1B0 S2B1 S2B1 S1B1 S0B0 S2B1 S3B1 S1B1 S0B0 S0B1 S2B1 S0B0 S2B1 S1B0
+  baseline drop-eval  seed 1: S1B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S1B1 S2B1 S3B1 S2B1 S0B0 S0B0 S2B1 S0B1 S1B0 S1B0 S2B1 S3B0 S2B1
+  baseline drop-eval  seed 2: S3B0 S3B0 S3B0 S3B0 S1B1 S0B0 S0B0 S3B0 S3B0 S2B0 S0B0 S3B0 S3B1 S3B0 S3B0 S1B0 S3B0 S2B0 S1B1 S0B1
+  V3       score      seed 0: S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S2B1 S0B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+  V3       score      seed 1: S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S2B1 S2B1 S2B1 S2B0 S2B0 S2B0 S2B0
+  V3       score      seed 2: S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B1 S0B1 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0
+  baseline score      seed 0: S0B0 S0B0 S2B1 S2B0 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+  baseline score      seed 1: S0B0 S0B0 S2B1 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+  baseline score      seed 2: S0B0 S2B1 S2B0 S2B0 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+  gf1      score      seed 0: S0B0 S0B0 S2B1 S2B0 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+  gf1      score      seed 1: S0B0 S0B0 S2B1 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+  gf1      score      seed 2: S0B0 S0B0 S2B1 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+
+Plan rule (part 1): V3-by-drop grows stage 0 at <= 3 events (0-19) in each seed -> 'lock-in is a selection artefact'
+  drop-train: V3-by-drop stage-0 counts [1, 0, 0]; <= 3 in 3 of 3 seeds -> HOLDS
+  drop-eval: V3-by-drop stage-0 counts [13, 0, 0]; <= 3 in 2 of 3 seeds -> DOES NOT HOLD
+
+Comparator reading (governs), events 0-19, per seed:
+  artefact-seed: V3d <= Bd + 2; survives-seed: V3d >= 6 and V3d >= Bd + 4
+  -- events 0-19 (governing)
+    drop-train: seed 0: V3d 1, Bd 0, V3d-Bd +1 (artefact); seed 1: V3d 0, Bd 0, V3d-Bd +0 (artefact); seed 2: V3d 0, Bd 0, V3d-Bd +0 (artefact) -> artefact 3/3, survives 0/3 -> SELECTION ARTEFACT
+    drop-eval: seed 0: V3d 13, Bd 5, V3d-Bd +8 (survives); seed 1: V3d 0, Bd 3, V3d-Bd -3 (artefact); seed 2: V3d 0, Bd 4, V3d-Bd -4 (artefact) -> artefact 2/3, survives 1/3 -> PARTIAL
+  -- events 4-19 (reported only)
+    drop-train: seed 0: V3d 1, Bd 0, V3d-Bd +1 (artefact); seed 1: V3d 0, Bd 0, V3d-Bd +0 (artefact); seed 2: V3d 0, Bd 0, V3d-Bd +0 (artefact) -> artefact 3/3, survives 0/3 -> SELECTION ARTEFACT
+    drop-eval: seed 0: V3d 11, Bd 4, V3d-Bd +7 (survives); seed 1: V3d 0, Bd 3, V3d-Bd -3 (artefact); seed 2: V3d 0, Bd 4, V3d-Bd -4 (artefact) -> artefact 2/3, survives 1/3 -> PARTIAL
+
+(2) ACCURACY: final test accuracy (%) and contrasts (pt); mean +- sample SD over seeds 0-2
+----------------------------------------------------------------------------------------------------
+  V3      -by-drop-train: 90.73 / 89.39 / 89.35
+  baseline-by-drop-train: 90.48 / 91.16 / 91.47
+  V3      -by-drop-eval : 88.73 / 88.84 / 90.46
+  baseline-by-drop-eval : 90.44 / 90.93 / 90.26
+  V3       score partner : 86.49 / 85.97 / 82.19
+  baseline score partner : 90.54 / 90.95 / 90.95
+  gf1 score (idx 60-62)  : 90.80 / 90.94 / 90.26
+
+  baseline-by-drop-train - baseline (score)            -0.06 / +0.21 / +0.52  mean +0.22 +- 0.29  same sign: False
+  V3-by-drop-train - V3 (score)                        +4.24 / +3.42 / +7.16  mean +4.94 +- 1.97  same sign: True
+  V3-by-drop-train - baseline-by-drop-train            +0.25 / -1.77 / -2.12  mean -1.21 +- 1.28  same sign: False
+  V3-by-drop-train - gf1 (score)                       -0.07 / -1.55 / -0.91  mean -0.84 +- 0.74  same sign: True
+  baseline-by-drop-train - gf1 (score)                 -0.32 / +0.22 / +1.21  mean +0.37 +- 0.78  same sign: False
+  (V3d-Bd)[train] - (V3-B)[score]                      +4.30 / +3.21 / +6.64  mean +4.72 +- 1.75  same sign: True
+
+  baseline-by-drop-eval - baseline (score)             -0.10 / -0.02 / -0.69  mean -0.27 +- 0.37  same sign: True
+  V3-by-drop-eval - V3 (score)                         +2.24 / +2.87 / +8.27  mean +4.46 +- 3.31  same sign: True
+  V3-by-drop-eval - baseline-by-drop-eval              -1.71 / -2.09 / +0.20  mean -1.20 +- 1.23  same sign: False
+  V3-by-drop-eval - gf1 (score)                        -2.07 / -2.10 / +0.20  mean -1.32 +- 1.32  same sign: False
+  baseline-by-drop-eval - gf1 (score)                  -0.36 / -0.01 / +0.00  mean -0.12 +- 0.21  same sign: False
+  (V3d-Bd)[eval] - (V3-B)[score]                       +2.34 / +2.89 / +8.96  mean +4.73 +- 3.67  same sign: True
+
+  V3 - baseline (score partners)                       -4.05 / -4.98 / -8.76  mean -5.93 +- 2.49  same sign: True
+  gf1 - baseline (score)                               +0.26 / -0.01 / -0.69  mean -0.15 +- 0.49  same sign: False
+  gf1 - V3 (score)                                     +4.31 / +4.97 / +8.07  mean +5.78 +- 2.01  same sign: True
+  drop-train - drop-eval, V3                           +2.00 / +0.55 / -1.11  mean +0.48 +- 1.56  same sign: False
+  drop-train - drop-eval, baseline                     +0.04 / +0.23 / +1.21  mean +0.49 +- 0.63  same sign: True
+
+Plan rule (part 2): selection matters on the default path if |mean(baseline-by-drop - baseline)| >= 1 pt with the same sign in 3 of 3 seeds
+  drop-train: mean +0.22 pt, same sign False -> DOES NOT HOLD
+  drop-eval: mean -0.27 pt, same sign True -> DOES NOT HOLD
+
+(3) CAPACITY: final parameters against the score partner; 15% rule per contrast
+----------------------------------------------------------------------------------------------------
+  V3      -by-drop-train seed 0: 2,877,048 vs partner 1,696,458  (+69.6%)
+  V3      -by-drop-train seed 1: 1,871,010 vs partner 1,549,002  (+20.8%)
+  V3      -by-drop-train seed 2: 2,500,318 vs partner   922,314  (+171.1%)
+    -> contrast V3-by-drop-train vs V3: >15% in 3 of 3 seeds -> SELECTION CHANGES CAPACITY
+  baseline-by-drop-train seed 0: 2,414,008 vs partner 2,079,976  (+16.1%)
+  baseline-by-drop-train seed 1: 2,456,324 vs partner 2,059,228  (+19.3%)
+  baseline-by-drop-train seed 2: 2,384,540 vs partner 2,198,658  (+8.5%)
+    -> contrast baseline-by-drop-train vs baseline: >15% in 2 of 3 seeds -> SELECTION CHANGES CAPACITY
+  V3      -by-drop-eval  seed 0: 1,530,570 vs partner 1,696,458  (-9.8%)
+  V3      -by-drop-eval  seed 1: 2,396,842 vs partner 1,549,002  (+54.7%)
+  V3      -by-drop-eval  seed 2: 3,138,364 vs partner   922,314  (+240.3%)
+    -> contrast V3-by-drop-eval vs V3: >15% in 2 of 3 seeds -> SELECTION CHANGES CAPACITY
+  baseline-by-drop-eval  seed 0: 1,565,894 vs partner 2,079,976  (-24.7%)
+  baseline-by-drop-eval  seed 1: 1,891,988 vs partner 2,059,228  (-8.1%)
+  baseline-by-drop-eval  seed 2: 1,870,010 vs partner 2,198,658  (-14.9%)
+    -> contrast baseline-by-drop-eval vs baseline: >15% in 1 of 3 seeds -> SELECTION CHANGES CAPACITY
+
+  Same-mode V3-by-drop against baseline-by-drop (not a partner contrast; for reading V3d - Bd):
+    drop-train seed 0: V3d 2,877,048 vs Bd 2,414,008 (+19.2%)
+    drop-train seed 1: V3d 1,871,010 vs Bd 2,456,324 (-23.8%)
+    drop-train seed 2: V3d 2,500,318 vs Bd 2,384,540 (+4.9%)
+    drop-eval seed 0: V3d 1,530,570 vs Bd 1,565,894 (-2.3%)
+    drop-eval seed 1: V3d 2,396,842 vs Bd 1,891,988 (+26.7%)
+    drop-eval seed 2: V3d 3,138,364 vs Bd 1,870,010 (+67.8%)
+  Score partners V3 against baseline and gf1 against baseline:
+    seed 0: V3 1,696,458, baseline 2,079,976, gf1 2,069,602; V3/B -18.4%, gf1/B -0.5%
+    seed 1: V3 1,549,002, baseline 2,059,228, gf1 2,055,770; V3/B -24.8%, gf1/B -0.2%
+    seed 2: V3 922,314, baseline 2,198,658, gf1 2,124,930; V3/B -58.1%, gf1/B -3.4%
+
+  Channels and added parameters per stage (S0, S1, S2, S3), non-rejected events:
+  run                                       ch S0  ch S1  ch S2  ch S3 tot ch    par S0    par S1    par S2    par S3      final
+  V3-by-drop-train seed 0                      32     94    128    281    535    36,928   162,620   516,352 1,977,394  2,877,048
+  V3-by-drop-eval seed 0                      416     64    160      0    640   480,064   129,152   737,600         0  1,530,570
+  V3 score seed 0                             320      0    320      0    640   369,280         0 1,143,424         0  1,696,458
+  baseline-by-drop-train seed 0                 0     32    485     50    567         0    73,792 1,810,762   345,700  2,414,008
+  baseline-by-drop-eval seed 0                125    117    191     13    446   144,250   237,546   880,510   119,834  1,565,894
+  baseline score seed 0                        64     32    495      0    591    73,856    73,792 1,748,574         0  2,079,976
+  gf1 score seed 0                             64     32    492      0    588    73,856    73,792 1,738,200         0  2,069,602
+  V3-by-drop-train seed 1                       0     96    128    140    364         0   202,944   516,352   967,960  1,871,010
+  V3-by-drop-eval seed 1                        0    288    320     16    624         0   590,400 1,475,200   147,488  2,396,842
+  V3 score seed 1                             416      0    224      0    640   480,064         0   885,184         0  1,549,002
+  baseline-by-drop-train seed 1                 0      0    285    128    413         0         0 1,313,850   958,720  2,456,324
+  baseline-by-drop-eval seed 1                 96    128    224     37    485   110,784   258,304 1,032,640   306,506  1,891,988
+  baseline score seed 1                        64     32    489      0    585    73,856    73,792 1,727,826         0  2,059,228
+  gf1 score seed 1                             64     32    488      0    584    73,856    73,792 1,724,368         0  2,055,770
+  V3-by-drop-train seed 2                       0    160    224    138    522         0   276,800 1,032,640 1,007,124  2,500,318
+  V3-by-drop-eval seed 2                        0     32     64    345    441         0    73,792   295,040 2,585,778  3,138,364
+  V3 score seed 2                             640      0      0      0    640   738,560         0         0         0    922,314
+  baseline-by-drop-train seed 2                 0    109    320     92    521         0   207,002 1,217,152   776,632  2,384,540
+  baseline-by-drop-eval seed 2                125     93     64    158    440   144,250   196,026   221,312 1,124,668  1,870,010
+  baseline score seed 2                        32     32    540      0    604    36,928    73,792 1,904,184         0  2,198,658
+  gf1 score seed 2                             64     32    508      0    604    73,856    73,792 1,793,528         0  2,124,930
+
+  Channels per layer (S0B0 S1B0 S2B0 S3B0 S0B1 S1B1 S2B1 S3B1):
+  V3-by-drop-train seed 0                  [32, 94, 64, 266, 0, 0, 64, 15]
+  V3-by-drop-eval seed 0                   [192, 32, 0, 0, 224, 32, 160, 0]
+  V3 score seed 0                          [320, 0, 288, 0, 0, 0, 32, 0]
+  baseline-by-drop-train seed 0            [0, 0, 369, 50, 0, 32, 116, 0]
+  baseline-by-drop-eval seed 0             [95, 56, 0, 0, 30, 61, 191, 13]
+  baseline score seed 0                    [64, 0, 463, 0, 0, 32, 32, 0]
+  V3-by-drop-train seed 1                  [0, 32, 64, 140, 0, 64, 64, 0]
+  V3-by-drop-eval seed 1                   [0, 128, 0, 0, 0, 160, 320, 16]
+  V3 score seed 1                          [416, 0, 128, 0, 0, 0, 96, 0]
+  baseline-by-drop-train seed 1            [0, 0, 0, 96, 0, 0, 285, 32]
+  baseline-by-drop-eval seed 1             [64, 64, 0, 15, 32, 64, 224, 22]
+  baseline score seed 1                    [64, 0, 457, 0, 0, 32, 32, 0]
+  V3-by-drop-train seed 2                  [0, 160, 0, 115, 0, 0, 224, 23]
+  V3-by-drop-eval seed 2                   [0, 0, 0, 258, 0, 32, 64, 87]
+  V3 score seed 2                          [576, 0, 0, 0, 64, 0, 0, 0]
+  baseline-by-drop-train seed 2            [0, 77, 224, 31, 0, 32, 96, 61]
+  baseline-by-drop-eval seed 2             [93, 32, 64, 144, 32, 61, 0, 14]
+  baseline score seed 2                    [32, 0, 508, 0, 0, 32, 32, 0]

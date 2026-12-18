@@ -1,0 +1,9 @@
+adam (first1+rgf1)   eval : 21/120 = 17.5% (uniform random 15.2/120); best-score set in stage 0 at 18/120
+adam (first1+rgf1)   train: 28/120 = 23.3% (uniform random 15.0/120); best-score set in stage 0 at 18/120
+adam (first1+rgf1)   eval-best and train-best drop sets intersect: 23/120 = 19.2%
+sgd gf1              eval : 7/60 = 11.7% (uniform random 7.5/60); best-score set in stage 0 at 0/60
+sgd gf1              train: 17/60 = 28.3% (uniform random 7.5/60); best-score set in stage 0 at 0/60
+sgd gf1              eval-best and train-best drop sets intersect: 25/60 = 41.7%
+all 9                eval : 28/180 = 15.6% (uniform random 22.8/180); best-score set in stage 0 at 18/180
+all 9                train: 45/180 = 25.0% (uniform random 22.5/180); best-score set in stage 0 at 18/180
+all 9                eval-best and train-best drop sets intersect: 48/180 = 26.7%

@@ -1,0 +1,368 @@
+{
+  "summary": "Adversarially review the B6 select-by-drop design against the harness code and round-4 data",
+  "agentCount": 4,
+  "logs": [
+    "16 findings from 3 reviewers"
+  ],
+  "result": {
+    "findings": [
+      {
+        "id": "code-F1",
+        "quote": "They are drawn from their own generator (seed 20 000 + seed), so the existing random streams do not change.",
+        "problem": "The design does not say where the held-out batches are drawn, and they cannot be drawn where the measurement happens. line_search_all_candidates gets no `data` argument. By the time grow_once runs, the training images are already on the CPU. If the batches are drawn there with a CUDA generator (the way probe_generator works), the indexing fails with a device-mismatch error at the first growth (epoch 2), so all 12 runs fail. If they are drawn with CPU indices, the batches stay on the CPU while the model is on the GPU, which also fails. The CPU check array cannot catch either failure: on a CPU device `.cpu()` does nothing, so the move never happens there.",
+        "evidence": "cifar_growth.py:1918-1924: the scoring indices are drawn on `device` and sliced while train_x is still on the GPU. 1941-1942: `data[\"train_x\"] = data[\"train_x\"].cpu()` runs before grow_once. 1945-1948: grow_once receives only statistics_batches, scoring_batches and the probe. 1081-1086: line_search_all_candidates(model, arguments, scoring_batches, amplitudes) takes no data. 1862-1863: the generators are `torch.Generator(device=device)`. Indexing a CPU tensor with CUDA indices raises 'indices should be either on cpu or on the same device'. The round-4 checks (round4_runs.py SMALL) all use --device cpu.",
+        "severity": "major",
+        "fix": "State the location. Create `heldout_generator = torch.Generator(device=device); heldout_generator.manual_seed(20_000 + seed)` once, next to probe_generator (main, around line 1863). Inside `if grows:`, after the probe draw and before line 1941, draw and slice the held-out batches (`data[\"train_x\"][chunk]`, still on the GPU). Pass the list through grow_once to line_search_all_candidates, and delete it with the other batches at line 1960. Before the array, add one GPU smoke task (`--smoke --device cuda --select-by <mode>`, baseline and V3), because no CPU check can find a device-placement error.",
+        "lens": "code"
+      },
+      {
+        "id": "code-F2",
+        "quote": "Every candidate's drop at its best amplitude is measured again, in both modes",
+        "problem": "For the baseline, a plain train-mode loss is not the installed loss. The selection's train-mode drop uses loss_best_train_installed, measured under V1. A held-out train-mode measurement through the normal extended forward would measure the baseline's pass-around network instead. The reliability rule ('chosen layer is also the held-out best at 50% of events') would then compare installed drops on the scoring images with pass-around drops on the held-out images. For drop-train baseline runs those can differ by about a quarter of a nat, so the rule could not be interpreted.",
+        "evidence": "cifar_growth.py:1166-1172 switches GROMO_BN_GROWTH to V1 only for the installed train loss. growing_normalisation.py:537-538: under the baseline the extension passes around the norm. In the A0 baseline probes, pass-around minus installed train loss at the best amplitude reaches 0.258 nats (Adam seed 0, layer 0: 1.4028 vs 1.6609). The per-probe maximum is 0.024-0.258 across the 21 probes. analysis/q1.py:178-179 defines the train-mode drop with loss_best_train_installed.",
+        "severity": "major",
+        "fix": "Specify the held-out quantities exactly. Measure loss_before in both modes, the eval loss at s*, and the installed train loss at s*, using the same V1 switch in try/finally as lines 1166-1172 (V3: the plain train loss). Name the key heldout_loss_best_train_installed. Add a post-install check like chosen_installed_minus_search_*: after apply_change, measure the chosen layer's installed losses on the held-out batches and compare them with the held-out search values, so the held-out V1 path is verified at every event.",
+        "lens": "code"
+      },
+      {
+        "id": "code-F3",
+        "quote": "3. A `--select-by` run and its score twin agree exactly through event 0's search, the held-out keys aside, and then up to the first event where their choices differ.",
+        "problem": "No listed check shows that the new code in line_search_all_candidates (the held-out forwards and the V1 switch) leaves training unchanged over a whole run. Check 1 runs with default flags, where line_search_all is off, so the modified function never runs. Check 3 stops at the first event where the choices differ, which will usually be event 0, before any install or training step is compared. A missed restore (a BN buffer, the environment variable, a scaling factor) would then go unnoticed, and it would contaminate the accuracy contrast that B6's rule depends on.",
+        "evidence": "cifar_growth.py:1267: the search runs only `if arguments.line_search_all`, and the default is False (base in followup_configurations, line 373). Round 4: score and drop agree at 16% of stage-A events. At Adam event 0, V3's realised eval lead is 0.59 and 0.85 in seeds 1-2, so the drop choice leaves stage 0 there. For --line-search-all, the plan's own check compared whole runs (round4_compare.py c2: diffs over all epochs and growth records, ignoring only line_search_all).",
+        "severity": "major",
+        "fix": "Put the held-out measurement and the drops record behind their own switch (default off; --select-by turns it on). Add a CPU check in one task: the new harness with `--select-by score --line-search-all` plus held-out on, against dd706ffc with `--line-search-all`. The two must be equal over all epochs and growth records, ignoring only the new keys, as C2 does.",
+        "lens": "code"
+      },
+      {
+        "id": "code-F4",
+        "quote": "2. In a short `--select-by` run, the grown layer at every event is the largest recorded drop among candidates with a positive amplitude, and the installed loss matches the search to within 1e-6.",
+        "problem": "Three gaps. (a) With free selection on the short CPU schedule (5 events), a regrowth is not guaranteed, and --select-by cannot be forced. Yet on the GPU the baseline's V1-measured installed train loss has only been tested at first installs, while B6 baseline runs are mostly regrowths. (b) The fallback 'TINY's choice is kept and rejected' never runs. (c) The baseline's eval-mode gap is systematic (the pass-around skips BN's 1/sqrt(1+eps)), so 1e-6 leaves little margin; C2 used 1e-5.",
+        "evidence": "gaps.py: the 21 baseline events with the all-candidate search are all event-0 first installs (train gap exactly 0). Round-2 free baseline runs regrow layer 2 at 15-17 of their 20 events. candidates.py: 1 candidate of 3240 had s*=0, and no event had all candidates at 0. The largest baseline eval gap is 5.96e-7 on GPU (resnet18_sgd_baseline_eval_seed1_lsall_stop2 e0). On CPU, C2 basesgd shows eval gaps up to 3.6e-7, and round4_compare.py c2 uses a tolerance of 1e-5.",
+        "severity": "minor",
+        "fix": "Run check 2 for baseline and V3 in both modes on a schedule with 8 or more events (for example --epochs 10 --last-growth-epoch 9), and assert at least one regrowth per run (channel_range[0] > 0). Add a run with `--amplitudes 0`: every event must keep TINY's choice, be rejected, have forced false, and record the fallback in selected_by. Use 1e-5 for the eval-mode match, as C2 does.",
+        "lens": "code"
+      },
+      {
+        "id": "code-F5",
+        "quote": "the search predicts the install to within 4e-7 in eval mode and exactly in train mode, in every round-4 arm.",
+        "problem": "The data contradict both numbers. The eval-mode gap reaches 6.0e-7. The train-mode gap is exactly zero only at first installs; at most regrowths it is nonzero, up to 7.1e-8. In the protection arms the gap is large by design. For the baseline, only first installs were ever measured.",
+        "evidence": "gaps.py over 405 round-4 events. Of the 393 unprotected events: max |eval gap| 5.96e-7 (SGD baseline seed 1, event 0), above 4e-7 at 1 event. The train gap is nonzero at 265 of 393 (max 7.08e-8, rgf1 seed 0, event 10) and exactly 0 at all 53 unfloored first installs. The protected A3 events reach 0.106 (eval) and 0.0085 (train).",
+        "severity": "minor",
+        "fix": "Rewrite as: 'to within 6e-7 in eval mode and 7e-8 in train mode at every event without protection; for the baseline, only first installs (event 0) were measured.'",
+        "lens": "code"
+      },
+      {
+        "id": "code-F6",
+        "quote": "on 2048 other training images",
+        "problem": "A draw from an independent generator is not disjoint from the event's scoring images. About 4% of the held-out set would be the very images that chose the amplitude and the layer. That biases the held-out agreement rate upward, and that rate is what decides whether the drop selection 'counts as reliable'.",
+        "evidence": "Expected overlap is 2048 × 2048 / 50000 ≈ 84 images (4.1%) per event with the scoring selection (cifar_growth.py:1918-1924), and about as many with the 16×128 statistics images.",
+        "severity": "minor",
+        "fix": "Draw from the complement of `selection`. For example: `perm = torch.randperm(n, generator=heldout_generator, device=device); keep = torch.ones(n, dtype=torch.bool, device=device); keep[selection] = False; heldout = perm[keep[perm]][:2048]`. Or say explicitly that overlap is allowed.",
+        "lens": "code"
+      },
+      {
+        "id": "code-F7",
+        "quote": "Each run takes about 45 minutes on a 2080 Ti, like B2. So each mode costs about 4.5 h of GPU time and under an hour of wall time.",
+        "problem": "B2 did not take 45 minutes. With the held-out measurement added, a B6 run should take about an hour, so each mode needs about 6 GPU-hours, and a wave of 6 runs takes more than an hour of wall time. The held-out measurement is also about 10% of the search, not under 10%.",
+        "evidence": "round4/stageB: the six B2 runs took 51.0-61.1 min (mean 57.4). The all-candidate search was 29.2-35.7 min of that, and the final ablation 1.4-2.1 min. The round-2 free partners took 21.0-23.3 min without the search. Counting forwards per event for V3: the search does 8×22 + 2 = 178, and the held-out adds 8×2 + 2 = 18, which is 10.1%.",
+        "severity": "minor",
+        "fix": "Budget about 55-65 min per run, about 6 GPU-h per mode (12 h for both), and a little over an hour of wall time per wave. The current --time 05:00:00 is enough.",
+        "lens": "code"
+      },
+      {
+        "id": "design-F1",
+        "quote": "V3 selecting by realised drop grows stage 0 at at most 3 events per seed: the lock-in is a selection artefact. (plan line 161; the design, line 213: \"The plan's two rules stay as they are.\")",
+        "problem": "The threshold of 3 comes from score-selected baselines, which grow stage 0 at 1–2 events. But selection by drop puts stage 0 first often even where there is no lock-in. With a fixed threshold of 3, the verdict mostly reflects each mode's own base rate for stage 0, not V3's lock-in. In drop-eval the rule would almost surely say \"not an artefact\" even with no lock-in; in drop-train it is close to a coin flip. B6 already runs baseline-by-drop in the same mode and seed, which is the right comparator, but the rule does not use it.",
+        "evidence": "Partners (followup/results), events of 20 that grow stage 0: baseline 2/2/1, V3 10/13/20. I took the drop-based argmax at every event of the six Adam stage-B runs (first1 and rgf1, where the score lead is gone after event 1–3); scripts drops.py and seqs.py.\n- drop-eval: stage 0 is best at 5/7/6 (first1) and 5/8/8 (rgf1) events of 20, 39 of 120 = 32.5%; at events 4–19 it is still 3–6 of 16 per run.\n- drop-train: 2/0/1 and 3/4/4 of 20, 14 of 120 = 11.7%.\n- SGD gf1, drop-eval: 6/6/13 of 20.\n- A uniform pick over the 8 layers gives 25%, i.e. 5 of 20.\nBinomial over 20 events (twins_split.py), P(at most 3):\n- at 32.5%: 0.070 per seed, 0.0003 for all three seeds;\n- at 11.7%: 0.80 per seed, 0.52 for all three;\n- at 25%: 0.225 per seed, 0.011 for all three.\nCaveat: these are counterfactual argmaxes on V3's forced, stage-0-heavy sequence. A free by-drop network will differ, but its stage-0 rate is clearly not near 0.",
+        "severity": "blocker",
+        "fix": "Before coding, rewrite rule 1 to compare against baseline-by-drop in the same mode and seed:\n- \"selection artefact\" if V3-by-drop's stage-0 event count ≤ baseline-by-drop's + 2 in 3 of 3 seeds;\n- \"lock-in survives drop selection\" if V3-by-drop ≥ 6 (B4's lock-in level) and ≥ baseline-by-drop + 4 in 3 of 3 seeds;\n- \"partial\" otherwise.\nAlso report each run's stage-0 channel count and event-0 choice.",
+        "lens": "design"
+      },
+      {
+        "id": "design-F2",
+        "quote": "Selection matters on the default path if baseline-by-drop − baseline is at least 1 pt in size, with the same sign in 3 of 3 seeds.",
+        "problem": "Selection by drop moves growth to other stages, especially stage 3, which the score never picks and which costs 2–2.7× more parameters per channel than S2B0. So B6 will compare networks of different size and shape, and the 1 pt contrast mixes selection quality with capacity. V3-by-drop − V3 has the same problem, more strongly: V3 seed 2 has only 0.92M parameters. The design records nothing about final parameter count and gives no reading rule for it.",
+        "evidence": "Parameters per added channel, taken from the growth records (params.py): stage 0: 1,154; S1B1: 2,306; S2B0: 3,458; S2B1: 4,610; S3B0: 6,914; S3B1: 9,218.\nPartners:\n- All six partners grow 0 channels in stage 3.\n- Baseline channels per stage: [64,32,495,0], [64,32,489,0], [32,32,540,0]; final parameters 2.06–2.20M, of which 1.90M grown in seed 0.\nWhat drop selection would pick (paramshift.py):\n- Six Adam stage-B runs: stage 3 is picked at 0 of 120 events by the score, 26 by drop-eval and 43 by drop-train.\n- Mean cost per channel of the picked layer, stage-B Adam: score 3,832; drop-eval 3,549; drop-train 4,759 (+24%).\n- Stage A: score 2,982; drop-eval 4,170 (+40%); drop-train 5,370 (+80%).\n- At event 0 (A0 and A1 probes): drop-eval picks S3B0 in seed 2; drop-train picks S3B0 for V3 in seeds 0–1 and S2B1 for the baseline in all seeds.\nPlacement and size alone already move accuracy by more than 1 pt: baseline replaying V3 (0.61/1.41/1.62M) reaches 85.76/88.02/89.24, against 90.54–90.95 for the free baseline (2.06–2.20M).",
+        "severity": "major",
+        "fix": "Report final_parameters and channels per stage for every B6 run next to its partner. Fix before the runs:\n- the accuracy contrast is read as \"selection\" only if final parameters are within ±15% of the partner's in every seed; otherwise label it \"selection changes capacity\" and give Δparameters beside Δaccuracy;\n- if probes (see F4) show drop-train shifting parameters beyond that, add a budget-matched arm that stops growing at the partner's final parameter count.\nAlso state whether \"1 pt\" applies to the mean or to each seed, and that a non-trigger does not show selection is irrelevant (see notes on power).",
+        "lens": "design"
+      },
+      {
+        "id": "design-F3",
+        "quote": "If only one is run, `drop-eval`: it is exact and directly comparable with the reference runs. / `drop-eval` selects by the loss TINY's line search minimises. It is self-consistent and in the mode of the reference runs and of test accuracy.",
+        "problem": "The data contradict both reasons for preferring drop-eval.\n- \"Exact\" does not separate the modes: the train-mode search matches the install at least as closely.\n- At past decisions where twin runs faced a bit-identical network and grew different layers, the eval-mode drop difference is at chance for what happened in the next epoch. The train-mode drop at the eval-chosen amplitude (the realised training loss of the growth actually installed) predicts it well.\n- The eval-mode drop predicts only the test loss right after growth. That loss uses the pre-growth BatchNorm running statistics, which training overwrites within its first few dozen steps (momentum 0.1). So it is not \"the mode of test accuracy\" at any later point.\nAnswer to the lens: drop-train at the eval-chosen amplitude is a meaningful criterion. If one mode is run it should be drop-train, and drop-eval's accuracy contrast should be read as a near-uninformative selector.",
+        "evidence": "Exactness, over 381 events: |installed − search| ≤ 7.1e-8 in train mode, exactly 0 at all 21 baseline events; ≤ 6.0e-7 in eval mode.\nTwins (twins_mode.py, twins_split.py): 24 free/forced pairs from followup/ and round3/ (V3 vs replay-baseline, baseline vs replay-V3, keepopt, gf1, rgf0.2, SGD V3 and SGD baseline replays). Before the first divergent decision, the losses and scores are bit-identical; the outcome is the next epoch, which has no other growth.\n- Sign of the eval-drop difference matches the next-epoch test-accuracy difference at 11 of 24, the next-epoch train-loss difference at 12 of 24, and the test loss right after growth at 19 of 24.\n- Sign of the train-drop difference matches next-epoch test accuracy at 19 of 24 (P = 0.003 under a coin flip) and next-epoch train loss at 18 of 24.\n- In the 10 pairs where the two modes disagree in sign, train mode is right at 9 of 10 for next-epoch accuracy; eval mode at 1 of 10.\n- Adam pairs only: 14 of 18 against 6 of 18.\nCaveat: most pairs are S0B0 against S2B1 at events 0–2, and they are not all independent.",
+        "severity": "major",
+        "fix": "- Reverse the fallback: if only one mode runs, run drop-train.\n- Run drop-train first (indices 159–164).\n- Run drop-eval only as a labelled check of \"selection by TINY's eval-mode line-search objective\", not of \"realised drop\", or drop it. This saves about 6 GPU-hours.\n- Remove \"in the mode of test accuracy\" from the rationale.",
+        "lens": "design"
+      },
+      {
+        "id": "design-F4",
+        "quote": "The drop selection counts as reliable if the chosen layer is also the held-out best at 50% of events or more in every run. Otherwise the accuracy contrast tests a noisy selection, and the write-up says so.",
+        "problem": "The sampling error of one drop measured on 2048 images is about as large as the gap between the best and second-best candidate. So top-1 agreement between two 2048-image estimates will often fail even when the selection is useful, and a 50% bar in each of 6 runs is close to a coin flip. When it fails, the design only adds a caveat after about 6 GPU-hours. Top-1 also scores a swap between two near-tied layers as an error.\nThe held-out set should feed the selection rather than only judge it.\nTwo implementation gaps:\n- an independent generator does not make the images \"other\";\n- the baseline's held-out train-mode drop must also go through V1, or it measures the pass-around forward.",
+        "evidence": "Gap between the best and second-best eligible drop (noise.py):\n- eval mode: median 0.0023 nats in stage B, with 49% of events below 5% of the best; 0.0055 nats in stage A;\n- train mode: 0.0016 (stage B) and 0.0031 (stage A).\nSampling error of a single drop, for the grown layer: the in-sample eval drop on 2048 scoring images against the test-set drop on 10,000 images (test_loss_before − test_loss_after) differs by a median 0.0024 (stage B, n=60) and 0.0035 (stage A, n=129). There is no systematic offset (medians 0.0357 and 0.0357). This is an upper bound on the noise of a difference between candidates, since common-mode noise cancels, but it is the same size as the gaps.\nOverlap: drawing 2048 images with a separate generator overlaps the scoring set by an expected 2048²/50,000 ≈ 84 images (4%).",
+        "severity": "major",
+        "fix": "- Draw the held-out images excluding the scoring indices.\n- Select on the pooled 4096 images (scoring plus held-out) at the scoring-set amplitude. This halves the variance, and the install is still what the search measured.\n- Keep a third disjoint set of 2048 images for the check.\n- Replace top-1 agreement with regret: the held-out best drop minus the held-out drop of the chosen layer, compared with the same quantity for TINY's choice. Call the selection reliable if by-drop's median regret is below TINY's in every run.\n- For the baseline, measure the held-out train-mode drop through V1.\n- Before the 50-epoch runs, run the B6 configurations as 8-epoch probes (--stop-after-epoch 8, a few minutes each). They give the reliability, the event 0–3 stage-0 choices (F1) and the parameter trajectory (F2).",
+        "lens": "design"
+      },
+      {
+        "id": "design-F5",
+        "quote": "Each run takes about 45 minutes on a 2080 Ti, like B2. / the search predicts the install to within 4e-7 in eval mode and exactly in train mode, in every round-4 arm.",
+        "problem": "Three numbers the data contradict:\n- run time: B2 took longer than 45 minutes;\n- eval-mode bound: the largest error is 6e-7, not 4e-7;\n- train mode: the search does not match the install exactly outside the baseline.",
+        "evidence": "- B2 runs on 2080 Ti took 51.0–61.1 min (mean 57). Partners without the all-candidate search took 20–23 min. Baseline-by-drop runs that grow stage 3 will have wider, slower layers.\n- Eval mode: max |installed − search| = 5.96e-7 (A0 SGD baseline, seed 1, event 0).\n- Train mode: differences up to 7.1e-8, and exactly 0 at only 121 of 381 events (all baseline events among them).",
+        "severity": "minor",
+        "fix": "- Budget about 1 h per run: about 6 GPU-hours per mode, 12 for both.\n- State the fidelity as 6e-7 (eval) and 1e-7 (train).\n- Keep check 2's 1e-6 tolerance, which has about 1.7× margin, and do not write any train-mode equality check with a tolerance of 0.",
+        "lens": "design"
+      },
+      {
+        "id": "numbers-F1",
+        "quote": "At Adam V3's events 1–3, stage 0's eval-mode drop was 0.78–1.04× the best elsewhere, so this selection may still grow stage 0 at some of them.  /  The plan's two rules stay as they are.",
+        "problem": "The numbers are correct, but they describe network states B6 will mostly not reach. They also understate how often drop selection itself prefers stage 0, and that preference breaks the reading of the B6 rule \"grows stage 0 at at most 3 events per seed: the lock-in is a selection artefact\" (plan line 161). On networks with no score lock-in, the eval-mode drop puts stage 0 first at 5–8 of 20 events. A random pick would give 5 on average, since 2 of the 8 candidates are stage 0. So in drop-eval, the mode the design recommends if only one is run, V3-by-drop can exceed 3 stage-0 events even when the lock-in is purely a selection artefact. A rule failure would then be read as \"the lock-in is real\" when it is drop selection's own base rate.",
+        "evidence": "(1) Recomputed (c): Adam V3 forced probes (stageA resnet18_adam_V3_eval_seed{0,1,2}_forced_lsall_stop8), drop = loss_before_<mode> − loss_best_<mode> (train uses loss_best_train_installed), lead = max drop over layers {0,4} / max over the rest. Events 1–3: eval 0.781–1.036, train 0.343–0.773. These match the design. (2) B6 leaves that path almost at once. At event 0 the eval leads are 1.057 / 0.592 / 0.854, so drop-eval picks layer 0 / 5 / 3 (identical for baseline and V3). In seed 0, event 1 then picks layer 4, not 0, because layer 0 alone is only 0.885×. Drop-train picks layer 3 / 3 / 6 for V3 and 6 / 6 / 6 for the baseline at event 0. Only seed 0's event-1 state is ever visited. (3) Stage 0 as the best-drop layer (layers 0 or 4, among those with amplitude > 0) in the six Adam full runs (stageB fgf1 and rgf1, where the score puts stage 0 first at only 2–4 events): eval 5, 5, 7, 8, 6, 8 of 20 (3–6 of events 4–19); train 2, 3, 0, 4, 1, 4. Random choice: P(≤3 of 20 | p = 0.25) = 0.225 per seed, 0.011 for 3 of 3 seeds. The threshold of 3 comes from score-selected baselines (stage 0 at 2 / 2 / 1 events in round 2). Script: /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6review/numbers/g_stage0_best.py, c_lead.py, c3_event0_choice.py.",
+        "severity": "major",
+        "fix": "Keep the preregistered rule, but add a reading fixed before the runs: compare V3-by-drop's stage-0 count with baseline-by-drop's count in the same mode and seed (both are already in B6). For example: \"selection artefact\" if V3-by-drop exceeds baseline-by-drop by at most 2 events in every seed. \"Real lock-in\" if V3-by-drop exceeds it by 5 or more in every seed. Also report counts for events 4–19. Replace the events 1–3 sentence with the event-0 facts: drop-eval leaves V3's sequence at event 0 in seeds 1–2 and at event 1 in seed 0, and drop-train leaves it at event 0 in every seed. Also state that drop-eval puts stage 0 first at 5–8 of 20 events in the Adam gain-1 full runs, so the absolute threshold of 3 is about the base rate in that mode.",
+        "lens": "numbers"
+      },
+      {
+        "id": "numbers-F2",
+        "quote": "Each run takes about 45 minutes on a 2080 Ti, like B2. So each mode costs about 4.5 h of GPU time and under an hour of wall time.",
+        "problem": "B2 did not take 45 minutes. 45 minutes is the plan's pre-run estimate (plan line 169), not the measurement. The measured B2 runs took 51–61 minutes, before adding B6's held-out pass. The free-choice partners, the baseline especially, project longer still.",
+        "evidence": "Top-level 'seconds' of the stageB JSONs. B2 (Adam fgf1/rgf1, indices 144–149): 51.0, 57.5, 58.9, 61.1, 57.0, 58.8 min (mean 57.4). B3: 49.6–52.4. Of each B2 run, the all-candidate search (line_search_all.seconds summed) takes 29.2–35.7 min, epochs 14.9–16.7 and the rest of growth 4.8–6.0. Projection: the search time per event is a median 6.09× (IQR 5.70–6.70) the epoch that precedes it (B2, Adam). Applied to the round-2 free partners' epoch times (followup/results resnet18_adam_{V3,baseline}_eval_seed*.json, 21–23 min without search), this gives V3 ≈ 55–58 min and baseline ≈ 61–64 min. The baseline also needs 23 rather than 22 evaluations per candidate. With the held-out pass (≈10% of the search) that is V3 ≈ 58–63 and baseline ≈ 66–70 min. Scripts: /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6review/numbers/f_time.py, f_time2.py. The 5 h sbatch limit (run_followup.sbatch:23) is not at risk.",
+        "severity": "minor",
+        "fix": "Say: \"Each run takes about 1 h to 1 h 10 on a 2080 Ti (B2 took 51–61 min without the held-out pass; the baseline partner is wider). Each mode costs about 6–6.5 h of GPU time and about 70 min of wall time with all 6 runs in parallel; both modes about 12–13 h.\" Also note this exceeds the plan's cost table, which allows about 10 h for all conditional runs (B6 + B4 + B1).",
+        "lens": "numbers"
+      },
+      {
+        "id": "numbers-F3",
+        "quote": "So the growth installed is the one the search measured: the search predicts the install to within 4e-7 in eval mode and exactly in train mode, in every round-4 arm.",
+        "problem": "All three parts are off. Eval mode reaches 6e-7, not 4e-7. Train mode is not exact except at the baseline's event-0 probes. The protected arms differ by far more, by design. The conclusion (install = search to about 1e-7) still holds, but the stated numbers are wrong. The baseline evidence on GPU also covers only event 0, while B6's baseline runs select on loss_best_train_installed at all 20 events.",
+        "evidence": "line_search_all.chosen_installed_minus_search_{eval,train} over all 405 events in stageA and stageB. Unprotected (381 events): max |eval| = 5.96e-7 (resnet18_sgd_baseline_eval_seed1_lsall_stop2, event 0), with 10 events above 1e-7, all baseline probes. Adam arms reach at most 1.49e-7. Max |train| = 7.08e-8 (rgf1 replay). Train is nonzero at 260 of 381 events and exactly 0 at only 100 of 360 non-baseline events. It is exact at all 21 baseline events, all of them event 0. The 6 protected probes (prot0.05) reach 0.106 (eval) and 0.0085 (train). The CPU check c2_basesgd_lsall (cpu-checks-compare.txt:12) covers 5 baseline events: train up to 1.2e-7, eval up to 3.6e-7, so not exact beyond event 0 either. Script: /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6review/numbers/a_install.py.",
+        "severity": "minor",
+        "fix": "Say: \"to within 6e-7 in eval mode and 1e-7 in train mode at every round-4 event without protection (exact in train mode only at the baseline's event 0)\". Make check 2 explicitly include a baseline --select-by run that regrows a block (for example, growth every epoch with 5 events, as in c2_basesgd_lsall). That way the V1-measured train drop of the baseline is checked against its install beyond event 0, which no GPU data covers.",
+        "lens": "numbers"
+      },
+      {
+        "id": "numbers-F4",
+        "quote": "Every candidate's drop at its best amplitude is measured again, in both modes, on 2048 other training images. They are drawn from their own generator (seed 20 000 + seed), so the existing random streams do not change.",
+        "problem": "An independent draw of 2048 from 50 000 training images is not \"other\" images: on average about 84 of them (4.1%) are also scoring images, and about 84 more overlap the statistics images that TINY's update was fitted on. Also, seed 20 000 + seed is already the final ablation's recalibration seed, so it is not the held-out set's own seed. The existing streams are still unchanged, as the design says.",
+        "evidence": "Expected overlap = 2048 × 2048 / 50 000 = 83.9 images. Scoring images: probe_generator (10 000 + seed) randperm over train_x, 8 × 256 (cifar_growth.py:1862–1863, 1925–1931). Statistics images: 16 × 128 from the training generator. recalibrate_batch_norms is seeded with 20_000 + arguments.seed (cifar_growth.py:1729). With the same device and a first call to randperm(50000), the held-out images at event 0 would be the first 2048 of the recalibration's permutation.",
+        "severity": "minor",
+        "fix": "Draw the held-out images from the complement of the event's scoring selection, and of the statistics-batch indices if they are exposed. For example: randperm, drop the indices in `selection`, take the first 2048. Use an unused seed such as 30 000 + seed.",
+        "lens": "numbers"
+      }
+    ],
+    "notes": [
+      {
+        "lens": "code",
+        "notes": "I found 2 major and 5 minor problems in the B6 design. Both majors are about the held-out check: where its images can be drawn, and how the baseline's train-mode loss is measured on them. A third major is that no listed check would catch the held-out code changing training. Everything else in the design checked out against the code and the data.\n\nChecked and correct:\n\n1. **Selection path.** Growing the drop-chosen layer through `select_update` is safe.\n   - `select_best_update` and `select_update` differ only in where the index comes from (growing_container.py:322-382). Both set `currently_updated_layer_index` and call `delete_update` on every other layer, which sets their scaling factor to 0.\n   - The all-candidate search restores every tensor and leaves all scaling factors at 0. The chosen layer is then normalised once after selection and the main line search sets every layer's factor, the same as on the forced path.\n   - At all 405 round-4 events the chosen layer's search curve equals its own line search exactly. This covers layers 0, 2, 4, 6 and 7.\n   - `forced=False` holds as long as the chosen index is passed as a local variable inside grow_once, not as `forced_index`.\n   - Rejection at s*=0 only happens in the fallback, because the curves are identical.\n\n2. **\"Best amplitude above 0\".** This is well defined.\n   - The amplitude grid starts at 0 and ties go to the smaller amplitude. At every one of the 3240 candidates, the curve at s=0 equals loss_before_eval exactly, so s*>0 is the same as a positive eval-mode drop.\n   - Excluding s*=0 matters in train mode: at 1 of 405 events every candidate's train drop was negative.\n   - No candidate had 0 added neurons (0 of 3240; the smallest chosen width in round 2/3 was 4). Such a candidate in a block that already has width could still win through its weight update alone and would install no channels. That is the same under score selection.\n   - Exact ties at the maximum happen only at event 0, between layers 0 and 4, which are both stage 0. Taking the first index matches what TINY's argmax does.\n\n3. **Baseline train-mode install under V1.**\n   - It matched exactly at all 21 event-0 first installs.\n   - By the code (growing_normalisation.py:459-548 and grow()), V1 batch-normalises the new channels with weight 1 and bias 0, which is what the baseline install gives. So it should also match at regrowths up to float error, though regrowths have never been measured on the GPU (finding F4).\n   - The pass-around gap of 0.258 at event 0 is confirmed.\n   - For V3, loss_best_train_installed equals loss_best_train, and the install matches to within 7e-8 at every unprotected event.\n\n4. **Indices, names and analysis scripts.**\n   - The partner indices (1/7/13 and 0/6/12), the probe indices (72-74 and 93-95), and the next free range (159-170) are correct.\n   - No existing analysis script breaks on `forced=False` with `layer_index != free_choice_index`. q1b.py only reads its 9 expected names, and the free-choice check in verify_q1.py only applies to `_stop2` runs.\n\n5. **Design numbers.** 0.78-1.04, 0.34-0.77, 27% and \"up to 0.26\" all reproduce.\n\nImplementation details to carry forward:\n- `select_by` needs a default in `base`, so a command-line value cannot leak into earlier indices.\n- The exclusivity check should key on force_layers and force_from_run, not on force_source_dir, which run_followup.sbatch passes for every index.\n- drop-train has to refuse V2, whose loss_best_train_installed is None.\n- Seed 20 000 + seed is also used by the final ablation's recalibration generator (cifar_growth.py:1729). It is a separate generator object, so this is harmless.\n\nMy scripts are in /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6review/code/: gaps.py (search against install, per arm) and candidates.py (zero-amplitude and zero-neuron candidates, s=0 equality, ties)."
+      },
+      {
+        "lens": "design",
+        "notes": "Scripts (read-only, all in /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6review/design/): partners.py, drops.py (writes drops.json), event0.py, params.py, paramshift.py, noise.py, twins_mode.py, twins_split.py, seqs.py.\n\nChecked and correct:\n- 27% mode agreement (48 of 180 stage-B events; 22% in stage A).\n- Stage-0 leads at Adam V3 events 1–3: 0.78–1.04 (eval) and 0.34–0.77 (train).\n- The baseline's V1 correction \"up to 0.26\" (0.258, Adam seed 0, event 0); the baseline's train-mode install matches the search exactly (0.0).\n- Partner indices 0/6/12 and 1/7/13, and indices 159–170.\n- Probe indices 72–74 and 93–95 for the GPU check.\n- Partners ran on 2080 Ti, as the B6 runs will.\n\nLens questions with no finding:\n- Seed spread and power. Free baseline partners: 90.54 / 90.95 / 90.95 (SD 0.24). Free V3: 86.49 / 85.97 / 82.19 (SD 2.35). Note that the round-4 table's \"baseline 89.24 / 88.02 / 85.76\" is the baseline replaying V3's sequence, not the free partner. Contrasts that diverge early have per-seed differences with SD about 0.3–0.4 pt: baseline with the zero-width fix − baseline is +0.11 / −0.56 / +0.13; V3 replaying the baseline − baseline is −1.04 / −1.04 / −1.56. So 3 seeds reliably detect effects of about 1.3 pt or more. At exactly 1 pt the rule fires about half the time if \"1 pt\" means the mean, about 1/8 if it means each seed. The 95% CI half-width is about ±1.0 pt (t with 2 degrees of freedom), so a non-trigger cannot be read as \"selection doesn't matter\".\n- Pairing. B6 runs share initial weights, data order and the statistics and scoring draws with their partners, and these random streams stay aligned after the runs diverge, because the draws do not depend on the model. From the A0/A1 probes, the event-0 by-drop choices are:\n  - drop-eval: S0B0 / S1B1 / S3B0 (identical for V3 and the baseline);\n  - drop-train, V3: S3B0 / S3B0 / S2B1;\n  - drop-train, baseline: S2B1 in all seeds.\n  So runs diverge at event 0 in 2 of 3 seeds (eval) and 3 of 3 (train). The shared prefix is only event 0's search; the contrast stays paired through the seed.\n- Rejected events and event count. All six partners have 0 rejected events and 20 events. By-drop can only lower rejections, so this is not a confound.\n- Negative train drops. The best train-mode drop is negative at only 1 of 180 stage-B events, so \"positive amplitude\" is an adequate eligibility rule for drop-train.\n- Ties. Layers 0 and 4 tie exactly while both stage-0 blocks are empty, as at event 0. The by-drop path needs a fixed tie rule, the lowest index for example.\n- Both modes versus one: see F3. Running both is defensible only if drop-eval is relabelled as a test of TINY's eval-mode objective. The fallback should be drop-train, and drop-train should run first."
+      },
+      {
+        "lens": "numbers",
+        "notes": "Of the six numbers, (b), (c), (d) and (e) recompute correctly; (a) and (f) do not. (c) is still part of F1 because of how it is used. All scripts are in /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6review/numbers/.\n\n(b) b_passaround.py. For the baseline probes at event 0, loss_best_train − loss_best_train_installed for the chosen layer is up to −0.2581 (Adam seed 0, layers 0/4; Adam seeds 1/2 give −0.026/−0.169). Over all candidates the maximum is also 0.258. Every non-baseline run gives exactly 0. So \"up to 0.26 at event 0\" is correct.\n\n(c) c_lead.py. Adam V3 forced probes (indices 93–95), events 1–3: eval 0.781–1.036, train 0.343–0.773. Both ranges are correct. Leads using only the grown layer are eval 0.63–0.93 and train 0.21–0.77, which matches the note. The finding is about how these states are used (F1), not about the values.\n\n(d) d_modes.py. Eval-best and train-best layers by drop agree at 48/180 stageB events (26.7%). Restricting to amplitude > 0 gives the same result. The figure is correct, but it pools 60 SGD events (25/60 agree). B6 is Adam-only, and the Adam full runs agree at 23/120 = 19%. The Adam V3 probes agree at 2/12 and the Adam baseline at event 0 at 0/3. This makes the case for \"different experiments\" stronger, so I did not file it.\n\n(e) In line_search_all_candidates (cifar_growth.py:1135–1176), each event costs 2 plain mean_loss calls (loss_before eval and train). Each candidate then costs 20 curve points + 2 best-amplitude losses, plus 1 V1-installed train loss for the baseline. That is 178 calls per event for V3 and 186 for the baseline. The held-out set needs 2 loss_before calls + 2 per candidate = 18, which is 10.1% (V3) or 9.7% (baseline). It becomes 14.0% if the baseline's pass-around train loss is also re-measured, which the drop does not need. \"Under 10%\" is about right, so I did not file it. Implementers should measure only the installed train loss for the baseline.\n\n(f) is F2.\n\nOther checks that passed:\n- Partners: indices 0/1, 6/7, 12/13 are Adam baseline/V3 eval for seeds 0–2 (FOLLOWUP_CELL_ARMS).\n- GPU twins: 72–74 are the A0 Adam baseline and 93–95 the A1 Adam V3 (no floor).\n- 2048 scoring images = 8 × 256.\n- Indices 159+ are free after B4 (153–158).\n\nSide observations, not filed:\n- Drop-train needs a rule for when the best positive-amplitude candidate has a train drop ≤ 0. This happens at 1 of 381 unprotected events (SGD gf1 seed 2, event 10) and at none under Adam.\n- At event 0, layers 0 and 4 tie bit-exactly in both drops. The tie-break (first index) should be stated so that check 2 is unambiguous."
+      }
+    ],
+    "verdicts": [
+      {
+        "id": "code-F1",
+        "verdict": "partly",
+        "reason": "The code facts check out. Generators are created on `device` (cifar_growth.py:1860-1863). The scoring batches are sliced while train_x is still on the GPU (1918-1924), and train_x moves to the CPU at 1942, before grow_once (1945). line_search_all_candidates gets no `data` (1081-1086). The CPU checks cannot see a device mismatch. However, the failure is not silent and does not break the experiment. A misplaced draw crashes every run at the first growth (epoch 2, a few minutes in), and the fix is a resubmission. The natural implementation, next to the scoring selection, works. The design already has a GPU check (\"event 0's search must equal ... indices 72-74 ... 93-95\"); run before submission, it would catch this. So the real gaps are an unstated draw location and an unstated timing for the GPU check. Severity is minor, not major.",
+        "corrected_fix": "Add one sentence to the design: the held-out indices are drawn in main, inside `if grows:`, right after the scoring selection and before `data[\"train_x\"].cpu()` (line 1942). They come from a generator created next to probe_generator on `device`, and the batches are sliced on the GPU, passed through grow_once to line_search_all_candidates, and deleted with the other batches (line 1960). Make the existing GPU event-0 comparison a check before submission: one `--stop-after-epoch 2` GPU run each of V3 and the baseline, in each selection mode, compared with probes 72-74 and 93-95. It doubles as the device smoke test."
+      },
+      {
+        "id": "code-F2",
+        "verdict": "partly",
+        "reason": "The problem is real and its number is right. In the A0 Adam baseline seed-0 probe, pass-around minus installed train loss at layer 0 is 1.4028 vs 1.6609 = 0.258 (verify: inline check over the 21 baseline probes; maxima 0.024-0.258). The two definitions often pick different best layers. For example, in the lr 1e-4 seed-0 probe the pass-around argmax is layer 3 and the installed one is layer 6. So a held-out train drop measured through the normal extended forward would rank the baseline's candidates differently from the selection, and the reliability statistic for baseline drop-train would not mean anything. The design's held-out sentence (\"measured again, in both modes\") does not say this is the installed (V1) loss. The extra check after the install, on held-out data, is not needed. The held-out pass uses the same code path as the scoring pass, with different batches, and chosen_installed_minus_search_train already checks that path at every event (≤7.1e-8 on GPU; ≤1.2e-7 on CPU at baseline regrowths, c2_basesgd_lsall events 1, 3, 4).",
+        "corrected_fix": "Define the held-out quantities as the same ones the selection uses: loss_before in both modes, loss_best_eval, and the installed train loss at each candidate's s* (for the baseline, measured under V1 in the same try/finally as lines 1166-1172). Compute them inside the same per-candidate loop, before the restore at 1177-1180, under keys such as heldout_loss_before_{eval,train}, heldout_loss_best_eval and heldout_loss_best_train_installed. No held-out check after the install is needed."
+      },
+      {
+        "id": "code-F3",
+        "verdict": "upheld",
+        "reason": "line_search_all_candidates runs only under `--line-search-all` (cifar_growth.py:1267). Check 1 uses default flags, so it never runs the held-out forwards or the V1 switch. Check 3 stops at the first divergent choice. On CPU and GPU that will usually be event 0: drop-train leaves V3's choice at event 0 in all three Adam seeds (verify/v2_stage0.py: V3 event 0 picks layers 3/3/6 against 0). So the installs and training after a held-out pass are never compared with a reference. Check 2 would catch a stuck environment variable only indirectly, and a buffer leak not at all. The C2 pattern from round 4 (round4_compare.py:64-72) is the right, cheap check. A separate switch is optional. diffs(old, new) only walks old keys, so new keys inside line_search_all are ignored automatically.",
+        "corrected_fix": "Compute the held-out pass whenever `--line-search-all` is on (or behind its own flag that `--select-by drop-*` turns on). Add one CPU task, like C2: the new harness with `--line-search-all` (select-by score, held-out on) against dd706ffc with `--line-search-all`, for V3_ADAM and BASE_SGD on the SMALL schedule. Require diffs(old, new) to be empty over all epochs and growth records. No ignore list is needed, since diffs only walks the old keys."
+      },
+      {
+        "id": "code-F4",
+        "verdict": "partly",
+        "reason": "(a) It is true that the GPU data cover the baseline's V1-installed train loss only at event 0: all 21 baseline search events are at event 0 (verify/v1_gaps_times.py). But the code path was checked at baseline regrowths on CPU: c2_basesgd_lsall events 1, 3 and 4 are regrowths ([4,8], [4,8], [8,12]), with train gaps 0, 0 and 1.2e-7. The device does not change that logic. So asserting a regrowth in check 2 is cheap insurance, not a missing test of an unknown path. (b) It is valid that the all-s*=0 fallback never runs in the data: no event of 405 had every candidate at 0. A `--amplitudes 0` run tests it in seconds. (c) It is valid that 1e-5 is safer: C2 used 1e-5, and the baseline's eval gap comes from the 1/sqrt(1+eps) the pass-around omits, so it grows with s*. A real bug (wrong layer or amplitude) gives gaps far above 1e-5. Also missing: \"largest recorded drop\" needs a tie rule. Layers 0 and 4 tie exactly at event 0 in eval mode in 14 round-4 events. select_best_update uses torch.argmax (growing_container.py:327), which takes the first index.",
+        "corrected_fix": "Check 2: run baseline and V3 in both drop modes on the SMALL schedule, and assert at least one regrowth per run (some channel_range[0] > 0). If none occurs, lengthen to --epochs 10 --last-growth-epoch 9. The grown layer must be the argmax of the recorded drops over candidates with s* > 0, ties to the lowest index (as torch.argmax). Installed minus search must be within 1e-5 in both modes. Add one `--amplitudes 0` run: every event keeps free_choice_index, is rejected, has forced false, and records the fallback in selected_by."
+      },
+      {
+        "id": "code-F5",
+        "verdict": "upheld",
+        "reason": "Recomputed over the 405 round-4 events (verify/v1_gaps_times.py). Without protection (381 events), the largest |eval gap| is 5.96e-7 (SGD baseline seed 1, event 0), and 1 event is above 4e-7. The largest |train gap| is 7.08e-8 (Adam rgf1 seed 0, event 10), and it is nonzero at 260 of 381. It is exactly 0 at all 47 unfloored first installs, including all 21 baseline events, all at event 0. The protected arms reach 0.106 and 0.0085. The reviewer's counts (393, 53) use a different event filter, but the maxima match. The design's \"4e-7\" and \"exactly in train mode, in every round-4 arm\" are both contradicted. The conclusion it supports (install = search to about 1e-7) still holds.",
+        "corrected_fix": "Replace with: \"the search predicts the install to within 6e-7 in eval mode and 1e-7 in train mode at every round-4 event without protection (exactly in train mode at first installs). On the GPU the baseline was measured only at event 0; on CPU (C2) its regrowths match to 1.2e-7.\""
+      },
+      {
+        "id": "code-F6",
+        "verdict": "upheld",
+        "reason": "An independent randperm of 50,000 overlaps the 2048 scoring images by 2048×2048/50,000 ≈ 84 images (4.1%) per event, so \"2048 other training images\" is false. The bias is small: about 4% of the in-sample optimism leaks into the held-out drop, which slightly understates shrinkage and inflates agreement. It is free to remove, because the held-out draw sits next to `selection` in main. The overlap with the statistics images is shared with the scoring set and those indices are not exposed, so excluding them is not needed.",
+        "corrected_fix": "`order = torch.randperm(n, generator=heldout_generator, device=device); heldout = order[~torch.isin(order, selection)][:2048]`, then split into 8 × 256 like the scoring batches. Write \"2048 training images disjoint from the scoring images\"."
+      },
+      {
+        "id": "code-F7",
+        "verdict": "upheld",
+        "reason": "The stage-B JSONs give the B2 runs (Adam fgf1/rgf1, 2080 Ti) as 51.0, 57.5, 58.9, 61.1, 57.0 and 58.8 min (mean 57.4). Of that, the search is 29.2-35.7 min and the ablation 1.4-2.1 min (verify/v1_gaps_times.py). The partners took 21.0-23.3 min. So \"about 45 minutes ... like B2\" is contradicted, and so are about 4.5 GPU-h per mode and under an hour of wall time. The held-out pass adds about 18/178 = 10% of V3's search forwards (about 9.7% for the baseline, which has 23 evaluations per candidate). \"Under 10%\" vs 10% does not matter.",
+        "corrected_fix": "Budget about 1 h per run (B2: 51-61 min without the held-out pass, which adds about 3 min), about 6 GPU-h per mode and 12 h for both, and a little over 1 h of wall time per wave of 6. The 05:00:00 limit is ample. Note that 12 h exceeds the plan's 10 h for all conditional runs."
+      },
+      {
+        "id": "design-F1",
+        "verdict": "partly",
+        "reason": "The counts reproduce (verify/v2_stage0.py). The partners grow stage 0 at 10/13/20 (V3) and 2/2/1 (baseline) events. On the six Adam stage-B runs, the counterfactual drop argmax is stage 0 at 5, 7, 6 (fgf1) and 5, 8, 8 (rgf1) events in eval mode, and 2, 0, 1 and 3, 4, 4 in train mode. The threshold of 3 was calibrated on a score-selected baseline. The preregistered rule defines only the artefact side, so with drop-eval a count above 3 has no fixed reading. The comparator B6 already runs (baseline-by-drop, same mode and seed) is the right control at no cost. Overstated: these argmaxes are on V3's forced, stage-0-heavy networks with gain floors, not on networks without lock-in. The binomial P values assume independent events, but consecutive growth choices are strongly autocorrelated (the runs show long blocks of one layer). It is not a blocker: the runs and the data are unchanged; only the reading needs fixing before the runs. Rewriting the preregistered rule is not needed: keep it, report it, and add the comparator.",
+        "corrected_fix": "Keep the plan's rule and report its verdict. Add, fixed before the B6 runs and governing the interpretation: \"selection artefact\" if V3-by-drop's stage-0 event count is at most baseline-by-drop's + 2 in 3 of 3 seeds (same mode). \"Lock-in survives drop selection\" if V3-by-drop is at least 6 and at least baseline-by-drop + 4 in 3 of 3 seeds. \"Partial\" otherwise. Report stage-0 counts for events 0-19 and 4-19, stage-0 channels, and each run's event-0 choice."
+      },
+      {
+        "id": "design-F2",
+        "verdict": "partly",
+        "reason": "The confound is real and its numbers reproduce. Per-channel cost is 1,154 (stage 0) to 9,218 (S3B1). On the six Adam stage-B runs, stage 3 is the pick at 0 of 120 events by score, 26 by drop-eval and 43 by drop-train, and the mean cost of the picked layer is 3,832, 3,549 and 4,759 (verify/v3_params.py). The partners show that placement and size alone move accuracy by more than 1 pt: the baseline replaying V3 reaches 89.24/88.02/85.76 at 1.62/1.41/0.61M, against 90.54-90.95 at 2.06-2.20M. So a 1 pt baseline-by-drop − baseline contrast cannot be read as selection quality without Δparameters. A budget-matched arm is not justified now: it adds GPU time and can be decided after the runs if capacity differs. The ±15% label is an acceptable rule fixed beforehand, but only reporting is essential. The point about mean versus per-seed is a fair clarification.",
+        "corrected_fix": "Report final_parameters and channels per stage for every B6 run next to its partner, with Δaccuracy and Δparameters per seed. Add, fixed before the runs: if final parameters differ from the partner's by more than 15% in any seed, the contrast is labelled \"selection changes capacity\" rather than \"selection quality\". State that the 1 pt applies to the mean over 3 seeds, with the same sign in each. No budget-matched arm unless the parameter gap appears."
+      },
+      {
+        "id": "design-F3",
+        "verdict": "partly",
+        "reason": "I rebuilt the 24 twin pairs independently (verify/v4_twins.py). All pairs are bit-identical (loss_before equal) at the first divergent event. The sign of the train-mode drop difference matches next-epoch test accuracy at 19/24, against 11/24 for eval mode. When the two modes disagree (10 pairs), train mode is right at 9 and eval mode at 1. The eval-mode difference matches the test loss right after growth at 19/24. So \"it is exact\" does not separate the modes: train mode matches the install to ≤7.1e-8, tighter than eval mode's 6e-7. \"In the mode of test accuracy\" is weak, since training overwrites the running statistics within an epoch. The evidence is narrow, though. Most pairs are the same decision (stage 0 against S2B1 at events 0-2), the SGD V3/baseline pairs at event 0 share identical eval drops, and the outcome is next-epoch accuracy, not final accuracy. Calling drop-eval a \"near-uninformative selector\" or dropping it goes too far. drop-eval keeps a real rationale: it is TINY's own amplitude objective, applied across layers.",
+        "corrected_fix": "Keep both modes. Run drop-train first (indices 159-164) and make it the fallback if only one mode runs. Remove \"it is exact\" and \"in the mode ... of test accuracy\" from the rationale. Describe drop-eval as \"selection by TINY's eval-mode line-search objective across layers\" and cite the twins result (19/24 against 11/24, 9 of 10 in disagreements) as the reason for the order."
+      },
+      {
+        "id": "design-F4",
+        "verdict": "partly",
+        "reason": "The noise numbers reproduce (verify/v5_noise.py). The median gap between the best and second-best eligible drop is 0.0023 (eval) and 0.0016 (train) in stage B, with 90 of 180 eval gaps below 5% of the best. The in-sample against test-set drop of the grown layer differs by a median 0.0024 (stage B) and 0.0035 (stage A), with no offset (medians 0.0357/0.0357). Stage A also has exact ties between layers 0 and 4 at event 0. So top-1 agreement at ≥50% in every run could fail for a useful selector, and it scores swaps between near-equal layers as errors. B6 really needs to know whether the drop-chosen layer gives more held-out drop than TINY's choice, and the planned measurements already give that. The overlap and V1 points duplicate code-F6 and code-F2 (both upheld). Not adopted: pooling 4096 images and adding a third set. That changes the selector, adds another pass and more code, and the comparison against TINY's choice on the same held-out data already handles the noise. The 8-epoch probes are optional.",
+        "corrected_fix": "Replace the reliability rule. Per event, compute the held-out drop of the chosen layer minus the held-out drop of TINY's free choice (0 when they agree). The selection counts as reliable if its mean is positive in every run. Also report top-1 held-out agreement (ties to the lowest index) and the in-sample-to-held-out shrinkage of the chosen drop. Draw the held-out images disjoint from `selection`, and measure the baseline's held-out train drop under V1, as in code-F2 and code-F6."
+      },
+      {
+        "id": "design-F5",
+        "verdict": "partly",
+        "reason": "All three numbers are confirmed. B2 took 51.0-61.1 min (mean 57.4). The eval-mode maximum is 5.96e-7. The train gap is exactly 0 at only 121 of 381 events without protection, the 21 baseline events among them (verify/v1_gaps_times.py). It duplicates code-F5 and code-F7. I override its advice to keep check 2's tolerance at 1e-6. The baseline's eval gap is systematic (pass-around without 1/sqrt(1+eps)) and grows with s*. C2 already used 1e-5. Any real error (wrong layer or amplitude) is far above 1e-5, so 1e-6 adds risk of a false failure without catching more.",
+        "corrected_fix": "Use the corrected sentences from code-F5 (6e-7 eval, 1e-7 train) and code-F7 (about 1 h per run, about 6 GPU-h per mode). Use 1e-5 in check 2 for both modes, and never compare train-mode losses with a tolerance of 0."
+      },
+      {
+        "id": "numbers-F1",
+        "verdict": "upheld",
+        "reason": "The leads and counts reproduce (verify/v2_stage0.py). Over the six Adam stage-B runs, stage 0 is the eval-drop argmax at 5/7/6 and 5/8/8 events (3-6 at events 4-19) and the train-drop argmax at 2/0/1 and 3/4/4. The event-0 facts hold. drop-train picks 3/3/6 for V3 and 6/6/6 for the baseline. drop-eval picks 5 and 3 in seeds 1-2. In seed 0, layers 0 and 4 tie exactly (0.1009). torch.argmax takes layer 0, which stays on V3's sequence, and event 1 then picks layer 4. So the design's events 1-3 sentence describes states B6 mostly never reaches. Its fix (keep the preregistered rule, add a comparator against baseline-by-drop) is the simplest correct one. The binomial figures assume independent events and overstate the precision, but the conclusion does not depend on them.",
+        "corrected_fix": "Keep the preregistered rule. Add the comparator reading fixed before the runs, as in design-F1: \"artefact\" if V3-by-drop ≤ baseline-by-drop + 2 in 3 of 3 seeds; \"lock-in survives\" if V3-by-drop ≥ 6 and ≥ baseline-by-drop + 4 in 3 of 3 seeds; \"partial\" otherwise. Report counts for events 0-19 and 4-19. Replace the events 1-3 sentence with the event-0 choices above, including the 0/4 tie and the first-index tie rule, and note that drop-eval puts stage 0 first at 5-8 of 20 events on the Adam gain-1 runs."
+      },
+      {
+        "id": "numbers-F2",
+        "verdict": "upheld",
+        "reason": "It is the same as code-F7, and the measurement is confirmed: B2 took 51.0-61.1 min, and 45 min was the plan's estimate before the runs (plan line 169), not a measurement. The baseline projection (wider network, 23 evaluations per candidate) of about 61-70 min is plausible but uncertain, because baseline-by-drop will not grow the partner's layers. The note that 12 h for B6 exceeds the plan's 10 h for all conditional runs (B6, B4, B1) is correct and relevant, since B4 is already triggered.",
+        "corrected_fix": "\"Each run takes about 1 h to 1 h 10 on a 2080 Ti (B2: 51-61 min without the held-out pass). Each mode costs about 6-6.5 GPU-h and about 70 min of wall time with 6 runs in parallel, and both modes about 12-13 h, which exceeds the plan's 10 h for all conditional runs.\""
+      },
+      {
+        "id": "numbers-F3",
+        "verdict": "upheld",
+        "reason": "It is the same as code-F5, and the numbers are confirmed: eval maximum 5.96e-7, train up to 7.08e-8 and nonzero at 260 of 381, exactly 0 at all 21 baseline events (all at event 0), and protected arms up to 0.106/0.0085. The claim that no GPU data cover the baseline beyond event 0 is accurate. The CPU check c2_basesgd_lsall does cover baseline regrowths (events 1, 3, 4, train gaps ≤1.2e-7), so the risk is smaller than it suggests, but making check 2 include a baseline regrowth is cheap.",
+        "corrected_fix": "Write: \"to within 6e-7 in eval mode and 1e-7 in train mode at every round-4 event without protection (exact in train mode at first installs; on the GPU the baseline was measured only at event 0, on CPU its regrowths match to 1.2e-7)\". In check 2, require a baseline --select-by run with at least one regrowth (see code-F4)."
+      },
+      {
+        "id": "numbers-F4",
+        "verdict": "partly",
+        "reason": "The overlap is confirmed: ≈84 images (4.1%) shared with the scoring set, the same as code-F6, upheld. The seed collision has no effect. 20_000 + seed seeds a fresh Generator inside recalibrate_batch_norms, which runs only in the final ablation after training (cifar_growth.py:1673-1674, 1729). The held-out generator is a separate object used during training, so no stream is shared or shifted. That its first permutation matches the recalibration's has no consequence. Changing the seed is cosmetic.",
+        "corrected_fix": "Draw the held-out images disjoint from `selection`, as in code-F6. The seed can stay. If a unique seed is wanted for clarity, use 30_000 + seed, but it is not required."
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "review:code",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "ac6479b75081d75ba",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797590429886,
+      "queuedAt": 1797590429737,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "I found 2 major and 5 minor problems in the B6 design. Both…",
+      "promptPreview": "Context. We are prototyping BatchNorm-aware growth for gromo's TINY method on CIFAR-10 (pre-activation ResNet-18 grown from width 0). Round 4 found that TINY's first-order score barely tracks the realised loss drop of each candidate layer. A conditional experiment, B6, would grow the layer with the largest realised drop instead of the best score. Its design is the section \"## B6 design (2026-12-18…",
+      "promptFramed": true,
+      "lastProgressAt": 1797591119629,
+      "tokens": 232052,
+      "toolCalls": 43,
+      "durationMs": 689742,
+      "resultPreview": "{\"findings\":[{\"id\":\"F1\",\"quote\":\"They are drawn from their own generator (seed 20 000 + seed), so the existing random streams do not change.\",\"problem\":\"The design does not say where the held-out batches are drawn, and they cannot be drawn where the measurement happens. line_search_all_candidates gets no `data` argument. By the time grow_once runs, the training images are already on the CPU. If th…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:design",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a5534397511247afb",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797590429886,
+      "queuedAt": 1797590429737,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Scripts (read-only, all in /private/tmp/claude-1188235592/s…",
+      "promptPreview": "Context. We are prototyping BatchNorm-aware growth for gromo's TINY method on CIFAR-10 (pre-activation ResNet-18 grown from width 0). Round 4 found that TINY's first-order score barely tracks the realised loss drop of each candidate layer. A conditional experiment, B6, would grow the layer with the largest realised drop instead of the best score. Its design is the section \"## B6 design (2026-12-18…",
+      "promptFramed": true,
+      "lastProgressAt": 1797591142349,
+      "tokens": 182966,
+      "toolCalls": 21,
+      "durationMs": 711647,
+      "resultPreview": "{\"findings\":[{\"id\":\"F1\",\"quote\":\"V3 selecting by realised drop grows stage 0 at at most 3 events per seed: the lock-in is a selection artefact. (plan line 161; the design, line 213: \\\"The plan's two rules stay as they are.\\\")\",\"problem\":\"The threshold of 3 comes from score-selected baselines, which grow stage 0 at 1–2 events. But selection by drop puts stage 0 first often even where there is no lo…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "review:numbers",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "ae612b2e1df957041",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797590429887,
+      "queuedAt": 1797590429737,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Of the six numbers, (b), (c), (d) and (e) recompute correct…",
+      "promptPreview": "Context. We are prototyping BatchNorm-aware growth for gromo's TINY method on CIFAR-10 (pre-activation ResNet-18 grown from width 0). Round 4 found that TINY's first-order score barely tracks the realised loss drop of each candidate layer. A conditional experiment, B6, would grow the layer with the largest realised drop instead of the best score. Its design is the section \"## B6 design (2026-12-18…",
+      "promptFramed": true,
+      "lastProgressAt": 1797590885191,
+      "tokens": 174750,
+      "toolCalls": 32,
+      "durationMs": 454487,
+      "resultPreview": "{\"findings\":[{\"id\":\"F1\",\"quote\":\"At Adam V3's events 1–3, stage 0's eval-mode drop was 0.78–1.04× the best elsewhere, so this selection may still grow stage 0 at some of them.  /  The plan's two rules stay as they are.\",\"problem\":\"The numbers are correct, but they describe network states B6 will mostly not reach. They also understate how often drop selection itself prefers stage 0, and that prefer…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "verify",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a213310abf5708aad",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797591142356,
+      "queuedAt": 1797591142353,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context. We are prototyping BatchNorm-aware growth for gromo's TINY method on CIFAR-10 (pre-activation ResNet-18 grown from width 0). Round 4 found that TINY's first-order score barely tracks the realised loss drop of each candidate layer. A conditional experiment, B6, would grow the layer with the largest realised drop instead of the best score. Its design is the section \"## B6 design (2026-12-18…",
+      "promptFramed": true,
+      "lastProgressAt": 1797591582486,
+      "tokens": 153492,
+      "toolCalls": 28,
+      "durationMs": 440130,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"code-F1\",\"verdict\":\"partly\",\"reason\":\"The code facts check out. Generators are created on `device` (cifar_growth.py:1860-1863). The scoring batches are sliced while train_x is still on the GPU (1918-1924), and train_x moves to the CPU at 1942, before grow_once (1945). line_search_all_candidates gets no `data` (1081-1086). The CPU checks cannot see a device mismatch. However, th…"
+    }
+  ],
+  "totalTokens": 743260,
+  "totalToolCalls": 124
+}

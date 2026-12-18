@@ -1,0 +1,162 @@
+{
+  "summary": "Adversarially review the B6 harness change and its checks before the 12 GPU runs",
+  "agentCount": 3,
+  "logs": [
+    "4 findings"
+  ],
+  "result": {
+    "findings": [
+      {
+        "id": "harness-B6-H1",
+        "file": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/gromo/experiments/bn_growth/checks/b6_precheck_compare.py",
+        "line": 70,
+        "problem": "The GPU precheck compares the whole `line_search_all` record of event 0 with the probe's. That record also holds `chosen_installed_minus_search_eval` and `chosen_installed_minus_search_train`. grow_once writes these into the search record after the install (cifar_growth.py:1575-1580), and they depend on which layer was grown. They are not volatile and are not ignored. The same comparison is in K3 of b6_compare.py:161-164, at the first event where the drop run and its score twin choose different layers. So both checks fail when the harness is right.",
+        "scenario": "Index 172 (baseline, drop-train, seed 0) grows layer 6 (S2B1). Recomputing from probe 72's JSON gives drop-train argmax 6. Probe 72 grew layer 0, and its `chosen_installed_minus_search_eval` is 7.450580596923828e-08. The precheck's value will be layer 6's install gap. In the round-4 JSONs that gap takes about 20 different quantised values (0, ±7.45e-9, ±1.49e-8, ..., 2.2e-7), so a match is unlikely and 172 reports FAIL. Index 171 (V3, drop-train) grows layer 3 against the probe's layer 0, so it will likely fail too. 173 and 174 grow layer 0 (the tie between layers 0 and 4 goes to 0), the same as the probes, so they pass. On the CPU, every K3 run whose choices differ from its twin's fails 'equal to the score twin until the choices differ' for the same reason. This blocks the submission gate or sends someone looking for a non-existent bug.",
+        "severity": "major",
+        "fix": "Exclude the chosen-layer keys from these two comparisons, for example `IGNORE = frozenset({\"chosen_installed_minus_search_eval\", \"chosen_installed_minus_search_train\"})`. Pass `ignore=IGNORE` in b6_precheck_compare.py:70 and in b6_compare.py:163 (diffs passes `ignore` down). Compare those keys only when the grown layers are equal. The checks already running can be read with this in mind: a diff that lists only these two keys is not a failure."
+      },
+      {
+        "id": "checks-F1",
+        "file": "experiments/bn_growth/checks/b6_precheck_compare.py",
+        "line": 70,
+        "problem": "The precheck compares the whole `line_search_all` record of growth[0] with the probe's. That record also holds two keys written after the install, `chosen_installed_minus_search_eval` and `chosen_installed_minus_search_train` (cifar_growth.py:1575-1580). Both are the rounding residual of whichever layer was actually grown, so they are not part of the event-0 search. The design asks only that the search be equal.",
+        "scenario": "Index 172 (baseline, drop-train, seed 0) is compared with probe 72 (resnet18_adam_baseline_eval_seed0_lsall_stop2). I ran `choose_by_drop` on 72's recorded event-0 search: drop-train picks layer 6 (S2B1), while the probe grew layer 0. The probe's eval-mode residual for layer 0 is 7.450580596923828e-08. Baseline first installs on GPU leave nonzero eval residuals (seeds 0-2: 7.45e-8, 1.49e-7, -1.04e-7), so layer 6's residual is almost surely a different value. The diff then reports `/growth[0]/line_search_all/chosen_installed_minus_search_eval` and prints FAIL for a correct implementation. Index 171 (V3, which picks layer 3) passes only because V3 first-install residuals happen to be exactly 0.0. Indices 173 and 174 pick layer 0, the same as the probes, so they pass.",
+        "severity": "major",
+        "fix": "Exclude the post-install keys from the search comparison, for example `POST_INSTALL = frozenset({\"chosen_installed_minus_search_eval\", \"chosen_installed_minus_search_train\"})` and `d += diffs({k: p[k] ...}, {k: g[k] ...}, \"/growth[0]\", POST_INSTALL)`. The run's own residuals are still checked against 1e-5 on line 73. Only the compare script changes, so the precheck runs already submitted (job 1061630) do not need to run again."
+      },
+      {
+        "id": "checks-F2",
+        "file": "experiments/bn_growth/checks/b6_compare.py",
+        "line": 163,
+        "problem": "The K3 check \"equal to the score twin until the choices differ\" has the same flaw. At the first event where the two runs grow different layers, it compares `line_search_all` of the score twin with the drop run's. That record includes `chosen_installed_minus_search_eval/train`, which depend on the layer each run grew. At that event the two runs grew different layers by definition, so the check compares residuals of two different installs.",
+        "scenario": "Take k3_base_train or k3_base_eval against k3_base_score. Round-4 CPU outputs (r4/cpu/c2_basesgd_lsall) show nonzero eval residuals for baseline first installs on CPU: -1.19e-7, -1.79e-7 and 2.38e-7, with 0.0 at a regrowth. At the first differing event the twin's residual (layer A) and the drop run's (layer B) will very likely differ, so K3 prints FAIL with a correct harness and blocks submission. The V3 runs fail too whenever either grown layer is a regrowth, where V3 residuals are also nonzero (for example 1.19e-7).",
+        "severity": "major",
+        "fix": "Pass the same ignore set to the growth-record diff at the first differing event: `d += diffs({k: twin[\"growth\"][first][k] for k in keys}, {k: run[\"growth\"][first][k] for k in keys}, f\"/growth[{first}]\", POST_INSTALL)`. Each run's own residual is already checked against 1e-5 at lines 142-148. The outputs of the K3 runs can be compared again without re-running them."
+      },
+      {
+        "id": "checks-F3",
+        "file": "experiments/bn_growth/checks/b6_compare.py",
+        "line": 184,
+        "problem": "K5 loops over the run directories that exist (`OUT.glob(\"k5_index*\")`) instead of over the expected indices. An index whose array task never started gets no check at all, and the summary can still read N/N passed. K1-K4 fail loudly on a missing run, because `load` asserts that exactly one JSON exists.",
+        "scenario": "b6_compare.py is run while one of the 13 array tasks is still pending on the normal partition, or after a task failed before b6_runs.py created its directory (for example a node failure, or `git show` failing on one node). For instance, index 174's task has not started. K5 reports PASS for the other 7 indices, and the final line reads \"all checks passed\", although index 174 never ran.",
+        "severity": "minor",
+        "fix": "Iterate over the expected indices, for example `for index in (159, 162, 165, 168, 171, 172, 173, 174):` (or import `SMOKE_INDICES` from b6_runs), and record FAIL when `OUT / f\"k5_index{index}\"` or its JSON is missing."
+      }
+    ],
+    "verdicts": [
+      {
+        "id": "harness-B6-H1",
+        "verdict": "upheld",
+        "reason": "Confirmed by reading the code and data. cifar_growth.py:1575-1580 writes `chosen_installed_minus_search_eval/train` into `record[\"line_search_all\"]` after the install, using `record[\"layer_index\"]`. These are the only post-selection values in the compared keys. `first_order_improvements`, `free_choice_index`, `parameter_update_decreases` and `new_neuron_improvements` are all computed before selection (cifar_growth.py:1397-1408). Probe 72's JSON holds both keys (eval 7.450580596923828e-08, train 0.0). `diffs` walks the probe's keys and only drops `seconds` (VOLATILE), so these keys are compared.\n\n`choose_by_drop` on probe 72's event-0 search returns 6 for drop-train and 0 for drop-eval. On probe 93 it returns 3 and 0. Both probes grew 0. On the GPU, baseline first-install train gaps are always 0.0 (21/21), but eval gaps are 0.0 in only 2/21. The three GPU layer-6 first installs gave -3.7e-7, 5.96e-8 and 1.64e-7, never 7.45e-8. So 172 will almost surely FAIL with correct code. I fed the committed `diffs` a copy of probe 72 with only `layer_index` and that gap changed: it reports exactly that one path, and passing an ignore set empties it (verify/precheck_sim.py).\n\nThe same flaw hits K3 at b6_compare.py:163-164 (see checks-F2). One overstatement: 171 is not 'likely' to fail. V3 first-install gaps on the GPU are 0.0 in 31/51 (eval) and 38/51 (train), and probe 93's are 0.0/0.0, so 171 may or may not pass. 173 and 174 grow layer 0, the same as their probes, and pass.",
+        "fix": "In b6_precheck_compare.py:70, set `POST_INSTALL = frozenset({\"chosen_installed_minus_search_eval\", \"chosen_installed_minus_search_train\"})` and use `ignore = frozenset() if g[\"layer_index\"] == p[\"layer_index\"] else POST_INSTALL`, then `d += diffs(..., \"/growth[0]\", ignore)`. Line 73 still bounds the run's own gaps by 1e-5. In b6_compare.py:163-164, pass POST_INSTALL unconditionally, because the layers differ by definition at `first`. The fix only touches the compare scripts: the already-submitted check and precheck outputs can be re-compared without re-running. Until then, a FAIL whose only diffs are these two paths is not a defect."
+      },
+      {
+        "id": "checks-F1",
+        "verdict": "upheld",
+        "reason": "This is the precheck half of H1, and it holds. The two keys are written after the install (cifar_growth.py:1575-1580) and depend on the grown layer. The precheck compares the probe's whole `line_search_all` record, those keys included. Index 172 grows layer 6 while probe 72 grew layer 0 (recomputed with `choose_by_drop`). Baseline first-install eval gaps on the GPU are nonzero in 19/21 cases, and the layer-6 values seen never equal probe 72's 7.45e-8. So 172 prints FAIL for correct code. The simulation confirms the committed `diffs` reports `/growth[0]/line_search_all/chosen_installed_minus_search_eval` and nothing else.\n\nOne side claim is unproven: that 171 'passes only because V3 first-install residuals happen to be exactly 0.0'. Probe 93's gaps are 0.0/0.0, but on the GPU only about 60-75% of V3 first-install gaps are 0.0, and none were measured at layer 3. So 171 may pass or fail. This does not change the defect.",
+        "fix": "Same as H1: in b6_precheck_compare.py:70, ignore `chosen_installed_minus_search_eval/_train` when the run and probe grew different layers (or always), and keep the 1e-5 bound on line 73. The precheck job 1061630 does not need to run again."
+      },
+      {
+        "id": "checks-F2",
+        "verdict": "upheld",
+        "reason": "K3 (b6_compare.py:161-164) compares the twin's and the drop run's `line_search_all` at `first`, the first event where `layer_index` differs. So the chosen-layer gaps always belong to two different installs. Everything else in that record (curves, losses, amplitudes, and the held-out keys, which the twin also has through HELD_OUT) is computed before selection on bit-identical networks, so these two keys are the only possible diffs.\n\nThe CPU data back this up. In r4/cpu/c2_basesgd_lsall, baseline first-install eval gaps are -1.19e-7, -1.79e-7 and 2.38e-7, with 0.0 at a regrowth. In c2_v3adam_lsall, V3 gaps are 0.0 at first installs and 0.0 and 1.19e-7 at regrowths. So k3_base_train and k3_base_eval will very likely FAIL for correct code. The V3 runs can fail when a regrowth is involved; 'whenever' overstates this, since V3 regrowth gaps are sometimes 0.0. Each run's own gaps are already checked against 1e-5 at lines 142-148, so ignoring the keys here loses nothing.",
+        "fix": "In b6_compare.py:163-164, pass the ignore set: `d += diffs({k: twin[\"growth\"][first][k] for k in keys}, {k: run[\"growth\"][first][k] for k in keys}, f\"/growth[{first}]\", frozenset({\"chosen_installed_minus_search_eval\", \"chosen_installed_minus_search_train\"}))`. Re-run b6_compare.py on the existing K3 outputs; no runs need to be repeated."
+      },
+      {
+        "id": "checks-F3",
+        "verdict": "upheld",
+        "reason": "Accurate as stated. K5 (b6_compare.py:184) loops over `OUT.glob(\"k5_index*\")`. `run_one` creates `<output>/<name>` only once b6_runs.py runs. A task that is still pending, or that died before b6_runs.py started (for example at `git show` under `set -euo pipefail`, or on a node failure), leaves no directory. Its index then gets no check, and the summary can still read N/N with exit code 0. K1-K4 fail loudly instead, because `load` asserts and `main` records the exception. A directory without JSON is already a FAIL, so only a missing directory slips through. This is minor: it needs a task that never started, and the operator might notice 7 K5 lines instead of 8. Still, it lets the submission gate pass without checking one index.",
+        "fix": "In k5(), loop over the expected indices: `from b6_runs import SMOKE_INDICES` (b6_runs is in the same folder and imports only stdlib), or hard-code `(159, 162, 165, 168, 171, 172, 173, 174)`. For each index, set `directory = OUT / f\"k5_index{index}\"`, and record FAIL with the detail 'missing' when the directory or its JSON is absent. Guard the `log.txt` read with `.exists()`."
+      }
+    ],
+    "notes": [
+      {
+        "lens": "harness",
+        "notes": "Harness lens (cifar_growth.py, 4dba1c2 against dd706ff): I found no defect in the harness itself. The one finding is in the check scripts: they compare a record field that depends on the grown layer. What I checked:\n\n(1) Selection path. --select-by drop-* refuses --force-layers and --force-from-run, so forced_index is always None in B6. choose_by_drop runs only when forced_index is None. Precedence is forced, then by-drop, then select_best_update. select_update gets a Python int, the same call a forced layer uses, and `forced` stays False. free_choice_index is computed before the search and selection and is unchanged. In the fallback (no eligible candidate), select_best_update picks TINY's layer. Its main line search equals its all-candidate curve, so it gets s*=0 and is rejected, and `selection.selected_by` is 'score-fallback'. ContainerGrowing.select_update has no override for the ResNet.\n\n(2) choose_by_drop. I called it on edge cases. Ties go to the lowest index (layers 0 and 4 at event 0 give 0). Negative drops can be chosen. s*=0 is excluded. None or NaN after-losses become None and are excluded. The fallback returns None. One small deviation from the design: a candidate with s*>0 but a non-finite installed train loss is also excluded. If every positive-amplitude candidate were like that, TINY's layer would be grown without rejection. That cannot happen in practice. I recomputed from the round-4 JSONs: the event-0 choices match the design (drop-train: V3 seed 0 gives S3B0, baseline gives S2B1 in all seeds; drop-eval: S0B0 by the tie).\n\n(3) Held-out draw. It happens while train_x is still on the device. It uses its own device generator (seed 30000+seed), so no other stream moves. Creating the generator consumes no random numbers. Only torch.isin and a boolean mask follow, and neither uses random numbers. I checked disjointness and the count of 2048 on CPU against a brute-force set difference (torch 2.15). On CUDA, isin takes the exact sort-based path for these sizes, and the explicit overlap check follows. The batches are advanced-index copies, so they stay on the GPU (about 25 MB) after train_x moves. They are deleted with the other batches.\n\n(4) Held-out measurement. It runs before each candidate's reset and restore check, so the tensor-equality and first-order checks cover it. growth_mode restores the BatchNorm buffers. The environment variable is restored in finally to the variant read at call time. Scaling factors are reset to 0. installed_train_loss gives the same quantity as loss_best_train_installed for every variant: V1 for the baseline, V1 and V3 under their own variant, None for V2.\n\n(5) Arguments. select_by and held_out_search are in base. I confirmed that --select-by and --held-out-search on the command line do not leak into indices 0, 1, 72, 93 or 153. Index 159 with --force-layers is overridden to None. Indices 159-174 parse with held_out_search=True, Adam, eval scoring, no forcing, and stop 2 for 171-174. --smoke keeps stop 2. Invalid combinations are refused.\n\n(6) Names end in _lsall_seldrop-train or _seldrop-eval, plus _stop2 for 171-174. All 175 names are unique except the documented pair, index 41 and index 25.\n\n(7) The JSON has everything the B6 rules need, recorded or derivable: drops in the chosen mode (selection.drops) and in both modes from line_search_all; held-out losses before growth in both modes and at each candidate's best amplitude, for all candidates (so the chosen layer and free_choice_index are covered); final_parameters; channels per stage, from layer_index, added_neurons, channel_range and rejected per event, with layer_names recorded.\n\nScratch scripts are in /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6code/harness/ (check_configs.py, check_choose.py, check_isin.py)."
+      },
+      {
+        "lens": "checks",
+        "notes": "The harness logic under these checks looks correct. All three findings are in the checks, and F1 and F2 make checks fail when the code is right. Fixing them changes only the two compare scripts: the CPU and GPU runs already submitted do not need to run again.\n\nWhat I verified:\n- K6 run locally (imports only): 5/5 PASS. dd706ff's harness really does have exactly 159 configurations, and the new one has 175. Indices 0-158 are unchanged and carry the new keys at their defaults. The only duplicate run name is index 41 = 25. Indices 159-174 are configured as designed, the invalid combinations are refused, and the choose_by_drop cases pass.\n- Run names for indices 171-174 match the PAIRS names in the precheck exactly. Both probe files (resnet18_adam_V3_eval_seed0_forced_lsall_stop8, resnet18_adam_baseline_eval_seed0_lsall_stop2) exist in evidence/bn-cifar/round4/stageA. Indices 72 and 93 produce those names.\n- Event-0 choices recomputed from the probes: V3 drop-train picks layer 3 and drop-eval picks layer 0. Baseline drop-train picks layer 6 and drop-eval picks layer 0. This matches the design.\n- Between 977c112 (where the probes ran) and 4dba1c2, the harness changed only in configurations and the B6 code, and src/gromo did not change. So the precheck's epoch-1/2 and search comparison is valid apart from F1.\n- sbatch: TASKS has 13 entries, so --array=0-12 is right. The submit log shows a detached worktree of 4dba1c2 made after fetching, and dd706ff is its parent in the shared object store, so `git show dd706ff:...` works, as 7fec4ea did in round 4. The old harness imports only gromo (through PYTHONPATH), so running it from old-harness/ is fine.\n\nEach check on this CPU schedule:\n- K2: held_out_images = 2*32 = 64. The comparison is one-directional, so the new held_out_* keys are ignored. It would catch a leaked BatchNorm buffer, a leaked GROMO_BN_GROWTH value (the baseline task), or a shifted random stream, because the whole run is compared.\n- K3: with --growth-every 1, epochs[e] is the epoch of growth[e]. parameters_after_growth is correctly ignored. With 12 events over 8 layers there must be at least 4 regrowths. The layer_index check alone is circular (`select_update` returns the chosen index), but the residual check below 1e-5 catches a wrong grown layer.\n- K4: `--amplitudes 0` parses to (0.0,), every candidate is then ineligible, and the TINY choice is rejected. Every run already trains its first epoch at width 0, so a network that stays at width 0 is fine.\n- K5 under --smoke: 3 epochs with growths at epochs 1 and 2. Indices 171-174 stop after epoch 2 (status 'stopped'), the others finish ('done').\n\nOne weakness, not reported as a defect because the code is correct: K2 does not check that held_out_loss_best_* differ from the held-out losses before growth. A bug that measured them at amplitude 0 would pass.\n\nScratch scripts are in /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b6code/checks/ (run_k6.py, precheck_choices.py, cifar_growth_dd706ff.py)."
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "review:harness",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a70b0975fc1f3a443",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797592772326,
+      "queuedAt": 1797592772173,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Harness lens (cifar_growth.py, 4dba1c2 against dd706ff): I …",
+      "promptPreview": "Context. A CIFAR-10 growth prototype for gromo (TINY growth of a pre-activation ResNet-18 from width 0, with BatchNorm variants). Commit 4dba1c2 on branch proto/bn-growth of the clone at /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/gromo adds experiment B6: \"--select-by drop-train|drop-eval\" grows the candidate layer with the largest realised loss drop (from the all-candidate …",
+      "promptFramed": true,
+      "lastProgressAt": 1797593207047,
+      "tokens": 182460,
+      "toolCalls": 28,
+      "durationMs": 434721,
+      "resultPreview": "{\"findings\":[{\"id\":\"B6-H1\",\"file\":\"/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/gromo/experiments/bn_growth/checks/b6_precheck_compare.py\",\"line\":70,\"problem\":\"The GPU precheck compares the whole `line_search_all` record of event 0 with the probe's. That record also holds `chosen_installed_minus_search_eval` and `chosen_installed_minus_search_train`. grow_once writes these int…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:checks",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "aa7f99917a1cb2bd1",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797592772326,
+      "queuedAt": 1797592772173,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "The harness logic under these checks looks correct. All thr…",
+      "promptPreview": "Context. A CIFAR-10 growth prototype for gromo (TINY growth of a pre-activation ResNet-18 from width 0, with BatchNorm variants). Commit 4dba1c2 on branch proto/bn-growth of the clone at /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/gromo adds experiment B6: \"--select-by drop-train|drop-eval\" grows the candidate layer with the largest realised loss drop (from the all-candidate …",
+      "promptFramed": true,
+      "lastProgressAt": 1797593258113,
+      "tokens": 196859,
+      "toolCalls": 35,
+      "durationMs": 484938,
+      "resultPreview": "{\"findings\":[{\"id\":\"F1\",\"file\":\"experiments/bn_growth/checks/b6_precheck_compare.py\",\"line\":70,\"problem\":\"The precheck compares the whole `line_search_all` record of growth[0] with the probe's. That record also holds two keys written after the install, `chosen_installed_minus_search_eval` and `chosen_installed_minus_search_train` (cifar_growth.py:1575-1580). Both are the rounding residual of which…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "verify",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a435cdc7bef0910e3",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797593258120,
+      "queuedAt": 1797593258116,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context. A CIFAR-10 growth prototype for gromo (TINY growth of a pre-activation ResNet-18 from width 0, with BatchNorm variants). Commit 4dba1c2 on branch proto/bn-growth of the clone at /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/gromo adds experiment B6: \"--select-by drop-train|drop-eval\" grows the candidate layer with the largest realised loss drop (from the all-candidate …",
+      "promptFramed": true,
+      "lastProgressAt": 1797593423033,
+      "tokens": 103458,
+      "toolCalls": 19,
+      "durationMs": 164913,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"harness-B6-H1\",\"verdict\":\"upheld\",\"reason\":\"Confirmed by reading the code and data. cifar_growth.py:1575-1580 writes `chosen_installed_minus_search_eval/train` into `record[\\\"line_search_all\\\"]` after the install, using `record[\\\"layer_index\\\"]`. These are the only post-selection values in the compared keys. `first_order_improvements`, `free_choice_index`, `parameter_update_dec…"
+    }
+  ],
+  "totalTokens": 482777,
+  "totalToolCalls": 82
+}

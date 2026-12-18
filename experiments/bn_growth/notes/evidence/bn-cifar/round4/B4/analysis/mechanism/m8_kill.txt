@@ -1,0 +1,44 @@
+s0 ev 1 S0B0 s*=1      gain@+2 1.19e-02 fan-out +2 0.056 -> after ev2 (s*=2) 1.620 (x28.9); dead frac +2 0.00, +1 ep after next 0.84, ep50 0.88
+s0 ev 2 S0B0 s*=2      gain@+2 2.07e-02 fan-out +2 0.112 -> after ev3 (s*=0.25) 0.121 (x1.1); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev 7 S2B0 s*=0.5    gain@+2 6.93e-03 fan-out +2 0.036 -> after ev8 (s*=2) 1.065 (x29.7); dead frac +2 0.00, +1 ep after next 0.94, ep50 0.94
+s0 ev 8 S2B0 s*=2      gain@+2 1.94e-02 fan-out +2 0.184 -> after ev9 (s*=0.25) 0.197 (x1.1); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev 9 S2B0 s*=0.25   gain@+2 8.80e-03 fan-out +2 0.025 -> after ev10 (s*=0.25) 0.027 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev10 S2B0 s*=0.25   gain@+2 7.64e-03 fan-out +2 0.029 -> after ev11 (s*=0.125) 0.029 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev11 S2B0 s*=0.125  gain@+2 3.52e-03 fan-out +2 0.013 -> after ev12 (s*=0.125) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev12 S2B0 s*=0.125  gain@+2 3.11e-03 fan-out +2 0.011 -> after ev13 (s*=0.25) 0.012 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev13 S2B0 s*=0.25   gain@+2 5.98e-03 fan-out +2 0.033 -> after ev14 (s*=0.25) 0.033 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev14 S2B0 s*=0.25   gain@+2 5.63e-03 fan-out +2 0.029 -> after ev15 (s*=0.125) 0.029 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev15 S2B0 s*=0.125  gain@+2 2.49e-03 fan-out +2 0.011 -> after ev16 (s*=0.125) 0.011 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev16 S2B0 s*=0.125  gain@+2 2.45e-03 fan-out +2 0.014 -> after ev17 (s*=0.125) 0.014 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev17 S2B0 s*=0.125  gain@+2 2.36e-03 fan-out +2 0.013 -> after ev18 (s*=0.0625) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s0 ev18 S2B0 s*=0.0625 gain@+2 1.08e-03 fan-out +2 0.006 -> after ev19 (s*=0.125) 0.006 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev 1 S0B0 s*=0.5    gain@+2 6.64e-03 fan-out +2 0.029 -> after ev2 (s*=4) 5.690 (x195.0); dead frac +2 0.00, +1 ep after next 0.91, ep50 1.00
+s1 ev 5 S2B0 s*=1      gain@+2 7.99e-03 fan-out +2 0.087 -> after ev6 (s*=4) 3.386 (x39.1); dead frac +2 0.00, +1 ep after next 0.69, ep50 0.72
+s1 ev 6 S2B0 s*=4      gain@+2 3.32e-02 fan-out +2 0.289 -> after ev7 (s*=0.25) 0.363 (x1.3); dead frac +2 0.00, +1 ep after next 0.06, ep50 0.09
+s1 ev 7 S2B0 s*=0.25   gain@+2 2.94e-02 fan-out +2 0.026 -> after ev8 (s*=0.25) 0.196 (x7.7); dead frac +2 0.00, +1 ep after next 0.06, ep50 0.09
+s1 ev 8 S2B0 s*=0.25   gain@+2 2.39e-02 fan-out +2 0.022 -> after ev9 (s*=0.25) 0.111 (x5.1); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev 9 S2B0 s*=0.25   gain@+2 2.34e-02 fan-out +2 0.030 -> after ev10 (s*=0.25) 0.087 (x2.9); dead frac +2 0.00, +1 ep after next 0.03, ep50 0.03
+s1 ev10 S2B0 s*=0.25   gain@+2 1.96e-02 fan-out +2 0.024 -> after ev11 (s*=0.125) 0.026 (x1.1); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev11 S2B0 s*=0.125  gain@+2 9.19e-03 fan-out +2 0.012 -> after ev12 (s*=0.125) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev12 S2B0 s*=0.125  gain@+2 8.41e-03 fan-out +2 0.013 -> after ev13 (s*=0.125) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev13 S2B0 s*=0.125  gain@+2 8.31e-03 fan-out +2 0.015 -> after ev14 (s*=0.125) 0.015 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev14 S2B0 s*=0.125  gain@+2 7.67e-03 fan-out +2 0.015 -> after ev15 (s*=0.125) 0.015 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev15 S2B0 s*=0.125  gain@+2 7.20e-03 fan-out +2 0.013 -> after ev16 (s*=0.125) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev16 S2B0 s*=0.125  gain@+2 6.67e-03 fan-out +2 0.013 -> after ev17 (s*=0.125) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev17 S2B0 s*=0.125  gain@+2 6.61e-03 fan-out +2 0.014 -> after ev18 (s*=0.0625) 0.014 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s1 ev18 S2B0 s*=0.0625 gain@+2 3.13e-03 fan-out +2 0.006 -> after ev19 (s*=0.0625) 0.006 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev 1 S0B0 s*=0.5    gain@+2 6.51e-03 fan-out +2 0.030 -> after ev2 (s*=2) 1.522 (x50.0); dead frac +2 0.00, +1 ep after next 0.81, ep50 0.88
+s2 ev 2 S0B0 s*=2      gain@+2 1.88e-02 fan-out +2 0.106 -> after ev3 (s*=0.25) 0.121 (x1.1); dead frac +2 0.00, +1 ep after next 0.03, ep50 0.03
+s2 ev 6 S2B0 s*=0.5    gain@+2 8.28e-03 fan-out +2 0.044 -> after ev7 (s*=2) 1.247 (x28.1); dead frac +2 0.00, +1 ep after next 0.78, ep50 0.88
+s2 ev 7 S2B0 s*=2      gain@+2 2.29e-02 fan-out +2 0.183 -> after ev8 (s*=0.25) 0.197 (x1.1); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev 8 S2B0 s*=0.25   gain@+2 1.04e-02 fan-out +2 0.020 -> after ev9 (s*=0.25) 0.023 (x1.2); dead frac +2 0.00, +1 ep after next 0.03, ep50 0.03
+s2 ev 9 S2B0 s*=0.25   gain@+2 8.94e-03 fan-out +2 0.021 -> after ev10 (s*=0.25) 0.024 (x1.1); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev10 S2B0 s*=0.25   gain@+2 8.77e-03 fan-out +2 0.028 -> after ev11 (s*=0.125) 0.028 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev11 S2B0 s*=0.125  gain@+2 3.91e-03 fan-out +2 0.013 -> after ev12 (s*=0.125) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev12 S2B0 s*=0.125  gain@+2 3.79e-03 fan-out +2 0.016 -> after ev13 (s*=0.125) 0.016 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev13 S2B0 s*=0.125  gain@+2 3.29e-03 fan-out +2 0.015 -> after ev14 (s*=0.125) 0.015 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev14 S2B0 s*=0.125  gain@+2 3.35e-03 fan-out +2 0.020 -> after ev15 (s*=0.125) 0.020 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev15 S2B0 s*=0.125  gain@+2 2.99e-03 fan-out +2 0.014 -> after ev16 (s*=0.125) 0.014 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev16 S2B0 s*=0.125  gain@+2 2.85e-03 fan-out +2 0.014 -> after ev17 (s*=0.125) 0.014 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev17 S2B0 s*=0.125  gain@+2 2.61e-03 fan-out +2 0.013 -> after ev18 (s*=0.0625) 0.013 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00
+s2 ev18 S2B0 s*=0.0625 gain@+2 1.29e-03 fan-out +2 0.007 -> after ev19 (s*=0.0625) 0.007 (x1.0); dead frac +2 0.00, +1 ep after next 0.00, ep50 0.00

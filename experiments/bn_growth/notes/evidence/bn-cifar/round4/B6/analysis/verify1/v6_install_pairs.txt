@@ -1,0 +1,27 @@
+V3-train  vs base-train s2: S2B1 s* 2.0/2.0 n 32/32; V3 gain inst 0.299
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval -2.98e-08, loss_installed_eval -2.09e-07; eval line-search curve max |diff| (finite<1e3) 9.54e-06
+      installed train loss V3-base +0.0164; train loss V3-base ep3 +0.0346 ep4 +0.0445; test acc ep4 -2.46
+V3-eval   vs base-eval  s0: S0B0 s* 2.0/2.0 n 32/32; V3 gain inst 0.074
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval +0.00e+00, loss_installed_eval -7.45e-08; eval line-search curve max |diff| (finite<1e3) 7.63e-06
+      installed train loss V3-base -0.3339; train loss V3-base ep3 +0.0001 ep4 +0.0247; test acc ep4 -2.37
+V3-eval   vs base-eval  s1: S1B1 s* 2.0/2.0 n 32/32; V3 gain inst 0.106
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval +1.49e-08, loss_installed_eval -5.96e-08; eval line-search curve max |diff| (finite<1e3) 7.63e-06
+      installed train loss V3-base +0.0207; train loss V3-base ep3 +0.0269 ep4 +0.0482; test acc ep4 -0.41
+V3-eval   vs base-eval  s2: S3B0 s* 2.0/2.0 n 32/32; V3 gain inst 0.805
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval -1.49e-08, loss_installed_eval -1.79e-07; eval line-search curve max |diff| (finite<1e3) 7.63e-06
+      installed train loss V3-base -0.0025; train loss V3-base ep3 -0.0035 ep4 -0.0026; test acc ep4 -0.21
+V3        vs base       s0: S0B0 s* 2.0/2.0 n 32/32; V3 gain inst 0.074
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval +0.00e+00, loss_installed_eval -7.45e-08; eval line-search curve max |diff| (finite<1e3) 7.63e-06
+      installed train loss V3-base -0.3339; train loss V3-base ep3 +0.0001 ep4 +0.0247; test acc ep4 -2.37
+V3        vs base       s1: S0B0 s* 1.0/1.0 n 32/32; V3 gain inst 0.038
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval +1.49e-08, loss_installed_eval -1.34e-07; eval line-search curve max |diff| (finite<1e3) 1.14e-05
+      installed train loss V3-base -0.0286; train loss V3-base ep3 +0.0152 ep4 +0.0393; test acc ep4 +2.56
+V3        vs base       s2: S0B0 s* 2.0/2.0 n 32/32; V3 gain inst 0.072
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval -2.98e-08, loss_installed_eval +7.45e-08; eval line-search curve max |diff| (finite<1e3) 3.05e-05
+      installed train loss V3-base -0.2215; train loss V3-base ep3 +0.0084 ep4 +0.0209; test acc ep4 +1.34
+V3-eval   vs base       s0: S0B0 s* 2.0/2.0 n 32/32; V3 gain inst 0.074
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval +0.00e+00, loss_installed_eval -7.45e-08; eval line-search curve max |diff| (finite<1e3) 7.63e-06
+      installed train loss V3-base -0.3339; train loss V3-base ep3 +0.0001 ep4 +0.0247; test acc ep4 -2.37
+V3        vs base-eval  s0: S0B0 s* 2.0/2.0 n 32/32; V3 gain inst 0.074
+      eval diffs: loss_before_eval +0.00e+00, loss_scored_eval +0.00e+00, loss_installed_eval -7.45e-08; eval line-search curve max |diff| (finite<1e3) 7.63e-06
+      installed train loss V3-base -0.3339; train loss V3-base ep3 +0.0001 ep4 +0.0247; test acc ep4 -2.37

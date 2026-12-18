@@ -1,0 +1,139 @@
+======================================================================
+SECTION 5: SGD gf1 recovery
+SGD gf1 [90.64 89.84 87.01] V3 [89.22 87.86 85.37] base [90.96 90.09 86.88]
+SGD D [1.74 2.23 1.51] f [0.8161 0.8879 1.0861] mean f 0.930 sd 0.140
+SGD gf1-base [-0.32 -0.25  0.13] mean -0.147 sd 0.2421
+SGD f=0.75 line [90.525  89.5325 86.5025] margin [0.115  0.3075 0.5075]
+Adam gf1 [89.11 87.89 85.6 ] V3 [86.49 85.97 82.19] base [89.24 88.02 85.76]
+Adam D [2.75 2.05 3.57] f [0.9527 0.9366 0.9552] mean f 0.948 sd 0.010
+Adam gf1-base [-0.13 -0.13 -0.16] mean -0.140 sd 0.0173
+Adam f=0.75 line [88.5525 87.5075 84.8675] margin [0.5575 0.3825 0.7325]
+seed0 gf1 -0.11 -> f = 0.7529
+seed0 gf1 -0.12 -> f = 0.7471
+seed0 gf1 -0.13 -> f = 0.7414
+SD of f: SGD 0.140, Adam 0.010
+SGD gf1-base over Adam's D: f = [0.884 0.878 1.036] SD 0.090
+Adam gf1-base over SGD's D: f = [0.925 0.942 0.894] SD 0.024
+SD ratio gf1-base SGD/Adam 14.0; mean D Adam/SGD 1.53
+----------------------------------------------------------------------
+SGD arms: score lead > 1 counts, and the would-be (free) choice by arm
+seed 0: max lead {'gf1': 0.492, 'V3': 0.492, 'base': 0.492} n>1 {'gf1': 0, 'V3': 0, 'base': 0}
+   free-choice agreement: gf1=base 20/20, V3=base 20/20, gf1=V3 20/20
+   gf1  ['S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+   V3   ['S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+   base ['S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+seed 1: max lead {'gf1': 0.479, 'V3': 0.479, 'base': 0.479} n>1 {'gf1': 0, 'V3': 0, 'base': 0}
+   free-choice agreement: gf1=base 20/20, V3=base 20/20, gf1=V3 20/20
+   gf1  ['S3B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+   V3   ['S3B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+   base ['S3B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+seed 2: max lead {'gf1': 0.393, 'V3': 0.393, 'base': 0.393} n>1 {'gf1': 0, 'V3': 0, 'base': 0}
+   free-choice agreement: gf1=base 20/20, V3=base 20/20, gf1=V3 20/20
+   gf1  ['S2B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+   V3   ['S2B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+   base ['S2B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0']
+round-3 free SGD V3 vs round-2 free SGD baseline layer sequences
+seed 0: same layer at 13/20; stage0 V3 0, base 0
+seed 1: same layer at 20/20; stage0 V3 0, base 0
+seed 2: same layer at 15/20; stage0 V3 0, base 0
+======================================================================
+SECTION 6: final ablation
+first1   first_installs     ch [96, 96, 64] raw [77.69, 76.4, 71.98] recal [60.12, 61.18, 58.6]  raw/recal [1.29, 1.25, 1.23]
+first1   regrowths          ch [544, 544, 576] raw [0.0, 0.01, 0.0] recal [0.0, -0.04, 0.01]  raw/recal [None, -0.25, 0.0]
+first1   regrowths_tiny     ch [544, 544, 576] raw [0.0, 0.01, 0.0] recal [0.0, -0.04, 0.01]  raw/recal [None, -0.25, 0.0]
+rgf1     first_installs     ch [96, 96, 64] raw [69.49, 65.48, 67.88] recal [34.4, 22.34, 29.48]  raw/recal [2.02, 2.93, 2.3]
+rgf1     regrowths          ch [529, 514, 480] raw [76.58, 73.63, 66.64] recal [23.72, 28.48, 29.22]  raw/recal [3.23, 2.59, 2.28]
+rgf1     regrowths_floored  ch [529, 514, 480] raw [76.58, 73.63, 66.64] recal [23.72, 28.48, 29.22]  raw/recal [3.23, 2.59, 2.28]
+SGD gf1  first_installs     ch [96, 96, 64] raw [77.92, 68.34, 70.02] recal [45.76, 32.28, 32.02]  raw/recal [1.7, 2.12, 2.19]
+SGD gf1  regrowths          ch [404, 354, 294] raw [64.28, 68.55, 72.74] recal [21.96, 27.43, 29.86]  raw/recal [2.93, 2.5, 2.44]
+SGD gf1  regrowths_floored  ch [404, 354, 294] raw [64.28, 68.55, 72.74] recal [21.96, 27.43, 29.86]  raw/recal [2.93, 2.5, 2.44]
+first1 seed 0: regrowths 544 of 640 = 85.0%
+first1 seed 1: regrowths 544 of 640 = 85.0%
+first1 seed 2: regrowths 576 of 640 = 90.0%
+----------------------------------------------------------------------
+single-event recal cost by order in block (rgf1, SGD gf1), with event index
+rgf1 {1: (7, 2.71), 2: (6, 1.56), 3: (5, 1.0), 4: (34, 0.015)} 4th+ at events<=9: n=15 median 0.190 max 1.040; events>=10: n=19 median -0.010
+SGD gf1 {1: (7, 2.3), 2: (6, 0.68), 3: (5, 0.25), 4: (34, 0.025)} 4th+ at events<=9: n=15 median 0.230 max 0.620; events>=10: n=19 median -0.030
+first1 {1: (7, 0.0), 2: (6, 0.0), 3: (5, 0.0), 4: (34, 0.0)} 4th+ at events<=9: n=15 median 0.000 max 0.000; events>=10: n=19 median 0.000
+rgf1 seed 0 e0:S0B0#0:+14.95 e1:S0B0#1:+7.08 e2:S0B0#2:+2.45 e3:S0B0#3:+1.49 e4:S0B0#4:+1.04 e5:S0B0#5:+0.42 e6:S0B0#6:+0.14 e7:S0B0#7:+0.05 e8:S0B0#8:-0.01 e9:S2B1#0:+15.12 e10:S0B0#9:-0.03 e11:S2B0#0:+1.40 e12:S2B0#1:+1.46 e13:S2B0#2:+0.30 e14:S2B0#3:-0.03 e15:S2B0#4:+0.16 e16:S2B0#5:-0.06 e17:S2B0#6:-0.01 e18:S2B0#7:-0.03 e19:S2B0#8:-0.05
+rgf1 seed 1 e0:S0B0#0:+14.01 e1:S0B0#1:+8.52 e2:S0B0#2:+3.11 e3:S0B0#3:+1.00 e4:S0B0#4:+0.57 e5:S0B0#5:+0.19 e6:S0B0#6:+0.43 e7:S0B0#7:+0.14 e8:S0B0#8:+0.02 e9:S0B0#9:-0.11 e10:S0B0#10:-0.01 e11:S0B0#11:-0.16 e12:S0B0#12:-0.04 e13:S2B1#0:+6.26 e14:S2B1#1:+1.93 e15:S2B1#2:+0.67 e16:S2B0#0:+0.17 e17:S2B0#1:+0.29 e18:S2B0#2:+0.02 e19:S2B0#3:+0.15
+rgf1 seed 2 e0:S0B0#0:+17.66 e1:S0B0#1:+9.46 e2:S0B0#2:+3.00 e3:S0B0#3:+1.59 e4:S0B0#4:+0.95 e5:S0B0#5:+0.69 e6:S0B0#6:+0.40 e7:S0B1#0:+8.43 e8:S0B1#1:+2.71 e9:S0B0#7:+0.17 e10:S0B0#8:+0.11 e11:S0B0#9:-0.16 e12:S0B0#10:+0.01 e13:S0B0#11:+0.01 e14:S0B0#12:-0.04 e15:S0B0#13:-0.01 e16:S0B0#14:-0.01 e17:S0B0#15:+0.03 e18:S0B0#16:-0.06 e19:S0B0#17:+0.09
+SGD gf1 seed 0 e0:S0B0#0:+10.25 e1:S0B0#1:+2.40 e2:S0B0#2:+1.52 e3:S0B0#3:+0.25 e4:S0B0#4:+0.53 e5:S0B0#5:-0.02 e6:S0B0#6:-0.04 e7:S0B0#7:-0.04 e8:S0B0#8:+0.07 e9:S2B1#0:+23.96 e10:S0B0#9:+0.09 e11:S2B0#0:+8.19 e12:S2B0#1:+1.24 e13:S2B0#2:+0.23 e14:S2B0#3:+0.12 e15:S2B0#4:+0.00 e16:S2B0#5:+0.02 e17:S2B0#6:-0.03 e18:S2B0#7:-0.08 e19:S2B0#8:-0.06
+SGD gf1 seed 1 e0:S0B0#0:+13.67 e1:S0B0#1:+3.12 e2:S0B0#2:+2.50 e3:S0B0#3:+0.40 e4:S0B0#4:+0.45 e5:S0B0#5:+0.41 e6:S0B0#6:+0.23 e7:S0B0#7:+0.28 e8:S0B0#8:+0.03 e9:S0B0#9:+0.14 e10:S0B0#10:+0.19 e11:S0B0#11:+0.03 e12:S0B0#12:+0.19 e13:S2B1#0:+13.00 e14:S2B1#1:+2.30 e15:S2B1#2:+0.36 e16:S2B0#0:+2.19 e17:S2B0#1:+0.35 e18:S2B0#2:+0.26 e19:S2B0#3:+0.11
+SGD gf1 seed 2 e0:S0B0#0:+16.87 e1:S0B0#1:+7.29 e2:S0B0#2:+1.00 e3:S0B0#3:+1.09 e4:S0B0#4:+0.31 e5:S0B0#5:+0.62 e6:S0B0#6:+0.52 e7:S0B1#0:+13.72 e8:S0B1#1:+1.77 e9:S0B0#7:+0.08 e10:S0B0#8:-0.09 e11:S0B0#9:-0.11 e12:S0B0#10:+0.01 e13:S0B0#11:+0.07 e14:S0B0#12:-0.05 e15:S0B0#13:-0.06 e16:S0B0#14:-0.11 e17:S0B0#15:-0.05 e18:S0B0#16:-0.01 e19:S0B0#17:-0.08
+----------------------------------------------------------------------
+first1 seed 0: regrowths 17, dead(>=0.5) 17, dead(>0.5) 17
+first1 seed 1: regrowths 17, dead(>=0.5) 17, dead(>0.5) 16
+first1 seed 2: regrowths 18, dead(>=0.5) 18, dead(>0.5) 18
+======================================================================
+WHAT ROUND 4 CHANGES
+resnet18_adam_V3_eval_seed*_forced_lsall_stop8          score lead e1-3: 2.355-3.376
+resnet18_adamw_V3_eval_seed*_wd0.25_forced_lsall_stop8  score lead e1-3: 0.639-1.908
+resnet18_sgd_V3_eval_seed*_forced_lsall_stop8           score lead e1-3: 0.038-0.207
+resnet18_sgd_V3_eval_seed*_wd0_forced_lsall_stop8       score lead e1-3: 0.144-0.411
+resnet18_adam_V3_eval_seed*_gf1_forced_lsall_stop8      score lead e1-3: 0.487-1.234
+Adam event-0 realised eval lead (A0 reference):
+  seed 0: score 3.183 eval 1.057
+  seed 1: score 3.578 eval 0.592
+  seed 2: score 3.576 eval 0.854
+stage A          n=225 agree eval 36 (16.0%) train 36 (16.0%) random 29.6 / 28.1
+stage B          n=180 agree eval 28 (15.6%) train 45 (25.0%) random 22.8 / 22.5
+stage B first1   n=60 agree eval 11 (18.3%) train 13 (21.7%) random 7.6 / 7.5
+stage B rgf1     n=60 agree eval 10 (16.7%) train 15 (25.0%) random 7.6 / 7.5
+stage B SGD gf1  n=60 agree eval 7 (11.7%) train 17 (28.3%) random 7.5 / 7.5
+stage B eval-best = train-best at 48/180
+first1 seed 0: median score max/min 6, median eval-drop max/min 1.63 (n=19)
+first1 seed 1: median score max/min 6, median eval-drop max/min 1.81 (n=20)
+first1 seed 2: median score max/min 6, median eval-drop max/min 2.10 (n=20)
+rgf1 seed 0: median score max/min 10, median eval-drop max/min 1.70 (n=20)
+rgf1 seed 1: median score max/min 7, median eval-drop max/min 2.06 (n=20)
+rgf1 seed 2: median score max/min 6, median eval-drop max/min 1.68 (n=20)
+SGD gf1 seed 0: median score max/min 221, median eval-drop max/min 1.83 (n=20)
+SGD gf1 seed 1: median score max/min 238, median eval-drop max/min 1.86 (n=20)
+SGD gf1 seed 2: median score max/min 286, median eval-drop max/min 1.81 (n=20)
+stage B binary stage-level train disagreement: 42/180 = 23.3%
+----------------------------------------------------------------------
+first1 (Adam with reset): each regrowth's fan-out jump at the next same-block growth, s*, and dead fraction
+ seed 0: 15 regrowths followed by a same-block growth; dead already before it: 14
+   e1 -> e2 s*=0.25 jump x1.00 gain 0.0010 dead before 1.00 dead after 1.00
+   e2 -> e3 s*=0.25 jump x1.00 gain 0.0014 dead before 0.91 dead after 1.00
+   e3 -> e4 s*=0.25 jump x1.00 gain 0.0008 dead before 1.00 dead after 0.97
+   e4 -> e5 s*=0.25 jump x1.00 gain 0.0009 dead before 1.00 dead after 1.00
+   e5 -> e6 s*=0.25 jump x1.00 gain 0.0009 dead before 0.97 dead after 0.97
+   e6 -> e7 s*=0.25 jump x1.00 gain 0.0008 dead before 0.97 dead after 1.00
+   jump median x1.00, range 1.00-1.00; s* values [0.125, 0.25, 0.5]
+ seed 1: 14 regrowths followed by a same-block growth; dead already before it: 13
+   e1 -> e2 s*=0.25 jump x1.00 gain 0.0012 dead before 1.00 dead after 1.00
+   e2 -> e3 s*=0.25 jump x1.00 gain 0.0014 dead before 0.94 dead after 0.97
+   e3 -> e4 s*=0.25 jump x1.00 gain 0.0013 dead before 0.97 dead after 0.97
+   e4 -> e5 s*=0.25 jump x1.00 gain 0.0009 dead before 1.00 dead after 0.97
+   e5 -> e6 s*=0.25 jump x1.00 gain 0.0008 dead before 1.00 dead after 1.00
+   e6 -> e7 s*=0.25 jump x1.00 gain 0.0008 dead before 0.88 dead after 0.94
+   jump median x1.00, range 1.00-1.00; s* values [0.25, 0.5]
+ seed 2: 16 regrowths followed by a same-block growth; dead already before it: 16
+   e1 -> e2 s*=0.25 jump x1.00 gain 0.0007 dead before 1.00 dead after 1.00
+   e2 -> e3 s*=0.25 jump x1.00 gain 0.0019 dead before 0.88 dead after 0.97
+   e3 -> e4 s*=0.25 jump x1.00 gain 0.0013 dead before 0.97 dead after 1.00
+   e4 -> e5 s*=0.25 jump x1.00 gain 0.0010 dead before 0.94 dead after 0.97
+   e5 -> e6 s*=0.25 jump x1.00 gain 0.0006 dead before 0.97 dead after 0.97
+   e6 -> e9 s*=0.25 jump x1.00 gain 0.0007 dead before 1.00 dead after 1.00
+   jump median x1.00, range 1.00-1.00; s* values [0.062, 0.125, 0.25]
+first1: epochs from install to first dead record
+ seed 0: lags [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1]
+ seed 1: lags [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 2, 3, 1]
+ seed 2: lags [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+======================================================================
+EXTRA: Adam-with-reset V3 (A1 probe): event-1 regrowth state by record
+ seed 0: s*(e2)=0.25; after e2 growth: fan 0.1412 dead 1.00
+   ep5: fan 0.1413 gain 0.0012 dead 1.00 | ep6: fan 0.1412 gain 0.0012 dead 1.00 | ep7: fan 0.1421 gain 0.0010 dead 1.00 | ep8: fan 0.1421 gain 0.0010 dead 1.00
+ seed 1: s*(e2)=0.125; after e2 growth: fan 0.5378 dead 0.00
+   ep5: fan 0.3768 gain 0.0663 dead 0.00 | ep6: fan 0.5028 gain 0.0713 dead 0.00 | ep7: fan 0.7278 gain 0.0694 dead 0.00 | ep8: fan 0.8942 gain 0.0769 dead 0.00
+ seed 2: s*(e2)=0.5; after e2 growth: fan 0.1393 dead 0.88
+   ep5: fan 0.1393 gain 0.0014 dead 0.84 | ep6: fan 0.1393 gain 0.0014 dead 0.88 | ep7: fan 0.1421 gain 0.0014 dead 0.94 | ep8: fan 0.1421 gain 0.0014 dead 0.94
+Adam-with-reset V3 (round-2 free runs): regrowths dead (proxy median beta/median|gamma| < -3) one epoch after install
+ seed 0: regrowths 17, dead 1 epoch after install 11, 2 epochs after 11
+ seed 1: regrowths 17, dead 1 epoch after install 6, 2 epochs after 10
+ seed 2: regrowths 18, dead 1 epoch after install 18, 2 epochs after 18
+stage A eval-best = train-best at 50/225 = 22.2%
+A1 gf1 arms (n=60): agree eval 15 (25%) train 15 (25%)
+A0 baseline probes (n=21): agree eval 2 train 3

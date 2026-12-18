@@ -1,0 +1,13 @@
+4dba1c21a0c3e57af061f5e3003167d37cba9c1b
+2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf
+89260767550af7a1a572cf620ef2f2acb97e9038
+12	5	experiments/bn_growth/checks/b6_compare.py
+4	1	experiments/bn_growth/checks/b6_precheck_compare.py
+harness lines:        0
+src lines:        0
+files changed:
+experiments/bn_growth/checks/b6_compare.py
+experiments/bn_growth/checks/b6_precheck_compare.py
+unified diff total lines per file:
+experiments/bn_growth/checks/b6_compare.py       54
+experiments/bn_growth/checks/b6_precheck_compare.py       23

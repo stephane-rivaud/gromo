@@ -1,0 +1,47 @@
+dead = dead_fraction_new >= 0.5 (per-channel beta/|gamma| < -3); 'proxy' where the run lacks it.
++1/+2 = epoch records 1 and 2 epochs after install (+2 = just before the next growth).
+
+B4 V3 lr0.005    s0: regrowths 16  dead +1  0  +2  0  within 2 ep  0  ep50  2  (method per-channel; proxy ep50  2)  first installs dead ep50 0/4
+      dead at ep50: ev1 S0B0 regrowth #1 of block, s*=1, dead_frac=0.875, next same-block growth ev2 s*=2.0
+      dead at ep50: ev7 S2B0 regrowth #1 of block, s*=0.5, dead_frac=0.9375, next same-block growth ev8 s*=2.0
+B4 V3 lr0.005    s1: regrowths 17  dead +1  0  +2  0  within 2 ep  0  ep50  2  (method per-channel; proxy ep50  2)  first installs dead ep50 0/3
+      dead at ep50: ev1 S0B0 regrowth #1 of block, s*=0.5, dead_frac=1.0, next same-block growth ev2 s*=4.0
+      dead at ep50: ev5 S2B0 regrowth #1 of block, s*=1, dead_frac=0.71875, next same-block growth ev6 s*=4.0
+B4 V3 lr0.005    s2: regrowths 17  dead +1  0  +2  0  within 2 ep  0  ep50  2  (method per-channel; proxy ep50  2)  first installs dead ep50 0/3
+      dead at ep50: ev1 S0B0 regrowth #1 of block, s*=0.5, dead_frac=0.875, next same-block growth ev2 s*=2.0
+      dead at ep50: ev6 S2B0 regrowth #1 of block, s*=0.5, dead_frac=0.875, next same-block growth ev7 s*=2.0
+r3 V3 lr0.05     s0: regrowths 17  dead +1  0  +2  0  within 2 ep  0  ep50  9  (method per-channel; proxy ep50  9)  first installs dead ep50 0/3
+      dead at ep50: ev5 S3B0 regrowth #1 of block, s*=1, dead_frac=0.9375, next same-block growth ev6 s*=1.0
+      dead at ep50: ev6 S3B0 regrowth #2 of block, s*=1, dead_frac=0.96875, next same-block growth ev7 s*=1.0
+      dead at ep50: ev7 S3B0 regrowth #3 of block, s*=1, dead_frac=0.96875, next same-block growth ev8 s*=1.0
+      dead at ep50: ev8 S3B0 regrowth #4 of block, s*=1, dead_frac=0.9375, next same-block growth ev9 s*=0.5
+      dead at ep50: ev9 S3B0 regrowth #5 of block, s*=0.5, dead_frac=0.875, next same-block growth ev10 s*=0.5
+      dead at ep50: ev10 S3B0 regrowth #6 of block, s*=0.5, dead_frac=0.875, next same-block growth ev11 s*=0.5
+      dead at ep50: ev11 S3B0 regrowth #7 of block, s*=0.5, dead_frac=0.96875, next same-block growth ev12 s*=0.5
+      dead at ep50: ev12 S3B0 regrowth #8 of block, s*=0.5, dead_frac=0.9375, next same-block growth ev13 s*=0.5
+      dead at ep50: ev13 S3B0 regrowth #9 of block, s*=0.5, dead_frac=0.625, next same-block growth ev16 s*=0.5
+r3 V3 lr0.05     s1: regrowths 18  dead +1  0  +2  0  within 2 ep  0  ep50  1  (method per-channel; proxy ep50  1)  first installs dead ep50 0/2
+      dead at ep50: ev2 S3B0 regrowth #1 of block, s*=0.5, dead_frac=0.875, next same-block growth ev3 s*=1.0
+r3 V3 lr0.05     s2: regrowths 17  dead +1  0  +2  1  within 2 ep  1  ep50 10  (method per-channel; proxy ep50 10)  first installs dead ep50 0/3
+      dead at ep50: ev5 S3B0 regrowth #1 of block, s*=1, dead_frac=0.90625, next same-block growth ev6 s*=1.0
+      dead at ep50: ev6 S3B0 regrowth #2 of block, s*=1, dead_frac=0.96875, next same-block growth ev7 s*=1.0
+      dead at ep50: ev7 S3B0 regrowth #3 of block, s*=1, dead_frac=0.96875, next same-block growth ev8 s*=1.0
+      dead at ep50: ev8 S3B0 regrowth #4 of block, s*=1, dead_frac=0.84375, next same-block growth ev9 s*=0.5
+      dead at ep50: ev9 S3B0 regrowth #5 of block, s*=0.5, dead_frac=0.875, next same-block growth ev10 s*=0.5
+      dead at ep50: ev10 S3B0 regrowth #6 of block, s*=0.5, dead_frac=0.90625, next same-block growth ev11 s*=0.5
+      dead at ep50: ev11 S3B0 regrowth #7 of block, s*=0.5, dead_frac=0.75, next same-block growth ev12 s*=0.5
+      dead at ep50: ev12 S3B0 regrowth #8 of block, s*=0.5, dead_frac=1.0, next same-block growth ev13 s*=0.5
+      dead at ep50: ev13 S3B0 regrowth #9 of block, s*=0.5, dead_frac=0.75, next same-block growth ev14 s*=0.5
+      dead at ep50: ev14 S3B0 regrowth #10 of block, s*=0.5, dead_frac=0.78125, next same-block growth ev15 s*=0.5
+B4 base lr0.005  s0: regrowths 17  dead +1  0  +2  0  within 2 ep  0  ep50  0  (method per-channel; proxy ep50  0)  first installs dead ep50 0/3
+B4 base lr0.005  s1: regrowths 17  dead +1  0  +2  0  within 2 ep  0  ep50  0  (method per-channel; proxy ep50  0)  first installs dead ep50 0/3
+B4 base lr0.005  s2: regrowths 17  dead +1  0  +2  0  within 2 ep  0  ep50  0  (method per-channel; proxy ep50  0)  first installs dead ep50 0/3
+r2 base lr0.05   s0: regrowths 17  dead +1  0  +2  0  within 2 ep  0  ep50  0  (method proxy; proxy ep50  0)  first installs dead ep50 0/3
+r2 base lr0.05   s1: regrowths 18  dead +1  0  +2  0  within 2 ep  0  ep50  0  (method proxy; proxy ep50  0)  first installs dead ep50 0/2
+r2 base lr0.05   s2: regrowths 16  dead +1  0  +2  0  within 2 ep  0  ep50  0  (method proxy; proxy ep50  0)  first installs dead ep50 0/4
+
+Pooled over seeds: regrowths, dead +2, dead ep50, dead within 2 epochs (+1 or +2), proxy dead ep50
+   B4 V3 lr0.005   : n=50  dead +2 0  dead ep50 6  within 2 ep 0  proxy ep50 6
+   r3 V3 lr0.05    : n=52  dead +2 1  dead ep50 20  within 2 ep 1  proxy ep50 20
+   B4 base lr0.005 : n=51  dead +2 0  dead ep50 0  within 2 ep 0  proxy ep50 0
+   r2 base lr0.05  : n=51  dead +2 0  dead ep50 0  within 2 ep 0  proxy ep50 0

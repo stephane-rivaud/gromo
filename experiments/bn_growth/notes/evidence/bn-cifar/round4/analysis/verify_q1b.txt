@@ -1,0 +1,384 @@
+== data checks ==
+first1   s0: status=done cfg_seed=0 opt=adam floor=1.0 scope=first events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=3
+first1   s1: status=done cfg_seed=1 opt=adam floor=1.0 scope=first events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=3
+first1   s2: status=done cfg_seed=2 opt=adam floor=1.0 scope=first events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=2
+rgf1     s0: status=done cfg_seed=0 opt=adam floor=1.0 scope=regrowth events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=17
+rgf1     s1: status=done cfg_seed=1 opt=adam floor=1.0 scope=regrowth events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=17
+rgf1     s2: status=done cfg_seed=2 opt=adam floor=1.0 scope=regrowth events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=18
+SGD gf1  s0: status=done cfg_seed=0 opt=sgd floor=1.0 scope=all events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=20
+SGD gf1  s1: status=done cfg_seed=1 opt=sgd floor=1.0 scope=all events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=20
+SGD gf1  s2: status=done cfg_seed=2 opt=sgd floor=1.0 scope=all events=20 missing_lsall=0 forced=20 rejected=0 free=argmaxFO:True seq==r2V3:True floor_raised_events=20
+
+== per-event table ==
+first1   s0 e 0 grown=S0B0 bestFO=S0B0/S0B1 S=3.183 Re=1.057 Rt=0.262 bestE=S0B0/S0B1 bestT=S3B0 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+first1   s0 e 1 grown=S0B0 bestFO=S0B0 S=1.122 Re=0.911 Rt=1.057 bestE=S3B1 bestT=S0B0 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+first1   s0 e 2 grown=S0B0 bestFO=S2B1 S=0.791 Re=0.853 Rt=0.262 bestE=S1B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s0 e 3 grown=S0B0 bestFO=S2B1 S=0.680 Re=0.796 Rt=0.461 bestE=S2B1 bestT=S2B1 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+first1   s0 e 4 grown=S0B0 bestFO=S2B1 S=0.598 Re=1.059 Rt=0.588 bestE=S0B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s0 e 5 grown=S0B0 bestFO=S2B1 S=0.493 Re=0.965 Rt=0.537 bestE=S1B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s0 e 6 grown=S0B0 bestFO=S2B1 S=0.496 Re=0.447 Rt=0.456 bestE=S2B1 bestT=S2B1 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+first1   s0 e 7 grown=S0B0 bestFO=S2B1 S=0.383 Re=0.958 Rt=0.483 bestE=S3B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+first1   s0 e 8 grown=S0B0 bestFO=S2B1 S=0.342 Re=0.933 Rt=0.340 bestE=S2B1 bestT=S3B0 Lagree e/t=1/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s0 e 9 grown=S2B1 bestFO=S2B1 S=0.309 Re=0.909 Rt=0.525 bestE=S2B1 bestT=S3B0 Lagree e/t=1/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s0 e10 grown=S0B0 bestFO=S2B0 S=0.415 Re=0.871 Rt=0.533 bestE=S1B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s0 e11 grown=S2B0 bestFO=S2B0 S=0.323 Re=1.194 Rt=0.588 bestE=S0B0 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s0 e12 grown=S2B0 bestFO=S2B0 S=0.265 Re=0.902 Rt=0.902 bestE=S3B0 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s0 e13 grown=S2B0 bestFO=S2B0 S=0.215 Re=0.978 Rt=0.937 bestE=S2B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s0 e14 grown=S2B0 bestFO=S2B0 S=0.223 Re=1.040 Rt=0.871 bestE=S0B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/1
+first1   s0 e15 grown=S2B0 bestFO=S2B0 S=0.199 Re=0.856 Rt=0.646 bestE=S1B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s0 e16 grown=S2B0 bestFO=S2B0 S=0.182 Re=0.615 Rt=1.101 bestE=S3B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+first1   s0 e17 grown=S2B0 bestFO=S2B0 S=0.187 Re=1.007 Rt=0.678 bestE=S0B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s0 e18 grown=S2B0 bestFO=S2B0 S=0.175 Re=0.863 Rt=0.971 bestE=S3B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/1
+first1   s0 e19 grown=S2B0 bestFO=S2B0 S=0.170 Re=0.361 Rt=0.585 bestE=S1B1 bestT=S2B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+first1   s1 e 0 grown=S0B0 bestFO=S0B0/S0B1 S=3.578 Re=0.592 Rt=0.106 bestE=S1B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+first1   s1 e 1 grown=S0B0 bestFO=S0B0 S=1.234 Re=1.131 Rt=0.322 bestE=S0B0 bestT=S2B1 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+first1   s1 e 2 grown=S0B0 bestFO=S2B1 S=0.939 Re=0.788 Rt=0.831 bestE=S2B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s1 e 3 grown=S0B0 bestFO=S2B1 S=0.770 Re=0.905 Rt=0.490 bestE=S2B1 bestT=S2B1 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+first1   s1 e 4 grown=S0B0 bestFO=S2B1 S=0.543 Re=0.888 Rt=0.740 bestE=S1B1 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s1 e 5 grown=S0B0 bestFO=S2B1 S=0.644 Re=1.212 Rt=0.439 bestE=S0B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+first1   s1 e 6 grown=S0B0 bestFO=S2B1 S=0.496 Re=0.927 Rt=0.458 bestE=S3B0 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s1 e 7 grown=S0B0 bestFO=S2B1 S=0.421 Re=1.063 Rt=0.500 bestE=S0B0 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s1 e 8 grown=S0B0 bestFO=S2B1 S=0.423 Re=1.030 Rt=0.677 bestE=S0B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s1 e 9 grown=S0B0 bestFO=S2B1 S=0.405 Re=1.055 Rt=0.463 bestE=S0B1 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s1 e10 grown=S0B0 bestFO=S2B1 S=0.370 Re=1.264 Rt=0.651 bestE=S0B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s1 e11 grown=S0B0 bestFO=S2B1 S=0.253 Re=1.048 Rt=0.446 bestE=S0B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s1 e12 grown=S0B0 bestFO=S2B1 S=0.300 Re=0.707 Rt=0.371 bestE=S2B1 bestT=S2B1 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+first1   s1 e13 grown=S2B1 bestFO=S2B1 S=0.274 Re=0.747 Rt=0.628 bestE=S1B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s1 e14 grown=S2B1 bestFO=S2B1 S=0.290 Re=0.770 Rt=0.284 bestE=S1B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s1 e15 grown=S2B1 bestFO=S2B1 S=0.291 Re=0.776 Rt=0.720 bestE=S1B1 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s1 e16 grown=S2B0 bestFO=S2B0 S=0.226 Re=0.689 Rt=0.460 bestE=S2B0 bestT=S3B0 Lagree e/t=1/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s1 e17 grown=S2B0 bestFO=S2B0 S=0.193 Re=0.771 Rt=0.373 bestE=S2B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s1 e18 grown=S2B0 bestFO=S2B0 S=0.184 Re=0.612 Rt=0.581 bestE=S2B0 bestT=S2B0 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+first1   s1 e19 grown=S2B0 bestFO=S2B0 S=0.159 Re=0.745 Rt=0.650 bestE=S2B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s2 e 0 grown=S0B0 bestFO=S0B0/S0B1 S=3.576 Re=0.854 Rt=0.521 bestE=S3B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+first1   s2 e 1 grown=S0B0 bestFO=S0B0 S=1.176 Re=0.834 Rt=0.250 bestE=S3B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+first1   s2 e 2 grown=S0B0 bestFO=S2B1 S=0.837 Re=0.762 Rt=0.263 bestE=S1B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s2 e 3 grown=S0B0 bestFO=S2B1 S=0.852 Re=0.897 Rt=1.846 bestE=S3B0 bestT=S0B1 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+first1   s2 e 4 grown=S0B0 bestFO=S2B1 S=0.681 Re=0.665 Rt=0.631 bestE=S2B0 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s2 e 5 grown=S0B0 bestFO=S2B1 S=0.482 Re=1.070 Rt=0.755 bestE=S0B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s2 e 6 grown=S0B0 bestFO=S2B1 S=0.454 Re=1.019 Rt=0.452 bestE=S0B0 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s2 e 7 grown=S0B1 bestFO=S2B1 S=0.402 Re=1.059 Rt=0.697 bestE=S0B0 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s2 e 8 grown=S0B1 bestFO=S2B1 S=0.380 Re=1.086 Rt=0.573 bestE=S0B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+first1   s2 e 9 grown=S0B0 bestFO=S2B1 S=0.395 Re=0.794 Rt=0.325 bestE=S1B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s2 e10 grown=S0B0 bestFO=S2B1 S=0.324 Re=1.160 Rt=0.530 bestE=S0B0 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+first1   s2 e11 grown=S0B0 bestFO=S2B1 S=0.366 Re=0.968 Rt=0.477 bestE=S3B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s2 e12 grown=S0B0 bestFO=S2B1 S=0.320 Re=0.560 Rt=0.301 bestE=S3B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s2 e13 grown=S0B0 bestFO=S2B1 S=0.340 Re=0.957 Rt=0.873 bestE=S2B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=1/1
+first1   s2 e14 grown=S0B0 bestFO=S2B1 S=0.308 Re=0.979 Rt=0.476 bestE=S2B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s2 e15 grown=S0B0 bestFO=S2B1 S=0.402 Re=0.982 Rt=0.432 bestE=S1B1 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s2 e16 grown=S0B0 bestFO=S2B1 S=0.361 Re=0.571 Rt=0.495 bestE=S2B1 bestT=S3B0 Lagree e/t=1/0 Sagree e/t=1/1 S4agree e/t=1/0
+first1   s2 e17 grown=S0B0 bestFO=S2B1 S=0.349 Re=0.993 Rt=0.266 bestE=S3B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+first1   s2 e18 grown=S0B0 bestFO=S2B1 S=0.384 Re=0.136 Rt=0.156 bestE=S3B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+first1   s2 e19 grown=S0B0 bestFO=S2B1 S=0.366 Re=1.123 Rt=0.389 bestE=S0B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+rgf1     s0 e 0 grown=S0B0 bestFO=S0B0/S0B1 S=3.183 Re=1.057 Rt=0.262 bestE=S0B0/S0B1 bestT=S3B0 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s0 e 1 grown=S0B0 bestFO=S0B0 S=2.825 Re=1.023 Rt=0.367 bestE=S0B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s0 e 2 grown=S0B0 bestFO=S0B0 S=2.072 Re=0.988 Rt=0.681 bestE=S2B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s0 e 3 grown=S0B0 bestFO=S0B0 S=1.067 Re=0.958 Rt=0.737 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s0 e 4 grown=S0B0 bestFO=S2B1 S=0.869 Re=1.160 Rt=0.951 bestE=S0B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+rgf1     s0 e 5 grown=S0B0 bestFO=S2B1 S=0.854 Re=0.842 Rt=0.690 bestE=S2B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+rgf1     s0 e 6 grown=S0B0 bestFO=S2B1 S=0.963 Re=0.552 Rt=0.731 bestE=S3B0 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s0 e 7 grown=S0B0 bestFO=S2B1 S=0.655 Re=0.795 Rt=0.585 bestE=S1B1 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s0 e 8 grown=S0B0 bestFO=S2B1 S=0.561 Re=0.901 Rt=0.525 bestE=S1B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+rgf1     s0 e 9 grown=S2B1 bestFO=S2B1 S=0.499 Re=0.863 Rt=0.881 bestE=S3B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s0 e10 grown=S0B0 bestFO=S2B1 S=0.517 Re=0.906 Rt=0.860 bestE=S1B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s0 e11 grown=S2B0 bestFO=S2B0 S=0.485 Re=0.992 Rt=0.542 bestE=S2B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+rgf1     s0 e12 grown=S2B0 bestFO=S2B0 S=0.310 Re=0.951 Rt=1.152 bestE=S2B1 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s0 e13 grown=S2B0 bestFO=S2B0 S=0.306 Re=1.061 Rt=0.616 bestE=S0B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+rgf1     s0 e14 grown=S2B0 bestFO=S2B0 S=0.301 Re=1.059 Rt=0.479 bestE=S0B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/1
+rgf1     s0 e15 grown=S2B0 bestFO=S2B0 S=0.351 Re=0.775 Rt=1.677 bestE=S2B0 bestT=S0B0 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s0 e16 grown=S2B0 bestFO=S2B0 S=0.326 Re=0.738 Rt=1.082 bestE=S3B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+rgf1     s0 e17 grown=S2B0 bestFO=S2B0 S=0.375 Re=0.886 Rt=0.851 bestE=S3B0 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s0 e18 grown=S2B0 bestFO=S2B0 S=0.365 Re=0.737 Rt=0.476 bestE=S2B0 bestT=S2B0 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+rgf1     s0 e19 grown=S2B0 bestFO=S2B0 S=0.367 Re=0.773 Rt=0.900 bestE=S1B0 bestT=S2B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+rgf1     s1 e 0 grown=S0B0 bestFO=S0B0/S0B1 S=3.578 Re=0.592 Rt=0.106 bestE=S1B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s1 e 1 grown=S0B0 bestFO=S0B0 S=3.245 Re=0.877 Rt=0.773 bestE=S2B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s1 e 2 grown=S0B0 bestFO=S0B0 S=1.654 Re=1.029 Rt=0.741 bestE=S0B0 bestT=S1B0 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s1 e 3 grown=S0B0 bestFO=S0B0 S=1.072 Re=1.121 Rt=0.561 bestE=S0B0 bestT=S2B1 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s1 e 4 grown=S0B0 bestFO=S2B1 S=0.674 Re=0.923 Rt=1.011 bestE=S2B1 bestT=S0B0 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s1 e 5 grown=S0B0 bestFO=S2B1 S=0.603 Re=1.051 Rt=0.514 bestE=S0B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+rgf1     s1 e 6 grown=S0B0 bestFO=S2B1 S=0.469 Re=0.908 Rt=0.805 bestE=S3B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+rgf1     s1 e 7 grown=S0B0 bestFO=S2B1 S=0.374 Re=1.138 Rt=0.986 bestE=S0B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+rgf1     s1 e 8 grown=S0B0 bestFO=S2B1 S=0.384 Re=1.201 Rt=1.068 bestE=S0B1 bestT=S0B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s1 e 9 grown=S0B0 bestFO=S2B1 S=0.301 Re=1.117 Rt=0.540 bestE=S0B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+rgf1     s1 e10 grown=S0B0 bestFO=S2B1 S=0.303 Re=1.038 Rt=0.821 bestE=S0B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+rgf1     s1 e11 grown=S0B0 bestFO=S2B1 S=0.283 Re=1.031 Rt=1.448 bestE=S0B1 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s1 e12 grown=S0B0 bestFO=S2B1 S=0.221 Re=0.957 Rt=0.472 bestE=S1B1 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s1 e13 grown=S2B1 bestFO=S2B1 S=0.224 Re=0.516 Rt=0.500 bestE=S3B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s1 e14 grown=S2B1 bestFO=S2B1 S=0.174 Re=0.942 Rt=0.610 bestE=S3B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+rgf1     s1 e15 grown=S2B1 bestFO=S2B1 S=0.199 Re=0.944 Rt=0.700 bestE=S1B0 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s1 e16 grown=S2B0 bestFO=S2B0 S=0.180 Re=0.739 Rt=0.688 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/1
+rgf1     s1 e17 grown=S2B0 bestFO=S2B0 S=0.177 Re=0.878 Rt=1.061 bestE=S1B1 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+rgf1     s1 e18 grown=S2B0 bestFO=S2B0 S=0.168 Re=0.738 Rt=0.836 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/1
+rgf1     s1 e19 grown=S2B0 bestFO=S2B0 S=0.133 Re=0.746 Rt=0.291 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/1
+rgf1     s2 e 0 grown=S0B0 bestFO=S0B0/S0B1 S=3.576 Re=0.854 Rt=0.521 bestE=S3B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s2 e 1 grown=S0B0 bestFO=S0B0 S=2.973 Re=0.860 Rt=0.461 bestE=S3B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s2 e 2 grown=S0B0 bestFO=S0B0 S=1.667 Re=1.038 Rt=1.117 bestE=S0B0 bestT=S0B0 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+rgf1     s2 e 3 grown=S0B0 bestFO=S0B0 S=1.452 Re=1.188 Rt=0.924 bestE=S0B0 bestT=S1B0 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+rgf1     s2 e 4 grown=S0B0 bestFO=S2B1 S=0.822 Re=0.959 Rt=1.084 bestE=S1B1 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+rgf1     s2 e 5 grown=S0B0 bestFO=S2B1 S=0.689 Re=0.992 Rt=0.736 bestE=S3B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+rgf1     s2 e 6 grown=S0B0 bestFO=S2B1 S=0.711 Re=1.048 Rt=0.514 bestE=S0B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+rgf1     s2 e 7 grown=S0B1 bestFO=S2B1 S=0.526 Re=0.955 Rt=0.703 bestE=S1B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s2 e 8 grown=S0B1 bestFO=S2B1 S=0.530 Re=0.962 Rt=0.343 bestE=S3B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+rgf1     s2 e 9 grown=S0B0 bestFO=S2B1 S=0.558 Re=0.823 Rt=0.438 bestE=S2B1 bestT=S1B0 Lagree e/t=1/0 Sagree e/t=1/1 S4agree e/t=1/0
+rgf1     s2 e10 grown=S0B0 bestFO=S2B1 S=0.636 Re=1.012 Rt=4.818 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s2 e11 grown=S0B0 bestFO=S2B1 S=0.759 Re=1.420 Rt=1.184 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+rgf1     s2 e12 grown=S0B0 bestFO=S2B1 S=0.713 Re=0.846 Rt=0.818 bestE=S3B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s2 e13 grown=S0B0 bestFO=S2B1 S=0.321 Re=0.927 Rt=0.807 bestE=S3B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+rgf1     s2 e14 grown=S0B0 bestFO=S2B1 S=0.321 Re=1.005 Rt=0.504 bestE=S0B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+rgf1     s2 e15 grown=S0B0 bestFO=S2B1 S=0.305 Re=0.965 Rt=0.931 bestE=S1B1 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+rgf1     s2 e16 grown=S0B0 bestFO=S2B1 S=0.365 Re=0.759 Rt=0.755 bestE=S2B1 bestT=S2B0 Lagree e/t=1/0 Sagree e/t=1/1 S4agree e/t=1/1
+rgf1     s2 e17 grown=S0B0 bestFO=S2B1 S=0.363 Re=1.140 Rt=0.489 bestE=S0B1 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+rgf1     s2 e18 grown=S0B0 bestFO=S2B1 S=0.310 Re=0.725 Rt=0.402 bestE=S2B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=1/1
+rgf1     s2 e19 grown=S0B0 bestFO=S2B1 S=0.304 Re=1.058 Rt=0.480 bestE=S0B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+SGD gf1  s0 e 0 grown=S0B0 bestFO=S2B1 S=0.492 Re=0.523 Rt=0.209 bestE=S3B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s0 e 1 grown=S0B0 bestFO=S2B1 S=0.130 Re=0.560 Rt=0.487 bestE=S3B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s0 e 2 grown=S0B0 bestFO=S2B1 S=0.069 Re=0.981 Rt=0.369 bestE=S2B1 bestT=S2B1 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+SGD gf1  s0 e 3 grown=S0B0 bestFO=S2B1 S=0.031 Re=0.955 Rt=0.632 bestE=S2B1 bestT=S2B1 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+SGD gf1  s0 e 4 grown=S0B0 bestFO=S2B1 S=0.021 Re=1.136 Rt=0.305 bestE=S0B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s0 e 5 grown=S0B0 bestFO=S3B0 S=0.016 Re=0.921 Rt=0.457 bestE=S1B1 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s0 e 6 grown=S0B0 bestFO=S3B0 S=0.009 Re=0.897 Rt=0.703 bestE=S1B0 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s0 e 7 grown=S0B0 bestFO=S3B0 S=0.008 Re=0.866 Rt=0.805 bestE=S1B1 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s0 e 8 grown=S0B0 bestFO=S3B0 S=0.009 Re=1.025 Rt=1.195 bestE=S0B1 bestT=S0B1 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s0 e 9 grown=S2B1 bestFO=S3B0 S=0.006 Re=0.652 Rt=0.534 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s0 e10 grown=S0B0 bestFO=S3B0 S=0.009 Re=0.947 Rt=0.868 bestE=S1B0 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s0 e11 grown=S2B0 bestFO=S3B0 S=0.007 Re=0.998 Rt=0.879 bestE=S1B1 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s0 e12 grown=S2B0 bestFO=S3B0 S=0.006 Re=0.977 Rt=2.014 bestE=S1B0 bestT=S0B1 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+SGD gf1  s0 e13 grown=S2B0 bestFO=S3B0 S=0.004 Re=1.048 Rt=0.565 bestE=S0B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s0 e14 grown=S2B0 bestFO=S3B0 S=0.005 Re=0.941 Rt=0.469 bestE=S2B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s0 e15 grown=S2B0 bestFO=S3B0 S=0.004 Re=1.033 Rt=0.845 bestE=S0B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s0 e16 grown=S2B0 bestFO=S3B0 S=0.004 Re=1.066 Rt=0.939 bestE=S0B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s0 e17 grown=S2B0 bestFO=S3B0 S=0.004 Re=1.085 Rt=0.915 bestE=S0B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s0 e18 grown=S2B0 bestFO=S3B0 S=0.004 Re=0.988 Rt=1.138 bestE=S2B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+SGD gf1  s0 e19 grown=S2B0 bestFO=S3B0 S=0.005 Re=0.681 Rt=0.411 bestE=S1B1 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s1 e 0 grown=S0B0 bestFO=S3B1 S=0.479 Re=0.848 Rt=0.683 bestE=S3B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=1/0
+SGD gf1  s1 e 1 grown=S0B0 bestFO=S2B1 S=0.088 Re=0.855 Rt=0.493 bestE=S3B1 bestT=S3B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s1 e 2 grown=S0B0 bestFO=S2B1 S=0.046 Re=1.156 Rt=1.117 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s1 e 3 grown=S0B0 bestFO=S2B1 S=0.031 Re=0.960 Rt=1.042 bestE=S2B1 bestT=S0B1 Lagree e/t=1/0 Sagree e/t=1/0 S4agree e/t=1/0
+SGD gf1  s1 e 4 grown=S0B0 bestFO=S3B0 S=0.018 Re=0.851 Rt=0.691 bestE=S3B0 bestT=S3B0 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+SGD gf1  s1 e 5 grown=S0B0 bestFO=S3B0 S=0.015 Re=0.845 Rt=0.677 bestE=S2B1 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s1 e 6 grown=S0B0 bestFO=S3B0 S=0.009 Re=1.029 Rt=0.576 bestE=S0B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s1 e 7 grown=S0B0 bestFO=S3B0 S=0.008 Re=0.904 Rt=0.475 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s1 e 8 grown=S0B0 bestFO=S3B0 S=0.009 Re=0.771 Rt=0.542 bestE=S2B1 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s1 e 9 grown=S0B0 bestFO=S3B0 S=0.007 Re=0.741 Rt=0.460 bestE=S1B1 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s1 e10 grown=S0B0 bestFO=S3B0 S=0.008 Re=0.874 Rt=0.469 bestE=S3B0 bestT=S3B0 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+SGD gf1  s1 e11 grown=S0B0 bestFO=S3B0 S=0.008 Re=0.897 Rt=0.849 bestE=S1B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s1 e12 grown=S0B0 bestFO=S3B0 S=0.007 Re=0.839 Rt=0.476 bestE=S2B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s1 e13 grown=S2B1 bestFO=S3B0 S=0.007 Re=0.782 Rt=0.424 bestE=S1B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s1 e14 grown=S2B1 bestFO=S3B0 S=0.007 Re=1.055 Rt=1.210 bestE=S0B1 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s1 e15 grown=S2B1 bestFO=S3B0 S=0.008 Re=0.962 Rt=1.346 bestE=S1B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=1/0 S4agree e/t=0/0
+SGD gf1  s1 e16 grown=S2B0 bestFO=S3B0 S=0.006 Re=1.002 Rt=1.295 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s1 e17 grown=S2B0 bestFO=S3B0 S=0.005 Re=1.209 Rt=1.127 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s1 e18 grown=S2B0 bestFO=S3B0 S=0.004 Re=0.964 Rt=0.841 bestE=S2B0 bestT=S1B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s1 e19 grown=S2B0 bestFO=S3B0 S=0.005 Re=1.074 Rt=1.051 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s2 e 0 grown=S0B0 bestFO=S2B1 S=0.393 Re=0.614 Rt=0.209 bestE=S3B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s2 e 1 grown=S0B0 bestFO=S2B1 S=0.122 Re=1.031 Rt=0.258 bestE=S0B0 bestT=S3B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e 2 grown=S0B0 bestFO=S2B1 S=0.053 Re=0.865 Rt=0.336 bestE=S2B0 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=1/1
+SGD gf1  s2 e 3 grown=S0B0 bestFO=S2B1 S=0.035 Re=0.977 Rt=0.679 bestE=S1B1 bestT=S2B1 Lagree e/t=0/1 Sagree e/t=1/1 S4agree e/t=0/1
+SGD gf1  s2 e 4 grown=S0B0 bestFO=S3B0 S=0.026 Re=1.213 Rt=0.557 bestE=S0B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e 5 grown=S0B0 bestFO=S3B0 S=0.013 Re=1.047 Rt=0.807 bestE=S0B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e 6 grown=S0B0 bestFO=S3B0 S=0.009 Re=0.900 Rt=0.534 bestE=S3B0 bestT=S3B0 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+SGD gf1  s2 e 7 grown=S0B1 bestFO=S3B0 S=0.010 Re=1.161 Rt=0.760 bestE=S0B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e 8 grown=S0B1 bestFO=S3B0 S=0.009 Re=0.926 Rt=0.631 bestE=S3B0 bestT=S3B0 Lagree e/t=1/1 Sagree e/t=1/1 S4agree e/t=1/1
+SGD gf1  s2 e 9 grown=S0B0 bestFO=S3B0 S=0.008 Re=0.941 Rt=0.824 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s2 e10 grown=S0B0 bestFO=S3B0 S=0.014 Re=1.034 Rt=n/a bestE=S0B0 bestT=S2B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e11 grown=S0B0 bestFO=S3B0 S=0.011 Re=0.956 Rt=0.700 bestE=S2B1 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=1/1 S4agree e/t=0/0
+SGD gf1  s2 e12 grown=S0B0 bestFO=S3B0 S=0.009 Re=1.302 Rt=5.445 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s2 e13 grown=S0B0 bestFO=S3B0 S=0.007 Re=1.358 Rt=1.363 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s2 e14 grown=S0B0 bestFO=S3B0 S=0.008 Re=1.041 Rt=0.542 bestE=S0B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e15 grown=S0B0 bestFO=S3B0 S=0.009 Re=1.367 Rt=2.459 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s2 e16 grown=S0B0 bestFO=S3B0 S=0.009 Re=1.270 Rt=0.949 bestE=S0B0 bestT=S1B0 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e17 grown=S0B0 bestFO=S3B0 S=0.009 Re=1.010 Rt=0.914 bestE=S0B0 bestT=S2B1 Lagree e/t=0/0 Sagree e/t=0/1 S4agree e/t=0/0
+SGD gf1  s2 e18 grown=S0B0 bestFO=S3B0 S=0.011 Re=1.406 Rt=1.706 bestE=S0B0 bestT=S0B0 Lagree e/t=0/0 Sagree e/t=0/0 S4agree e/t=0/0
+SGD gf1  s2 e19 grown=S0B0 bestFO=S3B0 S=0.010 Re=1.406 Rt=0.879 bestE=S0B0 bestT=S3B0 Lagree e/t=0/1 Sagree e/t=0/1 S4agree e/t=0/1
+
+== disagreement counts ==
+e0-19 layer_agree  eval : first1 15/15/19 (49/60=81.7%); rgf1 17/17/16 (50/60=83.3%); SGD gf1 18/17/18 (53/60=88.3%); all 152/180=84.4%; runs>=30%: 9/9
+e0-19 layer_agree  train: first1 15/16/16 (47/60=78.3%); rgf1 16/16/13 (45/60=75.0%); SGD gf1 13/15/15 (43/60=71.7%); all 135/180=75.0%; runs>=30%: 9/9
+e0-19 stage_agree  eval : first1 5/7/8 (20/60=33.3%); rgf1 5/8/8 (21/60=35.0%); SGD gf1 6/6/13 (25/60=41.7%); all 66/180=36.7%; runs>=30%: 7/9
+e0-19 stage_agree  train: first1 2/2/3 (7/60=11.7%); rgf1 7/8/6 (21/60=35.0%); SGD gf1 3/7/4 (14/60=23.3%); all 42/180=23.3%; runs>=30%: 4/9
+e0-19 stage4_agree eval : first1 14/12/16 (42/60=70.0%); rgf1 13/14/15 (42/60=70.0%); SGD gf1 18/16/17 (51/60=85.0%); all 135/180=75.0%; runs>=30%: 9/9
+e0-19 stage4_agree train: first1 13/16/16 (45/60=75.0%); rgf1 15/13/12 (40/60=66.7%); SGD gf1 13/15/15 (43/60=71.7%); all 128/180=71.1%; runs>=30%: 9/9
+e1-19 layer_agree  eval : first1 15/14/18 (47/57=82.5%); rgf1 17/16/15 (48/57=84.2%); SGD gf1 17/16/17 (50/57=87.7%); all 145/171=84.8%; runs>=30%: 9/9
+e1-19 layer_agree  train: first1 14/15/15 (44/57=77.2%); rgf1 15/15/12 (42/57=73.7%); SGD gf1 13/14/14 (41/57=71.9%); all 127/171=74.3%; runs>=30%: 9/9
+e1-19 stage_agree  eval : first1 5/6/7 (18/57=31.6%); rgf1 5/7/7 (19/57=33.3%); SGD gf1 6/6/13 (25/57=43.9%); all 62/171=36.3%; runs>=30%: 7/9
+e1-19 stage_agree  train: first1 1/1/2 (4/57=7.0%); rgf1 6/7/5 (18/57=31.6%); SGD gf1 3/7/4 (14/57=24.6%); all 36/171=21.1%; runs>=30%: 3/9
+e1-19 stage4_agree eval : first1 14/11/15 (40/57=70.2%); rgf1 13/13/14 (40/57=70.2%); SGD gf1 17/16/16 (49/57=86.0%); all 129/171=75.4%; runs>=30%: 9/9
+e1-19 stage4_agree train: first1 12/15/15 (42/57=73.7%); rgf1 14/12/11 (37/57=64.9%); SGD gf1 13/14/14 (41/57=71.9%); all 120/171=70.2%; runs>=30%: 9/9
+
+== unique decisions (drop rgf1 event 0) ==
+layer_agree eval: 150/177 = 84.7%
+layer_agree train: 132/177 = 74.6%
+stage_agree eval: 64/177 = 36.2%
+stage_agree train: 39/177 = 22.0%
+seed 0: first1/rgf1 event 0 identical: True; event 1 FO identical: False
+seed 1: first1/rgf1 event 0 identical: True; event 1 FO identical: False
+seed 2: first1/rgf1 event 0 identical: True; event 1 FO identical: False
+
+== event bins, pooled ==
+e0: layer e 7/9, layer t 8/9, stage e 4/9, stage t 6/9
+e1-4: layer e 24/36, layer t 26/36, stage e 12/36, stage t 15/36
+e5-9: layer e 39/45, layer t 29/45, stage e 17/45, stage t 2/45
+e10-14: layer e 43/45, layer t 37/45, stage e 18/45, stage t 8/45
+e15-19: layer e 39/45, layer t 35/45, stage e 15/45, stage t 11/45
+
+== direction at layer-level disagreements ==
+eval first1: deeper/shallower 17/32; stage0 first drop-only/score-only 16/4
+    score: [('S2B1', 33.0), ('S2B0', 12.0), ('S0B0', 3.0), ('S0B1', 1.0)]
+    drop : [('S0B0', 10.0), ('S1B1', 8.0), ('S3B0', 8.0), ('S0B1', 6.0), ('S3B1', 5.0), ('S1B0', 5.0), ('S2B0', 4.0), ('S2B1', 3.0)]
+eval rgf1: deeper/shallower 23/27; stage0 first drop-only/score-only 15/6
+    score: [('S2B1', 32.0), ('S2B0', 11.0), ('S0B0', 6.0), ('S0B1', 1.0)]
+    drop : [('S0B0', 11.0), ('S3B0', 9.0), ('S2B1', 7.0), ('S1B1', 7.0), ('S0B1', 5.0), ('S1B0', 4.0), ('S3B1', 4.0), ('S2B0', 3.0)]
+eval SGD gf1: deeper/shallower 4/49; stage0 first drop-only/score-only 25/0
+    score: [('S3B0', 43.0), ('S2B1', 9.0), ('S3B1', 1.0)]
+    drop : [('S0B0', 22.0), ('S1B1', 6.0), ('S1B0', 6.0), ('S2B1', 6.0), ('S2B0', 5.0), ('S3B1', 3.0), ('S0B1', 3.0), ('S3B0', 2.0)]
+train first1: deeper/shallower 33/14; stage0 first drop-only/score-only 2/5
+    score: [('S2B1', 30.0), ('S2B0', 12.0), ('S0B0', 3.5), ('S0B1', 1.5)]
+    drop : [('S3B0', 17.0), ('S3B1', 11.0), ('S1B1', 8.0), ('S2B1', 5.0), ('S1B0', 4.0), ('S0B0', 1.0), ('S0B1', 1.0)]
+train rgf1: deeper/shallower 25/20; stage0 first drop-only/score-only 10/11
+    score: [('S2B1', 23.0), ('S2B0', 11.0), ('S0B0', 9.5), ('S0B1', 1.5)]
+    drop : [('S3B0', 12.0), ('S0B0', 9.0), ('S2B1', 8.0), ('S1B0', 7.0), ('S1B1', 4.0), ('S3B1', 3.0), ('S0B1', 1.0), ('S2B0', 1.0)]
+train SGD gf1: deeper/shallower 5/38; stage0 first drop-only/score-only 14/0
+    score: [('S3B0', 35.0), ('S2B1', 7.0), ('S3B1', 1.0)]
+    drop : [('S2B1', 12.0), ('S0B0', 11.0), ('S2B0', 8.0), ('S3B0', 3.0), ('S0B1', 3.0), ('S3B1', 2.0), ('S1B0', 2.0), ('S1B1', 2.0)]
+eval all 9: deeper 44, shallower 108
+train all 9: deeper 63, shallower 72
+
+== rgf1 events 1-4 train: deeper vs shallower ==
+disagreements 10, deeper 8, shallower 2
+
+== most frequent best-scored and best-drop layers per run ==
+('first1', 0) score top S2B0 10; eval top S2B1 5; train top S3B0 5
+('first1', 1) score top S2B1 14; eval top S1B1 4; train top S3B0 7
+('first1', 2) score top S2B1 18; eval top S0B0 5; train top S2B1 6
+('rgf1', 0) score top S2B0 9; eval top S0B0 4; train top S3B0 6
+('rgf1', 1) score top S2B1 12; eval top S0B0 6; train top S2B1 8
+('rgf1', 2) score top S2B1 16; eval top S0B0 6; train top S2B1 8
+('SGD gf1', 0) score top S3B0 15; eval top S0B0 5; train top S3B0 5
+('SGD gf1', 1) score top S3B0 16; eval top S0B0 5; train top S0B0 6
+('SGD gf1', 2) score top S3B0 16; eval top S0B0 12; train top S2B1 8
+
+== event 0, Adam (first1) and SGD gf1 ==
+first1 s0: S=3.183 Re=1.057 Rt=0.262 bestE=['S0B0', 'S0B1'] bestT=['S3B0']
+first1 s1: S=3.578 Re=0.592 Rt=0.106 bestE=['S1B1'] bestT=['S3B0']
+first1 s2: S=3.576 Re=0.854 Rt=0.521 bestE=['S3B0'] bestT=['S2B1']
+SGD gf1 s0: S=0.492 Re=0.523 Rt=0.209 bestE=['S3B1'] bestT=['S2B1']
+SGD gf1 s1: S=0.479 Re=0.848 Rt=0.683 bestE=['S3B0'] bestT=['S2B0']
+SGD gf1 s2: S=0.393 Re=0.614 Rt=0.209 bestE=['S3B0'] bestT=['S3B0']
+
+== rgf1 event 1 best layers ==
+rgf1 s0 e1: S=2.825 bestE=['S0B1'] bestT=['S3B0'] Re=1.023 Rt=0.367
+rgf1 s1 e1: S=3.245 bestE=['S2B1'] bestT=['S3B1'] Re=0.877 Rt=0.773
+rgf1 s2 e1: S=2.973 bestE=['S3B0'] bestT=['S2B1'] Re=0.860 Rt=0.461
+
+== selection-artefact extension (events 1-19, S > 1.5) ==
+first1 eval s0: qualifying events [] S=[] R=[] below1=0/0 meets=False
+first1 eval s1: qualifying events [] S=[] R=[] below1=0/0 meets=False
+first1 eval s2: qualifying events [] S=[] R=[] below1=0/0 meets=False
+  first1 eval: seeds meeting 0/3
+first1 train s0: qualifying events [] S=[] R=[] below1=0/0 meets=False
+first1 train s1: qualifying events [] S=[] R=[] below1=0/0 meets=False
+first1 train s2: qualifying events [] S=[] R=[] below1=0/0 meets=False
+  first1 train: seeds meeting 0/3
+rgf1 eval s0: qualifying events [1, 2] S=[2.825, 2.072] R=['1.023', '0.988'] below1=1/2 meets=True
+rgf1 eval s1: qualifying events [1, 2] S=[3.245, 1.654] R=['0.877', '1.029'] below1=1/2 meets=True
+rgf1 eval s2: qualifying events [1, 2] S=[2.973, 1.667] R=['0.860', '1.038'] below1=1/2 meets=True
+  rgf1 eval: seeds meeting 3/3
+rgf1 train s0: qualifying events [1, 2] S=[2.825, 2.072] R=['0.367', '0.681'] below1=2/2 meets=True
+rgf1 train s1: qualifying events [1, 2] S=[3.245, 1.654] R=['0.773', '0.741'] below1=2/2 meets=True
+rgf1 train s2: qualifying events [1, 2] S=[2.973, 1.667] R=['0.461', '1.117'] below1=1/2 meets=True
+  rgf1 train: seeds meeting 3/3
+
+== S>1 vs R>1, events 1-19 ==
+first1 eval: n=57 S>1 3 R>1 17 both 1; S>1 events [1, 1, 1]
+first1 train: n=57 S>1 3 R>1 3 both 1; S>1 events [1, 1, 1]
+rgf1 eval: n=57 S>1 9 R>1 20 both 5; S>1 events [1, 2, 3, 1, 2, 3, 1, 2, 3]
+rgf1 train: n=57 S>1 9 R>1 11 both 1; S>1 events [1, 2, 3, 1, 2, 3, 1, 2, 3]
+SGD gf1 eval: n=57 S>1 0 R>1 25 both 0; S>1 events []
+SGD gf1 train: n=57 S>1 0 R>1 14 both 0; S>1 events []
+first1 0 S>1 at [0, 1] S>1.5 at [0]
+first1 1 S>1 at [0, 1] S>1.5 at [0]
+first1 2 S>1 at [0, 1] S>1.5 at [0]
+rgf1 0 S>1 at [0, 1, 2, 3] S>1.5 at [0, 1, 2]
+rgf1 1 S>1 at [0, 1, 2, 3] S>1.5 at [0, 1, 2]
+rgf1 2 S>1 at [0, 1, 2, 3] S>1.5 at [0, 1, 2]
+
+== miss sizes at layer-level disagreements ==
+eval first1: n=49 (+0 undefined) median=28.0% max=85.3% (s2 e18) max(chosen drop>=0)=85.3% median abs=0.0106
+eval rgf1: n=50 (+0 undefined) median=25.2% max=57.7% (s0 e6) max(chosen drop>=0)=57.7% median abs=0.0092
+eval SGD gf1: n=53 (+0 undefined) median=33.6% max=88.0% (s2 e18) max(chosen drop>=0)=88.0% median abs=0.0263
+eval all: n=152 median=28.4% IQR 16.8-39.2% max=88.0% max(chosen>=0)=88.0% median abs=0.0122
+train first1: n=47 (+0 undefined) median=44.1% max=89.4% (s1 e0) max(chosen drop>=0)=89.4% median abs=0.0036
+train rgf1: n=45 (+0 undefined) median=36.3% max=319.3% (s2 e10) max(chosen drop>=0)=89.4% median abs=0.0032
+train SGD gf1: n=42 (+1 undefined) median=48.7% max=237.9% (s1 e16) max(chosen drop>=0)=77.5% median abs=0.0064
+train all: n=134 median=44.0% IQR 22.7-63.4% max=319.3% max(chosen>=0)=89.4% median abs=0.0044
+
+== robustness: misses > 25% of best drop, counted over all events ==
+eval: 93/180 = 51.7%
+train: 96/180 = 53.3%
+
+== edge cases ==
+min FO over all 1440: 8.01e-05
+eval: negative drops 0, zero drops 1, den<=0 [], num<0 at [], best-scored drop <0 at 0 events
+train: negative drops 39, zero drops 1, den<=0 [(('SGD gf1', 2), 10, -0.0019525215029716492, -0.0012748166918754578)], num<0 at [(('SGD gf1', 2), 10)], best-scored drop <0 at 7 events
+den<=0 event drops train: ('SGD gf1', 2) 10 [-0.00291, -0.00164, -0.00127, -0.02254, -0.00195, -0.00752, -0.00172, -0.03256] score set {3} drop set {2} layer agree False stage agree True
+tie ('score', ('first1', 0), 0, {0, 4})
+tie ('eval', ('first1', 0), 0, {0, 4})
+tie ('score', ('first1', 1), 0, {0, 4})
+tie ('score', ('first1', 2), 0, {0, 4})
+tie ('score', ('rgf1', 0), 0, {0, 4})
+tie ('eval', ('rgf1', 0), 0, {0, 4})
+tie ('score', ('rgf1', 1), 0, {0, 4})
+tie ('score', ('rgf1', 2), 0, {0, 4})
+
+== eval-best vs train-best ==
+same layer 48/180, same stage-0 verdict 118/180
+('first1', 0) median top-2 eval gap 4.7%  (with exact ties counted as 0)
+('first1', 1) median top-2 eval gap 4.9%  (with exact ties counted as 0)
+('first1', 2) median top-2 eval gap 6.1%  (with exact ties counted as 0)
+('rgf1', 0) median top-2 eval gap 5.6%  (with exact ties counted as 0)
+('rgf1', 1) median top-2 eval gap 4.8%  (with exact ties counted as 0)
+('rgf1', 2) median top-2 eval gap 4.3%  (with exact ties counted as 0)
+('SGD gf1', 0) median top-2 eval gap 5.6%  (with exact ties counted as 0)
+('SGD gf1', 1) median top-2 eval gap 3.9%  (with exact ties counted as 0)
+('SGD gf1', 2) median top-2 eval gap 8.5%  (with exact ties counted as 0)
+('first1', 0) median top-2 eval gap, distinct values 5.3%
+('first1', 1) median top-2 eval gap, distinct values 4.9%
+('first1', 2) median top-2 eval gap, distinct values 6.1%
+('rgf1', 0) median top-2 eval gap, distinct values 5.6%
+('rgf1', 1) median top-2 eval gap, distinct values 4.8%
+('rgf1', 2) median top-2 eval gap, distinct values 4.3%
+('SGD gf1', 0) median top-2 eval gap, distinct values 5.6%
+('SGD gf1', 1) median top-2 eval gap, distinct values 3.9%
+('SGD gf1', 2) median top-2 eval gap, distinct values 8.5%
+
+== sanity: chosen installed minus search ==
+chosen_installed_minus_search_eval: max 7.45e-08 at (('SGD gf1', 1), 3); no-floor events (60) max 5.96e-08 at (('first1', 0), 5); max relative to grown layer drop 2.1e-05
+chosen_installed_minus_search_train: max 7.08e-08 at (('rgf1', 0), 10); no-floor events (60) max 4.47e-08 at (('first1', 2), 10); max relative to grown layer drop 4.6e-05
+
+== stage A layer-level disagreement ==
+stage A files 72, events 225: layer eval 189 (84.0%), layer train 189 (84.0%), stage eval 110 (48.9%), stage train 133 (59.1%)
+
+== extra ==
+first1 s0: first forced!=free event 2; score-only stage0 eval [1] train [0]; drop-only eval [4, 11, 14, 17] train [16]
+first1 s1: first forced!=free event 2; score-only stage0 eval [0] train [0, 1]; drop-only eval [5, 7, 8, 9, 10, 11] train []
+first1 s2: first forced!=free event 2; score-only stage0 eval [0, 1] train [0, 1]; drop-only eval [5, 6, 7, 8, 10, 19] train [3]
+rgf1 s0: first forced!=free event 4; score-only stage0 eval [2, 3] train [0, 1, 2, 3]; drop-only eval [4, 13, 14] train [12, 15, 16]
+rgf1 s1: first forced!=free event 4; score-only stage0 eval [0, 1] train [0, 1, 2, 3]; drop-only eval [5, 7, 8, 9, 10, 11] train [4, 8, 11, 17]
+rgf1 s2: first forced!=free event 4; score-only stage0 eval [0, 1] train [0, 1, 3]; drop-only eval [6, 10, 11, 14, 17, 19] train [4, 10, 11]
+SGD gf1 s0: first forced!=free event 0; score-only stage0 eval [] train []; drop-only eval [4, 8, 13, 15, 16, 17] train [8, 12, 18]
+SGD gf1 s1: first forced!=free event 0; score-only stage0 eval [] train []; drop-only eval [2, 6, 14, 16, 17, 19] train [2, 3, 14, 15, 16, 17, 19]
+SGD gf1 s2: first forced!=free event 0; score-only stage0 eval [] train []; drop-only eval [1, 4, 5, 7, 10, 12, 13, 14, 15, 16, 17, 18, 19] train [12, 13, 15, 18]
+train median abs miss 0.004430 (n=134)
+median top-2 eval gap per run: {('first1', 0): 4.74, ('first1', 1): 4.88, ('first1', 2): 6.09, ('rgf1', 0): 5.62, ('rgf1', 1): 4.81, ('rgf1', 2): 4.27, ('SGD gf1', 0): 5.63, ('SGD gf1', 1): 3.9, ('SGD gf1', 2): 8.54}
+
+== chance baselines ==
+eval: layer agreements observed 28/180, uniform-random expected 22.8/180; stage: P(S>1)=0.100 P(R>1)=0.356, disagreement observed 36.7%, independent 38.4%, 'never stage 0' selector 35.6%
+   e1-19: P(S>1)=0.070 P(R>1)=0.363, independent disagreement 38.2%, never-stage-0 36.3%
+train: layer agreements observed 45/180, uniform-random expected 22.5/180; stage: P(S>1)=0.100 P(R>1)=0.156, disagreement observed 23.3%, independent 22.4%, 'never stage 0' selector 15.6%
+   e1-19: P(S>1)=0.070 P(R>1)=0.164, independent disagreement 21.1%, never-stage-0 16.4%
+Kendall tau score vs eval drop, first1: median 0.07, fraction tau<=0 28/60
+Kendall tau score vs train drop, first1: median -0.07, fraction tau<=0 36/60
+Kendall tau score vs eval drop, rgf1: median 0.00, fraction tau<=0 33/60
+Kendall tau score vs train drop, rgf1: median 0.00, fraction tau<=0 31/60
+Kendall tau score vs eval drop, SGD gf1: median -0.21, fraction tau<=0 43/60
+Kendall tau score vs train drop, SGD gf1: median 0.14, fraction tau<=0 23/60

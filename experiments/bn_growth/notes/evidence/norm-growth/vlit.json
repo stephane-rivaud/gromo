@@ -1,0 +1,142 @@
+{
+ "checks": [
+  {
+   "claim_in_note": "A precedent: LEMON (ICLR 2024). LayerNorm: new rows are the mean of the old rows, plus the mean bias. RMSNorm: zero fill. Both use old gains x sqrt(rho) and eps x rho.",
+   "verdict": "confirmed",
+   "evidence": "LEMON Sec. 4.2 pads the FC layer with the average row and the average bias. Prop. 1 (App. E.1) proves the LN expansion with gain eta*mu, new bias 0, eps* = eta^2 eps. App. D.3 / Prop. 4 does RMSNorm with zero-expanded input, gain eta*mu, eps eta^2. The venue is ICLR 2024 per proceedings.iclr.cc (the arXiv PDF is marked 'Preprint'). My own float64 check gives 1.3e-15 (LN) and 8.9e-16 (RMS); leaving eps unrescaled gives 4.1e-6. Script: /private/tmp/claude-1188235592/s/874500987710/scratchpad/norm-growth/verify-lit/scripts/check_ln.py"
+  },
+  {
+   "claim_in_note": "Gesmundo and Maile 2023 (RMSNorm, theory only)",
+   "verdict": "partly_wrong",
+   "evidence": "Confirmed: RMSNorm only, and Table 1 says 'scale norm scaling vector by h/\u0125' (a sqrt that the PDF text extraction drops). No training experiments; future work proposes applying it to training. But footnote 1 says 'Implementation of the proposed transformations and empirical tests of the function preservation property are available'. Their Norm (Eq. 5) has no eps term.",
+   "correction": "Say: no training experiments, but the released code tests function preservation. Their RMSNorm has no eps, so the eps rescale comes from LEMON App. D.3, not from Gesmundo and Maile."
+  },
+  {
+   "claim_in_note": "LOIRE (ICLR 2025) claims zero padding is exact through LayerNorm; false for a standard LayerNorm (0.15 measured)",
+   "verdict": "confirmed",
+   "evidence": "The ICLR 2025 proceedings PDF, App. Eq. 23, writes 'Layer norm([H+H^MHA, N]) = [Layer norm(H+H^MHA), N]' with N the zero block, and concludes 'LOIRE is strictly function-preserving with LN layers'. Sec. 2.1 uses a plain 'Layer norm' with no mask. My check of the identity gives max|diff| 0.43 on my inputs, so it is false.",
+   "correction": "The size of the error depends on the data (0.15 in the earlier check, 0.43 in mine). Present it as an example value, not a fixed number."
+  },
+  {
+   "claim_in_note": "MSG (ICLR 2024) ramps mask-weighted LayerNorm statistics linearly; 500 steps or more were enough",
+   "verdict": "confirmed",
+   "evidence": "MSG Eq. 16-17: mu' = (x'*c)/sum(c), sigma'^2 = ((x'-mu')^2*c)/sum(c). Sec. 3.2.1: phi is the number of steps 'to linearly increase the mask values from 0 to 1' (default 5000). Table 3: loss@10k is 3.23 at phi = 500, 800 and 1000 (3.25 at 250). This is one compressed Rapid-L run on BERT-large with 100k data.",
+   "correction": "Nuance: MSG also multiplies the new neurons' outputs (Eq. 12) and the LN output (Eq. 19) by c. Its exactness at c = 0 therefore also relies on an output mask. That differs from the note's 'gated centring' with amplitude s, which is the note's own construction."
+  },
+  {
+   "claim_in_note": "Growth from 16B to 101B is reported in MSG's appendix (the FLM paper itself was not checked)",
+   "verdict": "confirmed",
+   "evidence": "MSG App. I: 'MSG-oriented growth operators have been applied to train an LLM by growing from 16B to 51B, and then to 101B parameters'. I checked FLM-101B (arXiv 2309.03852) Sec. 2.3: the operators 'originate from Masked Structural Growth (MSG) ... with adaptation' and were applied offline between stages. It does not describe the LN mask or a ramp.",
+   "correction": "The 101B run is evidence for MSG-derived growth. It is not direct evidence that masked-LN statistics with a linear ramp were used at that scale."
+  },
+  {
+   "claim_in_note": "C precedent: Deep Fusion's per-chunk norm, which is #305's option (b)",
+   "verdict": "confirmed",
+   "evidence": "Deep Fusion (arXiv 2306.11903): 'it's not possible to uphold the fusion rule and the fusion property simultaneously'. Option 1 normalises each sub-model separately, then concatenates (per-chunk). Option 2 normalises the concatenation jointly. Sec. 5.1 (T5) also finds that keeping the fusion property (per-chunk) 'results in superior performance' compared with the joint norm."
+  },
+  {
+   "claim_in_note": "D precedent: GradMax App. C (zero outgoing weights with BatchNorm)",
+   "verdict": "confirmed",
+   "evidence": "GradMax App. C: BN 'scales the gradients with 1/eps', and the first step rescales new activations to unit variance. It concludes 'it might be preferable to set outgoing connections to zero when batch normalization layers and use GradMaxOpt'. Table 2 runs WRN-28 with BN and the inverse setting. Caveat: with zero outgoing weights the SVD solution no longer applies (GradMaxOpt is iterative)."
+  },
+  {
+   "claim_in_note": "D precedent: PGGAN fade-in",
+   "verdict": "confirmed",
+   "evidence": "PGGAN Fig. 2: new layers are faded in like a residual block 'whose weight alpha increases linearly from 0 to 1'.",
+   "correction": "This is depth/resolution growth: the blend is placed after a whole new path. It is an analogy for putting the amplitude after the norm, not a width-growth precedent."
+  },
+  {
+   "claim_in_note": "E precedent: bert2BERT loss 1.70 vs 1.67 at 1.5x",
+   "verdict": "confirmed",
+   "evidence": "bert2BERT Table 1, growing to T(12,768): S(12,512) Original 1.67 vs FPI 1.70; S(12,384) 1.89 vs 1.89. 'The loss gap between FPI and Original is brought by layer normalization'; Sec. 3.3.1: 'Thus we ignore this discrepancy.'"
+  },
+  {
+   "claim_in_note": "E precedent: SPARKLING (ICML 2026): RMS preserved in expectation; (4.ii) SPARKLING argues exact preservation is unnecessary at that scale",
+   "verdict": "confirmed",
+   "evidence": "The arXiv v2 footer reads 'Proceedings of the 43rd International Conference on Machine Learning ... PMLR 306, 2026'. Sec. 3.2.4 Eq. 19: copied or randomly sampled new gamma 'maintains RMS(z) without any additional rescaling'. App. F: strict function preservation is 'neither necessary nor sufficient for expansion'.",
+   "correction": "Scale: OLMoE with 0.45B active / 2.56B total parameters, up to 1.5B / 9.96B, on 200B tokens. The 'neither necessary nor sufficient' remark comes from one appendix comparison of fan-in/fan-out initialisations for expert-inner expansion, not from norm or d_model growth."
+  },
+  {
+   "claim_in_note": "E precedent: LAG: selection after a short lag beats preservation at initialisation",
+   "verdict": "confirmed",
+   "evidence": "LAG abstract (arXiv 2406.02469): 'behavior at initialization can be misleading as a predictor of final performance'. Predictions after a small 'lag' are more accurate. This is selection among growth strategies (stacking and fusion), not a method that accepts a norm gap."
+  },
+  {
+   "claim_in_note": "E precedent: Unlu: selection after a short lag beats preservation at initialisation",
+   "verdict": "partly_wrong",
+   "evidence": "Unlu (arXiv 2604.04281, single author, small TinyStories proxy, 2x width) finds 'The picture is mixed'. Exact-copy symmetric warm starts 'rank first in every completed 16-step probe' and in the stochastic 128-step continuations. Probe KL is 'the most reliable low-cost selector overall', and zero-step preservation is 'too weak'.",
+   "correction": "Say instead: in a small proxy, short-lag probe KL selects better than zero-step metrics, but the results depend on regime and lag, and the preserving exact-copy start often wins. It is not a method that accepts a norm gap."
+  },
+  {
+   "claim_in_note": "F: Uniform duplication (Net2Net, HyperCloning, muPscaling) leaves cross-channel statistics unchanged",
+   "verdict": "partly_wrong",
+   "evidence": "HyperCloning App. A: repeating the LN weights and biases n times makes the output a cloned LN output; it says the same holds for BN, RMS and group norm. muPscaling Thm. 2.5 covers any Ne\u2297or\u22a4 architecture, which includes 'batch/layer normalization'. But Net2Net (Sec. 2.3) uses a random mapping g, 'random sample from {1,...,n}' for j > n, so copies are non-uniform, and it discusses only BN. MSG Eq. 7 shows Net2Net breaks LN for growth from 3 to 5. My check: non-uniform copy through LN gives 0.55; a uniform 2x copy gives 1.3e-15.",
+   "correction": "Drop Net2Net from the uniform-duplication list, or cite it only for per-channel BN. Use Shen et al. 2022 or bert2BERT at 2x for exact uniform copies through LN."
+  },
+  {
+   "claim_in_note": "G: RMSNorm has the strongest evidence at scale (LLaMA up to 65B)",
+   "verdict": "confirmed",
+   "evidence": "LLaMA (arXiv 2302.13971) Sec. 2.2 uses pre-normalisation with 'the RMSNorm normalizing function'. Table 2 lists 65.2B parameters trained on 1.4T tokens."
+  },
+  {
+   "claim_in_note": "G: DyT matches RMSNorm on LLaMA 7B-70B; fails to replace BatchNorm in ResNet-50 (68.9% vs 76.2%); width-dependent alpha0",
+   "verdict": "confirmed",
+   "evidence": "DyT (arXiv 2503.10622v2) Table 4, 200B Pile tokens: loss 1.60/1.54/1.50/1.45 vs RMSNorm 1.59/1.53/1.50/1.45, with equal zero-shot scores. Table 16: ResNet-50 76.2% (BN) vs 68.9% (DyT); VGG19 72.7% vs 71.0%. 'Model width primarily determines alpha0 selection' (Tables 10-11). LLaMA-DyT also adds a learnable scalar after the embedding."
+  },
+  {
+   "claim_in_note": "G: Fold LayerNorm's centring into upstream layers (Pre-RMSNorm, CBWC); this leaves an RMSNorm",
+   "verdict": "confirmed",
+   "evidence": "Pre-RMSNorm (NeurIPS 2023 per its footer) recentres the main branch so that Pre-LN, Pre-RMSNorm and Pre-CRMSNorm are equivalent. CBWC abstract (arXiv 2605.14521): 'fold LN's centering operation into upstream general linear layers by enforcing zero-mean outputs'. Exact only for LNs it calls 'foldable'."
+  },
+  {
+   "claim_in_note": "4(ii): In LLaMA- and Qwen3-style blocks neither the MLP hidden width nor the head count (with per-head QK-norm) crosses a norm (HF code checked)",
+   "verdict": "confirmed",
+   "evidence": "HF transformers main: LlamaRMSNorm and Qwen3RMSNorm are built only with hidden_size (input/post-attention/final norms), and the MLP has no norm. Qwen3 q_norm/k_norm = Qwen3RMSNorm(self.head_dim), commented 'only on the head dim!'. head_dim growth still crosses QK-norm, and scaling = head_dim**-0.5."
+  },
+  {
+   "claim_in_note": "4(ii) exception: OLMo 2: one QK RMSNorm over all heads",
+   "verdict": "confirmed",
+   "evidence": "HF modeling_olmo2.py: q_norm = Olmo2RMSNorm(num_attention_heads*head_dim) and k_norm = Olmo2RMSNorm(num_key_value_heads*head_dim), applied before the reshape into heads.",
+   "correction": "Minor: there are two layer-wide norms (one on q, one on k), each over all heads."
+  },
+  {
+   "claim_in_note": "4(ii) exception: NormFormer: LayerNorm over d_ff",
+   "verdict": "confirmed",
+   "evidence": "NormFormer abstract: adds 'a Layer Norm after the first fully connected layer' (and post-attention LN, HeadScale). Models from 125M to 2.7B."
+  },
+  {
+   "claim_in_note": "G / 4(i): Per-position (ConvNeXt-style) LayerNorm normalises over C at each position",
+   "verdict": "confirmed",
+   "evidence": "Official ConvNeXt models/convnext.py: Block permutes to (N,H,W,C) and applies LayerNorm(dim); the channels_first variant normalises over C per position."
+  },
+  {
+   "claim_in_note": "4(ii): d_model growth exact with A at every norm; LEMON is a precedent",
+   "verdict": "confirmed",
+   "evidence": "LEMON App. C (Pre-LN transformers, mean rows before LN, eps eta^2) and App. D.3 (RMSNorm zero fill) give lossless d_model expansion."
+  },
+  {
+   "claim_in_note": "6: No paper handles norms for few-neuron optimised growth",
+   "verdict": "partly_wrong",
+   "evidence": "GradMax (ICLR 2022), a few-neuron gradient-based method, does handle BatchNorm. App. C explains the 1/eps and rescaling hazard and recommends zero outgoing weights with GradMaxOpt; Table 2 runs WRN-28 with BN. For cross-channel norms (LN, RMSNorm, GroupNorm) my two web searches found no counterexample. arXiv 2509.18842 grows only an MLP head, with BN only in the fixed backbone. This negative result is not exhaustive.",
+   "correction": "Say: no paper handles cross-channel norms for few-neuron optimised growth; GradMax treats BatchNorm only."
+  },
+  {
+   "claim_in_note": "G: BatchNorm is poor at small batch (no source given)",
+   "verdict": "confirmed",
+   "evidence": "Wu & He 2018 (arXiv 1803.08494) abstract: 'BN's error increases rapidly when the batch size becomes smaller'. The note cites no source for this."
+  },
+  {
+   "claim_in_note": "6 Verified: 'The literature mechanisms, read in the primary sources'",
+   "verdict": "partly_wrong",
+   "evidence": "Most mechanisms check out against the sources. Exceptions: the Net2Net grouping (non-uniform copies), the Unlu finding (mixed, not a clean win for short lag), Gesmundo and Maile as 'theory only', and MSG's 101B scale (FLM does not describe the masked LN)."
+  }
+ ],
+ "new_issues": [
+  "F also says uniform duplication over joint [C,H,W] statistics 'needs k \u2265 C'. Uniform copying needs k to be an integer multiple of C (k = C, 2C, ...). For other k, LEMON's circular copies plus mean-valued remainder are needed, and the note itself argues a local conv cannot produce the global mean, so those k are not exact.",
+  "Deep Fusion has relevant evidence the note omits. In T5-Medium fusion, the per-chunk norm (fusion property, option (b)) trained better than the joint norm (fusion rule). This is empirical support for option (b) when new channels are their own chunk.",
+  "B cites MSG for gated statistics, but MSG also masks new-neuron outputs and the LN output by c (Eq. 12, 19). New weights are silenced, and get no gradient through that path, until c > 0. The note's 'gated centring' with a free amplitude s is a different construction and should not be presented as MSG's.",
+  "Related work the note does not mention: TaperNorm (arXiv 2602.10408) starts as RMSNorm or LayerNorm and gates it toward a sample-independent affine map, which can then be folded into neighbouring linear layers. It is not a growth paper, but it is a published gated-anneal norm, like B, and suggests a 'freeze the statistics' option. I read only the abstract.",
+  "LOIRE's error (0.15) and SPARKLING's 'at that scale' are presented without context. The LOIRE error depends on the inputs (0.43 in my check). SPARKLING's experiments are 0.45-1.5B active (2.5-10B total) MoE, and its preservation remark comes from one expert-inner appendix comparison.",
+  "E lists LAG and Unlu under 'methods that accept the gap'. Both are studies of how to choose among growth strategies, not growth methods, and neither concerns normalisation."
+ ]
+}

@@ -1,0 +1,51 @@
+b6_compare.py: error: --select-by drop-* needs --line-search-all
+b6_compare.py: error: --select-by drop-* excludes --force-layers and --force-from-run
+b6_compare.py: error: --select-by drop-* excludes --force-layers and --force-from-run
+b6_compare.py: error: --select-by drop-train: V2's installed train-mode loss is not measured
+b6_compare.py: error: --held-out-search needs --line-search-all
+PASS K1 default flags reproduce dd706ff (v3adam)
+PASS K1 no new top-level keys (v3adam) — set()
+PASS K2 --line-search-all reproduces dd706ff, search record included (v3adam)
+PASS K2 the held-out search changes nothing else over the whole run (v3adam)
+PASS K2 held-out values present, finite, on other images (v3adam) — 5 events
+PASS K1 default flags reproduce dd706ff (basesgd)
+PASS K1 no new top-level keys (basesgd) — set()
+PASS K2 --line-search-all reproduces dd706ff, search record included (basesgd)
+PASS K2 the held-out search changes nothing else over the whole run (basesgd)
+PASS K2 held-out values present, finite, on other images (basesgd) — 5 events
+PASS K3 run finished (k3_v3_train) — done
+PASS K3 the grown layer is the largest drop with s* > 0, lowest index on ties (k3_v3_train) — 12 events, 9 differ from TINY's choice
+PASS K3 installed losses match the search within 1e-5 (k3_v3_train) — max 5.96e-08
+PASS K3 at least one regrowth (k3_v3_train) — 6 regrowths
+PASS K3 equal to the score twin until the choices differ (k3_v3_train) — first different choice at event 0
+PASS K3 run finished (k3_v3_eval) — done
+PASS K3 the grown layer is the largest drop with s* > 0, lowest index on ties (k3_v3_eval) — 12 events, 9 differ from TINY's choice
+PASS K3 installed losses match the search within 1e-5 (k3_v3_eval) — max 1.19e-07
+PASS K3 at least one regrowth (k3_v3_eval) — 6 regrowths
+PASS K3 equal to the score twin until the choices differ (k3_v3_eval) — first different choice at event 0
+PASS K3 run finished (k3_base_train) — done
+PASS K3 the grown layer is the largest drop with s* > 0, lowest index on ties (k3_base_train) — 12 events, 8 differ from TINY's choice
+PASS K3 installed losses match the search within 1e-5 (k3_base_train) — max 2.38e-07
+PASS K3 at least one regrowth (k3_base_train) — 6 regrowths
+PASS K3 equal to the score twin until the choices differ (k3_base_train) — first different choice at event 0
+PASS K3 run finished (k3_base_eval) — done
+PASS K3 the grown layer is the largest drop with s* > 0, lowest index on ties (k3_base_eval) — 12 events, 11 differ from TINY's choice
+PASS K3 installed losses match the search within 1e-5 (k3_base_eval) — max 2.98e-07
+PASS K3 at least one regrowth (k3_base_eval) — 5 regrowths
+PASS K3 equal to the score twin until the choices differ (k3_base_eval) — first different choice at event 0
+PASS K4 fallback: every event keeps TINY's choice, is rejected, records the fallback — status done, 5 events, bad []
+PASS K5 index 159 end to end (resnet18_adam_V3_eval_seed0_lsall_seldrop-train) — status done, selected_by {'drop-train'}, held-out True
+PASS K5 index 162 end to end (resnet18_adam_baseline_eval_seed0_lsall_seldrop-train) — status done, selected_by {'drop-train'}, held-out True
+PASS K5 index 165 end to end (resnet18_adam_V3_eval_seed0_lsall_seldrop-eval) — status done, selected_by {'drop-eval'}, held-out True
+PASS K5 index 168 end to end (resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval) — status done, selected_by {'drop-eval'}, held-out True
+PASS K5 index 171 end to end (resnet18_adam_V3_eval_seed0_lsall_seldrop-train_stop2) — status stopped, selected_by {'drop-train'}, held-out True
+PASS K5 index 172 end to end (resnet18_adam_baseline_eval_seed0_lsall_seldrop-train_stop2) — status stopped, selected_by {'drop-train'}, held-out True
+PASS K5 index 173 end to end (resnet18_adam_V3_eval_seed0_lsall_seldrop-eval_stop2) — status stopped, selected_by {'drop-eval'}, held-out True
+PASS K5 index 174 end to end (resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval_stop2) — status stopped, selected_by {'drop-eval'}, held-out True
+PASS K6 indices 0-158 unchanged, new keys at their defaults — 159 -> 175
+PASS K6 run names unique (only index 41 repeats 25) — ['resnet18_sgd_baseline_eval_seed0']
+PASS K6 indices 159-174 configured as designed — ['drop-train', 'drop-train', 'drop-train', 'drop-train', 'drop-train', 'drop-train', 'drop-eval', 'drop-eval', 'drop-eval', 'drop-eval', 'drop-eval', 'drop-eval', 'drop-train', 'drop-train', 'drop-eval', 'drop-eval']
+PASS K6 invalid combinations refused; drop-* turns on the held-out search — [True, True, True, True, True]
+PASS K6 choice rule: ties to the lowest index, negative drops allowed, s* = 0 / None / NaN excluded, fallback — [(1, 1), (1, 1), (None, None)]
+
+44/44 checks passed

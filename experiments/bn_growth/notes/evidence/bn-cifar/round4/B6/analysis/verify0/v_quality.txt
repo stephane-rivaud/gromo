@@ -1,0 +1,81 @@
+== C12 quality ==
+V3 train s0: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 159 force_source_dir None gain_floor_scope all keep_opt False
+V3 train s1: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 160 force_source_dir None gain_floor_scope all keep_opt False
+V3 train s2: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 161 force_source_dir None gain_floor_scope all keep_opt False
+V3 eval s0: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 165 force_source_dir None gain_floor_scope all keep_opt False
+V3 eval s1: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 166 force_source_dir None gain_floor_scope all keep_opt False
+V3 eval s2: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 167 force_source_dir None gain_floor_scope all keep_opt False
+baseline train s0: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 162 force_source_dir None gain_floor_scope all keep_opt False
+baseline train s1: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 163 force_source_dir None gain_floor_scope all keep_opt False
+baseline train s2: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 164 force_source_dir None gain_floor_scope all keep_opt False
+baseline eval s0: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 168 force_source_dir None gain_floor_scope all keep_opt False
+baseline eval s1: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 169 force_source_dir None gain_floor_scope all keep_opt False
+baseline eval s2: status done n_epochs 50 last_epoch 50 n_events 20 event_epochs True rejected_events 0 cfg_ok True idx 170 force_source_dir None gain_floor_scope all keep_opt False
+events 240; selected_by {'drop-train': 120, 'drop-eval': 120}; all 8 eligible 240; chosen drop < 0: 0; rule match 240; drops bit-exact 240; eligible exact 240; forced 0; rejected 0
+max |chosen_installed_minus_search| eval 4.843e-07 train 1.159e-07; recomputed installed-best eval 4.843e-07 train 1.159e-07
+coincidence drop choice == TINY: {('V3', 'train'): 1, ('V3', 'eval'): 5, ('baseline', 'train'): 0, ('baseline', 'eval'): 6}
+
+== C13 prechecks ==
+V3 train: n_ep 2 n_gr 1 status stopped diffs epochs 0 growth0 0 init 0 (without skipping seconds: epochs 2, growth 2)
+   cfg diffs: ['.followup_index: 171 vs 159', '.stop_after_epoch: type 2 vs None']
+   env diffs: [".gromo_file: '/scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/src/gromo/__init__.py' vs '/scratch/strivaud/worktrees/gromo-bn-proto/2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf/src/gromo/__init__.py'", ".gromo_sha: '4dba1c21a0c3e57af061f5e3003167d37cba9c1b' vs '2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf'", ".slurm_array_task: '171' vs '159'", ".slurm_job: '1061631' vs '1061656'"]
+   growth0 has line_search_all True selection True held_out keys ['held_out_loss_before_eval', 'held_out_loss_before_train', 'held_out_images', 'held_out_loss_best_eval', 'held_out_loss_best_train_installed']
+   memory keys equal: [(True, True), (True, True)] growth peak True
+V3 eval: n_ep 2 n_gr 1 status stopped diffs epochs 0 growth0 0 init 0 (without skipping seconds: epochs 2, growth 2)
+   cfg diffs: ['.followup_index: 173 vs 165', '.stop_after_epoch: type 2 vs None']
+   env diffs: [".gromo_file: '/scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/src/gromo/__init__.py' vs '/scratch/strivaud/worktrees/gromo-bn-proto/2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf/src/gromo/__init__.py'", ".gromo_sha: '4dba1c21a0c3e57af061f5e3003167d37cba9c1b' vs '2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf'", ".host: 'margpu019' vs 'margpu021'", ".slurm_array_task: '173' vs '165'", ".slurm_job: '1061633' vs '1061662'"]
+   growth0 has line_search_all True selection True held_out keys ['held_out_loss_before_eval', 'held_out_loss_before_train', 'held_out_images', 'held_out_loss_best_eval', 'held_out_loss_best_train_installed']
+   memory keys equal: [(True, True), (True, True)] growth peak True
+baseline train: n_ep 2 n_gr 1 status stopped diffs epochs 0 growth0 0 init 0 (without skipping seconds: epochs 2, growth 2)
+   cfg diffs: ['.followup_index: 172 vs 162', '.stop_after_epoch: type 2 vs None']
+   env diffs: [".gromo_file: '/scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/src/gromo/__init__.py' vs '/scratch/strivaud/worktrees/gromo-bn-proto/2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf/src/gromo/__init__.py'", ".gromo_sha: '4dba1c21a0c3e57af061f5e3003167d37cba9c1b' vs '2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf'", ".slurm_array_task: '172' vs '162'", ".slurm_job: '1061632' vs '1061659'"]
+   growth0 has line_search_all True selection True held_out keys ['held_out_loss_before_eval', 'held_out_loss_before_train', 'held_out_images', 'held_out_loss_best_eval', 'held_out_loss_best_train_installed']
+   memory keys equal: [(True, True), (True, True)] growth peak True
+baseline eval: n_ep 2 n_gr 1 status stopped diffs epochs 0 growth0 0 init 0 (without skipping seconds: epochs 2, growth 2)
+   cfg diffs: ['.followup_index: 174 vs 168', '.stop_after_epoch: type 2 vs None']
+   env diffs: [".gromo_file: '/scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/src/gromo/__init__.py' vs '/scratch/strivaud/worktrees/gromo-bn-proto/2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf/src/gromo/__init__.py'", ".gromo_sha: '4dba1c21a0c3e57af061f5e3003167d37cba9c1b' vs '2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf'", ".host: 'margpu019' vs 'margpu022'", ".slurm_array_task: '174' vs '168'", ".slurm_job: '1061630' vs '1061665'"]
+   growth0 has line_search_all True selection True held_out keys ['held_out_loss_before_eval', 'held_out_loss_before_train', 'held_out_images', 'held_out_loss_best_eval', 'held_out_loss_best_train_installed']
+   memory keys equal: [(True, True), (True, True)] growth peak True
+
+== C14 partners ==
+V3 train s0: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 405002'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+V3 train s1: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 384260'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+V3 train s2: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 331274'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+V3 eval s0: partner sha 89260767 epochs1-2 diffs(common, no seconds) 0 [] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 1
+    growth0 common diffs 1 ['.peak_memory_gib: 3.4543399810791016 vs 2.905588150024414']; epochs1-4 common diffs 0 []; ev1 pre-choice diffs []; ev1 chosen S0B1 partner S0B0
+V3 eval s1: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 257546'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+V3 eval s2: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 405002'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+baseline train s0: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 331274'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+baseline train s1: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 331274'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+baseline train s2: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 331274'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+baseline eval s0: partner sha 89260767 epochs1-2 diffs(common, no seconds) 0 [] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 1
+    growth0 common diffs 1 ['.peak_memory_gib: 3.454237461090088 vs 2.9054856300354004']; epochs1-4 common diffs 1 ['[3].parameters_after_growth: 257610 vs 276042']; ev1 pre-choice diffs []; ev1 chosen S1B0 partner S0B0
+baseline eval s1: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 257546'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+baseline eval s2: partner sha 89260767 epochs1-2 diffs(common, no seconds) 1 ['[1].parameters_after_growth: 220682 vs 405002'] ev0 pre-choice diffs [] partner ev0 S0B0 TINY S0B0 first choice divergence at event 0
+
+== C15 timing ==
+V3 train s0: 49.58 min host margpu017 gpu NVIDIA GeForce RTX 2080 Ti peak 3.095 sha 2d4fa3f2
+V3 train s1: 43.41 min host margpu019 gpu NVIDIA GeForce RTX 2080 Ti peak 3.034 sha 2d4fa3f2
+V3 train s2: 50.52 min host margpu019 gpu NVIDIA GeForce RTX 2080 Ti peak 3.531 sha 2d4fa3f2
+V3 eval s0: 62.04 min host margpu021 gpu NVIDIA GeForce RTX 2080 Ti peak 4.505 sha 2d4fa3f2
+V3 eval s1: 61.12 min host margpu022 gpu NVIDIA GeForce RTX 2080 Ti peak 4.032 sha 2d4fa3f2
+V3 eval s2: 42.76 min host margpu022 gpu NVIDIA GeForce RTX 2080 Ti peak 3.058 sha 2d4fa3f2
+baseline train s0: 44.15 min host margpu019 gpu NVIDIA GeForce RTX 2080 Ti peak 3.092 sha 2d4fa3f2
+baseline train s1: 34.46 min host margpu019 gpu NVIDIA GeForce RTX 2080 Ti peak 3.047 sha 2d4fa3f2
+baseline train s2: 50.66 min host margpu021 gpu NVIDIA GeForce RTX 2080 Ti peak 3.083 sha 2d4fa3f2
+baseline eval s0: 63.96 min host margpu022 gpu NVIDIA GeForce RTX 2080 Ti peak 3.110 sha 2d4fa3f2
+baseline eval s1: 50.27 min host margpu023 gpu NVIDIA GeForce RTX 2080 Ti peak 3.116 sha 2d4fa3f2
+baseline eval s2: 47.73 min host margpu023 gpu NVIDIA GeForce RTX 2080 Ti peak 3.073 sha 2d4fa3f2
+all: min 34.46 max 63.96 median 49.92; runs > 60 min: [('V3', 'eval', 0), ('V3', 'eval', 1), ('baseline', 'eval', 0)]
+drop-train: 34.46-50.66 min, total 4.546 GPU-h
+drop-eval: 42.76-63.96 min, total 5.465 GPU-h
+total 10.011 GPU-h
+peak memory 3.034-4.505 GiB; hosts ['margpu017', 'margpu019', 'margpu021', 'margpu022', 'margpu023']; gpus {'NVIDIA GeForce RTX 2080 Ti'}
+all-candidate search s: median 83.6 max 187.4; growth event s: median 95.8 max 209.5
+partner V3 s0: 20.97 min NVIDIA GeForce RTX 2080 Ti
+partner V3 s1: 22.49 min NVIDIA GeForce RTX 2080 Ti
+partner V3 s2: 22.88 min NVIDIA GeForce RTX 2080 Ti
+partner baseline s0: 21.98 min NVIDIA GeForce RTX 2080 Ti
+partner baseline s1: 23.30 min NVIDIA GeForce RTX 2080 Ti
+partner baseline s2: 21.89 min NVIDIA GeForce RTX 2080 Ti
+partners 20.97-23.30 min

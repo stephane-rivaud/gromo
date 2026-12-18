@@ -1,0 +1,15 @@
+seed 0: V3 stage-0 events 5 ([0, 1, 2, 3, 4]); first non-stage-0 install event 5 at end of epoch 12; event 0 same layer in both arms: True
+   train-loss gap: ep3 +0.0744  ep4 +0.1036  at exit (ep12) +0.3339  max +0.3339 at ep12  ep50 +0.1820
+   test-acc gap:   ep3 -2.79  ep4 -1.09  at exit -12.49  min -15.81 at ep9  ep50 -3.80
+   change of the train-loss gap ep2->3 +0.0744, ep3->4 +0.0292 (same architecture)
+   mean per-epoch change of the train-loss gap: ep3-4 +0.0518  ep5-12 +0.0288  ep13-20 -0.0088  ep21-40 -0.0036  ep41-50 -0.0009
+seed 1: V3 stage-0 events 3 ([0, 1, 2]); first non-stage-0 install event 3 at end of epoch 8; event 0 same layer in both arms: True
+   train-loss gap: ep3 +0.0636  ep4 +0.0936  at exit (ep8) +0.2659  max +0.2659 at ep8  ep50 +0.1735
+   test-acc gap:   ep3 -2.27  ep4 -3.62  at exit -8.11  min -13.89 at ep13  ep50 -3.45
+   change of the train-loss gap ep2->3 +0.0636, ep3->4 +0.0300 (same architecture)
+   mean per-epoch change of the train-loss gap: ep3-4 +0.0468  ep5-8 +0.0431  ep9-20 -0.0025  ep21-40 -0.0028  ep41-50 -0.0007
+seed 2: V3 stage-0 events 4 ([0, 1, 2, 3]); first non-stage-0 install event 4 at end of epoch 10; event 0 same layer in both arms: True
+   train-loss gap: ep3 +0.0736  ep4 +0.0990  at exit (ep10) +0.3369  max +0.3383 at ep12  ep50 +0.1824
+   test-acc gap:   ep3 -2.57  ep4 -0.80  at exit -13.13  min -16.69 at ep12  ep50 -3.21
+   change of the train-loss gap ep2->3 +0.0736, ep3->4 +0.0253 (same architecture)
+   mean per-epoch change of the train-loss gap: ep3-4 +0.0495  ep5-10 +0.0397  ep11-20 -0.0082  ep21-40 -0.0036  ep41-50 -0.0001

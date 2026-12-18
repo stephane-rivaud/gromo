@@ -1,0 +1,91 @@
+=== C6: score lead per event ===
+V3       s0: leads ev0-6 [1.377, 1.234, 1.639, 1.023, 1.049, 0.76, 0.693]; >1 at [0, 1, 2, 3, 4]; stage-0 growths [0, 1, 2, 3, 4]; equal True; max 1.639 at ev2; first <=1 at ev5; largest from then 0.760; ev1-19 >1: 4; late (ev10-19) range 0.117-0.229; ev5-19 range 0.117-0.760
+V3       s1: leads ev0-6 [1.932, 1.451, 1.181, 0.849, 0.598, 0.403, 0.26]; >1 at [0, 1, 2]; stage-0 growths [0, 1, 2]; equal True; max 1.932 at ev0; first <=1 at ev3; largest from then 0.849; ev1-19 >1: 2; late (ev10-19) range 0.067-0.136; ev5-19 range 0.067-0.403
+V3       s2: leads ev0-6 [1.989, 1.338, 1.312, 1.123, 0.965, 0.564, 0.386]; >1 at [0, 1, 2, 3]; stage-0 growths [0, 1, 2, 3]; equal True; max 1.989 at ev0; first <=1 at ev4; largest from then 0.965; ev1-19 >1: 3; late (ev10-19) range 0.062-0.236; ev5-19 range 0.062-0.564
+baseline s0: leads ev0-6 [1.377, 0.671, 0.298, 0.348, 0.233, 0.189, 0.138]; >1 at [0]; stage-0 growths [0]; equal True; max 1.377 at ev0; first <=1 at ev1; largest from then 0.671; ev1-19 >1: 0; late (ev10-19) range 0.037-0.106; ev5-19 range 0.037-0.189
+baseline s1: leads ev0-6 [1.932, 0.563, 0.312, 0.297, 0.244, 0.173, 0.128]; >1 at [0]; stage-0 growths [0]; equal True; max 1.932 at ev0; first <=1 at ev1; largest from then 0.563; ev1-19 >1: 0; late (ev10-19) range 0.030-0.084; ev5-19 range 0.030-0.173
+baseline s2: leads ev0-6 [1.989, 0.622, 0.274, 0.231, 0.239, 0.201, 0.155]; >1 at [0]; stage-0 growths [0]; equal True; max 1.989 at ev0; first <=1 at ev1; largest from then 0.622; ev1-19 >1: 0; late (ev10-19) range 0.030-0.103; ev5-19 range 0.030-0.201
+
+context leads
+Adam V3 s0: >1 at 10 events, max 3.376, ev0 3.183
+Adam V3 s1: >1 at 13 events, max 3.578, ev0 3.578
+Adam V3 s2: >1 at 20 events, max 3.576, ev0 3.576
+Adam baseline s0: >1 at 2 events, max 3.183, ev0 3.183
+Adam baseline s1: >1 at 2 events, max 3.578, ev0 3.578
+Adam baseline s2: >1 at 1 events, max 3.576, ev0 3.576
+SGD lr0.05 V3 s0: >1 at 0 events, max 0.492, ev0 0.492
+SGD lr0.05 V3 s1: >1 at 0 events, max 0.479, ev0 0.479
+SGD lr0.05 V3 s2: >1 at 0 events, max 0.393, ev0 0.393
+SGD lr0.05 baseline s0: >1 at 0 events, max 0.492, ev0 0.492
+SGD lr0.05 baseline s1: >1 at 0 events, max 0.479, ev0 0.479
+SGD lr0.05 baseline s2: >1 at 0 events, max 0.393, ev0 0.393
+
+=== C7/C8: realised lead at stage-0 growths ===
+V3       s0 ev0 layer S0B0: score 1.377 realised eval 0.451 train 0.247 | chosen eval 0.451 train 0.247 | stage0 train drop 0.00785 (d0 0.00785 d4 0.00785) den_t 0.03172 | d0e 0.020727 d4e 0.020727
+V3       s0 ev1 layer S0B0: score 1.234 realised eval 0.842 train 1.221 | chosen eval 0.806 train 1.221 | stage0 train drop 0.00881 (d0 0.00881 d4 0.00567) den_t 0.00721 | d0e 0.016553 d4e 0.017289
+V3       s0 ev2 layer S0B0: score 1.639 realised eval 0.930 train 0.276 | chosen eval 0.864 train 0.183 | stage0 train drop 0.00178 (d0 0.00118 d4 0.00178) den_t 0.00645 | d0e 0.035275 d4e 0.037976
+V3       s0 ev3 layer S0B0: score 1.023 realised eval 1.017 train 0.618 | chosen eval 1.017 train 0.618 | stage0 train drop 0.00568 (d0 0.00568 d4 0.00174) den_t 0.00919 | d0e 0.085192 d4e 0.047942
+V3       s0 ev4 layer S0B1: score 1.049 realised eval 0.851 train 0.377 | chosen eval 0.851 train 0.377 | stage0 train drop 0.00447 (d0 0.00100 d4 0.00447) den_t 0.01186 | d0e 0.064079 d4e 0.079037
+V3       s1 ev0 layer S0B0: score 1.932 realised eval 0.631 train 0.192 | chosen eval 0.631 train 0.192 | stage0 train drop 0.00682 (d0 0.00682 d4 0.00682) den_t 0.03542 | d0e 0.034905 d4e 0.034905
+V3       s1 ev1 layer S0B0: score 1.451 realised eval 0.764 train 0.377 | chosen eval 0.764 train 0.377 | stage0 train drop 0.00573 (d0 0.00573 d4 0.00368) den_t 0.01518 | d0e 0.023868 d4e 0.023638
+V3       s1 ev2 layer S0B0: score 1.181 realised eval 1.142 train 1.293 | chosen eval 1.142 train 1.293 | stage0 train drop 0.01443 (d0 0.01443 d4 0.01062) den_t 0.01116 | d0e 0.066684 d4e 0.062546
+V3       s2 ev0 layer S0B0: score 1.989 realised eval 1.107 train 0.326 | chosen eval 1.107 train 0.326 | stage0 train drop 0.00739 (d0 0.00739 d4 0.00739) den_t 0.02265 | d0e 0.029784 d4e 0.029784
+V3       s2 ev1 layer S0B0: score 1.338 realised eval 0.524 train 0.524 | chosen eval 0.512 train 0.289 | stage0 train drop 0.01180 (d0 0.00652 d4 0.01180) den_t 0.02254 | d0e 0.020176 d4e 0.020640
+V3       s2 ev2 layer S0B0: score 1.312 realised eval 0.873 train 0.683 | chosen eval 0.873 train 0.683 | stage0 train drop 0.00946 (d0 0.00946 d4 0.00596) den_t 0.01385 | d0e 0.037657 d4e 0.026424
+V3       s2 ev3 layer S0B0: score 1.123 realised eval 0.695 train 0.423 | chosen eval 0.695 train 0.423 | stage0 train drop 0.01168 (d0 0.01168 d4 0.00953) den_t 0.02762 | d0e 0.025703 d4e 0.020062
+baseline s0 ev0 layer S0B0: score 1.377 realised eval 0.451 train -1.039 | chosen eval 0.451 train -1.039 | stage0 train drop -0.03025 (d0 -0.03025 d4 -0.03025) den_t 0.02913 | d0e 0.020727 d4e 0.020727
+baseline s1 ev0 layer S0B0: score 1.932 realised eval 0.631 train -1.013 | chosen eval 0.631 train -1.013 | stage0 train drop -0.05536 (d0 -0.05536 d4 -0.05536) den_t 0.05463 | d0e 0.034905 d4e 0.034905
+baseline s2 ev0 layer S0B0: score 1.989 realised eval 1.107 train -2.798 | chosen eval 1.107 train -2.798 | stage0 train drop -0.06323 (d0 -0.06323 d4 -0.06323) den_t 0.02259 | d0e 0.029784 d4e 0.029784
+V3 all 12: eval range 0.451-1.142, below 1 at 9
+   events 1+ (9): range 0.524-1.142, below 1 at 7
+     s0: n 4 below1 3
+     s1: n 2 below1 1
+     s2: n 3 below1 3
+V3 all 12: train range 0.192-1.293, below 1 at 10
+   events 1+ (9): range 0.276-1.293, below 1 at 7
+     s0: n 4 below1 3
+     s1: n 2 below1 1
+     s2: n 3 below1 3
+V3 all 12: chosen eval range 0.451-1.142, below 1 at 9
+   events 1+ (9): range 0.512-1.142, below 1 at 7
+     s0: n 4 below1 3
+     s1: n 2 below1 1
+     s2: n 3 below1 3
+V3 all 12: chosen train range 0.183-1.293, below 1 at 10
+   events 1+ (9): range 0.183-1.293, below 1 at 7
+     s0: n 4 below1 3
+     s1: n 2 below1 1
+     s2: n 3 below1 3
+V3 all 12: score range 1.023-1.989, below 1 at 0
+   events 1+ (9): range 1.023-1.639, below 1 at 0
+     s0: n 4 below1 0
+     s1: n 2 below1 0
+     s2: n 3 below1 0
+chosen != stage-level at (seed, ev, stage eval, chosen eval, stage train, chosen train): [(0, 1, 0.842, 0.806, 1.221, 1.221), (0, 2, 0.93, 0.864, 0.276, 0.183), (2, 1, 0.524, 0.512, 0.524, 0.289)]
+V3 stage-0 events 1+ that are S0B0 regrowths: 8; other events 1+: [(0, 4, 'S0B1')]
+   S0B0 regrowths only: eval below 1 at 6/8
+   S0B0 regrowths only: train below 1 at 6/8
+ev0 s0: eval lead V3 0.450722339378967 baseline 0.45072248542894017 diff -1.46e-07
+ev0 s1: eval lead V3 0.6306889546741409 baseline 0.6306891244833209 diff -1.70e-07
+ev0 s2: eval lead V3 1.1065447982638734 baseline 1.106545964472499 diff -1.17e-06
+
+=== C9/C10: agreement over all 120 events ===
+eval-best (score set meets): 24/120 = 20.0% expected 15.25 = 12.71% p=0.0131
+   chosen layer in set: 24/120
+   events 1-19: 22/114 = 19.3%
+   V3: 17/60 = 28.3% p=0.0008 expected 7.62
+   baseline: 7/60 = 11.7% p=0.6357 expected 7.62
+train-best (score set meets): 25/120 = 20.8% expected 15.00 = 12.50% p=0.0068
+   chosen layer in set: 25/120
+   events 1-19: 25/114 = 21.9%
+   V3: 10/60 = 16.7% p=0.2116 expected 7.50
+   baseline: 15/60 = 25.0% p=0.0060 expected 7.50
+miss eval: n=96 (valid 96) median given up 18.31%
+miss train: n=95 (valid 94) median given up 37.38%
+score best includes S2B0: {'V3': 45, 'baseline': 54}
+eval-best layers: {'S3B0': 6, 'S2B1': 24, 'S0B0': 33, 'S2B0': 20, 'S1B0': 12, 'S3B1': 6, 'S1B1': 7, 'S0B1': 14}
+stage0 eval-best: {'V3': 17, 'baseline': 28}; stage0 score-best: {'V3': 12, 'baseline': 3}
+tie events: {'score': 6, 'eval': 2}; events with a best amplitude 0: 0; events with >=1 negative train drop: 78
+C10: eval-best meets train-best 30/120, identical 30; V3 16 baseline 14; 1+ 29
+   V3: per run [7, 5, 4]
+   baseline: per run [4, 7, 3]

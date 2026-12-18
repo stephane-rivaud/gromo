@@ -1,0 +1,18 @@
+V3-eval s1 regrowths: (event, layer, gain inst, dead+2 pc, dead50 pc, df50)
+  ev 2 S2B1 0.0436 False True 0.78125
+  ev 3 S2B1 0.0460 False True 0.8125
+  ev 4 S2B1 0.0244 False True 0.9375
+  ev 5 S2B1 0.0244 True True 0.96875
+  ev 6 S2B1 0.0243 True True 0.96875
+  ev 7 S2B1 0.0243 False True 0.96875
+  ev 8 S1B1 0.0225 False True 0.9375
+  ev 9 S2B1 0.0252 False True 0.9375
+  ev10 S1B1 0.0170 True True 0.9375
+  ev12 S1B1 0.0142 True True 0.9375
+  ev13 S1B1 0.0126 False True 0.96875
+  ev14 S2B1 0.0264 False True 0.75
+  ev15 S2B1 0.0126 False True 1.0
+  ev16 S1B0 0.0390 False False 0.125
+  ev17 S1B0 0.0565 False False 0.0
+  ev19 S1B0 0.0659 False False 0.0
+params~deadch -0.618 params~chlevel -0.754

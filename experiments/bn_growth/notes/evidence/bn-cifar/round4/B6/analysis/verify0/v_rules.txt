@@ -1,0 +1,156 @@
+== Section 1: stage-0 counts etc ==
+('V3', 'train', 0): idx 159 n=20 s0 1 s0(4-19) 1 s0ch 32 ev0 S3B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [32, 94, 128, 281] tot 535 par/stage [36928, 162620, 516352, 1977394] acc 90.73 fp 2877048 recon 2877048 ip 183754
+    layer seq: ['S3B0', 'S3B0', 'S3B0', 'S3B1', 'S2B1', 'S1B0', 'S2B0', 'S3B0', 'S3B0', 'S1B0', 'S0B0', 'S3B0', 'S3B0', 'S3B0', 'S1B0', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S2B0']
+    added: [32, 10, 10, 15, 32, 32, 32, 17, 17, 32, 32, 28, 24, 32, 30, 32, 32, 32, 32, 32]
+('V3', 'train', 1): idx 160 n=20 s0 0 s0(4-19) 0 s0ch 0 ev0 S3B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [0, 96, 128, 140] tot 364 par/stage [0, 202944, 516352, 967960] acc 89.39 fp 1871010 recon 1871010 ip 183754
+    layer seq: ['S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S3B0', 'S2B1', 'S3B0', 'S3B0', 'S3B0', 'S2B1', 'S2B0', 'S3B0', 'S1B1', 'S3B0', 'S3B0', 'S2B0', 'S1B1', 'S1B0', 'S3B0']
+    added: [29, 11, 10, 9, 9, 9, 32, 9, 9, 9, 32, 32, 9, 32, 9, 9, 32, 32, 32, 9]
+('V3', 'train', 2): idx 161 n=20 s0 0 s0(4-19) 0 s0ch 0 ev0 S2B1 tiny0 S0B0 rej 0 rejfield 0 ch/stage [0, 160, 224, 138] tot 522 par/stage [0, 276800, 1032640, 1007124] acc 89.35 fp 2500318 recon 2500318 ip 183754
+    layer seq: ['S2B1', 'S3B0', 'S3B0', 'S2B1', 'S3B0', 'S2B1', 'S3B0', 'S1B0', 'S1B0', 'S1B0', 'S1B0', 'S3B0', 'S3B0', 'S3B1', 'S2B1', 'S2B1', 'S1B0', 'S3B0', 'S2B1', 'S2B1']
+    added: [32, 32, 19, 32, 11, 32, 10, 32, 32, 32, 32, 16, 12, 23, 32, 32, 32, 15, 32, 32]
+('baseline', 'train', 0): idx 162 n=20 s0 0 s0(4-19) 0 s0ch 0 ev0 S2B1 tiny0 S0B0 rej 0 rejfield 0 ch/stage [0, 32, 485, 50] tot 567 par/stage [0, 73792, 1810762, 345700] acc 90.48 fp 2414008 recon 2414008 ip 183754
+    layer seq: ['S2B1', 'S3B0', 'S2B0', 'S2B1', 'S2B0', 'S2B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B1', 'S3B0', 'S2B0', 'S2B0', 'S2B0', 'S3B0', 'S1B1', 'S2B0']
+    added: [32, 30, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 20, 11, 32, 32, 32, 9, 32, 17]
+('baseline', 'train', 1): idx 163 n=20 s0 0 s0(4-19) 0 s0ch 0 ev0 S2B1 tiny0 S0B0 rej 0 rejfield 0 ch/stage [0, 0, 285, 128] tot 413 par/stage [0, 0, 1313850, 958720] acc 91.16 fp 2456324 recon 2456324 ip 183754
+    layer seq: ['S2B1', 'S3B1', 'S3B0', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S2B1', 'S2B1', 'S2B1', 'S3B0', 'S2B1', 'S2B1', 'S2B1']
+    added: [32, 32, 32, 32, 32, 21, 28, 19, 17, 16, 13, 14, 32, 12, 12, 11, 32, 10, 10, 6]
+('baseline', 'train', 2): idx 164 n=20 s0 0 s0(4-19) 0 s0ch 0 ev0 S2B1 tiny0 S0B0 rej 0 rejfield 0 ch/stage [0, 109, 320, 92] tot 521 par/stage [0, 207002, 1217152, 776632] acc 91.47 fp 2384540 recon 2384540 ip 183754
+    layer seq: ['S2B1', 'S2B0', 'S2B0', 'S2B1', 'S1B1', 'S3B1', 'S1B0', 'S1B0', 'S1B0', 'S1B0', 'S3B1', 'S3B1', 'S2B0', 'S2B0', 'S3B1', 'S2B1', 'S3B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 31, 20, 18, 8, 10, 9, 32, 32, 10, 32, 31, 32, 32, 32]
+('V3', 'eval', 0): idx 165 n=20 s0 13 s0(4-19) 11 s0ch 416 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [416, 64, 160, 0] tot 640 par/stage [480064, 129152, 737600, 0] acc 88.73 fp 1530570 recon 1530570 ip 183754
+    layer seq: ['S0B0', 'S0B1', 'S2B1', 'S2B1', 'S1B0', 'S1B1', 'S0B1', 'S2B1', 'S0B1', 'S0B1', 'S0B0', 'S0B1', 'S0B0', 'S0B0', 'S0B1', 'S0B0', 'S0B0', 'S2B1', 'S0B1', 'S2B1']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+('V3', 'eval', 1): idx 166 n=20 s0 0 s0(4-19) 0 s0ch 0 ev0 S1B1 tiny0 S0B0 rej 0 rejfield 0 ch/stage [0, 288, 320, 16] tot 624 par/stage [0, 590400, 1475200, 147488] acc 88.84 fp 2396842 recon 2396842 ip 183754
+    layer seq: ['S1B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S1B1', 'S2B1', 'S1B1', 'S1B0', 'S1B1', 'S1B1', 'S2B1', 'S2B1', 'S1B0', 'S1B0', 'S3B1', 'S1B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 16, 32]
+('V3', 'eval', 2): idx 167 n=20 s0 0 s0(4-19) 0 s0ch 0 ev0 S3B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [0, 32, 64, 345] tot 441 par/stage [0, 73792, 295040, 2585778] acc 90.46 fp 3138364 recon 3138364 ip 183754
+    layer seq: ['S3B0', 'S3B0', 'S3B0', 'S3B0', 'S1B1', 'S3B0', 'S3B1', 'S3B1', 'S3B0', 'S3B0', 'S3B0', 'S3B1', 'S3B1', 'S3B1', 'S3B0', 'S3B0', 'S3B0', 'S2B1', 'S2B1', 'S3B1']
+    added: [32, 22, 15, 13, 32, 14, 32, 21, 19, 23, 24, 10, 9, 9, 32, 32, 32, 32, 32, 6]
+('baseline', 'eval', 0): idx 168 n=20 s0 5 s0(4-19) 4 s0ch 125 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [125, 117, 191, 13] tot 446 par/stage [144250, 237546, 880510, 119834] acc 90.44 fp 1565894 recon 1565894 ip 183754
+    layer seq: ['S0B0', 'S1B0', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S1B0', 'S2B1', 'S2B1', 'S1B1', 'S0B0', 'S2B1', 'S3B1', 'S1B1', 'S0B0', 'S0B1', 'S2B1', 'S0B0', 'S2B1', 'S1B0']
+    added: [32, 32, 32, 32, 23, 19, 21, 18, 15, 32, 32, 16, 13, 29, 16, 30, 20, 15, 16, 3]
+('baseline', 'eval', 1): idx 169 n=20 s0 3 s0(4-19) 3 s0ch 96 ev0 S1B1 tiny0 S0B0 rej 0 rejfield 0 ch/stage [96, 128, 224, 37] tot 485 par/stage [110784, 258304, 1032640, 306506] acc 90.93 fp 1891988 recon 1891988 ip 183754
+    layer seq: ['S1B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S2B1', 'S1B1', 'S2B1', 'S3B1', 'S2B1', 'S0B0', 'S0B0', 'S2B1', 'S0B1', 'S1B0', 'S1B0', 'S2B1', 'S3B0', 'S2B1']
+    added: [32, 32, 32, 31, 19, 12, 18, 32, 17, 22, 13, 32, 32, 17, 32, 32, 32, 18, 15, 15]
+('baseline', 'eval', 2): idx 170 n=20 s0 4 s0(4-19) 4 s0ch 125 ev0 S3B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [125, 93, 64, 158] tot 440 par/stage [144250, 196026, 221312, 1124668] acc 90.26 fp 1870010 recon 1870010 ip 183754
+    layer seq: ['S3B0', 'S3B0', 'S3B0', 'S3B0', 'S1B1', 'S0B0', 'S0B0', 'S3B0', 'S3B0', 'S2B0', 'S0B0', 'S3B0', 'S3B1', 'S3B0', 'S3B0', 'S1B0', 'S3B0', 'S2B0', 'S1B1', 'S0B1']
+    added: [32, 21, 10, 10, 32, 32, 32, 13, 10, 32, 29, 10, 14, 13, 13, 32, 12, 32, 29, 32]
+('V3', 'score', 0): idx 1 n=20 s0 10 s0(4-19) 6 s0ch 320 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [320, 0, 320, 0] tot 640 par/stage [369280, 0, 1143424, 0] acc 86.49 fp 1696458 recon 1696458 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S2B1', 'S0B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+('V3', 'score', 1): idx 7 n=20 s0 13 s0(4-19) 9 s0ch 416 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [416, 0, 224, 0] tot 640 par/stage [480064, 0, 885184, 0] acc 85.97 fp 1549002 recon 1549002 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S2B1', 'S2B1', 'S2B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+('V3', 'score', 2): idx 13 n=20 s0 20 s0(4-19) 16 s0ch 640 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [640, 0, 0, 0] tot 640 par/stage [738560, 0, 0, 0] acc 82.19 fp 922314 recon 922314 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B1', 'S0B1', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0', 'S0B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+('baseline', 'score', 0): idx 0 n=20 s0 2 s0(4-19) 0 s0ch 64 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [64, 32, 495, 0] tot 591 par/stage [73856, 73792, 1748574, 0] acc 90.54 fp 2079976 recon 2079976 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S2B1', 'S2B0', 'S1B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 24, 28, 29, 26, 23, 13]
+('baseline', 'score', 1): idx 6 n=20 s0 2 s0(4-19) 0 s0ch 64 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [64, 32, 489, 0] tot 585 par/stage [73856, 73792, 1727826, 0] acc 90.95 fp 2059228 recon 2059228 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S2B1', 'S1B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 24, 29, 32, 24, 17, 11]
+('baseline', 'score', 2): idx 12 n=20 s0 1 s0(4-19) 0 s0ch 32 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [32, 32, 540, 0] tot 604 par/stage [36928, 73792, 1904184, 0] acc 90.95 fp 2198658 recon 2198658 ip 183754
+    layer seq: ['S0B0', 'S2B1', 'S2B0', 'S2B0', 'S1B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 30, 32, 31, 18, 13]
+('gf1', 'score', 0): idx 60 n=20 s0 2 s0(4-19) 0 s0ch 64 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [64, 32, 492, 0] tot 588 par/stage [73856, 73792, 1738200, 0] acc 90.80 fp 2069602 recon 2069602 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S2B1', 'S2B0', 'S1B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 20, 13, 11]
+('gf1', 'score', 1): idx 61 n=20 s0 2 s0(4-19) 0 s0ch 64 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [64, 32, 488, 0] tot 584 par/stage [73856, 73792, 1724368, 0] acc 90.94 fp 2055770 recon 2055770 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S2B1', 'S1B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 18, 15, 7]
+('gf1', 'score', 2): idx 62 n=20 s0 2 s0(4-19) 0 s0ch 64 ev0 S0B0 tiny0 S0B0 rej 0 rejfield 0 ch/stage [64, 32, 508, 0] tot 604 par/stage [73856, 73792, 1793528, 0] acc 90.26 fp 2124930 recon 2124930 ip 183754
+    layer seq: ['S0B0', 'S0B0', 'S2B1', 'S1B1', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0', 'S2B0']
+    added: [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 30, 32, 32, 32, 29, 32, 18, 15]
+
+== accounting ==
+('V3', 'train', 0): bad=[] fp==recon True ip==INIT True
+('V3', 'train', 1): bad=[] fp==recon True ip==INIT True
+('V3', 'train', 2): bad=[] fp==recon True ip==INIT True
+('baseline', 'train', 0): bad=[] fp==recon True ip==INIT True
+('baseline', 'train', 1): bad=[] fp==recon True ip==INIT True
+('baseline', 'train', 2): bad=[] fp==recon True ip==INIT True
+('V3', 'eval', 0): bad=[] fp==recon True ip==INIT True
+('V3', 'eval', 1): bad=[] fp==recon True ip==INIT True
+('V3', 'eval', 2): bad=[] fp==recon True ip==INIT True
+('baseline', 'eval', 0): bad=[] fp==recon True ip==INIT True
+('baseline', 'eval', 1): bad=[] fp==recon True ip==INIT True
+('baseline', 'eval', 2): bad=[] fp==recon True ip==INIT True
+('V3', 'score', 0): bad=[] fp==recon True ip==INIT True
+('V3', 'score', 1): bad=[] fp==recon True ip==INIT True
+('V3', 'score', 2): bad=[] fp==recon True ip==INIT True
+('baseline', 'score', 0): bad=[] fp==recon True ip==INIT True
+('baseline', 'score', 1): bad=[] fp==recon True ip==INIT True
+('baseline', 'score', 2): bad=[] fp==recon True ip==INIT True
+('gf1', 'score', 0): bad=[] fp==recon True ip==INIT True
+('gf1', 'score', 1): bad=[] fp==recon True ip==INIT True
+('gf1', 'score', 2): bad=[] fp==recon True ip==INIT True
+
+== Plan rule part 1 ==
+drop-train: V3 counts [1, 0, 0]; <=3 in 3/3 -> HOLDS
+drop-eval: V3 counts [13, 0, 0]; <=3 in 2/3 -> DOES NOT HOLD
+
+== Comparator ==
+s0 drop-train: s0 1/0 (+1) art=True surv=False; s1 0/0 (+0) art=True surv=False; s2 0/0 (+0) art=True surv=False -> SELECTION ARTEFACT
+s0 drop-eval: s0 13/5 (+8) art=False surv=True; s1 0/3 (-3) art=True surv=False; s2 0/4 (-4) art=True surv=False -> PARTIAL
+s0_419 drop-train: s0 1/0 (+1) art=True surv=False; s1 0/0 (+0) art=True surv=False; s2 0/0 (+0) art=True surv=False -> SELECTION ARTEFACT
+s0_419 drop-eval: s0 11/4 (+7) art=False surv=True; s1 0/3 (-3) art=True surv=False; s2 0/4 (-4) art=True surv=False -> PARTIAL
+
+== Accuracy ==
+V3 train: 90.73/89.39/89.35
+V3 eval: 88.73/88.84/90.46
+V3 score: 86.49/85.97/82.19
+baseline train: 90.48/91.16/91.47
+baseline eval: 90.44/90.93/90.26
+baseline score: 90.54/90.95/90.95
+gf1 score: 90.80/90.94/90.26
+Bd-B drop-train: -0.06/+0.21/+0.52 mean +0.223 sd 0.290 (+2/-1)
+   plan rule 2: |mean|>=1 False same sign False -> DOES NOT HOLD
+Bd-B drop-eval: -0.10/-0.02/-0.69 mean -0.270 sd 0.366 (+0/-3)
+   plan rule 2: |mean|>=1 False same sign True -> DOES NOT HOLD
+V3d-V3 drop-train: +4.24/+3.42/+7.16 mean +4.940 sd 1.966 (+3/-0)
+V3d-V3 drop-eval: +2.24/+2.87/+8.27 mean +4.460 sd 3.315 (+3/-0)
+V3d-Bd drop-train: +0.25/-1.77/-2.12 mean -1.213 sd 1.279 (+1/-2)
+V3d-Bd drop-eval: -1.71/-2.09/+0.20 mean -1.200 sd 1.227 (+1/-2)
+V3-B score: -4.05/-4.98/-8.76 mean -5.930 sd 2.495 (+0/-3)
+gf1-B score: +0.26/-0.01/-0.69 mean -0.147 sd 0.490 (+1/-2)
+V3d-gf1 drop-train: -0.07/-1.55/-0.91 mean -0.843 sd 0.742 (+0/-3)
+Bd-gf1 drop-train: -0.32/+0.22/+1.21 mean +0.370 sd 0.776 (+2/-1)
+V3d-gf1 drop-eval: -2.07/-2.10/+0.20 mean -1.323 sd 1.319 (+1/-2)
+Bd-gf1 drop-eval: -0.36/-0.01/+0.00 mean -0.123 sd 0.205 (+0/-2)
+V3 train-eval: +2.00/+0.55/-1.11 mean +0.480 sd 1.556 (+2/-1)
+baseline train-eval: +0.04/+0.23/+1.21 mean +0.493 sd 0.628 (+3/-0)
+
+== Capacity ==
+V3 drop-train: [2877048, 1871010, 2500318] vs [1696458, 1549002, 922314]: +69.59%/+20.79%/+171.09% >15% in 3/3 -> selection changes capacity
+baseline drop-train: [2414008, 2456324, 2384540] vs [2079976, 2059228, 2198658]: +16.06%/+19.28%/+8.45% >15% in 2/3 -> selection changes capacity
+V3 drop-eval: [1530570, 2396842, 3138364] vs [1696458, 1549002, 922314]: -9.78%/+54.73%/+240.27% >15% in 2/3 -> selection changes capacity
+baseline drop-eval: [1565894, 1891988, 1870010] vs [2079976, 2059228, 2198658]: -24.72%/-8.12%/-14.95% >15% in 1/3 -> selection changes capacity
+gf1 vs B score: -0.50%/-0.17%/-3.35%
+V3d/Bd train: +19.18%/-23.83%/+4.86%
+V3d/Bd eval: -2.26%/+26.68%/+67.83%
+
+== stage 3 ==
+('V3', 'train', 0): stage3 ch 281 stage3 par 1977394
+('V3', 'train', 1): stage3 ch 140 stage3 par 967960
+('V3', 'train', 2): stage3 ch 138 stage3 par 1007124
+('baseline', 'train', 0): stage3 ch 50 stage3 par 345700
+('baseline', 'train', 1): stage3 ch 128 stage3 par 958720
+('baseline', 'train', 2): stage3 ch 92 stage3 par 776632
+('V3', 'eval', 0): stage3 ch 0 stage3 par 0
+('V3', 'eval', 1): stage3 ch 16 stage3 par 147488
+('V3', 'eval', 2): stage3 ch 345 stage3 par 2585778
+('baseline', 'eval', 0): stage3 ch 13 stage3 par 119834
+('baseline', 'eval', 1): stage3 ch 37 stage3 par 306506
+('baseline', 'eval', 2): stage3 ch 158 stage3 par 1124668
+('V3', 'score', 0): stage3 ch 0 stage3 par 0
+('V3', 'score', 1): stage3 ch 0 stage3 par 0
+('V3', 'score', 2): stage3 ch 0 stage3 par 0
+('baseline', 'score', 0): stage3 ch 0 stage3 par 0
+('baseline', 'score', 1): stage3 ch 0 stage3 par 0
+('baseline', 'score', 2): stage3 ch 0 stage3 par 0
+('gf1', 'score', 0): stage3 ch 0 stage3 par 0
+('gf1', 'score', 1): stage3 ch 0 stage3 par 0
+('gf1', 'score', 2): stage3 ch 0 stage3 par 0
+B6 runs with stage-3 growth: 11/12
+reference runs with stage-3 growth: 0/9

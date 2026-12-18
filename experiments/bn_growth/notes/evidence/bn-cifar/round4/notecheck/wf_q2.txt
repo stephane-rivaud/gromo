@@ -1,0 +1,178 @@
+## verdicts
+[
+ {
+  "rule": "Q2 (a): at event 2, the fan-out of event 1's channels jumps at least x5 in at least 5 of the 6 controls. The jump is reported against s*^2/|gamma|.",
+  "verdict": "HOLDS, 6 of 6",
+  "evidence": "The jump is growth[2].channels_after_growth[event 1].fan_out_new divided by the epoch-6 record's value. Adam keep controls (resnet18_adam_V3_eval_seed{0,1,2}_keepopt_forced_lsall_stop8): 0.0733->1.218, 0.0774->1.346, 0.0717->1.340, so x16.6, x17.4, x18.7, all at s*=1. Their s*^2/|gamma| (|gamma| = event-1 median gain at epoch 6: 0.0129, 0.0125, 0.0124) is 77.6, 79.7, 80.6, so jump/(s*^2/|gamma|) = 0.214, 0.218, 0.232. SGD controls (resnet18_sgd_V3_eval_seed{s}_forced_lsall_stop8): 0.0236->4.003, 0.0230->3.871, 0.0282->3.962, so x169.8, x168.1, x140.6, at s*=2. Their s*^2/|gamma| is 336, 355, 335, ratio 0.50, 0.47, 0.42. Across all 6, the fan-out right after the update divided by s*^2 is 0.97-1.35. The jump ratio differs by optimiser because SGD's fan-out before growth is about 3x smaller. The protected arms' growth[2].protection.channels_before_protection equals the control's state after growth exactly, in all 6 pairs. Its column_change_ratio_median is 15.5/18.0/19.0 (Adam) and 174.5/154.0/140.6 (SGD)."
+ },
+ {
+  "rule": "Q2 condition: the controls reproduce their twins, with all 6 first regrowths dead",
+  "verdict": "MET: 6 of 6 identical to their twins, 6 of 6 dead",
+  "evidence": "Pairs: keepopt control vs round-3 resnet18_adam_V3_eval_seed{s}_keepopt_replay-V3, and SGD control vs round-3 resnet18_sgd_V3_eval_seed{s}_replay-adam-V3. q2.py rechecked exact equality of every field it uses (epoch records 1-8, channel medians, growth 0-3 s*, line search, losses): SAME for all 6 pairs. Event 1 dead_fraction_new at the epoch-8 record: Adam 0.938/0.906/0.938, SGD 0.900/1.000/0.875 (twins identical). It is already 0.875/0.906/0.938 and 0.900/1.000/0.844 at epoch 7. It is 0 at epoch 6 and right after event 2, because the growth leaves beta and gamma unchanged; the channels die during the epoch after the update. Event-1 gain epoch 6 -> 8: Adam 0.0129->0.00195, 0.0125->0.00186, 0.0124->0.00217; SGD 0.0119->0.0047, 0.0113->0.00495, 0.0119->0.00629. The plan's x17-19 and x128-155 match the twins' epoch-7/epoch-6 fan-out ratios: 16.59/17.39/18.68 and 154.8/153.3/128.2."
+ },
+ {
+  "rule": "Q2 (b): in the protected arm, at most 1 of the 6 first regrowths is dead at epoch 8 (2-4 is 'partial')",
+  "verdict": "HOLDS: 0 of 6 dead",
+  "evidence": "Event 1 dead_fraction_new is 0.0 at every point (epochs 6, 7 and 8, right after event 2, right after event 3) in all 6 protected runs: resnet18_adam_V3_eval_seed{s}_keepopt_prot0.05_forced_lsall_stop8 and resnet18_sgd_V3_eval_seed{s}_prot0.05_forced_lsall_stop8. Controls against protected is 6/6 against 0/6 for any dead threshold in (0, 0.875]; at 0.9 it is 5/6 against 0/6. At event 2 protection restored every event-1 channel: 32/32/32 (Adam) and 30/32/32 (SGD; seed 0's event 1 has 30 channels). Event 1's fan-out right after event 2 therefore equals its epoch-6 value exactly. The arms are paired: protected runs equal their controls exactly through epoch 6 and event 2's search."
+ },
+ {
+  "rule": "Q2 check: if protection gives up more than half the scored loss drop, the growth itself changed (given up = protection.loss_unprotected subtracted from loss_installed; scored drop = loss_scored subtracted from loss_before; events 2 and 3, both modes)",
+  "verdict": "Above half in 1 of 12 cases at event 2: SGD seed 1, train mode. So the growth itself changed there. At event 3, 3 of 12 cases are above half, but event 3 is not paired with the controls.",
+  "evidence": "Event 2, eval-mode fraction given up: Adam 0.107/0.086/0.217, SGD 0.103/0.389/0.252. Train mode: Adam 0.353/0.214/0.243, SGD -0.41/0.536/0.288. SGD seed 1 train is 0.00641/0.01196. The SGD seed 0 train fraction is negative: protection lowered the train loss. Event 3, eval: Adam 0.289/0.185/0.769, SGD 0.245/0.379/0.477. Event 3, train: Adam 0.461/0.412/0.533, SGD 0.484/1.059/0.075. loss_unprotected equals loss_scored to within 4.5e-8 in all 24 cases (V3's install is exact), so the ratio is the same whether the drop is the scored or the unprotected installed one. Test accuracy right after event 2 is lower with protection in 6 of 6: by 0.15/0.55/0.42 pt (Adam) and 0.65/1.57/0.57 pt (SGD). At event 3 the protected arms grow at s* = 1/1/2 (Adam) and 2/2/2 (SGD), against 0.25 in all 6 controls."
+ },
+ {
+  "rule": "Protected vs control at epoch 8 (train_loss, test_accuracy), and whether the protected event-1 channels keep growing their gain",
+  "verdict": "No consistent difference at epoch 8. The protected regrowths stay alive and their gain grows x1.3-1.6 over 2 epochs, but it stays tiny (0.016-0.020).",
+  "evidence": "Epoch-8 record, protected minus control. train_loss: Adam -0.0005/+0.0000/-0.0008, SGD +0.0006/-0.0017/+0.0000. test_accuracy: Adam -0.14/+0.95/-0.09 pt, SGD -0.80/-0.16/+0.33 pt (mixed sign). For scale, at epoch 7 SGD seed 0 differs by +4.15 pt. Event-1 gain at epoch 8 / epoch 6, protected: Adam 1.58/1.32/1.42 (0.0203/0.0166/0.0177), SGD 1.38/1.50/1.50 (0.0164/0.0169/0.0179). Controls: Adam 0.15/0.15/0.18, SGD 0.40/0.44/0.53. Protected fan-out at epoch 8 / epoch 6: Adam x2.1/x1.9/x1.9, SGD x1.34/x1.38/x1.21. median beta/|gamma| at epoch 8: Adam -0.32/-0.50/-0.33, SGD +0.19/+0.14/+0.18."
+ },
+ {
+  "rule": "Is A3 ambiguous? (the only trigger for B1)",
+  "verdict": "NOT AMBIGUOUS: B1 is not triggered",
+  "evidence": "(a) holds 6 of 6. (b) holds with 0 of 6 dead. The controls are identical to their twins, with 6 of 6 dead. Removing only event 2's update of event 1's conv2 columns turns 6/6 deaths (dead fraction 0.875-1.0) into 0/6 (0.0) on identical networks. The one event-2 case above half the scored drop (SGD seed 1, train, 0.536) is a caveat: in eval mode the same event gives up only 0.389. It does not change the binary outcome."
+ }
+]
+## triggers
+"This question bears only on B1. A3 is not ambiguous. (a) holds in 6 of 6 controls (x16.6-18.7 for Adam with kept state, x141-170 for SGD). (b) holds with 0 of 6 protected first regrowths dead. The controls are identical to their round-3 twins and 6 of 6 are dead. Since the plan triggers B1 only when A3 is ambiguous, B1 (full kill-mechanism runs) is not triggered. A3 says nothing about B6 (question 1's score against realised drop) or B4 (A0's event-0 lead)."
+## caveats
+[
+ "'Dead' means dead_fraction_new >= 0.5, where dead_fraction_new is the share of an event's channels with beta/|gamma| < -3. The result does not depend on that cut-off: controls are at 0.844-1.0 from epoch 7 on, and protected arms are at exactly 0.0 at every point, so any threshold in (0, 0.875] gives 6/6 against 0/6. gain_new and fan_out_new are medians over the event's channels; the per-channel distribution is not logged.",
+ "The growth does not kill the channels at once. apply_change leaves beta and gamma alone, so the dead fraction right after event 2 equals its epoch-6 value (0). The deaths show by the epoch-7 record. The probes show that event 2's update of event 1's conv2 columns is necessary for the death: removing only that update prevents all 6. They do not show that the update alone, without the following epoch of training, does the killing.",
+ "Coverage is narrow: one block (Stage0Block0), the first regrowth only, s* = 1 (Adam) or 2 (SGD) at event 2, and gains of 0.011-0.013, with 3 seeds per optimiser. Adam was run only with kept optimiser state. No protected arm exists for Adam with the reset, whose regrowths collapse on their own (round 3).",
+ "The s*^2/|gamma| scaling is barely tested. Gains span only 0.011-0.018, so the 1/|gamma| part cannot be seen. After the update, the absolute fan-out over s*^2 is 0.97-1.35 in every case: the event 2 controls, and the protected arms' event-3 states before the restore, where the gain is 1.3-1.6x higher. The s*^2 part is compared mainly across optimisers, where it is confounded with the optimiser and the pre-growth fan-out. The one within-Adam contrast is event 3 of the protected arms: seed 2 at s*=2 reaches 4.57, against 1.04-1.24 for seeds 0 and 1 at s*=1.",
+ "The arms are paired only through event 2. Afterwards the networks differ, and event 3 grows at s* = 1-2 in the protected arms against 0.25 in all 6 controls; under SGD it also adds different neuron counts. Event-3 comparisons and the states after event 3 are therefore not paired. The probes stop at epoch 8, so nothing after event 3 is recorded. Whether the protected regrowths survive later growths, or matter at epoch 50, is not measured.",
+ "Protection gives up part of event 2's gain. At event 2 the fraction is 0.09-0.39 of the scored eval drop and -0.41 to 0.54 of the train drop. One case is above half: SGD seed 1, train mode, 0.536. Train-mode scored drops are small (0.002-0.016 nats), so the train ratios are sensitive. At event 3, Adam seed 2 (eval 0.77, train 0.53) and SGD seed 1 (train 1.06) are above half, so the growth itself changed there. That does not affect the epoch-8 death count.",
+ "At event 3 the protection records give only the total number of protected channels: SGD 56 of 62, 53 of 55, 51 of 53, with no per-event split. In all 6 protected arms, event 1's median fan-out after event 3 equals its epoch-8 value exactly, so at least the median channel was restored.",
+ "Test accuracy from one epoch record is noisy. Between epoch 7 records, SGD seed 0's protected arm and control differ by +4.15 pt. The epoch-8 differences (-0.80 to +0.95 pt, mixed sign) are within that noise. Train-loss differences are at most 0.0017 nats. With n=3, a small accuracy effect of keeping these channels alive cannot be resolved; the regrowths stay at gain 0.016-0.020.",
+ "The plan's 'x17-19' for Adam corresponds to the twins' epoch-7/epoch-6 ratios of 16.59, 17.39 and 18.68. Seed 0 is x16.6, which the plan rounded to 17."
+]
+## tables
+Event 1's channels (first regrowth of Stage0Block0); medians over the event's channels. "dead" = fraction of channels with beta/|gamma| < -3. Points: ep = epoch record; g2/g3 = right after event 2/3 (after protection).
+
+| arm | seed | gain ep6 | gain g2 | gain ep8 | gain g3 | fan-out ep6 | g2 | ep8 | g3 | dead ep6 | g2 | ep7 | ep8 | g3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Adam keep ctrl | 0 | 0.0129 | 0.0129 | 0.00195 | 0.00195 | 0.0733 | 1.22 | 1.22 | 1.22 | 0 | 0 | 0.875 | 0.938 | 0.938 |
+| Adam keep ctrl | 1 | 0.0125 | 0.0125 | 0.00186 | 0.00186 | 0.0774 | 1.35 | 1.35 | 1.35 | 0 | 0 | 0.906 | 0.906 | 0.906 |
+| Adam keep ctrl | 2 | 0.0124 | 0.0124 | 0.00217 | 0.00217 | 0.0717 | 1.34 | 1.34 | 1.34 | 0 | 0 | 0.938 | 0.938 | 0.938 |
+| Adam keep prot | 0 | 0.0129 | 0.0129 | 0.0203 | 0.0203 | 0.0733 | 0.0733 | 0.155 | 0.155 | 0 | 0 | 0 | 0 | 0 |
+| Adam keep prot | 1 | 0.0125 | 0.0125 | 0.0166 | 0.0166 | 0.0774 | 0.0774 | 0.148 | 0.148 | 0 | 0 | 0 | 0 | 0 |
+| Adam keep prot | 2 | 0.0124 | 0.0124 | 0.0177 | 0.0177 | 0.0717 | 0.0717 | 0.137 | 0.137 | 0 | 0 | 0 | 0 | 0 |
+| SGD ctrl | 0 | 0.0119 | 0.0119 | 0.0047 | 0.0047 | 0.0236 | 4.00 | 3.33 | 3.33 | 0 | 0 | 0.900 | 0.900 | 0.900 |
+| SGD ctrl | 1 | 0.0113 | 0.0113 | 0.00495 | 0.00495 | 0.0230 | 3.87 | 3.22 | 3.22 | 0 | 0 | 1.000 | 1.000 | 1.000 |
+| SGD ctrl | 2 | 0.0119 | 0.0119 | 0.00629 | 0.00629 | 0.0282 | 3.96 | 3.29 | 3.29 | 0 | 0 | 0.844 | 0.875 | 0.875 |
+| SGD prot | 0 | 0.0119 | 0.0119 | 0.0164 | 0.0164 | 0.0236 | 0.0236 | 0.0316 | 0.0316 | 0 | 0 | 0 | 0 | 0 |
+| SGD prot | 1 | 0.0113 | 0.0113 | 0.0169 | 0.0169 | 0.0230 | 0.0230 | 0.0317 | 0.0317 | 0 | 0 | 0 | 0 | 0 |
+| SGD prot | 2 | 0.0119 | 0.0119 | 0.0179 | 0.0179 | 0.0282 | 0.0282 | 0.0342 | 0.0342 | 0 | 0 | 0 | 0 | 0 |
+
+Event 2's update and the protection records. The jump is the event-1 fan-out after event 2 / at epoch 6; for prot rows it uses the state before the restore, which equals the control's state. "given up" = (loss_installed - loss_unprotected) / (loss_before - loss_scored).
+
+| arm | seed | s* ev2 | s*^2/gain | jump ev2 | jump/(s*^2/gain) | s* ev3 | protected ch ev2 / ev3 | given up ev2 eval / train | given up ev3 eval / train |
+|---|---|---|---|---|---|---|---|---|---|
+| Adam keep ctrl | 0/1/2 | 1/1/1 | 77.6/79.7/80.6 | 16.6/17.4/18.7 | 0.214/0.218/0.232 | 0.25/0.25/0.25 | - | - | - |
+| Adam keep prot | 0 | 1 | 77.6 | (16.6) | - | 1 | 32 / 64 | 0.11 / 0.35 | 0.29 / 0.46 |
+| Adam keep prot | 1 | 1 | 79.7 | (17.4) | - | 1 | 32 / 64 | 0.086 / 0.21 | 0.18 / 0.41 |
+| Adam keep prot | 2 | 1 | 80.6 | (18.7) | - | 2 | 32 / 64 | 0.22 / 0.24 | **0.77 / 0.53** |
+| SGD ctrl | 0/1/2 | 2/2/2 | 336/355/335 | 170/168/141 | 0.505/0.474/0.420 | 0.25/0.25/0.25 | - | - | - |
+| SGD prot | 0 | 2 | 336 | (170) | - | 2 | 30 (of 30) / 56 (of 62) | 0.10 / -0.41 | 0.24 / 0.48 |
+| SGD prot | 1 | 2 | 355 | (168) | - | 2 | 32 / 53 (of 55) | 0.39 / **0.54** | 0.38 / **1.06** |
+| SGD prot | 2 | 2 | 335 | (141) | - | 2 | 32 / 51 (of 53) | 0.25 / 0.29 | 0.48 / 0.075 |
+
+Epoch 8, protected vs control (epoch-8 record, before event 3).
+
+| arm | seed | train_loss ctrl | prot | diff | test acc ctrl % | prot % | diff pt | event-1 gain ep8/ep6 ctrl | prot |
+|---|---|---|---|---|---|---|---|---|---|
+| Adam keep | 0 | 0.9887 | 0.9882 | -0.0005 | 63.05 | 62.91 | -0.14 | 0.15 | 1.58 |
+| Adam keep | 1 | 0.9855 | 0.9856 | +0.0000 | 62.07 | 63.02 | +0.95 | 0.15 | 1.32 |
+| Adam keep | 2 | 0.9811 | 0.9803 | -0.0008 | 66.03 | 65.94 | -0.09 | 0.18 | 1.42 |
+| SGD | 0 | 1.0113 | 1.0118 | +0.0006 | 64.34 | 63.54 | -0.80 | 0.40 | 1.38 |
+| SGD | 1 | 1.0006 | 0.9990 | -0.0017 | 58.70 | 58.54 | -0.16 | 0.44 | 1.50 |
+| SGD | 2 | 1.0008 | 1.0009 | +0.0000 | 63.61 | 63.94 | +0.33 | 0.53 | 1.50 |
+## checks
+[
+ {
+  "claim": "Q2 (a): the fan-out of event 1's channels jumps at least x5 at event 2 in at least 5 of the 6 controls. Verdict: HOLDS, 6 of 6.",
+  "agrees": true,
+  "recomputed": "Jump = growth[2].channels_after_growth[event 1].fan_out_new / epoch-6 record fan_out_new. Adam keep controls (resnet18_adam_V3_eval_seed{0,1,2}_keepopt_forced_lsall_stop8): 0.073334->1.2182 (x16.61), 0.077358->1.3462 (x17.40), 0.071656->1.3405 (x18.71), s*=1. SGD controls (resnet18_sgd_V3_eval_seed{0,1,2}_forced_lsall_stop8): 0.023572->4.0029 (x169.8), 0.023024->3.8707 (x168.1), 0.028172->3.9618 (x140.6), s*=2. 6 of 6 are at least x5.",
+  "note": "The field, the points (end-of-epoch-6 record before growth vs right after growth) and the run-to-seed mapping (checked against config.seed, force_layers, protect_regrowth_fanout, keep_optimizer_state, optimizer) are correct. Event 1's range is [32,64), except SGD seed 0 at [32,62) (30 channels). The analyst understated one point. The protection records give a per-channel check, not only a ratio of medians. column_change_ratio_median is 15.46/18.04/19.04 (Adam) and 174.5/154.0/140.6 (SGD), the max is 38-684, and the restored set is all of event 1. Since |after|/|before| >= change ratio - 1, the per-channel median jump is at least x14.5 (Adam) and x139 (SGD)."
+ },
+ {
+  "claim": "s*^2/|gamma| at event 2 (|gamma| = event 1's median gain at epoch 6): Adam 77.6/79.7/80.6, SGD 336/355/335. jump/(s*^2/|gamma|): Adam 0.214/0.218/0.232, SGD 0.505/0.474/0.420. Fan-out after the update over s*^2: 0.97-1.35.",
+  "agrees": true,
+  "recomputed": "Epoch-6 |gamma|: Adam 0.012883/0.012541/0.012409, SGD 0.011893/0.011279/0.011932. s*^2/|gamma|: 77.62/79.74/80.59 and 336.3/354.6/335.2. Ratios: 0.2140/0.2182/0.2321 and 0.5049/0.4741/0.4195. Fan-out after the update / s*^2: 1.218/1.346/1.340 (Adam) and 1.001/0.968/0.991 (SGD).",
+  "note": "Reproduced exactly. The 'SGD pre-growth fan-out about 3x smaller' explanation also checks out: 0.023-0.028 against 0.072-0.077, a factor of 2.5-3.4."
+ },
+ {
+  "claim": "Protected arms: growth[2].protection.channels_before_protection equals the control's state after growth in all 6 pairs. column_change_ratio_median is 15.5/18.0/19.0 (Adam) and 174.5/154.0/140.6 (SGD).",
+  "agrees": true,
+  "recomputed": "The event-1 entry of channels_before_protection is dict-identical to the control's growth[2].channels_after_growth[event 1] in all 6 pairs. Medians 15.46/18.04/19.04 and 174.53/153.98/140.58. Also, protection.loss_unprotected_eval/train minus the control's loss_installed_eval/train is exactly 0.0 in all 6 pairs.",
+  "note": "The pairing is confirmed. Epochs 1-6 and growth 0-1 are identical on every common key. Growth[2] scores, line search, s*, losses before and scored, and line_search_all are identical too. The only growth[2] fields that differ are chosen_installed_minus_search_eval/train, which differ by design."
+ },
+ {
+  "claim": "Twin condition: the 6 controls are identical to their round-3 twins, and all 6 first regrowths are dead at epoch 8 (Adam 0.938/0.906/0.938, SGD 0.900/1.000/0.875). Dead fractions are already 0.875/0.906/0.938 and 0.900/1.000/0.844 at epoch 7, and 0 at epoch 6 and right after event 2.",
+  "agrees": true,
+  "recomputed": "I compared every common key of epoch records 1-8 and growth 0-3 against resnet18_adam_V3_eval_seed{s}_keepopt_replay-V3 and resnet18_sgd_V3_eval_seed{s}_replay-adam-V3 (round 3): 0 differences in all 6 pairs. Event-1 dead_fraction_new at epoch 8: 0.9375/0.90625/0.9375 (Adam) and 0.9/1.0/0.875 (SGD), the same in the twins. At epoch 7: 0.875/0.906/0.9375 and 0.9/1.0/0.844. At epoch 6 and right after event 2 it is 0 in all 6. gamma, beta/|gamma| and eval_gain are unchanged by the growth.",
+  "note": "With dead = dead_fraction_new >= 0.5, 6 of 6 are dead. The twins' epoch-7/epoch-6 fan-out ratios are 16.59/17.39/18.68 and 154.8/153.3/128.2, matching the plan's x17-19 and x128-155."
+ },
+ {
+  "claim": "Event-1 gain from epoch 6 to epoch 8 in the controls: Adam 0.0129->0.00195, 0.0125->0.00186, 0.0124->0.00217. SGD 0.0119->0.0047, 0.0113->0.00495, 0.0119->0.00629.",
+  "agrees": true,
+  "recomputed": "0.012883->0.001954 (x0.152), 0.012541->0.001860 (x0.148), 0.012409->0.002172 (x0.175). 0.011893->0.004699 (x0.395), 0.011279->0.004949 (x0.439), 0.011932->0.006287 (x0.527).",
+  "note": "Reproduced."
+ },
+ {
+  "claim": "Q2 (b): at most 1 of the 6 protected first regrowths is dead at epoch 8. Verdict: HOLDS, 0 of 6. dead_fraction_new is 0.0 at every point. Protection restored 32/32/32 (Adam) and 30/32/32 (SGD) channels at event 2.",
+  "agrees": true,
+  "recomputed": "Event-1 dead_fraction_new is 0.0 at epoch 6, right after event 2, at epoch 7, at epoch 8 and right after event 3, in all 6 protected runs. growth[2].protection: protected_channels 32/32/32 (Adam) and 30/32/32 (SGD), protected_events [1]. growth[1].protection protects 0 channels. Event-1 fan-out right after event 2 equals its epoch-6 value exactly.",
+  "note": "Threshold sensitivity is confirmed. The sorted control fractions at epoch 8 are 0.875, 0.9, 0.906, 0.9375, 0.9375, 1.0. Any threshold in (0, 0.875] gives 6/6 against 0/6. At >= 0.9 it gives 5/6 against 0/6. 0 of 6 falls in the 'holds' band (2-4 would be partial)."
+ },
+ {
+  "claim": "Loss given up at event 2 / scored drop. Eval: Adam 0.107/0.086/0.217, SGD 0.103/0.389/0.252. Train: Adam 0.353/0.214/0.243, SGD -0.41/0.536/0.288. Only SGD seed 1 train is above half.",
+  "agrees": true,
+  "recomputed": "given up = loss_installed - protection.loss_unprotected; scored drop = loss_before - loss_scored. Eval: 0.1071/0.0856/0.2167 and 0.1030/0.3890/0.2515. Train: 0.3531/0.2143/0.2434 and -0.4122/0.5360 (0.00641/0.01196)/0.2878. 1 of 12 is above 0.5.",
+  "note": "Every denominator is positive: scored drops are 0.0019-0.217. For SGD seed 0 in train mode the protected install is better (given up -0.00079). |loss_unprotected - loss_scored| <= 4.47e-8 in all 24 cases, so the scored drop and the unprotected installed drop agree."
+ },
+ {
+  "claim": "Loss given up at event 3. Eval: Adam 0.289/0.185/0.769, SGD 0.245/0.379/0.477. Train: Adam 0.461/0.412/0.533, SGD 0.484/1.059/0.075. 3 of 12 above half; event 3 is unpaired.",
+  "agrees": true,
+  "recomputed": "Eval: 0.2891/0.1845/0.7687 and 0.2446/0.3787/0.4774. Train: 0.4607/0.4122/0.5332 and 0.4839/1.0593/0.0753. Above 0.5: Adam seed 2 eval, Adam seed 2 train, SGD seed 1 train. Protected channels at event 3: 64/64/64 (Adam), 56 of 62, 53 of 55, 51 of 53 (SGD).",
+  "note": "Reproduced. In SGD seed 1, train mode, event 3, the loss given up (0.00655) exceeds the scored drop (0.00619). The protected install's train loss (0.958611) is therefore above loss_before (0.958244): with protection, that growth raised the train-mode loss. The analyst gives the ratio of 1.06 but does not state this."
+ },
+ {
+  "claim": "Test accuracy right after event 2 is lower with protection in 6 of 6: by 0.15/0.55/0.42 pt (Adam) and 0.65/1.57/0.57 pt (SGD). Event 3 s* is 1/1/2 (Adam) and 2/2/2 (SGD) in the protected arms, against 0.25 in all 6 controls.",
+  "agrees": true,
+  "recomputed": "growth[2].test_accuracy_after, protected minus control: -0.15/-0.55/-0.42 and -0.65/-1.57/-0.57 pt. growth[3].amplitude: protected 1/1/2 and 2/2/2, controls 0.25 x6. SGD event-3 added neurons: controls 22/32/28, protected 15/22/17.",
+  "note": "Reproduced."
+ },
+ {
+  "claim": "Epoch 8, protected minus control. train_loss: Adam -0.0005/+0.0000/-0.0008, SGD +0.0006/-0.0017/+0.0000. test_accuracy: Adam -0.14/+0.95/-0.09 pt, SGD -0.80/-0.16/+0.33 pt. Epoch-7 SGD seed 0 differs by +4.15 pt. Verdict: no consistent difference.",
+  "agrees": true,
+  "recomputed": "Epoch-8 train_loss: 0.9887/0.9882, 0.9855/0.9856, 0.9811/0.9803 (Adam); 1.0113/1.0118, 1.0006/0.9990, 1.0008/1.0009 (SGD). Test accuracy: 63.05/62.91, 62.07/63.02, 66.03/65.94; 64.34/63.54, 58.70/58.54, 63.61/63.94. Epoch 7, SGD seed 0: 55.87 against 60.02 (+4.15).",
+  "note": "The sign is mixed and the train-loss differences are at most 0.0017 nats. I agree with 'no consistent difference' at n=3."
+ },
+ {
+  "claim": "The protected event-1 channels keep growing their gain: epoch 8 / epoch 6 is Adam 1.58/1.32/1.42 (0.0203/0.0166/0.0177) and SGD 1.38/1.50/1.50 (0.0164/0.0169/0.0179). Protected fan-out epoch 8 / epoch 6: Adam x2.1/x1.9/x1.9, SGD x1.34/x1.38/x1.21. Median beta/|gamma| at epoch 8: Adam -0.32/-0.50/-0.33, SGD +0.19/+0.14/+0.18.",
+  "agrees": true,
+  "recomputed": "|gamma| ratios: 1.576/1.320/1.422 and 1.377/1.499/1.502. Values at epoch 8: 0.02030/0.01656/0.01765 and 0.01637/0.01691/0.01793. Fan-out ratios: 2.115/1.909/1.917 and 1.339/1.377/1.215. beta/|gamma|: -0.323/-0.498/-0.331 and 0.192/0.136/0.177.",
+  "note": "Correct for gain_new (|gamma|), which is what was asked. The analyst missed one point. Under Adam, the eval-mode gain of the same channels falls over the same two epochs: eval_gain_new 0.1489->0.1146, 0.1242->0.0933, 0.1351->0.0921 (x0.77/0.75/0.68). Under SGD it rises x1.68/1.89/1.77. So 'keeps growing its gain' holds in train mode only for the Adam arm."
+ },
+ {
+  "claim": "The s*^2/|gamma| scaling is barely tested: gains span 0.011-0.018, so the 1/|gamma| part cannot be seen. After the update, fan-out / s*^2 is 0.97-1.35 in every case, including the protected arms' event-3 states before the restore. Within Adam, seed 2 at s*=2 reaches 4.57, against 1.04-1.24 at s*=1.",
+  "agrees": false,
+  "recomputed": "For event-1 channels the claim holds. Event-3 states before the restore: Adam 1.035/1.242/4.57 (fan-out/s*^2 1.035/1.242/1.143); SGD 4.24/4.232/4.418 (1.060/1.058/1.104). But the same event-3 protection records also hold event-2 channels updated by the same growth. Under SGD at s*=2, these have median |gamma| 0.0351/0.0351/0.0354, about 2.1x event 1's, and reach fan-out/s*^2 of only 0.646/0.688/0.626, against 1.06-1.10 for event 1.",
+  "note": "Partly wrong. Within one update in the same run, a 2.1x higher gain goes with about 0.6x the post-update fan-out, roughly |gamma|^-0.6. So some 1/|gamma| dependence is visible, although unpaired and with different pre-update fan-outs. The 0.97-1.35 range is true only for event-1 channels. Under Adam the gain contrast is small (1.1-1.4x) and so is the fan-out contrast (1.02-1.06 against 1.04-1.24)."
+ },
+ {
+  "claim": "A3 is not ambiguous, so B1 (full kill-mechanism runs) is not triggered.",
+  "agrees": true,
+  "recomputed": "(a) 6/6 controls jump x16.6-x169.8 (at least x5). (b) 0/6 protected dead at epoch 8, against 6/6 controls (0.875-1.0). The controls are identical to their twins, with all 6 dead. One event-2 case gives up more than half the scored drop: SGD seed 1, train mode, 0.536 (eval 0.389).",
+  "note": "I agree. The plan's 'more than half' rule asks only for a statement ('say so'), and the analyst gave it. Its one event-2 exceedance does not touch the 6/6 against 0/6 outcome. No run is missing: all 12 probes have epochs 1-8 and growth events 0-3, with status 'stopped'."
+ }
+]
+## new_issues
+[
+ "Eval-mode gain falls in the protected Adam arm. The event-1 channels' eval_gain_new (|gamma|/sqrt(running_var+eps)) drops from epoch 6 to epoch 8: 0.1489->0.1146, 0.1242->0.0933, 0.1351->0.0921 (x0.77/0.75/0.68), in resnet18_adam_V3_eval_seed{0,1,2}_keepopt_prot0.05_forced_lsall_stop8. Over the same two epochs |gamma| rises x1.32-1.58. Under SGD protection the eval gain rises x1.68-1.89. 'The protected regrowths keep growing their gain' holds for |gamma| only; in eval mode the Adam regrowths' scale shrinks.",
+ "The analyst says the 1/|gamma| part of s*^2/|gamma| 'cannot be seen', which is slightly too strong. The event-3 protection records of the SGD protected arms hold a within-update contrast at s*=2. Event-2 channels (median |gamma| 0.035, about 2.1x event 1's 0.016-0.018) reach fan-out/s*^2 of 0.65/0.69/0.63, against 1.06/1.06/1.10 for event-1 channels (resnet18_sgd_V3_eval_seed{0,1,2}_prot0.05_forced_lsall_stop8, growth[3].protection.channels_before_protection). The analyst's 'fan-out/s*^2 is 0.97-1.35 in every case' is true only for event-1 channels. The contrast is unpaired, and the pre-update fan-outs differ (0.075-0.083 against 0.032-0.034).",
+ "Event 3 would repeat the kill conditions in the protected arms. Before the event-3 restore, event 1's fan-out jumps from its epoch-8 value by x6.7/x8.4/x33.3 (Adam seeds 0/1/2, s*=1/1/2) and x134/x133/x129 (SGD, s*=2). Event 2's channels jump x9.6/x8.9/x37.7 and x32/x37/x30. Unprotected, all would meet rule (a)'s x5. The protected regrowths' survival beyond epoch 8 therefore depends on protection staying on, and the next growths in the protected arms come at s*=1-2, against 0.25 in the controls. The analyst notes that later survival is not measured, but not that event 3 already meets rule (a)'s jump condition.",
+ "Rule (a) also holds per channel, not only as a ratio of medians. growth[2].protection.column_change_ratio_median (per channel ||delta col||/||col before||, over all event-1 channels) is 15.46/18.04/19.04 (Adam) and 174.5/154.0/140.6 (SGD), so the per-channel median jump is at least x14.5 and x139. The analyst's caveat that 'the per-channel distribution is not logged' overlooks this per-channel statistic, which they quote elsewhere.",
+ "SGD seed 1, train mode, event 3 (resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8): with protection, the installed train loss (0.958611) is above loss_before (0.958244). The protected growth raised the train-mode loss. The analyst reports the ratio of 1.06 but not that the growth's train-mode drop became negative.",
+ "A stronger pairing check than the analyst's: protection.loss_unprotected_eval/train equal the control's growth[2].loss_installed_eval/train exactly (difference 0.0) in all 6 pairs. In growth[2], only chosen_installed_minus_search_eval/train differ between arms, by design. This confirms the analyst's claim and does not contradict it."
+]

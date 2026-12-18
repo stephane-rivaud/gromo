@@ -1,0 +1,5 @@
+resnet18_adam_V3_eval_seed0_lsall_seldrop-eval_stop2.json 4dba1c21a0 cuda NVIDIA GeForce RTX 2080 Ti
+resnet18_adam_V3_eval_seed0_lsall_seldrop-train_stop2.json 4dba1c21a0 cuda NVIDIA GeForce RTX 2080 Ti
+resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval_stop2.json 4dba1c21a0 cuda NVIDIA GeForce RTX 2080 Ti
+resnet18_adam_baseline_eval_seed0_lsall_seldrop-train_stop2.json 4dba1c21a0 cuda NVIDIA GeForce RTX 2080 Ti
+{'2d4fa3f27e'}

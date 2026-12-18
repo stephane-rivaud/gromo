@@ -1,0 +1,51 @@
+PASS C1 old == new, default flags (v3adam)
+PASS C1 only expected new top-level keys (v3adam) — set()
+PASS C1 old == new, default flags (basesgd)
+PASS C1 only expected new top-level keys (basesgd) — set()
+PASS C1 old == new, default flags (keeprgf)
+PASS C1 only expected new top-level keys (keeprgf) — set()
+PASS C2 line-search-all changes nothing (c2_v3adam_lsall)
+PASS C2 chosen layer's curve matches its line search (c2_v3adam_lsall) — bitwise 5/5, max |diff| 0.00e+00, same s* 5/5, same loss_before 5/5
+PASS C2 search predicts the chosen layer's installed losses (c2_v3adam_lsall) — train ['0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '6.0e-08'], eval ['0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00']
+PASS C2 line-search-all changes nothing (c2_basesgd_lsall)
+PASS C2 chosen layer's curve matches its line search (c2_basesgd_lsall) — bitwise 5/5, max |diff| 0.00e+00, same s* 5/5, same loss_before 5/5
+PASS C2 search predicts the chosen layer's installed losses (c2_basesgd_lsall) — train ['0.0e+00', '0.0e+00', '0.0e+00', '0.0e+00', '1.2e-07'], eval ['-2.4e-07', '0.0e+00', '3.6e-07', '0.0e+00', '-1.2e-07']
+PASS C2 baseline: installed train loss differs from the pass-around one — max |pass-around - installed| 0.19
+PASS C3 AdamW decay 0 == Adam
+PASS C3 AdamW decay 0.25 differs from Adam
+PASS C4 stopped run is a prefix of the full run
+PASS C4 status stopped — stopped
+PASS C4 a stopped run is refused as a replay source
+PASS C5 protected run equals control before its first protection
+PASS C5 nothing protected at the first regrowth — {'tau': 10.0, 'protected_channels': 0, 'protected_events': []}
+PASS C5 event 2 scored identically in both arms
+PASS C5 event 2 protects all of event 1's channels — {'protected_channels': 2, 'protected_events': [1]}
+PASS C5 event 1's fan-out after protection equals its fan-out before growth — before 0.0688037, protected 0.0688037, control 77.0268
+PASS C5 control's growth changes event 1's fan-out
+PASS C5 event 0 (first install) is not protected: its fan-out still changes — 1.74475 -> 2.48622
+PASS C5 unprotected loss recorded and differs from installed — unprotected 2.079964280128479, installed 2.069957971572876, scored 2.079964280128479
+PASS C6 first-install floor: first installs at gain >= 1, regrowths untouched, some raised — [(0, 0, 1, 1.0), (0, 1, 0, 0.0081), (1, 0, 4, 1.0), (1, 4, 0, 0.0075), (0, 4, 0, 0.0127)]
+PASS C7 first-install floor: regrowths are tiny, none floored — {'regrowths_tiny', 'regrowths', 'first_installs'}
+PASS C7 regrowth floor: regrowths are floored, none tiny — {'regrowths_floored', 'regrowths', 'first_installs'}
+PASS C7 final ablation runs and restores the network (c7_ablation_v3) — ref 0.2537/0.277; groups {'first_installs': (0.2377, 0.2756, 5), 'regrowths': (0.2534, 0.2764, 11), 'regrowths_tiny': 'regrowths'}; events [(0, 0.2313), (1, 0.2534), (2, 0.2568), (3, 0.2537), (4, 0.2538)]
+PASS C7 final ablation runs and restores the network (c7_ablation_rgf1) — ref 0.2575/0.2781; groups {'first_installs': (0.2243, 0.2794, 5), 'regrowths': (0.2548, 0.2734, 11), 'regrowths_floored': 'regrowths'}; events [(0, 0.217), (1, 0.2534), (2, 0.2591), (3, 0.2598), (4, 0.2594)]
+PASS C7 final ablation runs and restores the network (c7_ablation_base) — ref 0.2056/0.2238; groups {'first_installs': (0.1077, 0.2307, 5), 'regrowths': (0.1592, 0.2253, 10), 'regrowths_baseline': 'regrowths'}; events [(0, 0.1358), (1, 0.1596), (2, 0.1944), (3, 0.2057), (4, 0.2056)]
+PASS C8 index 102 end to end (resnet18_sgd_V3_eval_seed0_gf1_forced_lsall_stop3) — status stopped 
+PASS C8 index 108 end to end (resnet18_adamw_V3_eval_seed0_wd0.25_gf1_forced_lsall_stop3) — status stopped 
+PASS C8 index 117 end to end (resnet18_adam_V3_eval_seed0_fgf0.2_forced_lsall_stop3) — status stopped 
+PASS C8 index 129 end to end (resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop3) — status stopped 
+PASS C8 index 132 end to end (resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop3) — status stopped 
+PASS C8 index 135 end to end (resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop3) — status stopped 
+PASS C8 index 138 end to end (resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop3) — status stopped 
+PASS C8 index 141 end to end (resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop3) — status stopped 
+PASS C8 index 144 end to end (resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall) — status done ablation True
+PASS C8 index 147 end to end (resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall) — status done ablation True
+PASS C8 index 150 end to end (resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall) — status done ablation True
+PASS C8 index 72 end to end (resnet18_adam_baseline_eval_seed0_lsall_stop2) — status stopped 
+PASS C8 index 75 end to end (resnet18_adamw_baseline_eval_seed0_wd0.25_lsall_stop2) — status stopped 
+PASS C8 index 84 end to end (resnet18_adam_baseline_eval_seed0_lr0.0001_lsall_stop2) — status stopped 
+PASS C8 index 90 end to end (resnet18_sgd_baseline_eval_seed0_lr0.005_wd0_lsall_stop2) — status stopped 
+PASS C8 index 93 end to end (resnet18_adam_V3_eval_seed0_forced_lsall_stop3) — status stopped 
+PASS C8 index 99 end to end (resnet18_sgd_V3_eval_seed0_forced_lsall_stop3) — status stopped 
+
+49/49 checks passed

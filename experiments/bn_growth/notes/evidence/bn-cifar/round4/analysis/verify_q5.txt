@@ -1,0 +1,182 @@
+================================================================================
+0. Data quality
+sgd_gf1   s0 resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall     status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=977c112c events=20 forced=20 rejected=0 epochs=50
+sgd_gf1   s1 resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall     status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=977c112c events=20 forced=20 rejected=0 epochs=50
+sgd_gf1   s2 resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall     status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=977c112c events=20 forced=20 rejected=0 epochs=50
+sgd_V3    s0 resnet18_sgd_V3_eval_seed0_replay-adam-V3               status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+sgd_V3    s1 resnet18_sgd_V3_eval_seed1_replay-adam-V3               status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+sgd_V3    s2 resnet18_sgd_V3_eval_seed2_replay-adam-V3               status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+sgd_base  s0 resnet18_sgd_baseline_eval_seed0_replay-adam-V3         status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+sgd_base  s1 resnet18_sgd_baseline_eval_seed1_replay-adam-V3         status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+sgd_base  s2 resnet18_sgd_baseline_eval_seed2_replay-adam-V3         status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+adam_gf1  s0 resnet18_adam_V3_eval_seed0_gf1_replay-V3               status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+adam_gf1  s1 resnet18_adam_V3_eval_seed1_gf1_replay-V3               status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+adam_gf1  s2 resnet18_adam_V3_eval_seed2_gf1_replay-V3               status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=7fec4ea9 events=20 forced=20 rejected=0 epochs=50
+adam_V3   s0 resnet18_adam_V3_eval_seed0                             status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=89260767 events=20 forced=0 rejected=0 epochs=50
+adam_V3   s1 resnet18_adam_V3_eval_seed1                             status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=89260767 events=20 forced=0 rejected=0 epochs=50
+adam_V3   s2 resnet18_adam_V3_eval_seed2                             status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=89260767 events=20 forced=0 rejected=0 epochs=50
+adam_base s0 resnet18_adam_baseline_eval_seed0_replay-V3             status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=89260767 events=20 forced=20 rejected=0 epochs=50
+adam_base s1 resnet18_adam_baseline_eval_seed1_replay-V3             status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=89260767 events=20 forced=20 rejected=0 epochs=50
+adam_base s2 resnet18_adam_baseline_eval_seed2_replay-V3             status=done gpu=NVIDIA GeForce RTX 2080 Ti sha=89260767 events=20 forced=20 rejected=0 epochs=50
+seed 0 Adam V3 sequence: [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2]; stage-0 events 10
+   sgd_gf1   equal=True  forced_layers==ref: True
+   sgd_V3    equal=True  forced_layers==ref: True
+   sgd_base  equal=True  forced_layers==ref: True
+   adam_gf1  equal=True  forced_layers==ref: True
+   adam_base equal=True  forced_layers==ref: True
+seed 1 Adam V3 sequence: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2]; stage-0 events 13
+   sgd_gf1   equal=True  forced_layers==ref: True
+   sgd_V3    equal=True  forced_layers==ref: True
+   sgd_base  equal=True  forced_layers==ref: True
+   adam_gf1  equal=True  forced_layers==ref: True
+   adam_base equal=True  forced_layers==ref: True
+seed 2 Adam V3 sequence: [0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; stage-0 events 20
+   sgd_gf1   equal=True  forced_layers==ref: True
+   sgd_V3    equal=True  forced_layers==ref: True
+   sgd_base  equal=True  forced_layers==ref: True
+   adam_gf1  equal=True  forced_layers==ref: True
+   adam_base equal=True  forced_layers==ref: True
+B3 s0 final_ablation check == final_test: True ({'loss': 0.28219544525146484, 'accuracy': 0.9064} vs {'loss': 0.28219544525146484, 'accuracy': 0.9064})
+B3 s1 final_ablation check == final_test: True ({'loss': 0.30423567695617676, 'accuracy': 0.8984} vs {'loss': 0.30423567695617676, 'accuracy': 0.8984})
+B3 s2 final_ablation check == final_test: True ({'loss': 0.3760502487182617, 'accuracy': 0.8701} vs {'loss': 0.3760502487182617, 'accuracy': 0.8701})
+================================================================================
+1. Recovered fraction
+sgd_gf1   final accuracy: 90.64 / 89.84 / 87.01
+sgd_V3    final accuracy: 89.22 / 87.86 / 85.37
+sgd_base  final accuracy: 90.96 / 90.09 / 86.88
+adam_gf1  final accuracy: 89.11 / 87.89 / 85.60
+adam_V3   final accuracy: 86.49 / 85.97 / 82.19
+adam_base final accuracy: 89.24 / 88.02 / 85.76
+SGD: D = base - V3 = 1.74 / 2.23 / 1.51  mean+-sd 1.83 +- 0.37
+SGD: gf1 - V3 = 1.42 / 1.98 / 1.64  mean+-sd 1.68 +- 0.28
+SGD: f = 0.816 / 0.888 / 1.086  mean+-sd 0.930 +- 0.140
+SGD: gf1 - base = -0.32 / -0.25 / 0.13  mean+-sd -0.147 +- 0.2421
+SGD: f=0.75 line = 90.525 / 89.532 / 86.502; gf1 above it by 0.115 / 0.308 / 0.508
+   seed 0: gf1 lower by 0.12 pt (one test image = 0.01 pt) would give f < 0.75
+   seed 1: gf1 lower by 0.31 pt (one test image = 0.01 pt) would give f < 0.75
+   seed 2: gf1 lower by 0.51 pt (one test image = 0.01 pt) would give f < 0.75
+SGD: f >= 0.75 in 3/3, f <= 0.25 in 0/3 -> generalises
+Adam: D = base - V3 = 2.75 / 2.05 / 3.57  mean+-sd 2.79 +- 0.76
+Adam: gf1 - V3 = 2.62 / 1.92 / 3.41  mean+-sd 2.65 +- 0.75
+Adam: f = 0.953 / 0.937 / 0.955  mean+-sd 0.948 +- 0.010
+Adam: gf1 - base = -0.13 / -0.13 / -0.16  mean+-sd -0.140 +- 0.0173
+Adam: f=0.75 line = 88.552 / 87.507 / 84.868; gf1 above it by 0.558 / 0.383 / 0.732
+   seed 0: gf1 lower by 0.56 pt (one test image = 0.01 pt) would give f < 0.75
+   seed 1: gf1 lower by 0.39 pt (one test image = 0.01 pt) would give f < 0.75
+   seed 2: gf1 lower by 0.74 pt (one test image = 0.01 pt) would give f < 0.75
+Adam: f >= 0.75 in 3/3, f <= 0.25 in 0/3 -> generalises
+SGD gf1 - Adam gf1: 1.53 / 1.95 / 1.41
+SGD base - Adam base: 1.72 / 2.07 / 1.12
+SGD V3 - Adam V3: 2.73 / 1.89 / 3.18
+D / 0.200 (median within-arm SD): 8.70 / 11.15 / 7.55;  shift in f from 0.200 pt: 0.11 / 0.09 / 0.13
+D / 0.760 (max within-arm SD): 2.29 / 2.93 / 1.99;  shift in f from 0.760 pt: 0.44 / 0.34 / 0.50
+D / 0.950 (paired SD): 1.83 / 2.35 / 1.59;  shift in f from 0.950 pt: 0.55 / 0.43 / 0.63
+D / 0.283 (sqrt2 x median SD): 6.15 / 7.88 / 5.34;  shift in f from 0.283 pt: 0.16 / 0.13 / 0.19
+================================================================================
+Size and train loss
+sgd_gf1   final_parameters [1534898, 1329742, 596886]  final train loss 0.1061 / 0.1535 / 0.2757
+sgd_base  final_parameters [1545284, 1340128, 604964]  final train loss 0.1078 / 0.1522 / 0.2765
+sgd_V3    final_parameters [1657222, 1455528, 829994]  final train loss 0.1690 / 0.2213 / 0.3377
+================================================================================
+3. Fan-out growth in the first epoch
+sgd_gf1   regrowths      n=52 missing+1=0 fan@install med 0.000278 x1 med 883 (167-1386) per seed 901.7 / 909.1 / 823.6 fan@+1 med 0.217 gain x1 med 0.885 gain@install med 1
+           regrowths events 1-9: n=25 x1 med 957; events 10-19: n=27 x1 med 527.5
+           dead (>= half channels, beta/|gamma| < -3) at +1: 0/52
+           dead (>= half channels, beta/|gamma| < -3) at +2: 0/52
+           dead (>= half channels, beta/|gamma| < -3) at ep50: 0/52
+sgd_gf1   first installs n=8 missing+1=0 fan@install med 0.0174 x1 med 44 (12.1-102) per seed 80.9 / 24.9 / 48.4 fan@+1 med 0.653 gain x1 med 0.817 gain@install med 1
+adam_gf1  regrowths      n=52 missing+1=0 fan@install med 0.000324 x1 med 384 (11.2-3386) per seed 419.8 / 390.4 / 371.7 fan@+1 med 0.166 gain x1 med 0.910 gain@install med 1
+           regrowths events 1-9: n=25 x1 med 758.6; events 10-19: n=27 x1 med 294.1
+           dead (>= half channels, beta/|gamma| < -3) at +1: 0/52
+           dead (>= half channels, beta/|gamma| < -3) at +2: 0/52
+           dead (>= half channels, beta/|gamma| < -3) at ep50: 0/52
+adam_gf1  first installs n=8 missing+1=0 fan@install med 0.0336 x1 med 8.64 (3.35-101.5) per seed 9.9 / 7.4 / 16.4 fan@+1 med 0.313 gain x1 med 0.937 gain@install med 1
+sgd_V3    regrowths      n=52 missing+1=0 fan@install med 0.0104 x1 med 0.998 (0.954-1.688) per seed 1.0 / 1.0 / 1.0 fan@+1 med 0.0132 gain x1 med 0.855 gain@install med 0.008324
+           regrowths events 1-9: n=25 x1 med 1.087; events 10-19: n=27 x1 med 0.9848
+           dead (>= half channels, beta/|gamma| < -3) at +1: 7/52
+           dead (>= half channels, beta/|gamma| < -3) at +2: 8/52
+           dead (>= half channels, beta/|gamma| < -3) at ep50: 13/52
+sgd_V3    first installs n=8 missing+1=0 fan@install med 0.141 x1 med 2.39 (1.15-3.832) per seed 3.7 / 2.4 / 2.5 fan@+1 med 0.426 gain x1 med 1.537 gain@install med 0.1106
+sgd_base  regrowths      n=52 missing+1=0 fan@install med 0.019 x1 med 11.6 (2.08-17.33) per seed 10.7 / 12.4 / 10.2 fan@+1 med 0.217 gain x1 med 0.886 gain@install med 1
+           regrowths events 1-9: n=25 x1 med 13.95; events 10-19: n=27 x1 med 5.65
+           dead (>= half channels, beta/|gamma| < -3) at +1: 0/52
+           dead (>= half channels, beta/|gamma| < -3) at +2: 0/52
+           dead (>= half channels, beta/|gamma| < -3) at ep50: 0/52
+sgd_base  first installs n=8 missing+1=0 fan@install med 0.149 x1 med 3.89 (2.08-6.539) per seed 4.8 / 3.6 / 4.3 fan@+1 med 0.691 gain x1 med 0.827 gain@install med 1
+adam_base regrowths      n=52 missing+1=0 fan@install med 0.019 x1 med 8.01 (2.05-16.64) per seed 7.9 / 8.1 / 7.8 fan@+1 med 0.165 gain x1 med 0.906 gain@install med 1
+           regrowths events 1-9: n=25 x1 med 10.06; events 10-19: n=27 x1 med 5.222
+           dead +1: some None (52)
+           dead (>= half channels, beta/|gamma| < -3) at +1: 0/52
+           dead +2: some None (52)
+           dead (>= half channels, beta/|gamma| < -3) at +2: 0/52
+           dead ep50: some None (52)
+           dead (>= half channels, beta/|gamma| < -3) at ep50: 0/52
+adam_base first installs n=8 missing+1=0 fan@install med 0.128 x1 med 2.28 (1.19-6.016) per seed 2.4 / 2.7 / 1.6 fan@+1 med 0.385 gain x1 med 0.952 gain@install med 1
+adam_V3   regrowths      n=52 missing+1=0 fan@install med 0.0162 x1 med 5.31 (1.22-19.18) per seed 5.3 / 14.0 / 4.7 fan@+1 med 0.105 gain x1 med 0.179 gain@install med 0.008729
+           regrowths events 1-9: n=25 x1 med 6.813; events 10-19: n=27 x1 med 4.614
+           dead +1: some None (52)
+           dead (>= half channels, beta/|gamma| < -3) at +1: 0/52
+           dead +2: some None (52)
+           dead (>= half channels, beta/|gamma| < -3) at +2: 0/52
+           dead ep50: some None (52)
+           dead (>= half channels, beta/|gamma| < -3) at ep50: 0/52
+adam_V3   first installs n=8 missing+1=0 fan@install med 0.142 x1 med 2.87 (1.29-8.328) per seed 3.0 / 2.8 / 2.6 fan@+1 med 0.471 gain x1 med 0.997 gain@install med 0.1151
+sgd_gf1: installs with raised channels 60/60; gain_new at install min 1.000000 max 1.000000; unraised []
+sgd_gf1: channels_after_growth present 60, equal to channels_installed 60
+adam_gf1: installs with raised channels 60/60; gain_new at install min 1.000000 max 1.000000; unraised []
+adam_gf1: channels_after_growth present 0, equal to channels_installed 0
+sgd_gf1/sgd_base regrowth fan-out ratio: install med 0.0143; +1 epoch med 1.0026 (0.786-1.125) n=52
+adam_gf1/adam_base regrowth fan-out ratio: install med 0.0166; +1 epoch med 0.9859 (0.820-1.309) n=52
+================================================================================
+4. Score lead
+sgd_gf1   lead>1 events 0-19 [0, 0, 0]  events 1-19 [0, 0, 0]  event0 0.492 / 0.479 / 0.393  median 1-19 0.007 / 0.008 / 0.010  max lead 0.492 nonpositive scores 0
+sgd_V3    lead>1 events 0-19 [0, 0, 0]  events 1-19 [0, 0, 0]  event0 0.492 / 0.479 / 0.393  median 1-19 0.006 / 0.005 / 0.006  max lead 0.492 nonpositive scores 0
+sgd_base  lead>1 events 0-19 [0, 0, 0]  events 1-19 [0, 0, 0]  event0 0.492 / 0.479 / 0.393  median 1-19 0.007 / 0.008 / 0.009  max lead 0.492 nonpositive scores 0
+adam_gf1  lead>1 events 0-19 [2, 2, 2]  events 1-19 [1, 1, 1]  event0 3.183 / 3.578 / 3.576  median 1-19 0.191 / 0.317 / 0.430  max lead 3.578 nonpositive scores 0
+adam_V3   lead>1 events 0-19 [10, 13, 20]  events 1-19 [9, 12, 19]  event0 3.183 / 3.578 / 3.576  median 1-19 0.986 / 1.293 / 1.385  max lead 3.578 nonpositive scores 0
+adam_base lead>1 events 0-19 [2, 2, 1]  events 1-19 [1, 1, 0]  event0 3.183 / 3.578 / 3.576  median 1-19 0.271 / 0.380 / 0.403  max lead 3.578 nonpositive scores 0
+seed 0: SGD event-0 scores identical gf1==V3, gf1==base: [True, True]; layer0 0.000909787 layer4 0.000909787
+seed 1: SGD event-0 scores identical gf1==V3, gf1==base: [True, True]; layer0 0.0010289 layer4 0.0010289
+seed 2: SGD event-0 scores identical gf1==V3, gf1==base: [True, True]; layer0 0.00103581 layer4 0.00103581
+SGD V3/gf1 lead ratio events 1-3: s0 1.59 / 1.40 / 1.26; s1 1.79 / 1.94 / 1.38; s2 1.39 / 1.78 / 1.07  range 1.07-1.94
+SGD V3 lead e1 0.207 / 0.158 / 0.169; gf1 lead e1 0.130 / 0.088 / 0.122
+Adam V3/gf1 lead ratio events 1-3: s0 2.52 / 5.16 / 4.84; s1 2.63 / 4.13 / 4.73; s2 2.53 / 3.62 / 4.08  range 2.52-5.16
+Adam V3 lead e1 2.825 / 3.245 / 2.973; gf1 lead e1 1.122 / 1.234 / 1.176
+================================================================================
+Realised lead under B3 (line_search_all)
+seed 0: realised lead > 1 eval 6/20 train 3/20; nonpositive denominators eval [] train []; undefined eval [] train []
+         score top != realised top: eval 18/20 train 13/20; median eval drop max/min 1.83; median score max/min 221 (range 3-399)
+seed 1: realised lead > 1 eval 6/20 train 7/20; nonpositive denominators eval [] train []; undefined eval [] train []
+         score top != realised top: eval 17/20 train 15/20; median eval drop max/min 1.86; median score max/min 238 (range 3-576)
+seed 2: realised lead > 1 eval 13/20 train 4/20; nonpositive denominators eval [] train [(10, -0.00195, -0.00127)]; undefined eval [] train [10]
+         score top != realised top: eval 18/20 train 15/20; median eval drop max/min 1.81; median score max/min 286 (range 3-653)
+================================================================================
+Extra checks
+s0: installed==train in all events True; realised eval lead exactly 1 at 0 events; event-0 eval drops layer0 0.0282939 layer4 0.0282939 max other 0.0540545 -> lead 0.523
+   B3 vs round-3 SGD V3: epochs 1-2 equal True; event-0 scores equal True; s* equal True; line search equal True; epoch-3 train loss 1.358399 vs 1.376493
+s1: installed==train in all events True; realised eval lead exactly 1 at 0 events; event-0 eval drops layer0 0.0953284 layer4 0.0953284 max other 0.112436 -> lead 0.848
+   B3 vs round-3 SGD V3: epochs 1-2 equal True; event-0 scores equal True; s* equal True; line search equal True; epoch-3 train loss 1.347058 vs 1.360740
+s2: installed==train in all events True; realised eval lead exactly 1 at 0 events; event-0 eval drops layer0 0.0285829 layer4 0.0285829 max other 0.0465509 -> lead 0.614
+   B3 vs round-3 SGD V3: epochs 1-2 equal True; event-0 scores equal True; s* equal True; line search equal True; epoch-3 train loss 1.350899 vs 1.377692
+SGD V3/baseline lead ratio event 1: 1.82 / 1.70 / 1.60; gf1/baseline event 1: 1.14 / 0.95 / 1.15
+Adam V3/baseline lead ratio event 1: 2.77 / 2.89 / 3.51; gf1/baseline event 1: 1.10 / 1.10 / 1.39
+s0 realised eval leads: 0.52 0.56 0.98 0.95 1.14 0.92 0.90 0.87 1.02 0.65 0.95 1.00 0.98 1.05 0.94 1.03 1.07 1.09 0.99 0.68
+s1 realised eval leads: 0.85 0.85 1.16 0.96 0.85 0.84 1.03 0.90 0.77 0.74 0.87 0.90 0.84 0.78 1.05 0.96 1.00 1.21 0.96 1.07
+s2 realised eval leads: 0.61 1.03 0.86 0.98 1.21 1.05 0.90 1.16 0.93 0.94 1.03 0.96 1.30 1.36 1.04 1.37 1.27 1.01 1.41 1.41
+================================================================================
+Search residuals and gain shrink against weight decay
+s0: max |installed - search| eval 4.47e-08 train 4.47e-08
+s1: max |installed - search| eval 7.45e-08 train 5.22e-08
+s2: max |installed - search| eval 5.96e-08 train 5.59e-08
+SGD config: {'learning_rate': None, 'lr': None, 'weight_decay': 0.0005, 'momentum': None, 'nesterov': None, 'batch_size': 128, 'epochs': 50}
+sgd_gf1   regrowths events 1-9: observed gain x1 median 0.846; SGD decay-only prediction median 0.919
+sgd_gf1   regrowths events 10-19: observed gain x1 median 0.942; SGD decay-only prediction median 0.972
+adam_gf1  regrowths events 1-9: observed gain x1 median 0.854; SGD decay-only prediction median 0.919
+adam_gf1  regrowths events 10-19: observed gain x1 median 0.955; SGD decay-only prediction median 0.972
+sgd_base  regrowths events 1-9: observed gain x1 median 0.845; SGD decay-only prediction median 0.919
+sgd_base  regrowths events 10-19: observed gain x1 median 0.940; SGD decay-only prediction median 0.972
+================================================================================
+Closeness of B3 realised eval leads to 1
+s0: within 1 +- 0.05 at 8/20; above 1 6; above 1.05 3; range 0.52-1.14
+s1: within 1 +- 0.05 at 5/20; above 1 6; above 1.05 4; range 0.74-1.21
+s2: within 1 +- 0.05 at 7/20; above 1 13; above 1.05 8; range 0.61-1.41

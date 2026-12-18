@@ -1,0 +1,317 @@
+
+=== adam_keep ctrl seed 0: resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[64, 96] s*=1.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=32 range=[96, 128] s*=0.25 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.012883 eval_gain=0.148868 fan_out=0.0733336 dead=0.0000 beta/|g|=-0.2492
+  event1 @g2: range=[32,64) width=96 gain=0.012883 eval_gain=0.148868 fan_out=1.21825 dead=0.0000 beta/|g|=-0.2492
+  event1 @ep7: range=[32,64) width=96 gain=0.00234863 eval_gain=0.00783309 fan_out=1.21686 dead=0.8750 beta/|g|=-7.105
+  event1 @ep8: range=[32,64) width=96 gain=0.00195425 eval_gain=0.00703149 fan_out=1.21686 dead=0.9375 beta/|g|=-8.278
+  event1 @g3: range=[32,64) width=128 gain=0.00195425 eval_gain=0.00703149 fan_out=1.21686 dead=0.9375 beta/|g|=-8.278
+
+=== adam_keep prot seed 0: resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[64, 96] s*=1.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=32 range=[96, 128] s*=1.0 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.012883 eval_gain=0.148868 fan_out=0.0733336 dead=0.0000 beta/|g|=-0.2492
+  event1 @g2: range=[32,64) width=96 gain=0.012883 eval_gain=0.148868 fan_out=0.0733336 dead=0.0000 beta/|g|=-0.2492
+  event1 @ep7: range=[32,64) width=96 gain=0.0147717 eval_gain=0.119078 fan_out=0.102004 dead=0.0000 beta/|g|=-0.2697
+  event1 @ep8: range=[32,64) width=96 gain=0.0202979 eval_gain=0.114639 fan_out=0.155095 dead=0.0000 beta/|g|=-0.3229
+  event1 @g3: range=[32,64) width=128 gain=0.0202979 eval_gain=0.114639 fan_out=0.155095 dead=0.0000 beta/|g|=-0.3229
+
+=== sgd ctrl seed 0: resnet18_sgd_V3_eval_seed0_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=30 range=[32, 62] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[62, 94] s*=2.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=22 range=[94, 116] s*=0.25 rejected=False identity_init=True
+  event1 @ep6: range=[32,62) width=62 gain=0.0118929 eval_gain=0.395448 fan_out=0.023572 dead=0.0000 beta/|g|=0.1033
+  event1 @g2: range=[32,62) width=94 gain=0.0118929 eval_gain=0.395448 fan_out=4.00293 dead=0.0000 beta/|g|=0.1033
+  event1 @ep7: range=[32,62) width=94 gain=0.00515695 eval_gain=0.0254419 fan_out=3.64988 dead=0.9000 beta/|g|=-9.906
+  event1 @ep8: range=[32,62) width=94 gain=0.00469874 eval_gain=0.0278058 fan_out=3.32558 dead=0.9000 beta/|g|=-9.932
+  event1 @g3: range=[32,62) width=116 gain=0.00469874 eval_gain=0.0278058 fan_out=3.32558 dead=0.9000 beta/|g|=-9.932
+
+=== sgd prot seed 0: resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=30 range=[32, 62] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[62, 94] s*=2.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=15 range=[94, 109] s*=2.0 rejected=False identity_init=True
+  event1 @ep6: range=[32,62) width=62 gain=0.0118929 eval_gain=0.395448 fan_out=0.023572 dead=0.0000 beta/|g|=0.1033
+  event1 @g2: range=[32,62) width=94 gain=0.0118929 eval_gain=0.395448 fan_out=0.023572 dead=0.0000 beta/|g|=0.1033
+  event1 @ep7: range=[32,62) width=94 gain=0.0137393 eval_gain=0.535778 fan_out=0.0266455 dead=0.0000 beta/|g|=0.1533
+  event1 @ep8: range=[32,62) width=94 gain=0.016372 eval_gain=0.665448 fan_out=0.0315747 dead=0.0000 beta/|g|=0.1918
+  event1 @g3: range=[32,62) width=109 gain=0.016372 eval_gain=0.665448 fan_out=0.0315747 dead=0.0000 beta/|g|=0.1918
+
+=== adam_keep ctrl seed 1: resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=1.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[64, 96] s*=1.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=32 range=[96, 128] s*=0.25 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0125406 eval_gain=0.124155 fan_out=0.0773583 dead=0.0000 beta/|g|=-0.3417
+  event1 @g2: range=[32,64) width=96 gain=0.0125406 eval_gain=0.124155 fan_out=1.3462 dead=0.0000 beta/|g|=-0.3417
+  event1 @ep7: range=[32,64) width=96 gain=0.00190821 eval_gain=0.00621513 fan_out=1.34524 dead=0.9062 beta/|g|=-8.579
+  event1 @ep8: range=[32,64) width=96 gain=0.00186015 eval_gain=0.00643407 fan_out=1.34524 dead=0.9062 beta/|g|=-8.826
+  event1 @g3: range=[32,64) width=128 gain=0.00186015 eval_gain=0.00643407 fan_out=1.34524 dead=0.9062 beta/|g|=-8.826
+
+=== adam_keep prot seed 1: resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=1.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[64, 96] s*=1.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=32 range=[96, 128] s*=1.0 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0125406 eval_gain=0.124155 fan_out=0.0773583 dead=0.0000 beta/|g|=-0.3417
+  event1 @g2: range=[32,64) width=96 gain=0.0125406 eval_gain=0.124155 fan_out=0.0773583 dead=0.0000 beta/|g|=-0.3417
+  event1 @ep7: range=[32,64) width=96 gain=0.0147158 eval_gain=0.111909 fan_out=0.102803 dead=0.0000 beta/|g|=-0.3564
+  event1 @ep8: range=[32,64) width=96 gain=0.016556 eval_gain=0.0933163 fan_out=0.147703 dead=0.0000 beta/|g|=-0.4982
+  event1 @g3: range=[32,64) width=128 gain=0.016556 eval_gain=0.0933163 fan_out=0.147703 dead=0.0000 beta/|g|=-0.4982
+
+=== sgd ctrl seed 1: resnet18_sgd_V3_eval_seed1_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=4.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=23 range=[64, 87] s*=2.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=32 range=[87, 119] s*=0.25 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0112791 eval_gain=0.379312 fan_out=0.0230236 dead=0.0000 beta/|g|=0.03178
+  event1 @g2: range=[32,64) width=87 gain=0.0112791 eval_gain=0.379312 fan_out=3.87068 dead=0.0000 beta/|g|=0.03178
+  event1 @ep7: range=[32,64) width=87 gain=0.00556601 eval_gain=0.0264162 fan_out=3.52884 dead=1.0000 beta/|g|=-9.389
+  event1 @ep8: range=[32,64) width=87 gain=0.00494861 eval_gain=0.0286753 fan_out=3.21529 dead=1.0000 beta/|g|=-10.18
+  event1 @g3: range=[32,64) width=119 gain=0.00494861 eval_gain=0.0286753 fan_out=3.21529 dead=1.0000 beta/|g|=-10.18
+
+=== sgd prot seed 1: resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=4.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=23 range=[64, 87] s*=2.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=22 range=[87, 109] s*=2.0 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0112791 eval_gain=0.379312 fan_out=0.0230236 dead=0.0000 beta/|g|=0.03178
+  event1 @g2: range=[32,64) width=87 gain=0.0112791 eval_gain=0.379312 fan_out=0.0230236 dead=0.0000 beta/|g|=0.03178
+  event1 @ep7: range=[32,64) width=87 gain=0.0132892 eval_gain=0.512806 fan_out=0.026042 dead=0.0000 beta/|g|=0.1059
+  event1 @ep8: range=[32,64) width=87 gain=0.0169065 eval_gain=0.71543 fan_out=0.0317132 dead=0.0000 beta/|g|=0.1355
+  event1 @g3: range=[32,64) width=109 gain=0.0169065 eval_gain=0.71543 fan_out=0.0317132 dead=0.0000 beta/|g|=0.1355
+
+=== adam_keep ctrl seed 2: resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[64, 96] s*=1.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=32 range=[96, 128] s*=0.25 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0124093 eval_gain=0.135108 fan_out=0.0716559 dead=0.0000 beta/|g|=-0.2859
+  event1 @g2: range=[32,64) width=96 gain=0.0124093 eval_gain=0.135108 fan_out=1.34045 dead=0.0000 beta/|g|=-0.2859
+  event1 @ep7: range=[32,64) width=96 gain=0.00253797 eval_gain=0.00780904 fan_out=1.33819 dead=0.9375 beta/|g|=-7.334
+  event1 @ep8: range=[32,64) width=96 gain=0.00217165 eval_gain=0.00764024 fan_out=1.33819 dead=0.9375 beta/|g|=-8.298
+  event1 @g3: range=[32,64) width=128 gain=0.00217165 eval_gain=0.00764024 fan_out=1.33819 dead=0.9375 beta/|g|=-8.298
+
+=== adam_keep prot seed 2: resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=32 range=[64, 96] s*=1.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=32 range=[96, 128] s*=2.0 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0124093 eval_gain=0.135108 fan_out=0.0716559 dead=0.0000 beta/|g|=-0.2859
+  event1 @g2: range=[32,64) width=96 gain=0.0124093 eval_gain=0.135108 fan_out=0.0716559 dead=0.0000 beta/|g|=-0.2859
+  event1 @ep7: range=[32,64) width=96 gain=0.0146217 eval_gain=0.116653 fan_out=0.104732 dead=0.0000 beta/|g|=-0.3436
+  event1 @ep8: range=[32,64) width=96 gain=0.0176509 eval_gain=0.0921183 fan_out=0.137335 dead=0.0000 beta/|g|=-0.3314
+  event1 @g3: range=[32,64) width=128 gain=0.0176509 eval_gain=0.0921183 fan_out=0.137335 dead=0.0000 beta/|g|=-0.3314
+
+=== sgd ctrl seed 2: resnet18_sgd_V3_eval_seed2_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=21 range=[64, 85] s*=2.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=28 range=[85, 113] s*=0.25 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0119323 eval_gain=0.402023 fan_out=0.0281715 dead=0.0000 beta/|g|=0.05558
+  event1 @g2: range=[32,64) width=85 gain=0.0119323 eval_gain=0.402023 fan_out=3.96181 dead=0.0000 beta/|g|=0.05558
+  event1 @ep7: range=[32,64) width=85 gain=0.00697526 eval_gain=0.0251015 fan_out=3.61171 dead=0.8438 beta/|g|=-7.826
+  event1 @ep8: range=[32,64) width=85 gain=0.0062875 eval_gain=0.0266236 fan_out=3.2908 dead=0.8750 beta/|g|=-9.081
+  event1 @g3: range=[32,64) width=113 gain=0.0062875 eval_gain=0.0266236 fan_out=3.2908 dead=0.8750 beta/|g|=-9.081
+
+=== sgd prot seed 2: resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 status=stopped epochs=[1, 2, 3, 4, 5, 6, 7, 8] growth events=4
+  growth[0] epoch=2 layer=0 added=32 range=[0, 32] s*=2.0 rejected=False identity_init=True
+  growth[1] epoch=4 layer=0 added=32 range=[32, 64] s*=0.5 rejected=False identity_init=True
+  growth[2] epoch=6 layer=0 added=21 range=[64, 85] s*=2.0 rejected=False identity_init=True
+  growth[3] epoch=8 layer=0 added=17 range=[85, 102] s*=2.0 rejected=False identity_init=True
+  event1 @ep6: range=[32,64) width=64 gain=0.0119323 eval_gain=0.402023 fan_out=0.0281715 dead=0.0000 beta/|g|=0.05558
+  event1 @g2: range=[32,64) width=85 gain=0.0119323 eval_gain=0.402023 fan_out=0.0281715 dead=0.0000 beta/|g|=0.05558
+  event1 @ep7: range=[32,64) width=85 gain=0.0136363 eval_gain=0.540896 fan_out=0.0301799 dead=0.0000 beta/|g|=0.1365
+  event1 @ep8: range=[32,64) width=85 gain=0.0179265 eval_gain=0.713275 fan_out=0.0342148 dead=0.0000 beta/|g|=0.1767
+  event1 @g3: range=[32,64) width=102 gain=0.0179265 eval_gain=0.713275 fan_out=0.0342148 dead=0.0000 beta/|g|=0.1767
+
+
+##### (a) fan-out jump at event 2, controls (record epoch 6 -> right after event 2) #####
+adam_keep seed 0: fan_out ep6=0.073334 -> g2=1.2182 jump=x16.61 s*=1.0 |g|ep6=0.012883 s*^2/|g|=77.62 jump/(s*^2/|g|)=0.214 after/s*^2=1.218
+sgd       seed 0: fan_out ep6=0.023572 -> g2=4.0029 jump=x169.8 s*=2.0 |g|ep6=0.011893 s*^2/|g|=336.3 jump/(s*^2/|g|)=0.5049 after/s*^2=1.001
+adam_keep seed 1: fan_out ep6=0.077358 -> g2=1.3462 jump=x17.4 s*=1.0 |g|ep6=0.012541 s*^2/|g|=79.74 jump/(s*^2/|g|)=0.2182 after/s*^2=1.346
+sgd       seed 1: fan_out ep6=0.023024 -> g2=3.8707 jump=x168.1 s*=2.0 |g|ep6=0.011279 s*^2/|g|=354.6 jump/(s*^2/|g|)=0.4741 after/s*^2=0.9677
+adam_keep seed 2: fan_out ep6=0.071656 -> g2=1.3405 jump=x18.71 s*=1.0 |g|ep6=0.012409 s*^2/|g|=80.59 jump/(s*^2/|g|)=0.2321 after/s*^2=1.34
+sgd       seed 2: fan_out ep6=0.028172 -> g2=3.9618 jump=x140.6 s*=2.0 |g|ep6=0.011932 s*^2/|g|=335.2 jump/(s*^2/|g|)=0.4195 after/s*^2=0.9905
+(a) controls with jump >= x5: 6 of 6 -> HOLDS
+
+##### protected arms: event-2 state before the restore (channels_before_protection) #####
+adam_keep seed 0: before-restore fan_out=1.2182 (control g2 1.2182; identical dict: True) jump x16.61 column_change_ratio median=15.46 max=44.58
+sgd       seed 0: before-restore fan_out=4.0029 (control g2 4.0029; identical dict: True) jump x169.8 column_change_ratio median=174.5 max=407.7
+adam_keep seed 1: before-restore fan_out=1.3462 (control g2 1.3462; identical dict: True) jump x17.4 column_change_ratio median=18.04 max=42.69
+sgd       seed 1: before-restore fan_out=3.8707 (control g2 3.8707; identical dict: True) jump x168.1 column_change_ratio median=154 max=684.4
+adam_keep seed 2: before-restore fan_out=1.3405 (control g2 1.3405; identical dict: True) jump x18.71 column_change_ratio median=19.04 max=38.47
+sgd       seed 2: before-restore fan_out=3.9618 (control g2 3.9618; identical dict: True) jump x140.6 column_change_ratio median=140.6 max=459.2
+
+##### dead fractions of event 1 (dead = dead_fraction_new >= 0.5) #####
+adam_keep ctrl seed 0: ep6=0.0000 g2=0.0000 ep7=0.8750 ep8=0.9375 g3=0.9375
+adam_keep prot seed 0: ep6=0.0000 g2=0.0000 ep7=0.0000 ep8=0.0000 g3=0.0000
+sgd       ctrl seed 0: ep6=0.0000 g2=0.0000 ep7=0.9000 ep8=0.9000 g3=0.9000
+sgd       prot seed 0: ep6=0.0000 g2=0.0000 ep7=0.0000 ep8=0.0000 g3=0.0000
+adam_keep ctrl seed 1: ep6=0.0000 g2=0.0000 ep7=0.9062 ep8=0.9062 g3=0.9062
+adam_keep prot seed 1: ep6=0.0000 g2=0.0000 ep7=0.0000 ep8=0.0000 g3=0.0000
+sgd       ctrl seed 1: ep6=0.0000 g2=0.0000 ep7=1.0000 ep8=1.0000 g3=1.0000
+sgd       prot seed 1: ep6=0.0000 g2=0.0000 ep7=0.0000 ep8=0.0000 g3=0.0000
+adam_keep ctrl seed 2: ep6=0.0000 g2=0.0000 ep7=0.9375 ep8=0.9375 g3=0.9375
+adam_keep prot seed 2: ep6=0.0000 g2=0.0000 ep7=0.0000 ep8=0.0000 g3=0.0000
+sgd       ctrl seed 2: ep6=0.0000 g2=0.0000 ep7=0.8438 ep8=0.8750 g3=0.8750
+sgd       prot seed 2: ep6=0.0000 g2=0.0000 ep7=0.0000 ep8=0.0000 g3=0.0000
+dead at epoch 8: controls 6 of 6, protected 0 of 6
+control ep8 fractions sorted: [0.875, 0.9, 0.90625, 0.9375, 0.9375, 1.0]; protected: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+(b) protected dead at epoch 8: 0 -> HOLDS
+
+##### twins: controls vs round-3 twins, epochs 1-8 and growth 0-3, common keys #####
+resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8: 0 differences []; twin event1 dead ep8=0.9375 twin ep7/ep6 fan-out = x16.59
+resnet18_sgd_V3_eval_seed0_forced_lsall_stop8: 0 differences []; twin event1 dead ep8=0.9000 twin ep7/ep6 fan-out = x154.8
+resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8: 0 differences []; twin event1 dead ep8=0.9062 twin ep7/ep6 fan-out = x17.39
+resnet18_sgd_V3_eval_seed1_forced_lsall_stop8: 0 differences []; twin event1 dead ep8=1.0000 twin ep7/ep6 fan-out = x153.3
+resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8: 0 differences []; twin event1 dead ep8=0.9375 twin ep7/ep6 fan-out = x18.68
+resnet18_sgd_V3_eval_seed2_forced_lsall_stop8: 0 differences []; twin event1 dead ep8=0.8750 twin ep7/ep6 fan-out = x128.2
+
+##### protected vs control equality through epoch 6 and event-2 search #####
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 vs control: 2 differences ['growth2.line_search_all.chosen_installed_minus_search_eval: 0.0024842247366905212 vs 1.4901161193847656e-08', 'growth2.line_search_all.chosen_installed_minus_search_train: 0.0021827444434165955 vs 7.450580596923828e-09']; growth[1].protection={'tau': 0.05, 'protected_channels': 0, 'protected_events': []}; loss_unprotected - control installed: {'eval': 0.0, 'train': 0.0}
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 vs control: 2 differences ['growth2.line_search_all.chosen_installed_minus_search_eval: 0.022397764027118683 vs 2.2351741790771484e-08', 'growth2.line_search_all.chosen_installed_minus_search_train: -0.0007896646857261658 vs 0.0']; growth[1].protection={'tau': 0.05, 'protected_channels': 0, 'protected_events': []}; loss_unprotected - control installed: {'eval': 0.0, 'train': 0.0}
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 vs control: 2 differences ['growth2.line_search_all.chosen_installed_minus_search_eval: 0.011315464973449707 vs 0.0', 'growth2.line_search_all.chosen_installed_minus_search_train: 0.0021798014640808105 vs -1.4901161193847656e-08']; growth[1].protection={'tau': 0.05, 'protected_channels': 0, 'protected_events': []}; loss_unprotected - control installed: {'eval': 0.0, 'train': 0.0}
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 vs control: 2 differences ['growth2.line_search_all.chosen_installed_minus_search_eval: 0.04174031317234039 vs -7.450580596923828e-09', 'growth2.line_search_all.chosen_installed_minus_search_train: 0.0064121633768081665 vs 0.0']; growth[1].protection={'tau': 0.05, 'protected_channels': 0, 'protected_events': []}; loss_unprotected - control installed: {'eval': 0.0, 'train': 0.0}
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 vs control: 2 differences ['growth2.line_search_all.chosen_installed_minus_search_eval: 0.01135428249835968 vs 4.470348358154297e-08', 'growth2.line_search_all.chosen_installed_minus_search_train: 0.0015312060713768005 vs -1.4901161193847656e-08']; growth[1].protection={'tau': 0.05, 'protected_channels': 0, 'protected_events': []}; loss_unprotected - control installed: {'eval': 0.0, 'train': 0.0}
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 vs control: 2 differences ['growth2.line_search_all.chosen_installed_minus_search_eval: 0.018932491540908813 vs -1.4901161193847656e-08', 'growth2.line_search_all.chosen_installed_minus_search_train: 0.001639239490032196 vs 2.2351741790771484e-08']; growth[1].protection={'tau': 0.05, 'protected_channels': 0, 'protected_events': []}; loss_unprotected - control installed: {'eval': 0.0, 'train': 0.0}
+
+##### protection records and loss given up (events 2 and 3) #####
+adam_keep seed 0 event 1: s*=0.5 added=32 protected=0 events=[]
+adam_keep seed 0 event 2: s*=1.0 added=32 protected=32 events=[1]
+     eval: before=1.015515 scored=0.992317 unprot=0.992317 installed=0.994801 given_up=0.00248 scored_drop=0.02320 unprot_drop=0.02320 unprot-scored=1.49e-08 ratio=0.1071
+     train: before=1.017581 scored=1.011399 unprot=1.011399 installed=1.013582 given_up=0.00218 scored_drop=0.00618 unprot_drop=0.00618 unprot-scored=7.45e-09 ratio=0.3531
+     before-restore event 1: range [32,64) gain=0.01288 fan_out=1.218
+     column_change_ratio median=15.464175402502496 max=44.584107939715864
+adam_keep seed 0 event 3: s*=1.0 added=32 protected=64 events=[1, 2]
+     eval: before=1.071271 scored=0.979386 unprot=0.979386 installed=1.005946 given_up=0.02656 scored_drop=0.09189 unprot_drop=0.09189 unprot-scored=7.45e-09 ratio=0.2891
+     train: before=0.964345 scored=0.957672 unprot=0.957672 installed=0.960746 given_up=0.00307 scored_drop=0.00667 unprot_drop=0.00667 unprot-scored=0 ratio=0.4607
+     before-restore event 1: range [32,64) gain=0.0203 fan_out=1.035
+     before-restore event 2: range [64,96) gain=0.02254 fan_out=1.023
+     column_change_ratio median=8.503377958897667 max=28.030792283676153
+sgd       seed 0 event 1: s*=0.5 added=30 protected=0 events=[]
+sgd       seed 0 event 2: s*=2.0 added=32 protected=30 events=[1]
+     eval: before=1.304010 scored=1.086613 unprot=1.086613 installed=1.109010 given_up=0.02240 scored_drop=0.21740 unprot_drop=0.21740 unprot-scored=2.24e-08 ratio=0.1030
+     train: before=1.033084 scored=1.031168 unprot=1.031168 installed=1.030379 given_up=-0.00079 scored_drop=0.00192 unprot_drop=0.00192 unprot-scored=0 ratio=-0.4122
+     before-restore event 1: range [32,62) gain=0.01189 fan_out=4.003
+     column_change_ratio median=174.52663667913728 max=407.69860732727307
+sgd       seed 0 event 3: s*=2.0 added=15 protected=56 events=[1, 2]
+     eval: before=1.042359 scored=0.986005 unprot=0.986005 installed=0.999786 given_up=0.01378 scored_drop=0.05635 unprot_drop=0.05635 unprot-scored=4.47e-08 ratio=0.2446
+     train: before=0.986660 scored=0.977869 unprot=0.977869 installed=0.982122 given_up=0.00425 scored_drop=0.00879 unprot_drop=0.00879 unprot-scored=0 ratio=0.4839
+     before-restore event 1: range [32,62) gain=0.01637 fan_out=4.24
+     before-restore event 2: range [62,94) gain=0.03509 fan_out=2.585
+     column_change_ratio median=55.56149749437244 max=523.270126995066
+adam_keep seed 1 event 1: s*=0.5 added=32 protected=0 events=[]
+adam_keep seed 1 event 2: s*=1.0 added=32 protected=32 events=[1]
+     eval: before=1.214505 scored=1.082258 unprot=1.082258 installed=1.093573 given_up=0.01132 scored_drop=0.13225 unprot_drop=0.13225 unprot-scored=0 ratio=0.0856
+     train: before=1.019791 scored=1.009621 unprot=1.009621 installed=1.011800 given_up=0.00218 scored_drop=0.01017 unprot_drop=0.01017 unprot-scored=-1.49e-08 ratio=0.2143
+     before-restore event 1: range [32,64) gain=0.01254 fan_out=1.346
+     column_change_ratio median=18.039235777469344 max=42.69424678734581
+adam_keep seed 1 event 3: s*=1.0 added=32 protected=64 events=[1, 2]
+     eval: before=1.061565 scored=0.972159 unprot=0.972159 installed=0.988656 given_up=0.01650 scored_drop=0.08941 unprot_drop=0.08941 unprot-scored=3.73e-08 ratio=0.1845
+     train: before=0.936604 scored=0.929445 unprot=0.929445 installed=0.932396 given_up=0.00295 scored_drop=0.00716 unprot_drop=0.00716 unprot-scored=-7.45e-09 ratio=0.4122
+     before-restore event 1: range [32,64) gain=0.01656 fan_out=1.242
+     before-restore event 2: range [64,96) gain=0.02255 fan_out=1.06
+     column_change_ratio median=8.51929043248686 max=20.978459229925363
+sgd       seed 1 event 1: s*=0.5 added=32 protected=0 events=[]
+sgd       seed 1 event 2: s*=2.0 added=23 protected=32 events=[1]
+     eval: before=1.150662 scored=1.043356 unprot=1.043356 installed=1.085096 given_up=0.04174 scored_drop=0.10731 unprot_drop=0.10731 unprot-scored=-7.45e-09 ratio=0.3890
+     train: before=1.021012 scored=1.009048 unprot=1.009048 installed=1.015460 given_up=0.00641 scored_drop=0.01196 unprot_drop=0.01196 unprot-scored=0 ratio=0.5360 >HALF
+     before-restore event 1: range [32,64) gain=0.01128 fan_out=3.871
+     column_change_ratio median=153.9759591176194 max=684.4038345557266
+sgd       seed 1 event 3: s*=2.0 added=22 protected=53 events=[1, 2]
+     eval: before=1.238175 scored=0.959578 unprot=0.959578 installed=1.065089 given_up=0.10551 scored_drop=0.27860 unprot_drop=0.27860 unprot-scored=7.45e-09 ratio=0.3787
+     train: before=0.958244 scored=0.952058 unprot=0.952058 installed=0.958611 given_up=0.00655 scored_drop=0.00619 unprot_drop=0.00619 unprot-scored=2.24e-08 ratio=1.0593 >HALF
+     before-restore event 1: range [32,64) gain=0.01691 fan_out=4.232
+     before-restore event 2: range [64,87) gain=0.03509 fan_out=2.751
+     column_change_ratio median=65.41070271371841 max=521.7782267430144
+adam_keep seed 2 event 1: s*=0.5 added=32 protected=0 events=[]
+adam_keep seed 2 event 2: s*=1.0 added=32 protected=32 events=[1]
+     eval: before=1.077099 scored=1.024694 unprot=1.024694 installed=1.036049 given_up=0.01135 scored_drop=0.05240 unprot_drop=0.05240 unprot-scored=4.47e-08 ratio=0.2167
+     train: before=1.016800 scored=1.010508 unprot=1.010508 installed=1.012040 given_up=0.00153 scored_drop=0.00629 unprot_drop=0.00629 unprot-scored=-1.49e-08 ratio=0.2434
+     before-restore event 1: range [32,64) gain=0.01241 fan_out=1.34
+     column_change_ratio median=19.03798965748438 max=38.469873173280234
+adam_keep seed 2 event 3: s*=2.0 added=32 protected=64 events=[1, 2]
+     eval: before=0.927047 scored=0.900311 unprot=0.900311 installed=0.920863 given_up=0.02055 scored_drop=0.02674 unprot_drop=0.02674 unprot-scored=0 ratio=0.7687 >HALF
+     train: before=0.909598 scored=0.893616 unprot=0.893616 installed=0.902137 given_up=0.00852 scored_drop=0.01598 unprot_drop=0.01598 unprot-scored=-7.45e-09 ratio=0.5332 >HALF
+     before-restore event 1: range [32,64) gain=0.01765 fan_out=4.57
+     before-restore event 2: range [64,96) gain=0.02354 fan_out=4.108
+     column_change_ratio median=33.39163597936196 max=117.71640162529927
+sgd       seed 2 event 1: s*=0.5 added=32 protected=0 events=[]
+sgd       seed 2 event 2: s*=2.0 added=21 protected=32 events=[1]
+     eval: before=1.130854 scored=1.055583 unprot=1.055583 installed=1.074515 given_up=0.01893 scored_drop=0.07527 unprot_drop=0.07527 unprot-scored=-1.49e-08 ratio=0.2515
+     train: before=1.047883 scored=1.042187 unprot=1.042187 installed=1.043826 given_up=0.00164 scored_drop=0.00570 unprot_drop=0.00570 unprot-scored=2.24e-08 ratio=0.2878
+     before-restore event 1: range [32,64) gain=0.01193 fan_out=3.962
+     column_change_ratio median=140.5805006320914 max=459.2008712486062
+sgd       seed 2 event 3: s*=2.0 added=17 protected=51 events=[1, 2]
+     eval: before=1.013759 scored=0.938557 unprot=0.938557 installed=0.974460 given_up=0.03590 scored_drop=0.07520 unprot_drop=0.07520 unprot-scored=7.45e-09 ratio=0.4774
+     train: before=0.938152 scored=0.930923 unprot=0.930923 installed=0.931468 given_up=0.00054 scored_drop=0.00723 unprot_drop=0.00723 unprot-scored=-7.45e-09 ratio=0.0753
+     before-restore event 1: range [32,64) gain=0.01793 fan_out=4.418
+     before-restore event 2: range [64,85) gain=0.0354 fan_out=2.502
+     column_change_ratio median=49.56499215506648 max=389.0163679442592
+
+##### event-3 s*, test accuracy right after event 2, controls #####
+adam_keep ctrl seed 0: s*2=1.0 s*3=0.25 added3=32 test_acc before/after g2=0.6319/0.6428 g2 gap eval/train=1.49e-08/7.45e-09
+adam_keep prot seed 0: s*2=1.0 s*3=1.0 added3=32 test_acc before/after g2=0.6319/0.6413 g2 gap eval/train=0.00248/0.00218
+sgd       ctrl seed 0: s*2=2.0 s*3=0.25 added3=22 test_acc before/after g2=0.5340/0.6149 g2 gap eval/train=2.24e-08/0
+sgd       prot seed 0: s*2=2.0 s*3=2.0 added3=15 test_acc before/after g2=0.5340/0.6084 g2 gap eval/train=0.0224/-0.00079
+adam_keep ctrl seed 1: s*2=1.0 s*3=0.25 added3=32 test_acc before/after g2=0.5630/0.6096 g2 gap eval/train=0/-1.49e-08
+adam_keep prot seed 1: s*2=1.0 s*3=1.0 added3=32 test_acc before/after g2=0.5630/0.6041 g2 gap eval/train=0.0113/0.00218
+sgd       ctrl seed 1: s*2=2.0 s*3=0.25 added3=32 test_acc before/after g2=0.5928/0.6318 g2 gap eval/train=-7.45e-09/0
+sgd       prot seed 1: s*2=2.0 s*3=2.0 added3=22 test_acc before/after g2=0.5928/0.6161 g2 gap eval/train=0.0417/0.00641
+adam_keep ctrl seed 2: s*2=1.0 s*3=0.25 added3=32 test_acc before/after g2=0.6127/0.6300 g2 gap eval/train=4.47e-08/-1.49e-08
+adam_keep prot seed 2: s*2=1.0 s*3=2.0 added3=32 test_acc before/after g2=0.6127/0.6258 g2 gap eval/train=0.0114/0.00153
+sgd       ctrl seed 2: s*2=2.0 s*3=0.25 added3=28 test_acc before/after g2=0.5986/0.6214 g2 gap eval/train=-1.49e-08/2.24e-08
+sgd       prot seed 2: s*2=2.0 s*3=2.0 added3=17 test_acc before/after g2=0.5986/0.6157 g2 gap eval/train=0.0189/0.00164
+adam_keep seed 0: prot - ctrl test acc right after event 2 = -0.15 pt
+adam_keep seed 1: prot - ctrl test acc right after event 2 = -0.55 pt
+adam_keep seed 2: prot - ctrl test acc right after event 2 = -0.42 pt
+sgd seed 0: prot - ctrl test acc right after event 2 = -0.65 pt
+sgd seed 1: prot - ctrl test acc right after event 2 = -1.57 pt
+sgd seed 2: prot - ctrl test acc right after event 2 = -0.57 pt
+
+##### epoch 7 and 8: protected vs control #####
+adam_keep seed 0 epoch 7: train_loss ctrl=1.0285 prot=1.0284 diff=-0.0001; test_acc ctrl=62.31 prot=61.67 diff=-0.64; test_loss ctrl=1.0764 prot=1.0965
+adam_keep seed 0 epoch 8: train_loss ctrl=0.9887 prot=0.9882 diff=-0.0005; test_acc ctrl=63.05 prot=62.91 diff=-0.14; test_loss ctrl=1.0420 prot=1.0467
+   event-1 gain ep8/ep6: ctrl 0.152 (0.01288->0.001954); prot 1.576 (0.01288->0.01477->0.0203); prot fan-out ep8/ep6 x2.115; prot ep8 beta/|g|=-0.323; prot eval_gain ep6->ep8 0.1489->0.1146
+adam_keep seed 1 epoch 7: train_loss ctrl=1.0298 prot=1.0303 diff=+0.0004; test_acc ctrl=64.69 prot=64.51 diff=-0.18; test_loss ctrl=0.9933 prot=0.9983
+adam_keep seed 1 epoch 8: train_loss ctrl=0.9855 prot=0.9856 diff=+0.0000; test_acc ctrl=62.07 prot=63.02 diff=+0.95; test_loss ctrl=1.0920 prot=1.0613
+   event-1 gain ep8/ep6: ctrl 0.148 (0.01254->0.00186); prot 1.320 (0.01254->0.01472->0.01656); prot fan-out ep8/ep6 x1.909; prot ep8 beta/|g|=-0.498; prot eval_gain ep6->ep8 0.1242->0.09332
+adam_keep seed 2 epoch 7: train_loss ctrl=1.0176 prot=1.0178 diff=+0.0002; test_acc ctrl=63.15 prot=62.29 diff=-0.86; test_loss ctrl=1.0245 prot=1.0391
+adam_keep seed 2 epoch 8: train_loss ctrl=0.9811 prot=0.9803 diff=-0.0008; test_acc ctrl=66.03 prot=65.94 diff=-0.09; test_loss ctrl=0.9738 prot=0.9736
+   event-1 gain ep8/ep6: ctrl 0.175 (0.01241->0.002172); prot 1.422 (0.01241->0.01462->0.01765); prot fan-out ep8/ep6 x1.917; prot ep8 beta/|g|=-0.331; prot eval_gain ep6->ep8 0.1351->0.09212
+sgd seed 0 epoch 7: train_loss ctrl=1.0452 prot=1.0452 diff=+0.0000; test_acc ctrl=55.87 prot=60.02 diff=+4.15; test_loss ctrl=1.2380 prot=1.1258
+sgd seed 0 epoch 8: train_loss ctrl=1.0113 prot=1.0118 diff=+0.0006; test_acc ctrl=64.34 prot=63.54 diff=-0.80; test_loss ctrl=1.0020 prot=1.0168
+   event-1 gain ep8/ep6: ctrl 0.395 (0.01189->0.004699); prot 1.377 (0.01189->0.01374->0.01637); prot fan-out ep8/ep6 x1.339; prot ep8 beta/|g|=0.192; prot eval_gain ep6->ep8 0.3954->0.6654
+sgd seed 1 epoch 7: train_loss ctrl=1.0315 prot=1.0308 diff=-0.0007; test_acc ctrl=61.46 prot=60.64 diff=-0.82; test_loss ctrl=1.0825 prot=1.1056
+sgd seed 1 epoch 8: train_loss ctrl=1.0006 prot=0.9990 diff=-0.0017; test_acc ctrl=58.70 prot=58.54 diff=-0.16; test_loss ctrl=1.2348 prot=1.2374
+   event-1 gain ep8/ep6: ctrl 0.439 (0.01128->0.004949); prot 1.499 (0.01128->0.01329->0.01691); prot fan-out ep8/ep6 x1.377; prot ep8 beta/|g|=0.136; prot eval_gain ep6->ep8 0.3793->0.7154
+sgd seed 2 epoch 7: train_loss ctrl=1.0328 prot=1.0336 diff=+0.0008; test_acc ctrl=63.30 prot=63.22 diff=-0.08; test_loss ctrl=1.0361 prot=1.0403
+sgd seed 2 epoch 8: train_loss ctrl=1.0008 prot=1.0009 diff=+0.0000; test_acc ctrl=63.61 prot=63.94 diff=+0.33; test_loss ctrl=1.0463 prot=1.0242
+   event-1 gain ep8/ep6: ctrl 0.527 (0.01193->0.006287); prot 1.502 (0.01193->0.01364->0.01793); prot fan-out ep8/ep6 x1.215; prot ep8 beta/|g|=0.177; prot eval_gain ep6->ep8 0.402->0.7133
+
+##### extra: event-3 update before the restore, protected arms (events 1 and 2) #####
+adam_keep seed 0 event 1: ep8 gain=0.0203 fan_out=0.1551 -> before restore 1.035 (x6.7); /s*^2=1.035; s*3=1.0
+adam_keep seed 0 event 2: ep8 gain=0.02254 fan_out=0.1064 -> before restore 1.023 (x9.6); /s*^2=1.023; s*3=1.0
+   event-1 eval_gain ep6=0.1489 ep8=0.1146 ratio=0.770; |gamma| ratio=1.576
+sgd       seed 0 event 1: ep8 gain=0.01637 fan_out=0.03157 -> before restore 4.24 (x134.3); /s*^2=1.060; s*3=2.0
+sgd       seed 0 event 2: ep8 gain=0.03509 fan_out=0.08097 -> before restore 2.585 (x31.9); /s*^2=0.646; s*3=2.0
+   event-1 eval_gain ep6=0.3954 ep8=0.6654 ratio=1.683; |gamma| ratio=1.377
+adam_keep seed 1 event 1: ep8 gain=0.01656 fan_out=0.1477 -> before restore 1.242 (x8.4); /s*^2=1.242; s*3=1.0
+adam_keep seed 1 event 2: ep8 gain=0.02255 fan_out=0.1185 -> before restore 1.06 (x8.9); /s*^2=1.060; s*3=1.0
+   event-1 eval_gain ep6=0.1242 ep8=0.09332 ratio=0.752; |gamma| ratio=1.320
+sgd       seed 1 event 1: ep8 gain=0.01691 fan_out=0.03171 -> before restore 4.232 (x133.4); /s*^2=1.058; s*3=2.0
+sgd       seed 1 event 2: ep8 gain=0.03509 fan_out=0.07488 -> before restore 2.751 (x36.7); /s*^2=0.688; s*3=2.0
+   event-1 eval_gain ep6=0.3793 ep8=0.7154 ratio=1.886; |gamma| ratio=1.499
+adam_keep seed 2 event 1: ep8 gain=0.01765 fan_out=0.1373 -> before restore 4.57 (x33.3); /s*^2=1.143; s*3=2.0
+adam_keep seed 2 event 2: ep8 gain=0.02354 fan_out=0.1089 -> before restore 4.108 (x37.7); /s*^2=1.027; s*3=2.0
+   event-1 eval_gain ep6=0.1351 ep8=0.09212 ratio=0.682; |gamma| ratio=1.422
+sgd       seed 2 event 1: ep8 gain=0.01793 fan_out=0.03421 -> before restore 4.418 (x129.1); /s*^2=1.104; s*3=2.0
+sgd       seed 2 event 2: ep8 gain=0.0354 fan_out=0.08274 -> before restore 2.502 (x30.2); /s*^2=0.626; s*3=2.0
+   event-1 eval_gain ep6=0.402 ep8=0.7133 ratio=1.774; |gamma| ratio=1.502

@@ -1,0 +1,62 @@
+V3-train   s0: stage0 events  1 (4-19:  1) at [10]; ch/stage {0: 32, 1: 94, 2: 128, 3: 281}; params stage3 1977394; ev0 S3B0; first/regrow 6/14; layers {'S0B0': 1, 'S1B0': 3, 'S2B0': 2, 'S2B1': 2, 'S3B0': 11, 'S3B1': 1}
+               seq S3B0 S3B0 S3B0 S3B1 S2B1 S1B0 S2B0 S3B0 S3B0 S1B0 S0B0 S3B0 S3B0 S3B0 S1B0 S2B1 S3B0 S3B0 S3B0 S2B0
+V3-train   s1: stage0 events  0 (4-19:  0) at []; ch/stage {0: 0, 1: 96, 2: 128, 3: 140}; params stage3 967960; ev0 S3B0; first/regrow 5/15; layers {'S1B0': 1, 'S1B1': 2, 'S2B0': 2, 'S2B1': 2, 'S3B0': 13}
+               seq S3B0 S3B0 S3B0 S3B0 S3B0 S3B0 S2B1 S3B0 S3B0 S3B0 S2B1 S2B0 S3B0 S1B1 S3B0 S3B0 S2B0 S1B1 S1B0 S3B0
+V3-train   s2: stage0 events  0 (4-19:  0) at []; ch/stage {0: 0, 1: 160, 2: 224, 3: 138}; params stage3 1007124; ev0 S2B1; first/regrow 4/16; layers {'S1B0': 5, 'S2B1': 7, 'S3B0': 7, 'S3B1': 1}
+               seq S2B1 S3B0 S3B0 S2B1 S3B0 S2B1 S3B0 S1B0 S1B0 S1B0 S1B0 S3B0 S3B0 S3B1 S2B1 S2B1 S1B0 S3B0 S2B1 S2B1
+V3-eval    s0: stage0 events 13 (4-19: 11) at [0, 1, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18]; ch/stage {0: 416, 1: 64, 2: 160, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 5/15; layers {'S0B0': 6, 'S0B1': 7, 'S1B0': 1, 'S1B1': 1, 'S2B1': 5}
+               seq S0B0 S0B1 S2B1 S2B1 S1B0 S1B1 S0B1 S2B1 S0B1 S0B1 S0B0 S0B1 S0B0 S0B0 S0B1 S0B0 S0B0 S2B1 S0B1 S2B1
+V3-eval    s1: stage0 events  0 (4-19:  0) at []; ch/stage {0: 0, 1: 288, 2: 320, 3: 16}; params stage3 147488; ev0 S1B1; first/regrow 4/16; layers {'S1B0': 4, 'S1B1': 5, 'S2B1': 10, 'S3B1': 1}
+               seq S1B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S1B1 S2B1 S1B1 S1B0 S1B1 S1B1 S2B1 S2B1 S1B0 S1B0 S3B1 S1B0
+V3-eval    s2: stage0 events  0 (4-19:  0) at []; ch/stage {0: 0, 1: 32, 2: 64, 3: 345}; params stage3 2585778; ev0 S3B0; first/regrow 4/16; layers {'S1B1': 1, 'S2B1': 2, 'S3B0': 11, 'S3B1': 6}
+               seq S3B0 S3B0 S3B0 S3B0 S1B1 S3B0 S3B1 S3B1 S3B0 S3B0 S3B0 S3B1 S3B1 S3B1 S3B0 S3B0 S3B0 S2B1 S2B1 S3B1
+base-train s0: stage0 events  0 (4-19:  0) at []; ch/stage {0: 0, 1: 32, 2: 485, 3: 50}; params stage3 345700; ev0 S2B1; first/regrow 4/16; layers {'S1B1': 1, 'S2B0': 12, 'S2B1': 4, 'S3B0': 3}
+               seq S2B1 S3B0 S2B0 S2B1 S2B0 S2B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B1 S3B0 S2B0 S2B0 S2B0 S3B0 S1B1 S2B0
+base-train s1: stage0 events  0 (4-19:  0) at []; ch/stage {0: 0, 1: 0, 2: 285, 3: 128}; params stage3 958720; ev0 S2B1; first/regrow 3/17; layers {'S2B1': 16, 'S3B0': 3, 'S3B1': 1}
+               seq S2B1 S3B1 S3B0 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S3B0 S2B1 S2B1 S2B1 S3B0 S2B1 S2B1 S2B1
+base-train s2: stage0 events  0 (4-19:  0) at []; ch/stage {0: 0, 1: 109, 2: 320, 3: 92}; params stage3 776632; ev0 S2B1; first/regrow 6/14; layers {'S1B0': 4, 'S1B1': 1, 'S2B0': 7, 'S2B1': 3, 'S3B0': 1, 'S3B1': 4}
+               seq S2B1 S2B0 S2B0 S2B1 S1B1 S3B1 S1B0 S1B0 S1B0 S1B0 S3B1 S3B1 S2B0 S2B0 S3B1 S2B1 S3B0 S2B0 S2B0 S2B0
+base-eval  s0: stage0 events  5 (4-19:  4) at [0, 10, 14, 15, 17]; ch/stage {0: 125, 1: 117, 2: 191, 3: 13}; params stage3 119834; ev0 S0B0; first/regrow 6/14; layers {'S0B0': 4, 'S0B1': 1, 'S1B0': 3, 'S1B1': 2, 'S2B1': 9, 'S3B1': 1}
+               seq S0B0 S1B0 S2B1 S2B1 S2B1 S2B1 S1B0 S2B1 S2B1 S1B1 S0B0 S2B1 S3B1 S1B1 S0B0 S0B1 S2B1 S0B0 S2B1 S1B0
+base-eval  s1: stage0 events  3 (4-19:  3) at [11, 12, 14]; ch/stage {0: 96, 1: 128, 2: 224, 3: 37}; params stage3 306506; ev0 S1B1; first/regrow 7/13; layers {'S0B0': 2, 'S0B1': 1, 'S1B0': 2, 'S1B1': 2, 'S2B1': 11, 'S3B0': 1, 'S3B1': 1}
+               seq S1B1 S2B1 S2B1 S2B1 S2B1 S2B1 S2B1 S1B1 S2B1 S3B1 S2B1 S0B0 S0B0 S2B1 S0B1 S1B0 S1B0 S2B1 S3B0 S2B1
+base-eval  s2: stage0 events  4 (4-19:  4) at [5, 6, 10, 19]; ch/stage {0: 125, 1: 93, 2: 64, 3: 158}; params stage3 1124668; ev0 S3B0; first/regrow 7/13; layers {'S0B0': 3, 'S0B1': 1, 'S1B0': 1, 'S1B1': 2, 'S2B0': 2, 'S3B0': 10, 'S3B1': 1}
+               seq S3B0 S3B0 S3B0 S3B0 S1B1 S0B0 S0B0 S3B0 S3B0 S2B0 S0B0 S3B0 S3B1 S3B0 S3B0 S1B0 S3B0 S2B0 S1B1 S0B1
+V3         s0: stage0 events 10 (4-19:  6) at [0, 1, 2, 3, 4, 5, 6, 7, 8, 10]; ch/stage {0: 320, 1: 0, 2: 320, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 3/17; layers {'S0B0': 10, 'S2B0': 9, 'S2B1': 1}
+               seq S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S2B1 S0B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+V3         s1: stage0 events 13 (4-19:  9) at [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; ch/stage {0: 416, 1: 0, 2: 224, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 3/17; layers {'S0B0': 13, 'S2B0': 4, 'S2B1': 3}
+               seq S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S2B1 S2B1 S2B1 S2B0 S2B0 S2B0 S2B0
+V3         s2: stage0 events 20 (4-19: 16) at [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; ch/stage {0: 640, 1: 0, 2: 0, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 2/18; layers {'S0B0': 18, 'S0B1': 2}
+               seq S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B1 S0B1 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0 S0B0
+base       s0: stage0 events  2 (4-19:  0) at [0, 1]; ch/stage {0: 64, 1: 32, 2: 495, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 4/16; layers {'S0B0': 2, 'S1B1': 1, 'S2B0': 16, 'S2B1': 1}
+               seq S0B0 S0B0 S2B1 S2B0 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+base       s1: stage0 events  2 (4-19:  0) at [0, 1]; ch/stage {0: 64, 1: 32, 2: 489, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 4/16; layers {'S0B0': 2, 'S1B1': 1, 'S2B0': 16, 'S2B1': 1}
+               seq S0B0 S0B0 S2B1 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+base       s2: stage0 events  1 (4-19:  0) at [0]; ch/stage {0: 32, 1: 32, 2: 540, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 4/16; layers {'S0B0': 1, 'S1B1': 1, 'S2B0': 17, 'S2B1': 1}
+               seq S0B0 S2B1 S2B0 S2B0 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+gf1        s0: stage0 events  2 (4-19:  0) at [0, 1]; ch/stage {0: 64, 1: 32, 2: 492, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 4/16; layers {'S0B0': 2, 'S1B1': 1, 'S2B0': 16, 'S2B1': 1}
+               seq S0B0 S0B0 S2B1 S2B0 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+gf1        s1: stage0 events  2 (4-19:  0) at [0, 1]; ch/stage {0: 64, 1: 32, 2: 488, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 4/16; layers {'S0B0': 2, 'S1B1': 1, 'S2B0': 16, 'S2B1': 1}
+               seq S0B0 S0B0 S2B1 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+gf1        s2: stage0 events  2 (4-19:  0) at [0, 1]; ch/stage {0: 64, 1: 32, 2: 508, 3: 0}; params stage3 0; ev0 S0B0; first/regrow 4/16; layers {'S0B0': 2, 'S1B1': 1, 'S2B0': 16, 'S2B1': 1}
+               seq S0B0 S0B0 S2B1 S1B1 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0 S2B0
+
+== C2 rules ==
+drop-train: V3 [1, 0, 0] base [0, 0, 0]; V3<=base+2 in 3/3; survives-condition in 0/3 -> selection artefact; plan rule (<=3 per seed) holds in 3/3
+    events 4-19: V3 [1, 0, 0] base [0, 0, 0]; same comparator on 4-19: artefact 3/3, survives 0/3
+drop-eval: V3 [13, 0, 0] base [5, 3, 4]; V3<=base+2 in 2/3; survives-condition in 1/3 -> partial; plan rule (<=3 per seed) holds in 2/3
+    events 4-19: V3 [11, 0, 0] base [4, 3, 4]; same comparator on 4-19: artefact 2/3, survives 1/3
+
+== C3: TINY's choice inside drop runs, score lead ==
+V3-train   s0: TINY choice in stage0 20/20; grown==TINY 1/20; stage0 opened at 10; empty-stage0 events 11: score lead >1 11/11 range 1.595-3.183; after opening: >1 9/9
+V3-train   s1: TINY choice in stage0 20/20; grown==TINY 0/20; stage0 opened at None; empty-stage0 events 20: score lead >1 20/20 range 1.082-3.578; after opening: >1 0/0
+V3-train   s2: TINY choice in stage0 20/20; grown==TINY 0/20; stage0 opened at None; empty-stage0 events 20: score lead >1 20/20 range 1.203-3.576; after opening: >1 0/0
+V3-eval    s0: TINY choice in stage0 19/20; grown==TINY 5/20; stage0 opened at 0; empty-stage0 events 1: score lead >1 1/1 range 3.183-3.183; after opening: >1 18/19
+V3-eval    s1: TINY choice in stage0 19/20; grown==TINY 0/20; stage0 opened at None; empty-stage0 events 20: score lead >1 19/20 range 0.829-3.578; after opening: >1 0/0
+V3-eval    s2: TINY choice in stage0 20/20; grown==TINY 0/20; stage0 opened at None; empty-stage0 events 20: score lead >1 20/20 range 1.013-3.576; after opening: >1 0/0
+base-train s0: TINY choice in stage0 20/20; grown==TINY 0/20; stage0 opened at None; empty-stage0 events 20: score lead >1 20/20 range 1.058-3.233; after opening: >1 0/0
+base-train s1: TINY choice in stage0 20/20; grown==TINY 0/20; stage0 opened at None; empty-stage0 events 20: score lead >1 20/20 range 1.307-3.911; after opening: >1 0/0
+base-train s2: TINY choice in stage0 20/20; grown==TINY 0/20; stage0 opened at None; empty-stage0 events 20: score lead >1 20/20 range 1.055-3.576; after opening: >1 0/0
+base-eval  s0: TINY choice in stage0 2/20; grown==TINY 2/20; stage0 opened at 0; empty-stage0 events 1: score lead >1 1/1 range 3.183-3.183; after opening: >1 1/19
+base-eval  s1: TINY choice in stage0 17/20; grown==TINY 2/20; stage0 opened at 11; empty-stage0 events 12: score lead >1 12/12 range 2.233-5.022; after opening: >1 5/8
+base-eval  s2: TINY choice in stage0 6/20; grown==TINY 2/20; stage0 opened at 5; empty-stage0 events 6: score lead >1 6/6 range 1.801-3.576; after opening: >1 0/14

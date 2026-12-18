@@ -1,0 +1,54 @@
+==== x = gain_new
+event 1: slope -0.491 sd 0.151 spearman -0.903
+    sgd s0 x=0.407 r=1.59 pred=1.80 z=-0.8; s1 x=0.377 r=1.79 pred=1.87 z=-0.3; s2 x=0.386 r=1.39 pred=1.85 z=-1.9
+    sgd_wd0 s0 x=0.476 r=1.76 pred=1.67 z=+0.3; s1 x=0.440 r=2.00 pred=1.73 z=+1.0; s2 x=0.429 r=1.62 pred=1.76 z=-0.5
+    LOO Adam V3 s0: r=2.52 pred=3.03 z=-1.2 in
+    LOO Adam V3 s1: r=2.63 pred=3.32 z=-1.6 in
+    LOO Adam V3 s2: r=2.53 pred=3.09 z=-1.3 in
+event 2: slope -0.767 sd 0.137 spearman -0.971
+    sgd s0 x=0.542 r=1.40 pred=2.11 z=-3.0 OUT; s1 x=0.569 r=1.94 pred=2.03 z=-0.3; s2 x=0.519 r=1.78 pred=2.18 z=-1.5
+    sgd_wd0 s0 x=0.630 r=1.63 pred=1.88 z=-1.1; s1 x=0.630 r=2.07 pred=1.88 z=+0.7; s2 x=0.624 r=2.36 pred=1.90 z=+1.6
+    LOO Adam V3 s0: r=5.16 pred=4.64 z=+0.8 in
+    LOO Adam V3 s1: r=4.13 pred=5.37 z=-2.1 in
+    LOO Adam V3 s2: r=3.62 pred=4.97 z=-2.6 OUT
+event 3: slope -0.784 sd 0.136 spearman -0.950
+    sgd s0 x=0.612 r=1.26 pred=2.22 z=-4.2 OUT; s1 x=0.670 r=1.38 pred=2.07 z=-3.0 OUT; s2 x=0.639 r=1.07 pred=2.15 z=-5.2 OUT
+    sgd_wd0 s0 x=0.775 r=1.49 pred=1.85 z=-1.6; s1 x=0.774 r=1.26 pred=1.85 z=-2.8 OUT; s2 x=0.762 r=1.28 pred=1.87 z=-2.8 OUT
+    LOO Adam V3 s0: r=4.84 pred=5.22 z=-0.6 in
+    LOO Adam V3 s1: r=4.73 pred=5.67 z=-1.3 in
+    LOO Adam V3 s2: r=4.08 pred=5.19 z=-1.9 in
+event-1 Adam curve points (arm, seed, gain, ratio):
+   V3      s1 0.130 2.63
+   V3      s2 0.146 2.53
+   V3      s0 0.151 2.52
+   _fgf0.2 s1 0.228 2.36
+   _fgf0.2 s0 0.230 2.44
+   _fgf0.2 s2 0.230 2.65
+   _fgf0.3 s0 0.298 2.50
+   _fgf0.3 s1 0.306 2.18
+   _fgf0.3 s2 0.308 2.53
+   _fgf0.5 s1 0.457 1.77
+   _fgf0.5 s2 0.464 2.07
+   _fgf0.5 s0 0.467 1.85
+   _fgf0.7 s1 0.632 1.34
+   _fgf0.7 s0 0.638 1.57
+   _fgf0.7 s2 0.651 1.68
+   _fgf1   s0 0.918 1.00
+   _fgf1   s1 0.919 1.00
+   _fgf1   s2 0.932 1.00
+pooled n=63 slope -0.488 sd 0.297
+   pooled sgd: outside 0/9, negative residuals 9/9, mean ratio x0.72
+   pooled sgd_wd0: outside 0/9, negative residuals 7/9, mean ratio x0.88
+==== x = eval_gain_new
+event 1: slope -0.464 sd 0.164 spearman -0.895
+    sgd s0 x=0.512 r=1.59 pred=1.49 z=+0.4; s1 x=0.434 r=1.79 pred=1.61 z=+0.7; s2 x=0.459 r=1.39 pred=1.56 z=-0.7
+    sgd_wd0 s0 x=0.393 r=1.76 pred=1.68 z=+0.3; s1 x=0.403 r=2.00 pred=1.66 z=+1.1; s2 x=0.397 r=1.62 pred=1.67 z=-0.2
+event 2: slope -0.790 sd 0.132 spearman -0.983
+    sgd s0 x=0.598 r=1.40 pred=1.42 z=-0.1; s1 x=0.540 r=1.94 pred=1.54 z=+1.8; s2 x=0.551 r=1.78 pred=1.51 z=+1.3
+    sgd_wd0 s0 x=0.360 r=1.63 pred=2.11 z=-2.0; s1 x=0.370 r=2.07 pred=2.07 z=+0.0; s2 x=0.383 r=2.36 pred=2.01 z=+1.2
+event 3: slope -0.813 sd 0.128 spearman -0.924
+    sgd s0 x=0.719 r=1.26 pred=1.25 z=+0.1; s1 x=0.636 r=1.38 pred=1.38 z=+0.0; s2 x=0.626 r=1.07 pred=1.40 z=-2.1
+    sgd_wd0 s0 x=0.344 r=1.49 pred=2.27 z=-3.3 OUT; s1 x=0.374 r=1.26 pred=2.12 z=-4.1 OUT; s2 x=0.343 r=1.28 pred=2.27 z=-4.5 OUT
+==== first-install gain growth, install -> epoch 4
+adam [(0.0739, 0.1509, 0.077), (0.0381, 0.1298, 0.0918), (0.0717, 0.1461, 0.0745)]
+sgd [(0.0777, 0.4071, 0.3294), (0.1467, 0.3774, 0.2306), (0.0742, 0.3858, 0.3116)]

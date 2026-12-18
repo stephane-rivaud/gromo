@@ -1,0 +1,581 @@
+[
+ {
+  "key": "part1",
+  "found": {
+   "statements_checked": 90,
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/notecheck/part1.py",
+   "findings": [
+    {
+     "line": 513,
+     "quote": "growth peaked at 8.40 GiB (first1, seed 2)",
+     "problem": "Wrong number. 8.40 GiB is first1 seed 2's growth peak at event 18. The run's highest peak is at event 19. The harness resets the peak before each growth (cifar_growth.py:1920), so each value is that event's own peak.",
+     "correct_value": "The maximum over all 81 runs is 8.863 GiB, at stageB/resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall.json growth[19].peak_memory_gib. growth[18] is 8.404 (part1.py, section 'memory').",
+     "suggested_text": "growth peaked at 8.86 GiB (first1, seed 2, event 19)",
+     "severity": "wrong"
+    },
+    {
+     "line": 506,
+     "quote": "39 twin pairs are bit-identical up to the point where their configurations differ, all-candidate search included",
+     "problem": "The twin check never compares the all-candidate search: twins.py lists \"line_search_all\" (and protection, channels_after_growth) in IGNORED. Also, 18 of the 39 pairs are against round-2/3 runs, which have no all-candidate search.",
+     "correct_value": "twins.py IGNORED = {..., \"line_search_all\", \"channels_after_growth\", \"protection\"}. Round-2 Adam V3 growth records have no line_search_all. Recomputed in part1.py: line_search_all (seconds excluded) is bit-identical over the shared events in all 21 pairs between two round-4 runs.",
+     "suggested_text": "39 twin pairs are bit-identical up to the point where their configurations differ (`twins.py`, which skips the all-candidate search; that search is also bit-identical in the 21 pairs between round-4 runs)",
+     "severity": "wrong"
+    },
+    {
+     "line": 507,
+     "quote": "A0 against the round-2 baselines through event 0;",
+     "problem": "The listed categories add up to 33 pairs, not 39. The 6 A2 pairs (fgf1 against A1 gf1, rgf1 against A1 V3) are missing.",
+     "correct_value": "twins_all.txt has 13 pairs per seed: A0 x2, A1/A3 control x4, protected x2, A2 x2 ('A2 fgf1 vs A1 gf1 (event 0)', 'A2 rgf1 vs A1 V3 (event 0)', through epoch 4), B2/B3 x3. The note lists 11 per seed.",
+     "suggested_text": "A0 against the round-2 baselines through event 0; A2 fgf1 and rgf1 against A1 gf1 and V3 through event 0 (epoch 4);",
+     "severity": "imprecise"
+    },
+    {
+     "line": 24,
+     "quote": "The best-scored layer gives the best immediate drop at about 16% of events, close to the 12.5% of picking a layer at random. This holds with gain-1 installs and at the baseline's first growth, not only for V3.",
+     "problem": "Stated as general, but 16% is the stage-A pooled figure. In the full runs, train mode is 25%, twice random. Under SGD the score tracks the train-mode drop moderately. Gain-1 arms agree in train mode at about 29%, not 16%.",
+     "correct_value": "Stage A: 36/225 in each mode. Full runs: 28/180 eval, 45/180 train (q1b; part1.py). Stage-A train-mode agreement: Adam lr 1e-3 10/123 (8%), SGD lr 0.05 23/66 (35%). gf1 probes: 10/48 eval, 14/48 train. SGD gf1 full runs: 17/60 train (part1.py).",
+     "suggested_text": "TINY's score barely tracks the realised loss drop under Adam. The best-scored layer gives the best immediate drop at 16% of stage-A events, close to the 12.5% of a random layer (full runs: 16% eval, 25% train). Under SGD it tracks the train-mode drop moderately (35% of stage-A events). The weak eval-mode agreement holds with gain-1 installs and at the baseline's first growth, not only for V3.",
+     "severity": "overstated"
+    },
+    {
+     "line": 521,
+     "quote": "The rankings barely correlate: median Spearman +0.06 (eval) and \u22120.19 (train) in stage A.",
+     "problem": "The pooled train-mode median averages over two opposite signs. Under Adam the score is anti-correlated with the train drop. Under SGD it is clearly positively correlated, so 'barely correlate' does not hold for train mode.",
+     "correct_value": "Stage-A median Spearman (part1.py): Adam lr 1e-3 (123 events) eval +0.18, train \u22120.36. SGD lr 0.05 (66 events) eval \u22120.04, train +0.52; per arm +0.49 to +0.58 in 6 of 7 SGD lr-0.05 arms. Pooled +0.060 / \u22120.190 is confirmed.",
+     "suggested_text": "In eval mode the rankings barely correlate (median Spearman +0.06 in stage A). In train mode the sign splits by optimiser: \u22120.36 under Adam, +0.52 under SGD at lr 0.05 (pooled \u22120.19).",
+     "severity": "overstated"
+    },
+    {
+     "line": 25,
+     "quote": "identity-init networks score stage 0 2.4\u20133.4\u00d7 ahead while the drop there is equal or smaller",
+     "problem": "The 2.4\u20133.4 range comes from the three A1 Adam V3 probes only. Other identity-init arms (gf1, which the note itself calls identity init, AdamW V3, SGD V3) do not score stage 0 that far ahead.",
+     "correct_value": "Score lead at events 1\u20133: Adam V3 2.355\u20133.376 (q1). Adam gf1 0.49\u20131.23, AdamW V3 0.64\u20131.91, SGD V3 0.04\u20130.21 (part1.py; q4 A1 table).",
+     "suggested_text": "Adam V3 scores stage 0 2.4\u20133.4\u00d7 ahead at events 1\u20133 while the drop there is equal or smaller",
+     "severity": "overstated"
+    },
+    {
+     "line": 538,
+     "quote": "Identity-init networks score stage 0 far above the drop it gives.",
+     "problem": "Holds for tiny-gain V3 under Adam (and AdamW at event 1). It is false for SGD V3 and for Adam gf1 at events 2\u20133, where the score puts stage 0 below its realised drop.",
+     "correct_value": "SGD V3 events 1\u20133: score lead 0.04\u20130.21 against realised eval lead 0.64\u20131.05. Adam gf1 events 2\u20133: score 0.49\u20130.72 against eval 0.85\u20131.59 (part1.py; q5.txt SGD V3 lines).",
+     "suggested_text": "Under Adam, V3 scores stage 0 far above the drop it gives.",
+     "severity": "overstated"
+    },
+    {
+     "line": 26,
+     "quote": "A block's next growth kills its previous tiny-gain regrowth",
+     "problem": "Over-general. A3 tested only S0B0's first regrowth at s* = 1 (kept-state Adam) and s* = 2 (SGD). Round 3 found that growths at small s* do not kill. Line 464, which this confirms, says 'at large s*'.",
+     "correct_value": "q2 caveat: one block, first regrowth only, s* = 1 or 2. Note line 382 (round 3): 7 of 8 regrowths followed by a same-layer growth at s* \u2265 1 die, none of the 34 followed by one at s* \u2264 0.25.",
+     "suggested_text": "A block's next growth at large s* (1\u20132) kills its previous tiny-gain regrowth",
+     "severity": "overstated"
+    },
+    {
+     "line": 26,
+     "quote": "Protection keeps it alive, with no accuracy change by epoch 8.",
+     "problem": "Overstated. At the epoch-8 record the difference is mixed-sign and noisy. Right after the paired event-2 growth, protection lowers test accuracy in all 6 pairs.",
+     "correct_value": "Epoch-8 record, protected \u2212 control: \u22120.14/+0.95/\u22120.09 (Adam), \u22120.80/\u22120.16/+0.33 (SGD). Epoch-7 records differ by up to +4.15 pt. Right after event 2: \u22120.15/\u22120.55/\u22120.42 and \u22120.65/\u22121.57/\u22120.57 pt (q2; part1.py).",
+     "suggested_text": "Protection keeps it alive, with no consistent accuracy difference at the epoch-8 record (\u22120.80 to +0.95 pt), although each protected growth gives up part of its drop.",
+     "severity": "overstated"
+    },
+    {
+     "line": 528,
+     "quote": "(S2B1 in the Adam full runs, S3B0 under SGD)",
+     "problem": "In seed 0, both Adam full runs most often score S2B0 first, not S2B1.",
+     "correct_value": "Best-scored layer counts over 20 events (part1.py): seed-0 first1 S2B0 10, S2B1 8; seed-0 rgf1 S2B0 9, S2B1 7; seeds 1\u20132 S2B1 12\u201318. q1b: 'S2B1 or S2B0 under Adam'.",
+     "suggested_text": "(S2B1 or S2B0 in the Adam full runs, S3B0 under SGD)",
+     "severity": "imprecise"
+    },
+    {
+     "line": 465,
+     "quote": "**Round 4** ran 1, 2 and 3, and cut 4 and 5.",
+     "problem": "Experiment 2 asked for 'floors between 0.2 and 1 on all installs'. Round 4 ran floors of 0.2\u20131 on the first install only (fgf), plus rgf1. No all-install floor below 1 was run.",
+     "correct_value": "index_map.txt 117\u2013134: floor 0.2/0.3/0.5/0.7/1.0 with scope 'first', and 1.0 with scope 'regrowth'. The only all-scope floor is gf1 at 1.0.",
+     "suggested_text": "**Round 4** ran 1 and 3, ran 2 with floors of 0.2\u20131 on the first install only, and cut 4 and 5.",
+     "severity": "imprecise"
+    },
+    {
+     "line": 476,
+     "quote": "each optimiser at a 10\u00d7 lower learning rate (SGD with and without decay)",
+     "problem": "AdamW, listed just before, was not run at a lower learning rate. Only Adam (1e-4) and SGD (0.005) were.",
+     "correct_value": "index_map.txt 84\u201392: Adam lr 1e-4, SGD lr 0.005 wd 5e-4, SGD lr 0.005 wd 0. No AdamW low-lr probe.",
+     "suggested_text": "Adam and SGD at a 10\u00d7 lower learning rate (SGD with and without decay)",
+     "severity": "imprecise"
+    },
+    {
+     "line": 496,
+     "quote": "They corrected transcription slips, one over-general caveat, and two over-firm readings",
+     "problem": "Undercounts the corrections. Besides q6's over-general caveat, the verifiers also corrected a q5 caveat that named weight decay as the cause of SGD's gain shrink, and q2's claim that the 1/|\u03b3| dependence 'cannot be seen' (too strong). The two readings named are only those folded in below.",
+     "correct_value": "stageB_workflow.json q5 verification: 'Caveat misattribution ... Weight decay is at most part of the cause'. stageA_workflow.json q2: s*\u00b2/|\u03b3| claim 'Partly wrong'. q6: raw additivity 'Over-generalised'.",
+     "suggested_text": "They corrected transcription slips, two caveats (one over-general, one misattributed to weight decay), and over-firm readings, two of them folded in below: the 2\u00d72 interaction and the SGD retention curve.",
+     "severity": "imprecise"
+    }
+   ]
+  },
+  "adjudication": {
+   "verdicts": [
+    {
+     "line": 513,
+     "quote": "growth peaked at 8.40 GiB (first1, seed 2)",
+     "upheld": true,
+     "evidence": "Max growth[k].peak_memory_gib over all 81 runs is 8.863 GiB at stageB/resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall.json growth[19]. growth[18] is 8.404. The harness resets the peak before each growth (cifar_growth.py:1920), so each record is that event's own peak and rises with network size. Epoch-level peaks are at most 3.02 GiB.",
+     "final_text": "growth peaked at 8.86 GiB (first1, seed 2, event 19)"
+    },
+    {
+     "line": 506,
+     "quote": "39 twin pairs are bit-identical up to the point where their configurations differ, all-candidate search included",
+     "upheld": true,
+     "evidence": "twins.py IGNORED contains line_search_all, channels_after_growth and protection, so the cited check never compares the search record. In 18 of the 39 pairs (A0 x2, A1 x3, A3 control per seed) the twin is a round-2/3 run with no line_search_all. My recheck (notecheck/twins_lsall.py): line_search_all with seconds excluded is equal in all 21 pairs where both runs have it. So the fact holds, but the evidence the note cites does not show it.",
+     "final_text": "**39 twin pairs are bit-identical** up to the point where their configurations differ (`twins.py`; it skips the all-candidate search's own record, which is also bit-identical in the 21 pairs where both runs have it)"
+    },
+    {
+     "line": 507,
+     "quote": "A0 against the round-2 baselines through event 0;",
+     "upheld": true,
+     "evidence": "twins_all.txt lists 13 pairs per seed. The note's sub-bullets cover 11 per seed: A0 2, A1/A3 control 4, protected 2, B2/B3 3, which is 33 in all. The 6 pairs 'A2 fgf1 vs A1 gf1 (event 0)' and 'A2 rgf1 vs A1 V3 (event 0)' are missing. They are compared through epoch 4, with growth through epoch 2.",
+     "final_text": "A0 against the round-2 baselines, and A2 fgf1 and rgf1 against A1 gf1 and V3, through event 0;"
+    },
+    {
+     "line": 24,
+     "quote": "The best-scored layer gives the best immediate drop at about 16% of events, close to the 12.5% of picking a layer at random. This holds with gain-1 installs and at the baseline's first growth, not only for V3.",
+     "upheld": true,
+     "evidence": "Recomputed (notecheck/agree.py). Stage A: 36/225 in both modes. Full runs: 28/180 (16%) eval but 45/180 (25%) train, twice random. Stage-A train mode splits by optimiser: Adam lr 1e-3 10/123 (8%), SGD lr 0.05 23/66 (35%, median Spearman +0.52). In eval mode the 16% does hold with gain-1 installs (full runs 12-18% per arm, stage-A gf1 21%) and at A0 (2/21). So the line is right for eval mode but too general for train mode.",
+     "final_text": "TINY's score barely tracks the realised loss drop. The best-scored layer gives the best immediate eval-mode drop at 16% of events (stage A and full runs), close to the 12.5% of a random layer. This holds with gain-1 installs and at the baseline's first growth, not only for V3. The train-mode drop is tracked somewhat better: 25% in the full runs, and in stage A 35% under SGD (8% under Adam)."
+    },
+    {
+     "line": 521,
+     "quote": "The rankings barely correlate: median Spearman +0.06 (eval) and \u22120.19 (train) in stage A.",
+     "upheld": true,
+     "evidence": "The pooled +0.060/\u22120.190 is confirmed. Stage-A median Spearman: Adam lr 1e-3 (123 events) eval +0.18, train \u22120.36. SGD lr 0.05 (66 events) eval \u22120.04, train +0.52. Six of the seven SGD lr-0.05 arms are at +0.49 to +0.58 in train mode; the exception is the wd0 baseline at \u22120.04. 'Barely correlate' holds for eval mode. In train mode the pooled median averages an anti-correlation and a clear positive correlation.",
+     "final_text": "In eval mode the rankings barely correlate (median Spearman +0.06 in stage A). In train mode the sign splits by optimiser: \u22120.36 under Adam, +0.52 under SGD at lr 0.05 (pooled \u22120.19)."
+    },
+    {
+     "line": 25,
+     "quote": "identity-init networks score stage 0 2.4\u20133.4\u00d7 ahead while the drop there is equal or smaller",
+     "upheld": true,
+     "evidence": "The note uses 'identity init' for gf1 (line 14) and for SGD V3 (lines 208, 315). Score lead at events 1-3: Adam V3 2.35-3.38 (q1). Other identity-init arms are lower: Adam gf1 0.49-1.23, AdamW V3 0.64-1.91, SGD V3 0.04-0.21 (notecheck/leads.py). So the 2.4-3.4 range belongs to Adam V3 only.",
+     "final_text": "Adam V3 scores stage 0 2.4\u20133.4\u00d7 ahead at events 1\u20133 while the drop there is equal or smaller"
+    },
+    {
+     "line": 538,
+     "quote": "Identity-init networks score stage 0 far above the drop it gives.",
+     "upheld": true,
+     "evidence": "SGD V3 at events 1-3 has score lead 0.04-0.21 against a realised eval lead of 0.64-1.05. Adam gf1 at events 2-3 has score 0.49-0.72 against eval 0.85-1.59. In both the score puts stage 0 below its drop, and line 527 already says so for SGD gf1. The over-rating holds for tiny-gain installs under Adam (V3, fgf0.2-0.7).",
+     "final_text": "Under Adam, V3 scores stage 0 far above the drop it gives."
+    },
+    {
+     "line": 26,
+     "quote": "A block's next growth kills its previous tiny-gain regrowth",
+     "upheld": true,
+     "evidence": "A3 tested only S0B0's first regrowth at event 2, with s* = 1 (kept-state Adam) and 2 (SGD); see the q2 caveat on coverage. Round 3 (note line 382) found that 0 of 34 regrowths followed by a same-layer growth at s* <= 0.25 die. The round-3 marker this confirms (line 464) says 'at large s*'. The 17-170 factors are the s* = 1-2 values.",
+     "final_text": "A block's next growth at large s* (1\u20132) kills its previous tiny-gain regrowth"
+    },
+    {
+     "line": 26,
+     "quote": "Protection keeps it alive, with no accuracy change by epoch 8.",
+     "upheld": true,
+     "evidence": "Recomputed protected \u2212 control. Epoch-8 record: Adam \u22120.14/+0.95/\u22120.09 pt, SGD \u22120.80/\u22120.16/+0.33 pt, mixed sign. Epoch-7 differences reach +4.15 pt. Right after event 2, protection is lower in 6 of 6 (\u22120.15 to \u22121.57). q2's verdict is 'no consistent difference', and its caveat says a small effect cannot be resolved at n=3. 'No change' claims a null that the data cannot show.",
+     "final_text": "Protection keeps it alive, with no consistent accuracy difference at epoch 8 (\u22120.80 to +0.95 pt)."
+    },
+    {
+     "line": 528,
+     "quote": "(S2B1 in the Adam full runs, S3B0 under SGD)",
+     "upheld": true,
+     "evidence": "Best-scored layer counts over 20 events (notecheck/bestscored.py). Seed 0 first1: S2B0 10, S2B1 8. Seed 0 rgf1: S2B0 9, S2B1 7. Seeds 1-2: S2B1 12-18. SGD gf1: S3B0 15-16. q1b says 'S2B1 or S2B0 under Adam'.",
+     "final_text": "(S2B1 or S2B0 in the Adam full runs, S3B0 under SGD)"
+    },
+    {
+     "line": 465,
+     "quote": "**Round 4** ran 1, 2 and 3, and cut 4 and 5.",
+     "upheld": true,
+     "evidence": "Experiment 2 (line 467) asks for 'floors between 0.2 and 1 on all installs'. index_map.txt 117-134 shows only floors of 0.2/0.3/0.5/0.7/1 with scope 'first' and 1.0 with scope 'regrowth'. The only all-scope floor is gf1 at 1.0, and round 3's rgf0.2 is regrowth-only. So no all-install floor below 1 was ever run.",
+     "final_text": "**Round 4** ran 1 and 3, ran 2 with floors of 0.2\u20131 on the first install only, and cut 4 and 5."
+    },
+    {
+     "line": 476,
+     "quote": "each optimiser at a 10\u00d7 lower learning rate (SGD with and without decay)",
+     "upheld": true,
+     "evidence": "index_map.txt 84-92 lists the low-lr A0 probes: Adam lr 1e-4, SGD lr 0.005 wd 5e-4 and SGD lr 0.005 wd 0. AdamW, listed just before as an optimiser setting, has no low-lr probe. The total of 7 settings matches only if AdamW is excluded.",
+     "final_text": "Adam and SGD at a 10\u00d7 lower learning rate (SGD with and without decay)"
+    },
+    {
+     "line": 496,
+     "quote": "They corrected transcription slips, one over-general caveat, and two over-firm readings",
+     "upheld": true,
+     "evidence": "The workflow new_issues hold many more corrections. Caveats: q5's weight-decay attribution ('Weight decay is at most part of the cause'), q2's 'per-channel distribution is not logged', q3's 'measured gains overlap' (a factual error), q6's raw non-additivity ('Over-generalised') and q1b's 54 \u2192 39. Over-firm readings: q2 '1/|\u03b3| cannot be seen' ('Partly wrong'), q3 'F* moves down', q3b 'strongly positive' and non-additivity, q4's event-2 departure and the 'Partly' label, q5's 'sign of noise', and q1's eval margins. 'One caveat, two readings' undercounts these.",
+     "final_text": "They corrected transcription slips, several caveats and several over-firm readings, including the 2\u00d72 interaction and the SGD retention curve, folded in below."
+    }
+   ]
+  }
+ },
+ {
+  "key": "part2",
+  "found": {
+   "statements_checked": 98,
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/notecheck/part2.py",
+   "findings": [
+    {
+     "line": 555,
+     "quote": "So V3's dead regrowths are killed by the block's next growth, not by training.",
+     "problem": "This states a result from one set of arms as if it held for V3 in general. A3 tested only kept-state Adam and SGD, and only the first regrowth of S0B0. Under Adam with the reset (V3 itself), regrowths die before the block's next growth, so that growth cannot be what kills them. Even in A3, the update is necessary but the deaths appear during the following epoch of training: the dead fraction is 0 right after event 2 and 0.84\u20131.0 at epoch 7. 'Not by training' contradicts the analyst's caveat. It also contradicts round 3's own conclusion that the fast death of regrowths needs Adam with the reset.",
+     "correct_value": "A2 V3 probes (Adam with the reset, stageA/resnet18_adam_V3_eval_seed{s}_forced_lsall_stop8): event-1 regrowth dead at epoch 5 in seeds 0 and 2 (1.00, 0.84), before event 2; event-2 regrowth dead at epoch 7 in 3 of 3 (0.97/0.50/0.94), before event 3. That is 5 of 6 dead before the next growth (q3 table). first1 (B2): 13/14, 13/14 and 15/15 dead before the block's next growth, which has s* \u2264 0.5 and fan-out \u00d71.000 (q3b triggers, part2.py). q2 caveat: the probes show the update is necessary, 'not that the update alone, without the following epoch of training, does the killing'.",
+     "suggested_text": "So under kept-state Adam and SGD, the first regrowth is killed by the block's next growth. Removing only that growth's update of its conv2 columns prevents all 6 deaths, which show during the following epoch. Under Adam with the reset, V3's regrowths die before the next growth (A2 V3: 5 of 6; first1: 41 of 43), so this mechanism is not what kills them there.",
+     "severity": "wrong"
+    },
+    {
+     "line": 555,
+     "quote": "gain-1 regrowths survive the same sequence (rgf1: 0 of 52 dead, section 3)",
+     "problem": "The 0 of 52 overstates the evidence about surviving the next growth's update. Only 5 of rgf1's 52 regrowths are followed by a same-block growth at s* \u2265 1, the condition that killed the A3 controls; the other next growths are at s* \u2264 0.5. rgf1 also runs Adam with the reset, not the kept-state Adam or SGD arms where the kill was shown.",
+     "correct_value": "rgf1 B2 runs: regrowths followed directly by a same-block growth at s* \u2265 1: seed 0 events 12 (s*=1, fan-out \u00d71.019) and 13 (s*=2, \u00d71.046); seed 1 event 17 (s*=1, \u00d71.949); seed 2 events 10 and 11 (s*=1, \u00d71.478, \u00d71.555). None dies (q3b B1 supplement, verified; part2.py rgf1_next_growth).",
+     "suggested_text": "gain-1 regrowths survive it: in rgf1 (Adam with the reset), the 5 regrowths hit by a same-block growth at s* = 1\u20132 grow their fan-out only \u00d71.02\u20131.95, and none of the 52 dies (section 3)",
+     "severity": "overstated"
+    },
+    {
+     "line": 550,
+     "quote": "Accuracy at epoch 8 does not change",
+     "problem": "Overstated. The differences are mixed in sign and up to \u00b10.95 pt, against single-epoch noise of several pt. With n = 3 a small effect cannot be resolved. The analyst's verdict is 'no consistent difference', not 'no change'.",
+     "correct_value": "Epoch-8 protected \u2212 control: Adam \u22120.14/+0.95/\u22120.09 pt, SGD \u22120.80/\u22120.16/+0.33 pt. At epoch 7 SGD seed 0 differs by +4.15 pt (q2 verdict and caveats, verify_q2).",
+     "suggested_text": "Epoch 8 shows no consistent difference",
+     "severity": "overstated"
+    },
+    {
+     "line": 545,
+     "quote": "0.42\u20130.51 under SGD",
+     "problem": "The upper end is mis-rounded. The exact SGD ratios are 0.5049/0.4741/0.4195, so the 2-decimal range is 0.42\u20130.50.",
+     "correct_value": "jump/(s*\u00b2/|\u03b3|) SGD = 0.5049 / 0.4741 / 0.4195 (verify_q2 recomputed; part2.py)",
+     "suggested_text": "0.42\u20130.50 under SGD",
+     "severity": "imprecise"
+    },
+    {
+     "line": 589,
+     "quote": "so only gain-1 regrowths end it",
+     "problem": "This generalises from two regrowth floors. Only 0.2 (round 3) and 1 (round 4) were run, so nothing says a floor between them would not also end the lead.",
+     "correct_value": "rgf0.2_replay-V3: lead > 1 at 11/14/19 of events 1\u201319; 0 of 52 regrowths dead at epoch 50, highest dead fraction at any record 0.09 (part2.py). rgf1: 3/3/3. No other regrowth floor was run.",
+     "suggested_text": "so of the two regrowth floors tried (0.2 and 1), only 1 ends it",
+     "severity": "overstated"
+    },
+    {
+     "line": 587,
+     "quote": "At events 1\u20133, the first install's gain moves the score lead more than the regrowths' gain does.",
+     "problem": "At event 1 the regrowth floor has not acted yet: rgf1 equals V3 and fgf1 equals gf1 bit for bit, so the regrowth effect there is 0 by construction. Only events 2\u20133 compare the two factors, and by event 3 the margin is narrow. There, the regrowth effect with a tiny first install (log2 1.14/1.14/0.86) is about equal to the first-install effect with gain-1 regrowths (1.13/1.10/1.16).",
+     "correct_value": "q3: log2 main effects on the score lead at events 1/2/3: first install 1.36/1.58/1.41, regrowths 0.00/0.51/0.77. The event-1 regrowth effect is 0 by construction (q3 caveat; verify_q3 new issue).",
+     "suggested_text": "At events 2\u20133 (event 1 comes before any floored regrowth), the first install's gain moves the score lead more than the regrowths' gain does (log2 1.41\u20131.58 against 0.51\u20130.77), with a narrowing margin by event 3.",
+     "severity": "imprecise"
+    },
+    {
+     "line": 613,
+     "quote": "falls steadily with the first install's measured gain",
+     "problem": "At event 1 the ratio does not fall steadily. It is flat from gain 0.13 to 0.31 (V3, fgf0.2, fgf0.3) and falls only above that. Section 3 of the same note calls this a knee near F = 0.3.",
+     "correct_value": "Event 1, Adam V3 + fgf arms, (gain, ratio): 0.13\u20130.31 \u2192 2.18\u20132.65, then 0.46\u20130.47 \u2192 1.77\u20132.07, 0.63\u20130.65 \u2192 1.34\u20131.68, 0.92\u20130.93 \u2192 1.00 (part2.py; verify_q3 'knee near F of about 0.3 at event 1').",
+     "suggested_text": "falls with the first install's measured gain (Spearman \u22120.90 to \u22120.97 per event; at event 1 it is flat up to a gain of about 0.3)",
+     "severity": "imprecise"
+    },
+    {
+     "line": 614,
+     "quote": "SGD's first install grows its gain 3\u20134\u00d7 faster",
+     "problem": "Per seed, the growth-rate ratio is 2.5\u20134.3\u00d7, not 3\u20134\u00d7; seed 1 is 2.5\u00d7. The levels given in the parenthesis differ by only 2.6\u20132.9\u00d7, so the figure matches neither measure.",
+     "correct_value": "Increase in gain_new from install to the epoch-4 record: SGD +0.329/+0.231/+0.312, Adam +0.077/+0.092/+0.074, ratios \u00d74.3/\u00d72.5/\u00d74.2. Epoch-4 levels 0.407/0.377/0.386 against 0.151/0.130/0.146 (part2.py; verify_q4 'about 2.5\u20134.4').",
+     "suggested_text": "SGD's first install grows its gain 2.5\u20134.3\u00d7 faster (+0.23\u20130.33 by epoch 4, reaching 0.38\u20130.41, against +0.07\u20130.09 and 0.13\u20130.15 under Adam)",
+     "severity": "imprecise"
+    },
+    {
+     "line": 614,
+     "quote": "and Adam's own floors at that gain give the same ratios. This explains round 3's lower retention under SGD.",
+     "problem": "The SGD ratios are not 'the same'. All three lie below the curve's prediction, though inside its 95% interval. 'Explains' is a causal claim, but the probes show only consistency at event 1. The verifier flagged this as a causal reading.",
+     "correct_value": "Event 1: SGD ratios 1.59/1.79/1.39 against predicted 1.80/1.87/1.85, z \u22120.8/\u22120.3/\u22121.9, all inside the interval (q4; part2.py). verify_q4: 'a causal reading; the evidence only shows consistency at event 1'.",
+     "suggested_text": "and its ratios (1.39\u20131.79) lie inside the 95% interval of Adam's curve at that gain (1.80\u20131.87 predicted). This is consistent with round 3's lower retention under SGD coming from that faster growth.",
+     "severity": "overstated"
+    },
+    {
+     "line": 615,
+     "quote": "At events 2\u20133, SGD falls below Adam's curve with |\u03b3| as the gain measure, but not with the eval-mode gain.",
+     "problem": "This covers only SGD with decay and is misleading in two ways. First, at event 2 just 1 of 3 SGD points is off the curve, which is within Adam V3's own leave-one-out scatter. Second, the eval-mode gain does not rescue the result: with it, SGD without decay falls below the curve at event 3 in 3 of 3 seeds. No single gain measure puts both SGD settings on the curve at event 3.",
+     "correct_value": "Per-event z, |\u03b3|: event 2 SGD \u22123.0/\u22120.3/\u22121.5 (Adam V3 seed 2 leave-one-out z \u22122.6); event 3 SGD \u22124.2/\u22123.0/\u22125.2, SGD wd0 \u22121.6/\u22122.8/\u22122.8. Eval gain, event 3: SGD 0.1/0.0/\u22122.1, SGD wd0 \u22123.3/\u22124.1/\u22124.5 (q4 tables, verify_q4 new issues, part2.py curve_check).",
+     "suggested_text": "At event 3 no gain measure puts both SGD settings on Adam's curve. With |\u03b3|, SGD with decay falls below it (3 of 3 seeds); with the eval-mode gain, SGD without decay does (3 of 3). At event 2 one SGD point is off, within Adam V3's own scatter.",
+     "severity": "imprecise"
+    },
+    {
+     "line": 615,
+     "quote": "holds at event 1 and is not established after it",
+     "problem": "The plan's rule pools the points with A2. The note uses per-event fits only and omits that the plan's literal pooled fit accepts every SGD point. The verifier asked for the verdict to state that it depends on the fit.",
+     "correct_value": "Pooled fit, Adam V3 + all A2 arms incl. rgf1, events 1\u20133 (n = 63, slope \u22120.49, residual SD 0.30): 0 of 18 SGD points outside the interval, but residuals negative in 9 of 9 (SGD) and 7 of 9 (SGD wd0) (q4 'plan's literal pooled fit', verify_q4, part2.py pooled_fit).",
+     "suggested_text": "holds at event 1. After it, it holds only under the plan's pooled fit (0 of 18 SGD points outside, but all 9 SGD residuals negative), not per event",
+     "severity": "imprecise"
+    }
+   ]
+  },
+  "adjudication": {
+   "verdicts": [
+    {
+     "line": 555,
+     "quote": "So V3's dead regrowths are killed by the block's next growth, not by training.",
+     "upheld": true,
+     "evidence": "A3 covers only kept-state Adam and SGD, and only S0B0's first regrowth (q2 caveat). Under Adam with the reset (V3 itself), the A2 V3 probes (stageA/resnet18_adam_V3_eval_seed{s}_forced_lsall_stop8) show the regrowth dead before the next growth. Event 1: dead at epoch 5 in seeds 0 and 2 (1.00, 0.84); the seed-1 install was at s*=4 and stays alive. Event 2: dead at epoch 7 in 3 of 3 (0.97/0.50/0.94). That is 5 of 6, and the next growth's fan-out jump on them is x1.000. In first1 (B2), 43 of 45 regrowths followed by a same-block growth are dead before it (verifier and my recount; q3b's directly-followed count is 41 of 43). Those next growths are all at s* <= 0.5 with jump x1.000. The q2 caveat also says the deaths show during the epoch after the update (dead fraction 0 right after event 2), and that the probes do not show the update alone does the killing. Round 3 in the same note says the fast death of regrowths needs Adam with the reset. Recomputed in notecheck/kill_check.py.",
+     "final_text": "So under kept-state Adam and SGD, the block's next growth kills the first regrowth: removing only that growth's update of its conv2 columns prevents all 6 deaths, which appear during the following epoch of training. Under Adam with the reset, V3's regrowths die before the next growth (A2 V3: 5 of 6; first1: 43 of 45), so this is not what kills them there."
+    },
+    {
+     "line": 555,
+     "quote": "gain-1 regrowths survive the same sequence (rgf1: 0 of 52 dead, section 3)",
+     "upheld": true,
+     "evidence": "rgf1 runs Adam with the reset, not the kept-state Adam or SGD arms where the kill was shown. Of its 52 regrowths, 45 are followed by a same-block growth, and only 5 of those growths are at s* >= 1, the condition that killed the A3 controls: seed 0 events 12 (s*=1, x1.019) and 13 (s*=2, x1.046), seed 1 event 17 (s*=1, x1.949), seed 2 events 10 and 11 (s*=1, x1.478 and x1.555). The rest are at s* <= 0.5. None of the 52 is dead at any record. So '0 of 52' mostly measures survival of training; the direct evidence is the 5 small fan-out jumps (against x17-170 in A3). Source: q3b section 3c, verify_q3b, notecheck/kill_check.txt.",
+     "final_text": "gain-1 regrowths survive it: in rgf1 (Adam with the reset), the 5 regrowths hit by a same-block growth at s* = 1\u20132 grow their fan-out only \u00d71.02\u20131.95, and none of the 52 dies (section 3)"
+    },
+    {
+     "line": 550,
+     "quote": "Accuracy at epoch 8 does not change",
+     "upheld": true,
+     "evidence": "Epoch-8 protected - control test accuracy: Adam keep -0.14/+0.95/-0.09 pt, SGD -0.80/-0.16/+0.33 pt. The signs are mixed and n = 3. At epoch 7, SGD seed 0 differs by +4.15 pt, so single-epoch noise is several pt. The analyst's verdict is 'No consistent difference at epoch 8', and its caveat says a small effect cannot be resolved (q2.txt section 8, stageA_workflow q2). The range the note quotes is correct; only 'does not change' overstates it.",
+     "final_text": "Accuracy at epoch 8 shows no consistent difference"
+    },
+    {
+     "line": 545,
+     "quote": "0.42\u20130.51 under SGD",
+     "upheld": true,
+     "evidence": "jump/(s*^2/|gamma|) for the SGD controls is 0.5049/0.4741/0.4195 (q2.txt section 2; verify_q2 reproduces 0.5049/0.4741/0.4195). At two decimals that is 0.42\u20130.50. The Adam range 0.214/0.218/0.232 gives 0.21\u20130.23, which is correct.",
+     "final_text": "0.42\u20130.50 under SGD"
+    },
+    {
+     "line": 589,
+     "quote": "so only gain-1 regrowths end it",
+     "upheld": true,
+     "evidence": "Only two regrowth floors were run. Round-3 rgf0.2_replay-V3 has a lead > 1 at 11/14/19 of events 1-19, 0 of 52 regrowths dead at epoch 50, and a maximum dead fraction of 0.09 at any record (recomputed from round3/results). rgf1 has 3/3/3. No floor between 0.2 and 1 was tested, so 'only gain-1' generalises past the data.",
+     "final_text": "so of the two regrowth floors tried (0.2 and 1), only 1 ends it"
+    },
+    {
+     "line": 587,
+     "quote": "At events 1\u20133, the first install's gain moves the score lead more than the regrowths' gain does.",
+     "upheld": true,
+     "evidence": "q3 section 7: log2 main effects at events 1/2/3 are 1.36/1.58/1.41 for the first install and 0.00/0.51/0.77 for the regrowths. At event 1, rgf1 = V3 and fgf1 = gf1 bit for bit, so the regrowth effect is 0 by construction (q3 caveat: 'The regrowth factor has only events 2 and 3 to show itself'). verify_q3 flags that the margin shrinks. At event 3, V3/rgf1 is log2 1.14/1.14/0.86, against rgf1/gf1 at 1.13/1.10/1.16. The main-effect claim still holds at events 2-3.",
+     "final_text": "At events 2\u20133 (event 1 comes before any floored regrowth), the first install's gain moves the score lead more than the regrowths' gain does (log2 main effects 1.58 and 1.41 against 0.51 and 0.77), with a narrowing margin."
+    },
+    {
+     "line": 613,
+     "quote": "falls steadily with the first install's measured gain",
+     "upheld": true,
+     "evidence": "Event 1, Adam V3 + fgf arms, (gain, ratio): V3 0.13\u20130.15 -> 2.52\u20132.63, fgf0.2 0.23 -> 2.36\u20132.65, fgf0.3 0.30\u20130.31 -> 2.18\u20132.53, fgf0.5 0.46\u20130.47 -> 1.77\u20132.07, fgf0.7 0.63\u20130.65 -> 1.34\u20131.68, fgf1 0.92\u20130.93 -> 1.00. So it is flat up to about 0.3 and falls only above that. The analyst says 'At event 1 the curve is flat from gain 0.13 to 0.31', verify_q3 calls it 'a knee near F of about 0.3 at event 1', and section 3 of the note says so too. Per-event Spearman is -0.90/-0.97/-0.95 (recomputed in notecheck/curve_check.txt).",
+     "final_text": "falls with the first install's measured gain (Spearman \u22120.90 to \u22120.97 per event; at event 1 it is flat up to a gain of about 0.3)"
+    },
+    {
+     "line": 614,
+     "quote": "SGD's first install grows its gain 3\u20134\u00d7 faster",
+     "upheld": true,
+     "evidence": "gain_new from right after install (growth[0].channels_after_growth) to the epoch-4 record: SGD 0.0777->0.4071 (+0.329), 0.1467->0.3774 (+0.231), 0.0742->0.3858 (+0.312); Adam 0.0739->0.1509 (+0.077), 0.0381->0.1298 (+0.092), 0.0717->0.1461 (+0.074). Per-seed ratios are x4.3/x2.5/x4.2, so no seed is inside 3\u20134. The epoch-4 levels in the parenthesis differ by only x2.6\u20132.9. verify_q4 gives 'about 2.5-4.4'.",
+     "final_text": "SGD's first install grows its gain 2.5\u20134.3\u00d7 faster (+0.23\u20130.33 from install to epoch 4, reaching 0.38\u20130.41, against +0.07\u20130.09 and 0.13\u20130.15 under Adam)"
+    },
+    {
+     "line": 614,
+     "quote": "and Adam's own floors at that gain give the same ratios. This explains round 3's lower retention under SGD.",
+     "upheld": true,
+     "evidence": "Event 1, per-event Adam curve (V3 + fgf, n=18). At SGD's gains 0.38\u20130.41 it predicts 1.80/1.87/1.85; SGD gives 1.59/1.79/1.39 (z -0.8/-0.3/-1.9). All are inside the 95% PI but below the prediction in 3 of 3. The nearest Adam floor, fgf0.5 at gain 0.46\u20130.47, gives 1.77\u20132.07, higher than SGD despite its higher gain. verify_q4 calls the 'comes from' statement 'a causal reading; the evidence only shows consistency at event 1'. Recomputed in notecheck/curve_check.txt.",
+     "final_text": "and its ratios (1.39\u20131.79) lie inside the 95% interval of Adam's curve at that gain, though below its prediction (1.80\u20131.87) in all 3 seeds. This is consistent with round 3's lower retention under SGD coming from that faster growth, but does not show it."
+    },
+    {
+     "line": 615,
+     "quote": "At events 2\u20133, SGD falls below Adam's curve with |\u03b3| as the gain measure, but not with the eval-mode gain.",
+     "upheld": true,
+     "evidence": "Per-event z, x = |gamma|. Event 2: SGD -3.0 (out)/-0.3/-1.5, and Adam V3 seed 2 left out of its own fit is at z -2.6, also outside. Event 3: SGD -4.2/-3.0/-5.2 (3/3 out), SGD wd0 -1.6/-2.8/-2.8 (2/3 out). With x = eval-mode gain at event 3: SGD +0.1/0.0/-2.1 (inside), SGD wd0 -3.3/-4.1/-4.5 (3/3 out). The analyst concludes 'no single gain measure puts both SGD settings on Adam's curve at event 3'. verify_q4 says event 2 does not separate SGD from Adam. Recomputed, LOO included, in notecheck/curve_check.txt.",
+     "final_text": "At event 3, no gain measure puts both SGD settings on Adam's curve: with |\u03b3|, SGD with decay falls below it (3 of 3 seeds); with the eval-mode gain, SGD without decay does (3 of 3). At event 2 one SGD point is off, within Adam V3's own scatter."
+    },
+    {
+     "line": 615,
+     "quote": "holds at event 1 and is not established after it",
+     "upheld": true,
+     "evidence": "The plan (round4 plan line 152) pools events 1-3 with A2 on one curve. That literal pooled fit (Adam V3 + all A2 arms including rgf1, n = 63, slope -0.488, residual SD 0.297) puts 0 of 18 SGD points outside its interval. Residuals are still negative in 9/9 SGD points (mean x0.72) and 7/9 SGD wd0 points (x0.88). Per-event fits accept SGD only at event 1. verify_q4 asks that the headline say the plan's label is met only under the pooled reading. Recomputed in notecheck/curve_check.txt.",
+     "final_text": "holds at event 1. After it, it holds only under the plan's pooled fit (0 of 18 SGD points outside, but all 9 SGD-with-decay residuals negative), not per event"
+    }
+   ]
+  }
+ },
+ {
+  "key": "part3",
+  "found": {
+   "statements_checked": 62,
+   "script_path": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/notecheck/part3.py",
+   "findings": [
+    {
+     "line": 664,
+     "quote": "**Why tiny-gain regrowths die** is now known: the block's next growth multiplies their fan-out by the s*\u00b2\u00b7\u03b4W update.",
+     "problem": "A3 tested only the first regrowth of S0B0 under kept-state Adam and SGD (q2 caveat: 'Adam was run only with kept optimiser state'). Under Adam with the reset, which is V3 itself and first1 (the arm in section 6), tiny regrowths are already dead before the block's next growth. That growth has s* <= 0.5 and leaves their fan-out at x1.000. So the mechanism does not explain most tiny-regrowth deaths. Section 2's line 555 ('V3's dead regrowths are killed by the block's next growth, not by training') overreaches in the same way.",
+     "correct_value": "first1: 49 of 52 regrowths dead within 2 epochs of install (lag 1 epoch for 46). 14/15, 13/14 and 16/16 are dead before their next same-block growth, which leaves fan-out at x1.00 (part3.txt; q3b triggers, B1). Round-2 V3 (reset), proxy: 35/52 dead one epoch after install, 39/52 after two (part3.txt; q3b: 39/52). A1 Adam V3 probes: event-1 regrowth dead at epoch 5, before event 2, in seeds 0 and 2 (part3.txt).",
+     "suggested_text": "**Why a block's first tiny-gain regrowth dies** under kept-state Adam and SGD is now known: the block's next growth multiplies its fan-out by the s*\u00b2\u00b7\u03b4W update. Under Adam with the reset, tiny regrowths die before that growth (first1 49 of 52, V3 39 of 52, within 2 epochs).",
+     "severity": "wrong"
+    },
+    {
+     "line": 629,
+     "quote": "The SGD spread is larger because its denominators are smaller (1.5\u20132.2 pt).",
+     "problem": "The causal claim is wrong. The spread comes mostly from gf1 \u2212 baseline, which has no denominator and is 14\u00d7 more variable under SGD. The denominators are only about 1.5\u00d7 smaller on average. Divided by Adam's denominators, SGD's gf1 \u2212 baseline would still give f an SD of 0.09, 9\u00d7 Adam's 0.010. 'Equals' is also strong for 0.93 against 0.95.",
+     "correct_value": "SD of gf1 \u2212 baseline: SGD 0.242, Adam 0.0173 (ratio 14.0). Mean D: Adam 2.79, SGD 1.83 (ratio 1.53). SGD gf1 \u2212 baseline over Adam's D gives f = 0.884 / 0.878 / 1.036, SD 0.090 (part3.txt; q5 verdict 2).",
+     "suggested_text": "The mean recovery matches Adam's (0.93 \u00b1 0.14 against 0.95 \u00b1 0.01), but gf1 \u2212 baseline varies 14\u00d7 more under SGD (\u22120.15 \u00b1 0.24 pt against \u22120.14 \u00b1 0.02); the smaller SGD denominators (1.5\u20132.2 pt) add only about \u00d71.5.",
+     "severity": "wrong"
+    },
+    {
+     "line": 661,
+     "quote": "Identity-init networks score stage 0 2.4\u20133.4\u00d7 ahead of other layers while the drop they get there is equal or smaller.",
+     "problem": "This is a result for one arm, stated as general. The 2.4\u20133.4 is Adam V3 (tiny-gain, reset) at events 1\u20133 of the forced probes. Other identity-init networks do not score stage 0 this far ahead: AdamW V3, SGD V3, SGD-no-decay V3 and Adam gf1. Under SGD, V3's stage-0 lead stays below 1 at every event. Also, the eval-mode realised lead reaches 1.04, so the drop is not always 'equal or smaller'. Lines 25 and 538 repeat the generalisation.",
+     "correct_value": "Score lead at events 1\u20133 (A1 probes): Adam V3 2.355\u20133.376; AdamW V3 0.639\u20131.908; SGD V3 0.038\u20130.207; SGD wd0 V3 0.144\u20130.411; Adam gf1 0.487\u20131.234 (part3.txt). Realised lead at Adam V3 events 1\u20133: eval 0.781\u20131.036, train 0.343\u20130.773 (q1 table).",
+     "suggested_text": "At Adam V3's events 1\u20133, the score puts stage 0 2.4\u20133.4\u00d7 ahead of other layers, while its drop there is 0.78\u20131.04\u00d7 (eval) and 0.34\u20130.77\u00d7 (train) the best elsewhere.",
+     "severity": "overstated"
+    },
+    {
+     "line": 663,
+     "quote": "Both halves are needed: the first install for the lead, and the regrowths for the accuracy.",
+     "problem": "The data do not show that the gain-1 first install is needed. Section 3's own heading says 'either floor alone ends the lock-in'. rgf1 (tiny first install, gain-1 regrowths) loses the lead from event 4 and costs nothing measurable against gf1. The first-install floor only removes the lead at events 2\u20133. Whether that matters in a free run was not measured, because rgf1 and first1 were run only on V3's forced sequence.",
+     "correct_value": "Lead > 1 at events 1\u201319: rgf1 3/3/3 (events 1\u20133 only), gf1 1/1/1, first1 1/1/1. rgf1 \u2212 gf1 = \u22120.48 / \u22120.03 / +0.08 (\u22120.14 \u00b1 0.30 pt). first1 \u2212 gf1 = \u22121.78 \u00b1 0.58 (q3b verdicts; note section 3).",
+     "suggested_text": "The regrowths' gain carries the accuracy (rgf1 \u2212 gf1 = \u22120.14 \u00b1 0.30 pt); the first install's gain only ends the early lead sooner (rgf1 keeps it through event 3).",
+     "severity": "unsupported"
+    },
+    {
+     "line": 657,
+     "quote": "The best-scored layer gives the best immediate drop at about 16% of events, close to the 12.5% of a random pick.",
+     "problem": "16% holds in stage A (both modes) and in the full runs' eval mode. In the full runs' train mode it is 25%, twice chance, as section 1 (line 520) reports. The summary drops that case. Line 24 repeats the omission.",
+     "correct_value": "Stage A: 36/225 (16.0%) eval and train. Full runs: 28/180 (15.6%) eval, random 22.8; 45/180 (25.0%) train, random 22.5. Train per arm: first1 21.7%, rgf1 25.0%, SGD gf1 28.3% (part3.txt; q1, q1b).",
+     "suggested_text": "The best-scored layer gives the best immediate drop at about 16% of events (25% in the full runs' train mode), against 12.5% for a random pick.",
+     "severity": "imprecise"
+    },
+    {
+     "line": 662,
+     "quote": "Even Adam's event-0 lead, shared by every arm, is not in the drop.",
+     "problem": "In seed 0 the eval-mode realised lead at event 0 is 1.06, so stage 0 does give the best eval drop there. The rule 'Adam's first-growth lead is real' fails because only 1 of 3 seeds passes in eval mode (0 of 3 in train mode), not because the drop shows no lead. The fair summary is that the 3.2\u20133.6\u00d7 score lead shrinks to about 1 or below.",
+     "correct_value": "Event 0, Adam reference: score lead 3.183 / 3.578 / 3.576; realised eval lead 1.057 / 0.592 / 0.854; train lead negative under the baseline install, 0.262 / 0.106 / 0.521 under V3's (q1 verdict 2; part3.txt).",
+     "suggested_text": "Even Adam's event-0 score lead (3.18\u20133.58), shared by every Adam arm, falls to 0.59\u20131.06 in the eval drop and below 1 in train mode.",
+     "severity": "overstated"
+    },
+    {
+     "line": 658,
+     "quote": "Under SGD gf1, where it was measured, the score spreads 220\u2013290\u00d7 across layers and the eval-mode drop about 1.8\u00d7.",
+     "problem": "'Where it was measured' is wrong. Every full run logs both quantities, and only the SGD analyst computed the spread. In the Adam full runs the score spreads only 6\u201310\u00d7, so SGD gf1 is the extreme case, not the only one.",
+     "correct_value": "Median max/min per run, score against eval drop: SGD gf1 221/238/286 against 1.83/1.86/1.81; first1 6/6/6 against 1.63/1.81/2.10; rgf1 10/7/6 against 1.70/2.06/1.68 (part3.txt; q5 triggers).",
+     "suggested_text": "The score spreads far more across layers than the drop: median max/min 220\u2013290\u00d7 against 1.8\u00d7 under SGD gf1, 6\u201310\u00d7 against 1.6\u20132.1\u00d7 in the Adam full runs.",
+     "severity": "imprecise"
+    },
+    {
+     "line": 650,
+     "quote": "**Gain-1 regrowths matter in proportion to their order in the block.**",
+     "problem": "The wording reverses the relation. 'In proportion to' says later regrowths matter more, but cost falls with order: 1st 2.3\u20132.7 pt, 4th and later about 0. Order is also partly confounded with timing. 4th+ regrowths at events up to 9 still cost a median 0.19\u20130.23 pt (up to 1.04), against about 0 at events 10\u201319.",
+     "correct_value": "Pooled median recalibrated cost by order, 1st/2nd/3rd/4th+: rgf1 2.71/1.56/1.00/0.015, SGD gf1 2.30/0.68/0.25/0.025. 4th+ at events <= 9: medians 0.19 (rgf1) and 0.23 (SGD gf1); at events >= 10: \u22120.01 and \u22120.03 (part3.txt; q6 table).",
+     "suggested_text": "**Gain-1 regrowths matter less the later they come in the block.**",
+     "severity": "imprecise"
+    },
+    {
+     "line": 667,
+     "quote": "is triggered under every reading of its rule",
+     "problem": "This is true for stage A, where the plan decides B6. In the full runs the binary stage-level train-mode reading is 23%, below the 30% threshold (q1b verdict: 'triggered under 3 of 4 readings'). Unqualified, the sentence also covers the full-run data.",
+     "correct_value": "Stage A: layer 84%/84%, stage 49%/59% (q1). Full runs: layer 84%/75%, stage eval 37%, stage train 42/180 = 23.3% (q1b; part3.txt).",
+     "suggested_text": "is triggered under every reading of its rule in stage A, where the plan decides it (in the full runs, all but the stage-level train reading, 23%)",
+     "severity": "imprecise"
+    },
+    {
+     "line": 630,
+     "quote": "**SGD does not keep the exact install longer.**",
+     "problem": "The plan's hypothesis was about the first few steps. The logs are per epoch, so within-epoch timing cannot be tested for either optimiser. The q5 verdict and its verifier both limit the 'no' to one-epoch resolution ('not detectable with per-epoch logs'). The note drops that qualifier.",
+     "correct_value": "q5 verdict 4: 'No ... at the one-epoch resolution these logs allow'; q5 caveat: 'Steps within an epoch are not logged'. x1 fan-out: SGD 883 (167\u20131386), Adam 384 (11\u20133386).",
+     "suggested_text": "**At the logs' one-epoch resolution, SGD does not keep the exact install longer.**",
+     "severity": "imprecise"
+    },
+    {
+     "line": 633,
+     "quote": "No SGD arm has a stage-0 score lead above 1 at any event, so the gain does not move placement under SGD.",
+     "problem": "The premise covers stage 0 only, and all three arms are forced, so placement is not observed. Free-run evidence is mixed: round 3's free SGD V3 and SGD baseline place differently at 7 and 5 of 20 events in seeds 0 and 2. The data support 'does not pull growth into stage 0'. The forced-path free choice is identical across the three arms.",
+     "correct_value": "Max SGD score lead 0.492 / 0.479 / 0.393 (event 0). free_choice_index identical for SGD gf1, V3 and baseline at 20/20 events in every seed (part3.txt). Free SGD V3 against free SGD baseline: same layer at 13 / 20 / 15 of 20 (part3.txt; note line 322).",
+     "suggested_text": "No SGD arm has a stage-0 score lead above 1 at any event, and on this sequence all three would choose the same layer at 20 of 20 events, so under SGD the gain does not pull growth into stage 0.",
+     "severity": "imprecise"
+    },
+    {
+     "line": 652,
+     "quote": "and by round 3's death counts in V3, the regrowths are parameters with no function",
+     "problem": "V3 has no final ablation, and round 3 counts 50 of 52 V3 regrowths dead at epoch 50, not all. first1's regrowths also install 1.3\u20134\u00d7 smaller than V3's (section 3's confound). So the V3 half is an extrapolation that covers 50 of 52 regrowths, not all of them.",
+     "correct_value": "Round 3, note line 332: Adam with the reset, dead at epoch 50 50 of 52. q6 caveat: no ablation for V3. q3b: first1 regrowths install at 4.8e-3/4.8e-3/4.5e-3 against V3's 7.2e-3/2.0e-2/6.1e-3.",
+     "suggested_text": "and, by round 3's death counts, 50 of V3's 52 regrowths, are parameters with no function",
+     "severity": "imprecise"
+    }
+   ]
+  },
+  "adjudication": {
+   "verdicts": [
+    {
+     "line": 664,
+     "quote": "**Why tiny-gain regrowths die** is now known: the block's next growth multiplies their fan-out by the s*\u00b2\u00b7\u03b4W update.",
+     "upheld": true,
+     "evidence": "Recomputed in v664/kill.py. The A3 controls are kept-state Adam: event 2 has s* = 1 and multiplies the fan-out by x16.6, x17.4 and x18.7. Under Adam with the reset the picture differs. In the A1 V3 probes, event 2 has s* = 0.25/0.125/0.5 and the fan-out jump is x1.00\u20131.07. The event-1 regrowth is already dead at epochs 5 and 6, before event 2, in seeds 0 and 2. In first1, 47 of 52 regrowths are dead 1 epoch after install and 49 of 52 after 2. 14/15, 13/14 and 16/16 are dead before their next same-block growth, whose jump is x1.00. Round-2 V3 (proxy): 35 of 52 dead after 1 epoch, 39 of 52 after 2. That matches the note's own line 331 ('39 of 52 for Adam with the reset') and round 3's 'fast death needs Adam with the reset'. So the mechanism covers kept-state Adam and SGD, not V3 with the reset. I kept the reset clause in parentheses so that the next sentence's 'Protecting them' still refers to the kept-state/SGD regrowths.",
+     "final_text": "**Why tiny-gain regrowths die under kept-state Adam and SGD** is now known: the block's next growth multiplies their fan-out by the s*\u00b2\u00b7\u03b4W update (with Adam's reset most die earlier, before that growth: 49 of 52 in first1 and 39 of 52 in round-2 V3 within 2 epochs of install)."
+    },
+    {
+     "line": 629,
+     "quote": "The SGD spread is larger because its denominators are smaller (1.5\u20132.2 pt).",
+     "upheld": true,
+     "evidence": "Recomputed from final_test (v664/leads.py). SGD gf1 \u2212 baseline is \u22120.32/\u22120.25/+0.13 (SD 0.242). Adam's is \u22120.13/\u22120.13/\u22120.16 (SD 0.0173), so the ratio is 14\u00d7. D is 1.74/2.23/1.51 under SGD and 2.75/2.05/3.57 under Adam (means 1.83 and 2.79). Putting SGD's numerators over Adam's D gives f = 0.884/0.878/1.036, SD 0.090, which is 9\u00d7 Adam's 0.010. Putting Adam's numerators over SGD's D gives SD only 0.024. The spread therefore comes mostly from gf1 \u2212 baseline, and the denominators add only about \u00d71.5\u20132.4. The causal 'because' is wrong.",
+     "final_text": "The larger SGD spread comes mostly from gf1 \u2212 baseline (SD 0.24 against 0.02 pt), not from SGD's smaller denominators (1.5\u20132.2 pt against 2.1\u20133.6): over Adam's denominators, SGD's f would still have an SD of 0.09."
+    },
+    {
+     "line": 661,
+     "quote": "Identity-init networks score stage 0 2.4\u20133.4\u00d7 ahead of other layers while the drop they get there is equal or smaller.",
+     "upheld": true,
+     "evidence": "Score lead at events 1\u20133 in the A1 probes (v664/leads.py): Adam V3 2.355\u20133.376; AdamW V3 0.639\u20131.908; SGD V3 0.038\u20130.207; SGD wd0 V3 0.144\u20130.411; Adam gf1 0.487\u20131.234; AdamW gf1 0.145\u20130.689; SGD gf1 0.031\u20130.130. The 2.4\u20133.4 range belongs to Adam V3 only, not to identity-init networks in general. Adam V3's realised lead at events 1\u20133 is 0.781\u20131.036 in eval mode and 0.343\u20130.773 in train mode, which matches section 1.",
+     "final_text": "At Adam V3's events 1\u20133, the score puts stage 0 2.4\u20133.4\u00d7 ahead of other layers, while its drop there is 0.78\u20131.04\u00d7 (eval) and 0.34\u20130.77\u00d7 (train) the best elsewhere."
+    },
+    {
+     "line": 663,
+     "quote": "Both halves are needed: the first install for the lead, and the regrowths for the accuracy.",
+     "upheld": true,
+     "evidence": "Events 1\u201319 with a score lead above 1 (v664/leads.py): rgf1 has events [1,2,3] in every seed; first1 and gf1 have only [1] in every seed. Final accuracy: rgf1 \u2212 gf1 = \u22120.48/\u22120.03/+0.08 (\u22120.14 \u00b1 0.30), so a tiny first install costs nothing measurable. first1 \u2212 gf1 = \u22121.42/\u22121.48/\u22122.45 (\u22121.78 \u00b1 0.58). Section 3's own heading says 'either floor alone ends the lock-in'. Without the first-install floor the lead lasts through event 3 instead of event 1. Whether that matters in a free run was not measured. So 'needed' is not supported for the first install.",
+     "final_text": "The regrowths' gain carries the accuracy (rgf1 \u2212 gf1 = \u22120.14 \u00b1 0.30 pt, first1 \u2212 gf1 = \u22121.78 \u00b1 0.58); the first install's gain only ends the stage-0 lead sooner (after event 1, against event 3 in rgf1)."
+    },
+    {
+     "line": 657,
+     "quote": "The best-scored layer gives the best immediate drop at about 16% of events, close to the 12.5% of a random pick.",
+     "upheld": true,
+     "evidence": "argmax of first_order_improvements against argmax of the line_search_all drop (v664/leads.py). Stage A: 36/225 (16.0%) in eval and 36/225 in train. Full runs: 28/180 (15.6%) eval and 45/180 (25.0%) train. Train by arm: first1 21.7%, rgf1 25.0%, SGD gf1 28.3%. The full-run train-mode agreement is twice chance, as section 1 (line 520, 45 of 180 against 22.5) reports. The summary omits it.",
+     "final_text": "The best-scored layer gives the best immediate drop at about 16% of events (25% in the full runs' train mode), against 12.5% for a random pick."
+    },
+    {
+     "line": 662,
+     "quote": "Even Adam's event-0 lead, shared by every arm, is not in the drop.",
+     "upheld": true,
+     "evidence": "Event 0, Adam reference (A0 baseline probes, identical to the A1 V3 probes at event 0): score lead 3.183/3.578/3.576; realised eval lead 1.057/0.592/0.854. The train-mode lead is negative under the baseline install (\u221212.0/\u22120.67/\u22126.65) and 0.262/0.106/0.521 under V3's install. In seed 0 the eval drop does put stage 0 first (1.06), so 'not in the drop' is literally false there. What holds is that the 3.2\u20133.6\u00d7 lead shrinks to about 1 or below. 'Every arm' means every Adam arm: the SGD event-0 lead is 0.39\u20130.49.",
+     "final_text": "Even Adam's event-0 score lead (3.2\u20133.6), shared by every Adam arm, shrinks to 0.59\u20131.06 in the eval-mode drop and stays below 1 in train mode."
+    },
+    {
+     "line": 658,
+     "quote": "Under SGD gf1, where it was measured, the score spreads 220\u2013290\u00d7 across layers and the eval-mode drop about 1.8\u00d7.",
+     "upheld": true,
+     "evidence": "Every stage-B run logs first_order_improvements and line_search_all for all 8 layers. Per-run medians of max/min across layers, score against eval drop (v664/leads.py): SGD gf1 220.5/238.4/285.6 against 1.83/1.86/1.81; first1 5.8/5.7/5.9 against 1.63/1.81/2.10; rgf1 9.6/7.0/6.3 against 1.70/2.06/1.68. 'Where it was measured' is wrong, and SGD gf1 is the extreme case, not the only one.",
+     "final_text": "The score spreads far more across layers than the drop: median max/min 220\u2013290\u00d7 against 1.8\u00d7 under SGD gf1, and 6\u201310\u00d7 against 1.6\u20132.1\u00d7 in the Adam full runs."
+    },
+    {
+     "line": 650,
+     "quote": "**Gain-1 regrowths matter in proportion to their order in the block.**",
+     "upheld": true,
+     "evidence": "Recomputed from final_ablation single-event recalibrated costs (v664/order.py). Pooled medians by order in the block, 1st/2nd/3rd/4th+: rgf1 2.71/1.56/1.00/0.015 (n = 7/6/5/34) and SGD gf1 2.30/0.68/0.25/0.025. Cost falls with order, so 'in proportion to' states the reverse. (For 4th+ regrowths, the median is 0.19\u20130.23 at events \u2264 9 and about 0 at events \u2265 10, so order is partly confounded with timing.)",
+     "final_text": "**Gain-1 regrowths matter less the later they come in the block.**"
+    },
+    {
+     "line": 667,
+     "quote": "is triggered under every reading of its rule",
+     "upheld": false,
+     "evidence": "The plan decides B6 after stage A ('Conditional, decided after stage A'; q5's trigger text says 'the plan decides it on stage A'). Recomputed in stage A (v664/b6.py): layer level 189/225 (84%) eval and 189/225 (84%) train; binary stage level 110/225 (48.9%) eval and 133/225 (59.1%) train. All four readings are at or above 30%, so the note is right. The full runs' binary stage-level train value of 42/180 (23.3%) is side evidence, not the rule's data. The q1b verifier also notes that stage A triggers under all four readings, and that the full-run 'not triggered' result depends on the binary definition: under the literal same-stage reading it is 75%/71%.",
+     "final_text": ""
+    },
+    {
+     "line": 630,
+     "quote": "**SGD does not keep the exact install longer.**",
+     "upheld": true,
+     "evidence": "Both q5 verdict 4 ('at the one-epoch resolution these logs allow') and its verifier ('Read No as not detectable with per-epoch logs. Within-epoch timing cannot be tested') limit the 'no' to one-epoch resolution. The q5 caveat says steps within an epoch are not logged. Over the first epoch the gain-1 regrowth fan-out grows x883 under SGD against x384 under Adam. The bold claim drops the qualifier both analyst and verifier attach.",
+     "final_text": "**At the logs' one-epoch resolution, SGD does not keep the exact install longer.**"
+    },
+    {
+     "line": 633,
+     "quote": "No SGD arm has a stage-0 score lead above 1 at any event, so the gain does not move placement under SGD.",
+     "upheld": true,
+     "evidence": "The highest score lead in any SGD arm is 0.492/0.479/0.393, at event 0 (v664/leads.py). The premise covers stage 0 only, so on its own it does not support a claim about placement. On this forced sequence, free_choice_index is identical across SGD gf1, SGD V3 and SGD baseline at 20/20 events in every seed, and none of those choices is in stage 0. That supports the conclusion on this sequence, but only there. In free runs, round 3's SGD V3 and SGD baseline grow the same layer at only 13/20/15 events (note line 322), so a general claim about free-run placement is not established.",
+     "final_text": "No SGD arm has a stage-0 score lead above 1 at any event, and all three would choose the same layer at 20 of 20 events in every seed, so on this sequence the gain does not move placement under SGD."
+    },
+    {
+     "line": 652,
+     "quote": "So in first1, and by round 3's death counts in V3, the regrowths are parameters with no function.",
+     "upheld": true,
+     "evidence": "Dead at epoch 50 (v664/dead50.py): first1 has 17+17+18 = 52 of 52 dead (dead_fraction_new >= 0.5). Round-2 V3 with the reset has 17+15+18 = 50 of 52 dead by the proxy (median \u03b2/|\u03b3| < \u22123), which matches the note's line 332 ('50 of 52'). V3 has no final ablation (q6 caveat). 'The regrowths' implies all of them, but 2 of V3's 52 are alive.",
+     "final_text": "So in first1 the regrowths are parameters with no function, and by round 3's death counts (50 of 52 dead at epoch 50) nearly all of V3's are too."
+    }
+   ]
+  }
+ }
+]

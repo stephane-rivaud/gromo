@@ -1,0 +1,303 @@
+=== (i) A0 event 0 ===
+adam lr1e-3 (ref)
+  score lead 3.18/3.58/3.58
+  realised eval 1.06/0.59/0.85  (den 0.0954/0.0494/0.0622, s0 drop 0.1009/0.0292/0.0531)
+  realised train-installed -12.02/-0.67/-6.65  (den 0.0273/0.0377/0.0321, s0 drop -0.3278/-0.0254/-0.2134)
+  ep2 train loss 1.4565/1.4459/1.4620  test acc 0.4779/0.4941/0.4827
+  stage0 FO x1e3 16.909/5.103/10.645  best other FO x1e3 5.312/1.426/2.976
+  chosen layer [0, 0, 0]  top eval-drop ['S0', 5, 3]  top train-drop [6, 6, 6]
+adamw wd0.25
+  score lead 2.34/2.65/2.70
+  realised eval 0.74/0.63/0.72  (den 0.1528/0.0541/0.0486, s0 drop 0.1132/0.0341/0.0352)
+  realised train-installed -6.30/-0.77/-8.97  (den 0.0265/0.0436/0.0271, s0 drop -0.1670/-0.0336/-0.2430)
+  ep2 train loss 1.4699/1.4596/1.4733  test acc 0.4626/0.4881/0.4880
+  stage0 FO x1e3 37.956/5.756/9.231  best other FO x1e3 16.197/2.170/3.422
+  chosen layer [0, 0, 0]  top eval-drop [3, 2, 3]  top train-drop [6, 6, 6]
+sgd lr0.05 wd5e-4 (ref)
+  score lead 0.49/0.48/0.39
+  realised eval 0.52/0.85/0.61  (den 0.0541/0.1124/0.0466, s0 drop 0.0283/0.0953/0.0286)
+  realised train-installed 0.19/0.77/0.64  (den 0.0456/0.0541/0.0229, s0 drop 0.0087/0.0416/0.0147)
+  ep2 train loss 1.4963/1.4850/1.4917  test acc 0.4758/0.4650/0.4700
+  stage0 FO x1e3 0.910/1.029/1.036  best other FO x1e3 1.849/2.149/2.636
+  chosen layer [6, 7, 6]  top eval-drop [7, 3, 3]  top train-drop [6, 2, 6]
+sgd lr0.05 wd0
+  score lead 0.64/0.64/0.63
+  realised eval 0.75/0.43/0.69  (den 0.0617/0.1438/0.0523, s0 drop 0.0461/0.0621/0.0363)
+  realised train-installed -0.52/0.39/0.74  (den 0.0380/0.0591/0.0291, s0 drop -0.0198/0.0231/0.0216)
+  ep2 train loss 1.4878/1.4796/1.4869  test acc 0.4775/0.4690/0.4816
+  stage0 FO x1e3 0.876/0.920/1.198  best other FO x1e3 1.359/1.436/1.888
+  chosen layer [7, 7, 6]  top eval-drop [6, 3, 1]  top train-drop [6, 2, 6]
+adam lr1e-4
+  score lead 1.33/1.54/1.61
+  realised eval 0.47/0.02/0.34  (den 0.0264/0.0197/0.0288, s0 drop 0.0123/0.0004/0.0097)
+  realised train-installed 0.29/0.19/-0.16  (den 0.0298/0.0275/0.0372, s0 drop 0.0088/0.0051/-0.0060)
+  ep2 train loss 1.7148/1.7006/1.7067  test acc 0.4203/0.4246/0.4244
+  stage0 FO x1e3 0.527/0.681/0.884  best other FO x1e3 0.397/0.443/0.548
+  chosen layer [0, 0, 0]  top eval-drop [7, 6, 6]  top train-drop [6, 6, 6]
+sgd lr0.005 wd5e-4
+  score lead 1.38/1.93/1.99
+  realised eval 0.45/0.63/1.11  (den 0.0460/0.0553/0.0269, s0 drop 0.0207/0.0349/0.0298)
+  realised train-installed -1.04/-1.01/-2.80  (den 0.0291/0.0546/0.0226, s0 drop -0.0303/-0.0554/-0.0632)
+  ep2 train loss 1.6439/1.6195/1.6308  test acc 0.4373/0.4289/0.4376
+  stage0 FO x1e3 1.867/3.892/4.510  best other FO x1e3 1.356/2.014/2.268
+  chosen layer [0, 0, 0]  top eval-drop [3, 1, 'S0']  top train-drop [6, 6, 6]
+sgd lr0.005 wd0
+  score lead 1.50/1.87/2.09
+  realised eval 0.53/0.71/0.93  (den 0.0364/0.0439/0.0256, s0 drop 0.0192/0.0313/0.0237)
+  realised train-installed -0.00/-1.20/-1.72  (den 0.0470/0.0523/0.0242, s0 drop -0.0002/-0.0627/-0.0415)
+  ep2 train loss 1.6419/1.6179/1.6291  test acc 0.4325/0.4309/0.4399
+  stage0 FO x1e3 2.183/3.340/4.288  best other FO x1e3 1.459/1.785/2.055
+  chosen layer [0, 0, 0]  top eval-drop [3, 6, 6]  top train-drop [6, 6, 6]
+realised eval lead < 1 in 19/21; score-top != eval-top 19/21; != train-top 18/21
+--- twin check, A0 refs vs round-2 baselines, growth[0] FO
+  adam s0: FO identical True; round-2 lead 3.1834
+  adam s1: FO identical True; round-2 lead 3.5776
+  adam s2: FO identical True; round-2 lead 3.5764
+  sgd s0: FO identical True; round-2 lead 0.4921
+  sgd s1: FO identical True; round-2 lead 0.4789
+  sgd s2: FO identical True; round-2 lead 0.3929
+--- rule (i)
+  normalised-step label: Adam&AdamW >1.5 3/3 = True; both SGD <1 3/3 = True -> True
+  weight-decay label: False
+  AdamW/Adam 0.736/0.741/0.754
+  SGDwd/SGDwd0 0.763/0.748/0.619
+  SGD0.005 wd/wd0 0.920/1.033/0.953
+  Adam/SGDwd0 4.938/5.587/5.635
+  AdamW/SGD 4.762/5.539/6.865
+  Adam1e-4/Adam1e-3 0.417/0.430/0.451
+  SGD0.005/SGDref 2.797/4.034/5.061
+  Adam1e-4/SGD0.005 0.965/0.796/0.811
+--- B4 trigger first part
+  Adam family adam lr1e-4: crosses (lead<1) 0/3
+  Adam family adamw wd0.25: crosses (lead<1) 0/3
+  SGD family sgd lr0.05 wd0: crosses (lead>1) 0/3
+  SGD family sgd lr0.005 wd5e-4: crosses (lead>1) 3/3
+  SGD family sgd lr0.005 wd0: crosses (lead>1) 3/3
+
+=== (ii) A1/A2 ===
+adam s0: V3 leads 2.83/3.38/2.35  gf1 leads 1.12/0.65/0.49  ratio 2.52/5.16/4.84
+    V3 first-install gain_new after 0.074 ep4 0.151 ep6 0.190 ep8 0.209; eval_gain after 2.000 ep4 0.130 ep6 0.130 ep8 0.134
+    gf1 first-install gain_new after 1.000 ep4 0.918 ep6 0.949 ep8 0.964; eval ep4 0.795 ep6 0.670
+    V3 regrowth gain_new at ep6 [0.0012], ep8 [0.001, 0.0015]
+adam s1: V3 leads 3.25/2.96/2.36  gf1 leads 1.23/0.72/0.50  ratio 2.63/4.13/4.73
+    V3 first-install gain_new after 0.038 ep4 0.130 ep6 0.172 ep8 0.194; eval_gain after 1.000 ep4 0.087 ep6 0.107 ep8 0.116
+    gf1 first-install gain_new after 1.000 ep4 0.919 ep6 0.939 ep8 0.965; eval ep4 0.751 ep6 0.645
+    V3 regrowth gain_new at ep6 [0.0713], ep8 [0.0769, 0.0086]
+adam s2: V3 leads 2.97/2.48/2.64  gf1 leads 1.18/0.68/0.65  ratio 2.53/3.62/4.08
+    V3 first-install gain_new after 0.072 ep4 0.146 ep6 0.190 ep8 0.218; eval_gain after 2.000 ep4 0.123 ep6 0.142 ep8 0.134
+    gf1 first-install gain_new after 1.000 ep4 0.932 ep6 0.953 ep8 0.979; eval ep4 0.786 ep6 0.647
+    V3 regrowth gain_new at ep6 [0.0014], ep8 [0.0014, 0.0024]
+adamw s0: V3 leads 1.44/1.01/0.64  gf1 leads 0.55/0.28/0.15  ratio 2.62/3.57/4.29
+    V3 first-install gain_new after 0.035 ep4 0.116 ep6 0.138 ep8 0.147; eval_gain after 1.000 ep4 0.105 ep6 0.166 ep8 0.223
+    gf1 first-install gain_new after 1.000 ep4 0.762 ep6 0.657 ep8 0.573; eval ep4 0.853 ep6 0.845
+    V3 regrowth gain_new at ep6 [0.0013], ep8 [0.001, 0.0011]
+adamw s1: V3 leads 1.59/1.15/0.76  gf1 leads 0.69/0.26/0.14  ratio 2.31/4.43/5.28
+    V3 first-install gain_new after 0.037 ep4 0.117 ep6 0.125 ep8 0.134; eval_gain after 1.000 ep4 0.106 ep6 0.165 ep8 0.203
+    gf1 first-install gain_new after 1.000 ep4 0.754 ep6 0.662 ep8 0.575; eval ep4 0.842 ep6 0.823
+    V3 regrowth gain_new at ep6 [0.0011], ep8 [0.001, 0.0008]
+adamw s2: V3 leads 1.91/0.86/0.74  gf1 leads 0.67/0.27/0.19  ratio 2.84/3.23/3.98
+    V3 first-install gain_new after 0.072 ep4 0.140 ep6 0.155 ep8 0.159; eval_gain after 2.000 ep4 0.175 ep6 0.200 ep8 0.244
+    gf1 first-install gain_new after 1.000 ep4 0.775 ep6 0.668 ep8 0.569; eval ep4 0.902 ep6 0.820
+    V3 regrowth gain_new at ep6 [0.0147], ep8 [0.0077, 0.0012]
+sgd s0: V3 leads 0.21/0.10/0.04  gf1 leads 0.13/0.07/0.03  ratio 1.59/1.40/1.26
+    V3 first-install gain_new after 0.078 ep4 0.407 ep6 0.542 ep8 0.612; eval_gain after 2.000 ep4 0.512 ep6 0.598 ep8 0.719
+    gf1 first-install gain_new after 1.000 ep4 0.827 ep6 0.852 ep8 0.875; eval ep4 0.609 ep6 0.721
+    V3 regrowth gain_new at ep6 [0.0119], ep8 [0.0047, 0.036]
+sgd s1: V3 leads 0.16/0.09/0.04  gf1 leads 0.09/0.05/0.03  ratio 1.79/1.94/1.38
+    V3 first-install gain_new after 0.147 ep4 0.377 ep6 0.569 ep8 0.670; eval_gain after 4.000 ep4 0.434 ep6 0.540 ep8 0.636
+    gf1 first-install gain_new after 1.000 ep4 0.775 ep6 0.796 ep8 0.778; eval ep4 0.584 ep6 0.678
+    V3 regrowth gain_new at ep6 [0.0113], ep8 [0.0049, 0.0347]
+sgd s2: V3 leads 0.17/0.09/0.04  gf1 leads 0.12/0.05/0.04  ratio 1.39/1.78/1.07
+    V3 first-install gain_new after 0.074 ep4 0.386 ep6 0.519 ep8 0.639; eval_gain after 2.000 ep4 0.459 ep6 0.551 ep8 0.626
+    gf1 first-install gain_new after 1.000 ep4 0.786 ep6 0.821 ep8 0.764; eval ep4 0.623 ep6 0.705
+    V3 regrowth gain_new at ep6 [0.0119], ep8 [0.0063, 0.0365]
+sgd wd0 s0: V3 leads 0.41/0.29/0.14  gf1 leads 0.23/0.18/0.10  ratio 1.76/1.63/1.49
+    V3 first-install gain_new after 0.155 ep4 0.476 ep6 0.630 ep8 0.775; eval_gain after 4.000 ep4 0.393 ep6 0.360 ep8 0.344
+    gf1 first-install gain_new after 1.000 ep4 0.958 ep6 1.050 ep8 1.152; eval ep4 0.541 ep6 0.515
+    V3 regrowth gain_new at ep6 [0.0165], ep8 [0.0073, 0.048]
+sgd wd0 s1: V3 leads 0.29/0.29/0.18  gf1 leads 0.15/0.14/0.14  ratio 2.00/2.07/1.26
+    V3 first-install gain_new after 0.152 ep4 0.440 ep6 0.630 ep8 0.774; eval_gain after 4.000 ep4 0.403 ep6 0.370 ep8 0.374
+    gf1 first-install gain_new after 1.000 ep4 0.892 ep6 0.983 ep8 1.024; eval ep4 0.479 ep6 0.456
+    V3 regrowth gain_new at ep6 [0.0156], ep8 [0.0095, 0.0479]
+sgd wd0 s2: V3 leads 0.36/0.29/0.19  gf1 leads 0.22/0.12/0.15  ratio 1.62/2.36/1.28
+    V3 first-install gain_new after 0.076 ep4 0.429 ep6 0.624 ep8 0.762; eval_gain after 2.000 ep4 0.397 ep6 0.383 ep8 0.343
+    gf1 first-install gain_new after 1.000 ep4 0.890 ep6 1.008 ep8 1.067; eval ep4 0.501 ep6 0.479
+    V3 regrowth gain_new at ep6 [0.0146], ep8 [0.0088, 0.0508]
+fgf0.2 s0: gain after 0.200 ep4 0.230 ep6 0.272 ep8 0.291 eval4 0.188; leads 2.74/2.78/2.12 ratio 2.44/4.25/4.36
+fgf0.2 s1: gain after 0.200 ep4 0.228 ep6 0.267 ep8 0.286 eval4 0.180; leads 2.92/2.62/2.09 ratio 2.36/3.66/4.19
+fgf0.2 s2: gain after 0.200 ep4 0.230 ep6 0.273 ep8 0.302 eval4 0.200; leads 3.12/2.41/2.24 ratio 2.65/3.52/3.45
+fgf0.3 s0: gain after 0.300 ep4 0.298 ep6 0.329 ep8 0.355 eval4 0.255; leads 2.81/2.18/1.95 ratio 2.50/3.34/4.01
+fgf0.3 s1: gain after 0.300 ep4 0.306 ep6 0.332 ep8 0.349 eval4 0.242; leads 2.69/2.31/2.06 ratio 2.18/3.23/4.13
+fgf0.3 s2: gain after 0.300 ep4 0.308 ep6 0.338 ep8 0.354 eval4 0.268; leads 2.97/2.18/2.26 ratio 2.53/3.18/3.50
+fgf0.5 s0: gain after 0.500 ep4 0.467 ep6 0.492 ep8 0.499 eval4 0.385; leads 2.08/1.98/1.40 ratio 1.85/3.03/2.88
+fgf0.5 s1: gain after 0.500 ep4 0.457 ep6 0.473 ep8 0.484 eval4 0.379; leads 2.19/1.78/1.63 ratio 1.77/2.49/3.27
+fgf0.5 s2: gain after 0.500 ep4 0.464 ep6 0.482 ep8 0.485 eval4 0.406; leads 2.44/1.62/1.76 ratio 2.07/2.37/2.72
+fgf0.7 s0: gain after 0.700 ep4 0.638 ep6 0.655 ep8 0.661 eval4 0.526; leads 1.76/1.24/1.18 ratio 1.57/1.89/2.41
+fgf0.7 s1: gain after 0.700 ep4 0.632 ep6 0.640 ep8 0.652 eval4 0.520; leads 1.66/1.36/1.11 ratio 1.34/1.90/2.22
+fgf0.7 s2: gain after 0.700 ep4 0.651 ep6 0.649 ep8 0.650 eval4 0.561; leads 1.97/1.24/1.28 ratio 1.68/1.81/1.97
+fgf1 s0: gain after 1.000 ep4 0.918 ep6 0.916 ep8 0.913 eval4 0.795; leads 1.12/0.79/0.68 ratio 1.00/1.21/1.40
+fgf1 s1: gain after 1.000 ep4 0.919 ep6 0.915 ep8 0.922 eval4 0.751; leads 1.23/0.94/0.77 ratio 1.00/1.31/1.54
+fgf1 s2: gain after 1.000 ep4 0.932 ep6 0.918 ep8 0.917 eval4 0.786; leads 1.18/0.84/0.85 ratio 1.00/1.22/1.32
+rgf1 s0: gain after 0.074 ep4 0.151 ep6 0.205 ep8 0.254 eval4 0.130; leads 2.83/2.07/1.07 ratio 2.52/3.17/2.19
+    rgf1 regrowth gain_new at ep6 [0.7894], ep8 [0.7425, 0.7516]
+rgf1 s1: gain after 0.038 ep4 0.130 ep6 0.187 ep8 0.241 eval4 0.087; leads 3.25/1.65/1.07 ratio 2.63/2.31/2.15
+    rgf1 regrowth gain_new at ep6 [0.8078], ep8 [0.7762, 0.764]
+rgf1 s2: gain after 0.072 ep4 0.146 ep6 0.218 ep8 0.267 eval4 0.123; leads 2.97/1.67/1.45 ratio 2.53/2.44/2.24
+    rgf1 regrowth gain_new at ep6 [0.794], ep8 [0.7485, 0.7515]
+--- points (setting, arm, seed, event, gain_new@pre-record, eval_gain@pre-record, ratio)
+  adam     V3      s0 e1 gain 0.151 eval_gain 0.130 ratio 2.519 (V3 lead 2.825, gf1 lead 1.122)
+  adam     V3      s0 e2 gain 0.190 eval_gain 0.130 ratio 5.165 (V3 lead 3.376, gf1 lead 0.654)
+  adam     V3      s0 e3 gain 0.209 eval_gain 0.134 ratio 4.837 (V3 lead 2.355, gf1 lead 0.487)
+  adam     V3      s1 e1 gain 0.130 eval_gain 0.087 ratio 2.631 (V3 lead 3.245, gf1 lead 1.234)
+  adam     V3      s1 e2 gain 0.172 eval_gain 0.107 ratio 4.132 (V3 lead 2.956, gf1 lead 0.715)
+  adam     V3      s1 e3 gain 0.194 eval_gain 0.116 ratio 4.733 (V3 lead 2.363, gf1 lead 0.499)
+  adam     V3      s2 e1 gain 0.146 eval_gain 0.123 ratio 2.529 (V3 lead 2.973, gf1 lead 1.176)
+  adam     V3      s2 e2 gain 0.190 eval_gain 0.142 ratio 3.623 (V3 lead 2.479, gf1 lead 0.684)
+  adam     V3      s2 e3 gain 0.218 eval_gain 0.134 ratio 4.080 (V3 lead 2.644, gf1 lead 0.648)
+  adamw    V3      s0 e1 gain 0.116 eval_gain 0.105 ratio 2.617 (V3 lead 1.437, gf1 lead 0.549)
+  adamw    V3      s0 e2 gain 0.138 eval_gain 0.166 ratio 3.568 (V3 lead 1.006, gf1 lead 0.282)
+  adamw    V3      s0 e3 gain 0.147 eval_gain 0.223 ratio 4.291 (V3 lead 0.639, gf1 lead 0.149)
+  adamw    V3      s1 e1 gain 0.117 eval_gain 0.106 ratio 2.305 (V3 lead 1.589, gf1 lead 0.689)
+  adamw    V3      s1 e2 gain 0.125 eval_gain 0.165 ratio 4.435 (V3 lead 1.151, gf1 lead 0.259)
+  adamw    V3      s1 e3 gain 0.134 eval_gain 0.203 ratio 5.278 (V3 lead 0.764, gf1 lead 0.145)
+  adamw    V3      s2 e1 gain 0.140 eval_gain 0.175 ratio 2.837 (V3 lead 1.908, gf1 lead 0.673)
+  adamw    V3      s2 e2 gain 0.155 eval_gain 0.200 ratio 3.230 (V3 lead 0.856, gf1 lead 0.265)
+  adamw    V3      s2 e3 gain 0.159 eval_gain 0.244 ratio 3.982 (V3 lead 0.740, gf1 lead 0.186)
+  sgd      V3      s0 e1 gain 0.407 eval_gain 0.512 ratio 1.592 (V3 lead 0.207, gf1 lead 0.130)
+  sgd      V3      s0 e2 gain 0.542 eval_gain 0.598 ratio 1.396 (V3 lead 0.096, gf1 lead 0.069)
+  sgd      V3      s0 e3 gain 0.612 eval_gain 0.719 ratio 1.261 (V3 lead 0.039, gf1 lead 0.031)
+  sgd      V3      s1 e1 gain 0.377 eval_gain 0.434 ratio 1.791 (V3 lead 0.158, gf1 lead 0.088)
+  sgd      V3      s1 e2 gain 0.569 eval_gain 0.540 ratio 1.940 (V3 lead 0.090, gf1 lead 0.046)
+  sgd      V3      s1 e3 gain 0.670 eval_gain 0.636 ratio 1.384 (V3 lead 0.043, gf1 lead 0.031)
+  sgd      V3      s2 e1 gain 0.386 eval_gain 0.459 ratio 1.391 (V3 lead 0.169, gf1 lead 0.122)
+  sgd      V3      s2 e2 gain 0.519 eval_gain 0.551 ratio 1.783 (V3 lead 0.094, gf1 lead 0.053)
+  sgd      V3      s2 e3 gain 0.639 eval_gain 0.626 ratio 1.065 (V3 lead 0.038, gf1 lead 0.035)
+  sgd wd0  V3      s0 e1 gain 0.476 eval_gain 0.393 ratio 1.756 (V3 lead 0.411, gf1 lead 0.234)
+  sgd wd0  V3      s0 e2 gain 0.630 eval_gain 0.360 ratio 1.625 (V3 lead 0.287, gf1 lead 0.177)
+  sgd wd0  V3      s0 e3 gain 0.775 eval_gain 0.344 ratio 1.491 (V3 lead 0.144, gf1 lead 0.097)
+  sgd wd0  V3      s1 e1 gain 0.440 eval_gain 0.403 ratio 2.003 (V3 lead 0.294, gf1 lead 0.147)
+  sgd wd0  V3      s1 e2 gain 0.630 eval_gain 0.370 ratio 2.072 (V3 lead 0.289, gf1 lead 0.139)
+  sgd wd0  V3      s1 e3 gain 0.774 eval_gain 0.374 ratio 1.261 (V3 lead 0.180, gf1 lead 0.143)
+  sgd wd0  V3      s2 e1 gain 0.429 eval_gain 0.397 ratio 1.616 (V3 lead 0.361, gf1 lead 0.223)
+  sgd wd0  V3      s2 e2 gain 0.624 eval_gain 0.383 ratio 2.359 (V3 lead 0.288, gf1 lead 0.122)
+  sgd wd0  V3      s2 e3 gain 0.762 eval_gain 0.343 ratio 1.275 (V3 lead 0.190, gf1 lead 0.149)
+  adam     fgf0.2  s0 e1 gain 0.230 eval_gain 0.188 ratio 2.442 (V3 lead 2.739, gf1 lead 1.122)
+  adam     fgf0.2  s0 e2 gain 0.272 eval_gain 0.178 ratio 4.247 (V3 lead 2.776, gf1 lead 0.654)
+  adam     fgf0.2  s0 e3 gain 0.291 eval_gain 0.172 ratio 4.363 (V3 lead 2.124, gf1 lead 0.487)
+  adam     fgf0.2  s1 e1 gain 0.228 eval_gain 0.180 ratio 2.364 (V3 lead 2.916, gf1 lead 1.234)
+  adam     fgf0.2  s1 e2 gain 0.267 eval_gain 0.181 ratio 3.657 (V3 lead 2.616, gf1 lead 0.715)
+  adam     fgf0.2  s1 e3 gain 0.286 eval_gain 0.166 ratio 4.195 (V3 lead 2.094, gf1 lead 0.499)
+  adam     fgf0.2  s2 e1 gain 0.230 eval_gain 0.200 ratio 2.653 (V3 lead 3.120, gf1 lead 1.176)
+  adam     fgf0.2  s2 e2 gain 0.273 eval_gain 0.191 ratio 3.519 (V3 lead 2.408, gf1 lead 0.684)
+  adam     fgf0.2  s2 e3 gain 0.302 eval_gain 0.171 ratio 3.453 (V3 lead 2.238, gf1 lead 0.648)
+  adam     fgf0.3  s0 e1 gain 0.298 eval_gain 0.255 ratio 2.505 (V3 lead 2.809, gf1 lead 1.122)
+  adam     fgf0.3  s0 e2 gain 0.329 eval_gain 0.228 ratio 3.339 (V3 lead 2.183, gf1 lead 0.654)
+  adam     fgf0.3  s0 e3 gain 0.355 eval_gain 0.199 ratio 4.007 (V3 lead 1.951, gf1 lead 0.487)
+  adam     fgf0.3  s1 e1 gain 0.306 eval_gain 0.242 ratio 2.179 (V3 lead 2.688, gf1 lead 1.234)
+  adam     fgf0.3  s1 e2 gain 0.332 eval_gain 0.223 ratio 3.227 (V3 lead 2.308, gf1 lead 0.715)
+  adam     fgf0.3  s1 e3 gain 0.349 eval_gain 0.203 ratio 4.134 (V3 lead 2.064, gf1 lead 0.499)
+  adam     fgf0.3  s2 e1 gain 0.308 eval_gain 0.268 ratio 2.526 (V3 lead 2.971, gf1 lead 1.176)
+  adam     fgf0.3  s2 e2 gain 0.338 eval_gain 0.233 ratio 3.185 (V3 lead 2.179, gf1 lead 0.684)
+  adam     fgf0.3  s2 e3 gain 0.354 eval_gain 0.203 ratio 3.495 (V3 lead 2.265, gf1 lead 0.648)
+  adam     fgf0.5  s0 e1 gain 0.467 eval_gain 0.385 ratio 1.854 (V3 lead 2.079, gf1 lead 1.122)
+  adam     fgf0.5  s0 e2 gain 0.492 eval_gain 0.310 ratio 3.030 (V3 lead 1.981, gf1 lead 0.654)
+  adam     fgf0.5  s0 e3 gain 0.499 eval_gain 0.282 ratio 2.876 (V3 lead 1.400, gf1 lead 0.487)
+  adam     fgf0.5  s1 e1 gain 0.457 eval_gain 0.379 ratio 1.774 (V3 lead 2.188, gf1 lead 1.234)
+  adam     fgf0.5  s1 e2 gain 0.473 eval_gain 0.315 ratio 2.489 (V3 lead 1.781, gf1 lead 0.715)
+  adam     fgf0.5  s1 e3 gain 0.484 eval_gain 0.275 ratio 3.271 (V3 lead 1.633, gf1 lead 0.499)
+  adam     fgf0.5  s2 e1 gain 0.464 eval_gain 0.406 ratio 2.074 (V3 lead 2.439, gf1 lead 1.176)
+  adam     fgf0.5  s2 e2 gain 0.482 eval_gain 0.339 ratio 2.373 (V3 lead 1.623, gf1 lead 0.684)
+  adam     fgf0.5  s2 e3 gain 0.485 eval_gain 0.289 ratio 2.719 (V3 lead 1.762, gf1 lead 0.648)
+  adam     fgf0.7  s0 e1 gain 0.638 eval_gain 0.526 ratio 1.566 (V3 lead 1.757, gf1 lead 1.122)
+  adam     fgf0.7  s0 e2 gain 0.655 eval_gain 0.433 ratio 1.889 (V3 lead 1.235, gf1 lead 0.654)
+  adam     fgf0.7  s0 e3 gain 0.661 eval_gain 0.387 ratio 2.415 (V3 lead 1.175, gf1 lead 0.487)
+  adam     fgf0.7  s1 e1 gain 0.632 eval_gain 0.520 ratio 1.343 (V3 lead 1.656, gf1 lead 1.234)
+  adam     fgf0.7  s1 e2 gain 0.640 eval_gain 0.402 ratio 1.900 (V3 lead 1.359, gf1 lead 0.715)
+  adam     fgf0.7  s1 e3 gain 0.652 eval_gain 0.368 ratio 2.218 (V3 lead 1.107, gf1 lead 0.499)
+  adam     fgf0.7  s2 e1 gain 0.651 eval_gain 0.561 ratio 1.677 (V3 lead 1.972, gf1 lead 1.176)
+  adam     fgf0.7  s2 e2 gain 0.649 eval_gain 0.451 ratio 1.813 (V3 lead 1.240, gf1 lead 0.684)
+  adam     fgf0.7  s2 e3 gain 0.650 eval_gain 0.381 ratio 1.969 (V3 lead 1.276, gf1 lead 0.648)
+  adam     fgf1    s0 e1 gain 0.918 eval_gain 0.795 ratio 1.000 (V3 lead 1.122, gf1 lead 1.122)
+  adam     fgf1    s0 e2 gain 0.916 eval_gain 0.615 ratio 1.210 (V3 lead 0.791, gf1 lead 0.654)
+  adam     fgf1    s0 e3 gain 0.913 eval_gain 0.551 ratio 1.396 (V3 lead 0.680, gf1 lead 0.487)
+  adam     fgf1    s1 e1 gain 0.919 eval_gain 0.751 ratio 1.000 (V3 lead 1.234, gf1 lead 1.234)
+  adam     fgf1    s1 e2 gain 0.915 eval_gain 0.584 ratio 1.313 (V3 lead 0.939, gf1 lead 0.715)
+  adam     fgf1    s1 e3 gain 0.922 eval_gain 0.533 ratio 1.542 (V3 lead 0.770, gf1 lead 0.499)
+  adam     fgf1    s2 e1 gain 0.932 eval_gain 0.786 ratio 1.000 (V3 lead 1.176, gf1 lead 1.176)
+  adam     fgf1    s2 e2 gain 0.918 eval_gain 0.598 ratio 1.224 (V3 lead 0.837, gf1 lead 0.684)
+  adam     fgf1    s2 e3 gain 0.917 eval_gain 0.507 ratio 1.315 (V3 lead 0.852, gf1 lead 0.648)
+  adam     rgf1    s0 e1 gain 0.151 eval_gain 0.130 ratio 2.519 (V3 lead 2.825, gf1 lead 1.122)
+  adam     rgf1    s0 e2 gain 0.205 eval_gain 0.157 ratio 3.169 (V3 lead 2.072, gf1 lead 0.654)
+  adam     rgf1    s0 e3 gain 0.254 eval_gain 0.168 ratio 2.192 (V3 lead 1.067, gf1 lead 0.487)
+  adam     rgf1    s1 e1 gain 0.130 eval_gain 0.087 ratio 2.631 (V3 lead 3.245, gf1 lead 1.234)
+  adam     rgf1    s1 e2 gain 0.187 eval_gain 0.127 ratio 2.313 (V3 lead 1.654, gf1 lead 0.715)
+  adam     rgf1    s1 e3 gain 0.241 eval_gain 0.152 ratio 2.148 (V3 lead 1.072, gf1 lead 0.499)
+  adam     rgf1    s2 e1 gain 0.146 eval_gain 0.123 ratio 2.529 (V3 lead 2.973, gf1 lead 1.176)
+  adam     rgf1    s2 e2 gain 0.218 eval_gain 0.158 ratio 2.437 (V3 lead 1.667, gf1 lead 0.684)
+  adam     rgf1    s2 e3 gain 0.267 eval_gain 0.175 ratio 2.241 (V3 lead 1.452, gf1 lead 0.648)
+  s0: rgf1 e1 FO == V3 e1 FO: True; fgf1 e1 FO == gf1 e1 FO: True
+  s1: rgf1 e1 FO == V3 e1 FO: True; fgf1 e1 FO == gf1 e1 FO: True
+  s2: rgf1 e1 FO == V3 e1 FO: True; fgf1 e1 FO == gf1 e1 FO: True
+--- Adam curve per event (V3 + fgf0.2..fgf1), x = gain at the record preceding the event
+  gain measure: gain_new
+   event 1: n 18 slope -0.491 R2 0.825 sd 0.151 spearman -0.903 t 2.120
+     discordant (gain and ratio both up) 2/45
+     sgd      gain 0.407/0.377/0.386 ratio 1.59/1.79/1.39 pred 1.80/1.87/1.85 z -0.8/-0.3/-1.9 outside [np.False_, np.False_, np.False_]
+     sgd wd0  gain 0.476/0.440/0.429 ratio 1.76/2.00/1.62 pred 1.67/1.73/1.76 z 0.3/1.0/-0.5 outside [np.False_, np.False_, np.False_]
+     adamw    gain 0.116/0.117/0.140 ratio 2.62/2.31/2.84 pred 3.33/3.32/3.05 z -1.6/-2.4/-0.5 outside [np.False_, np.True_, np.False_]
+     rgf1     gain 0.151/0.130/0.146 ratio 2.52/2.63/2.53 z -1.0/-1.2/-1.1 outside [np.False_, np.False_, np.False_]
+   event 2: n 18 slope -0.767 R2 0.912 sd 0.137 spearman -0.971 t 2.120
+     discordant (gain and ratio both up) 0/45
+     sgd      gain 0.542/0.569/0.519 ratio 1.40/1.94/1.78 pred 2.11/2.03/2.18 z -3.0/-0.3/-1.5 outside [np.True_, np.False_, np.False_]
+     sgd wd0  gain 0.630/0.630/0.624 ratio 1.63/2.07/2.36 pred 1.88/1.88/1.90 z -1.1/0.7/1.6 outside [np.False_, np.False_, np.False_]
+     adamw    gain 0.138/0.125/0.155 ratio 3.57/4.43/3.23 pred 6.01/6.52/5.50 z -3.8/-2.8/-3.9 outside [np.True_, np.True_, np.True_]
+     rgf1     gain 0.205/0.187/0.218 ratio 3.17/2.31/2.44 z -2.5/-5.3/-4.1 outside [np.True_, np.True_, np.True_]
+   event 3: n 18 slope -0.784 R2 0.903 sd 0.136 spearman -0.950 t 2.120
+     discordant (gain and ratio both up) 1/45
+     sgd      gain 0.612/0.670/0.639 ratio 1.26/1.38/1.07 pred 2.22/2.07/2.15 z -4.2/-3.0/-5.2 outside [np.True_, np.True_, np.True_]
+     sgd wd0  gain 0.775/0.774/0.762 ratio 1.49/1.26/1.28 pred 1.85/1.85/1.87 z -1.6/-2.8/-2.8 outside [np.False_, np.True_, np.True_]
+     adamw    gain 0.147/0.134/0.159 ratio 4.29/5.28/3.98 pred 6.80/7.33/6.39 z -3.4/-2.4/-3.5 outside [np.True_, np.False_, np.True_]
+     rgf1     gain 0.254/0.241/0.267 ratio 2.19/2.15/2.24 z -5.2/-5.6/-4.7 outside [np.True_, np.True_, np.True_]
+  gain measure: eval_gain
+   event 1: n 18 slope -0.464 R2 0.793 sd 0.164 spearman -0.895 t 2.120
+     discordant (gain and ratio both up) 2/45
+     sgd      gain 0.512/0.434/0.459 ratio 1.59/1.79/1.39 pred 1.49/1.61/1.56 z 0.4/0.7/-0.7 outside [np.False_, np.False_, np.False_]
+     sgd wd0  gain 0.393/0.403/0.397 ratio 1.76/2.00/1.62 pred 1.68/1.66/1.67 z 0.3/1.1/-0.2 outside [np.False_, np.False_, np.False_]
+     adamw    gain 0.105/0.106/0.175 ratio 2.62/2.31/2.84 pred 3.10/3.08/2.45 z -1.0/-1.8/0.9 outside [np.False_, np.False_, np.False_]
+     rgf1     gain 0.130/0.087/0.123 ratio 2.52/2.63/2.53 z -0.7/-1.5/-0.8 outside [np.False_, np.False_, np.False_]
+   event 2: n 18 slope -0.790 R2 0.917 sd 0.132 spearman -0.983 t 2.120
+     discordant (gain and ratio both up) 0/45
+     sgd      gain 0.598/0.540/0.551 ratio 1.40/1.94/1.78 pred 1.42/1.54/1.51 z -0.1/1.8/1.3 outside [np.False_, np.False_, np.False_]
+     sgd wd0  gain 0.360/0.370/0.383 ratio 1.63/2.07/2.36 pred 2.11/2.07/2.01 z -2.0/0.0/1.2 outside [np.False_, np.False_, np.False_]
+     adamw    gain 0.166/0.165/0.200 ratio 3.57/4.43/3.23 pred 3.90/3.91/3.36 z -0.7/1.0/-0.3 outside [np.False_, np.False_, np.False_]
+     rgf1     gain 0.157/0.127/0.158 ratio 3.17/2.31/2.44 z -1.9/-5.5/-3.8 outside [np.False_, np.True_, np.True_]
+   event 3: n 18 slope -0.813 R2 0.914 sd 0.128 spearman -0.924 t 2.120
+     discordant (gain and ratio both up) 1/45
+     sgd      gain 0.719/0.636/0.626 ratio 1.26/1.38/1.07 pred 1.25/1.38/1.40 z 0.1/0.0/-2.1 outside [np.False_, np.False_, np.False_]
+     sgd wd0  gain 0.344/0.374/0.343 ratio 1.49/1.26/1.28 pred 2.27/2.12/2.27 z -3.3/-4.1/-4.5 outside [np.True_, np.True_, np.True_]
+     adamw    gain 0.223/0.203/0.244 ratio 4.29/5.28/3.98 pred 3.23/3.48/3.00 z 2.2/3.3/2.2 outside [np.True_, np.True_, np.True_]
+     rgf1     gain 0.168/0.152/0.175 ratio 2.19/2.15/2.24 z -4.8/-5.6/-4.4 outside [np.True_, np.True_, np.True_]
+--- Adam curve per event, including rgf1 (gain_new)
+   event 1: n 21 slope -0.448 R2 0.821 sd 0.148; SGD+SGDwd0 outside 0/6
+   event 2: n 21 slope -0.615 R2 0.718 sd 0.226; SGD+SGDwd0 outside 0/6
+   event 3: n 21 slope -0.599 R2 0.571 sd 0.272; SGD+SGDwd0 outside 1/6
+--- pooled fit over events 1-3, Adam V3 + all A2 arms (incl rgf1), gain_new
+  include rgf1@e1 dup True: n 63 slope -0.488 R2 0.489 sd 0.297
+    sgd     : residual<0 9/9, outside 0/9, mean factor x0.723
+    sgd wd0 : residual<0 7/9, outside 0/9, mean factor x0.882
+    adamw   : residual<0 5/9, outside 0/9, mean factor x0.890
+  include rgf1@e1 dup False: n 60 slope -0.552 R2 0.546 sd 0.287
+    sgd     : residual<0 9/9, outside 0/9, mean factor x0.722
+    sgd wd0 : residual<0 7/9, outside 0/9, mean factor x0.890
+    adamw   : residual<0 6/9, outside 1/9, mean factor x0.816
+--- alternative x: gain at epoch 4 (all events) and epoch 6 (all events), per event fits
+   x=ep4 event 1: slope -0.491 R2 0.825; SGD z -0.8/-0.3/-1.9 out [np.False_, np.False_, np.False_]; SGDwd0 z 0.3/1.0/-0.5 out [np.False_, np.False_, np.False_]
+   x=ep4 event 2: slope -0.651 R2 0.893; SGD z -3.8/-1.9/-2.4 out [np.True_, np.False_, np.True_]; SGDwd0 z -2.1/-0.8/-0.1 out [np.False_, np.False_, np.False_]
+   x=ep4 event 3: slope -0.609 R2 0.868; SGD z -5.0/-4.7/-6.3 out [np.True_, np.True_, np.True_]; SGDwd0 z -3.3/-4.7/-4.7 out [np.True_, np.True_, np.True_]
+   x=ep6 event 1: slope -0.582 R2 0.851; SGD z -0.0/1.0/-1.2 out [np.False_, np.False_, np.False_]; SGDwd0 z 1.3/2.3/0.7 out [np.False_, np.True_, np.False_]
+   x=ep6 event 2: slope -0.767 R2 0.912; SGD z -3.0/-0.3/-1.5 out [np.True_, np.False_, np.False_]; SGDwd0 z -1.1/0.7/1.6 out [np.False_, np.False_, np.False_]
+   x=ep6 event 3: slope -0.720 R2 0.891; SGD z -4.5/-3.6/-5.9 out [np.True_, np.True_, np.True_]; SGDwd0 z -2.6/-3.7/-3.7 out [np.True_, np.True_, np.True_]
+--- round-3 reproduction at event 1
+  s0: SGD V3/base e1 1.820; Adam V3/gf1 e1 2.519; Adam V3/base e1 2.773; probe SGD V3 e1 lead == r3 twin: True
+  s1: SGD V3/base e1 1.695; Adam V3/gf1 e1 2.631; Adam V3/base e1 2.887; probe SGD V3 e1 lead == r3 twin: True
+  s2: SGD V3/base e1 1.596; Adam V3/gf1 e1 2.529; Adam V3/base e1 3.505; probe SGD V3 e1 lead == r3 twin: True

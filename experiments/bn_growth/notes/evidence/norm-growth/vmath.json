@@ -1,0 +1,230 @@
+{
+ "checks": [
+  {
+   "claim_in_note": "Code at 118be45b: s scales the new incoming rows, bias included, before the norm, when scoring (growing_module.py:1672-1677) and when installing (2485-2492)",
+   "verdict": "confirmed",
+   "evidence": "git show 118be45b: line 1673 is `self.output_extension_scaling * self.extended_output_layer(x)`, computed before _apply_extended_post_layer_function. Line 2486 installs `weight=scaling_factor * W_ext` and `bias=scaling_factor * b_ext`. Both norm grows (2495, 2500) come after."
+  },
+  {
+   "claim_in_note": "s scales the outgoing columns and s^2 scales the deltas (setter 1464-1471)",
+   "verdict": "confirmed",
+   "evidence": "Setter 1464-1484: delta = s**2, input_ext = s, previous.output_ext = s (only when the previous module is a GrowingModule). extended_forward: 1651 (delta) and 1660 (input extension). apply_change: 2581 (delta) and 2600 (columns). growing_container.py:62-67 also sets output_extension_scaling = s on every layer."
+  },
+  {
+   "claim_in_note": "The norms pass the extension around themselves, and grow() never changes eps",
+   "verdict": "confirmed",
+   "evidence": "BatchNorm, LayerNorm and GroupNorm extended_forward (273-299, 553-577, 791-815) each `return self(x) ..., x_ext`. eps is assigned only in the constructors, and none of the three grow() bodies touches it."
+  },
+  {
+   "claim_in_note": "The DAG LayerNorm is non-affine; gromo has no RMSNorm; torch RMSNorm eps=None means machine eps",
+   "verdict": "confirmed",
+   "evidence": "growing_dag.py builds GrowingLayerNorm(in_features, elementwise_affine=False) for linear nodes and GrowingLayerNorm([C,*shape], elementwise_affine=False) for conv nodes, around lines 766 and 797. `git grep -i rmsnorm 118be45b -- src` finds nothing. torch 2.15: nn.RMSNorm(n).eps is None, and its output equals an explicit finfo(float64).eps to 4.4e-16."
+  },
+  {
+   "claim_in_note": "GroupNorm defaults to num_groups = 1, and with G > 1 grow() keeps num_groups and moves old channels into other groups (1.79 measured)",
+   "verdict": "confirmed",
+   "evidence": "The default 1 comes from base_norm_kwargs (growing_normalisation.py:59). The GrowingGroupNorm constructor itself requires num_groups. With the archived gromo, GrowingGroupNorm(2,8).grow(2) keeps num_groups=2, and old channels change by up to 0.876 in my float64 run. grow(1) raises ValueError before any mutation. The size of the change depends on the data: I got 0.876, not 1.79.",
+   "correction": "The magnitude depends on the data (0.876 in my run). The mechanism holds."
+  },
+  {
+   "claim_in_note": "#304: the shared node norm grows once per in-edge, so a per-in-edge compensation would use the wrong k",
+   "verdict": "confirmed",
+   "evidence": "growing_graph_network.py apply_change (about 1123-1137) calls _apply_output_changes(extension_size=active_neurons) for every edge that has extended_output_layer. That function calls next_module._grow_post_merge_function(extension_size) (growing_module.py:2500), so a node with m in-edges grows by m*k and the products of rho would be wrong."
+  },
+  {
+   "claim_in_note": "Sum form g~ x / sqrt(sum x^2 + eps~) is invariant; in the usual parameterisation this means old gains x sqrt(rho) and eps x rho (checked to 1e-16)",
+   "verdict": "confirmed",
+   "evidence": "v01 section 1: compensated vs old 4.4e-16 to 8.9e-16, sum form 4.4e-16 to 8.9e-16, uncompensated 0.22 to 2.66 (n, k, eps) in {(12,3,1e-5), (12,1,0.5), (7,20,0)}. Sum-form LN with appended mean channels: 6.7e-16 (v05)."
+  },
+  {
+   "claim_in_note": "A, RMSNorm: zeros plus sqrt(rho)/rho is exact over any shape, measured <= 3e-15",
+   "verdict": "confirmed",
+   "evidence": "v01 section 2, F.rms_norm on (4,16,16)+4, (5,7,7)+2 with eps=0, (5,7,7)+1 with eps=0.5, (3,5)+2: 6.7e-16 to 3.55e-15. Uncompensated: 0.25 to 3.7. Three repeated growths with gains and weights perturbed in between: <= 1.8e-15, and eps*n stays constant to 1e-15.",
+   "correction": "The maximum was 3.55e-15, a hair above the stated bound. This is rounding only."
+  },
+  {
+   "claim_in_note": "LayerNorm with zeros appended is not exact; LOIRE (ICLR 2025) claims zero padding is exact through LayerNorm, which is false (0.15 measured)",
+   "verdict": "confirmed",
+   "evidence": "Constant-token counterexample (v01 section 6): out(+1)-out(-1) stays nonzero (about g) for g' in {g, sqrt(rho) g} and eps' in {eps, rho eps, 1}. Joint LN with zero channels moves L(0) by +0.136 (tanh) and +2.97 (SELU) in my toy (v04). The downloaded LOIRE text (lit-survey/txt_loire.txt:1565-1602, eq. 23) states LN([H,N]) = [LN(H),N] for a zero block N and concludes the method is strictly function-preserving with LN layers.",
+   "correction": "The 0.15 figure depends on the data and was not reproduced. My magnitudes differ."
+  },
+  {
+   "claim_in_note": "A, LayerNorm over channels: new rows = mean of old rows on every incoming edge, the mean bias on the biased edge, sqrt(rho) gains and rho eps are exact per token or per position, convs and summed edges included; new outputs are 0",
+   "verdict": "confirmed",
+   "evidence": "v01 section 7, per token with (n,k,eps) in {(6,1,1e-5), (6,4,0), (32,9,0.1), (5,12,1e-5)}: old outputs <= 1.3e-15, new outputs <= 1.4e-15. Section 9, conv 3x3 with padding modes zeros/reflect/circular/replicate, stride 1 and 2, two summed edges (one biased) on SELU inputs: <= 2.7e-15. Mean kernel on one edge only: 0.70 to 1.56. Section 10, three events in a row at batch size 1 with weights trained in between: <= 4.4e-16."
+  },
+  {
+   "claim_in_note": "A gain is needed; gromo's non-affine DAG LN leaves a uniform 1/sqrt(rho) error that SELU stops downstream layers from absorbing; eps must be explicit and rescaled",
+   "verdict": "confirmed",
+   "evidence": "Non-affine LN and RMS, ratio new/old minus 1/sqrt(rho): <= 3e-13 for LN (eps=0 cases near 0/0) and 4.4e-16 for RMS. The factor passes ReLU (4.4e-16) but not SELU (0.167). Gain without eps rescale on small activations: 0.079 (RMS) and 0.102 (LN); with rho*eps: about 1e-16. I also derived that without a gain, exact per-token copies need k >= n: mean preservation forces the k centred rows to sum to 0, so their rank is at most k-1."
+  },
+  {
+   "claim_in_note": "Pruning cannot be compensated exactly; gains drift by sqrt(n0/nT)",
+   "verdict": "confirmed",
+   "evidence": "Best constant gain after removing one nonzero RMS channel: max error 1.08 (v01 section 11). The drift follows from the repeated-growth recursion, which I checked numerically (eps_t*n_t constant)."
+  },
+  {
+   "claim_in_note": "Prototypes: RMS scored vs installed <= 1.2e-7, change at s=0 2.4e-7 vs 0.319 uncompensated; LN 4.8e-7 and 2.7e-7; plain joint (E) 0.83",
+   "verdict": "confirmed",
+   "evidence": "I re-ran the two scripts as written (I did not re-implement them) against the archived 118be45b: RMS 0 to 1.19e-7, 2.38e-7, 0.319; LN max 4.77e-7, 2.68e-7; compensate=False/base=False 0.831 at s=0. Both run in float32, which explains the 1e-7 level. Extensions are kaiming-random, not TINY-computed. LN base rows are added by hand, and l1 has no delta.",
+   "correction": "Say float32, random extensions, no deltas."
+  },
+  {
+   "claim_in_note": "A selection, RMSNorm: no first-order term; second order = TINY bilinear on features rescaled by 1/rms(x) plus a quadratic in alpha alone",
+   "verdict": "confirmed",
+   "evidence": "v04, my own closed forms vs a one-sided polynomial fit of L(s): L1 about 1e-11. L2 = -1.04817 vs 2B~+Q = -1.04817 (tanh) and -12.05285 vs -12.05285 (SELU, with the one-sided leaky derivative). Q = -1.70 vs 2B~ = 0.65 (tanh) and Q = -12.12 vs 2B~ = 0.07 (SELU), so in this random toy the alpha-only term dominates.",
+   "correction": "Q is not necessarily a small correction (toy-dependent)."
+  },
+  {
+   "claim_in_note": "A selection, LayerNorm: the mean shift adds an O(s) term in alpha alone; removing it needs directions that sum to zero, which loses one direction and is impossible for k=1",
+   "verdict": "confirmed",
+   "evidence": "Change of old outputs: ratio 9.7-10.0 per decade of s with free v, 100 with sum-zero v (v03 section 4). First derivative vs -g_i S/((n+k) sqrt(sigma^2+eps)): 4.3e-10. Loss L1 = -0.84600 vs prediction -0.84600 (tanh). Sum-zero L1 about 1e-11 and L2 = 2B~+Q to 5 digits. For k=1 the sum-zero constraint forces v = 0. I also derived that an O(s) uniform delta on the old rows is equivalent to the same constraint, so it does not get around it."
+  },
+  {
+   "claim_in_note": "B: gated statistics are exact at lambda=0 for any shape (<= 1.3e-15), the standard norm at lambda=1, and move at first order in lambda",
+   "verdict": "confirmed",
+   "evidence": "v03: LN[C,H,W], RMS[C,H,W] and GN with G=2 and interleaved new channels (new values x100). lambda=0 vs old: 0 to 8.9e-16. lambda=1 vs torch: <= 8.9e-16. d(old)/dlambda at 0 has max 0.70 (autograd vs central difference 2.4e-10). Closed-form dmu/dlambda matches 0.244656."
+  },
+  {
+   "claim_in_note": "B with gated centring: new channels output 0 at zero amplitude and the score is exactly TINY's bilinear form with samples weighted by 1/sigma_old; without gated centring an O(s) term in omega alone appears",
+   "verdict": "confirmed",
+   "evidence": "Gated centring at z=0 outputs 0.0, equals z/sigma_old to 4.4e-16, and equals torch LN at lambda=1 to 8.9e-16. Loss: L1 about 2e-11, L2 = 1.44380 vs 1/sigma-weighted bilinear 1.44380 (tanh), 2.45295 vs 2.45295 (SELU). Standard centring: new output equals -mu/sigma (5.6e-17), and L1 = 0.00335 vs prediction 0.00335.",
+   "correction": "The omega-only term exists only for centring norms (LN/GN). Gated RMS has no centring and no such term. With SELU, 'bilinear' holds only one-sided, as omega*leaky(alpha x)."
+  },
+  {
+   "claim_in_note": "Precedent: MSG ramps mask-weighted LN statistics linearly, 500+ steps enough; 16B to 101B growth in MSG's appendix",
+   "verdict": "confirmed",
+   "evidence": "txt_msg.txt eqs. 16-19: mask-weighted mean and variance. Lines 461-466: phi steps of linear increase, with all phi above 500 stable. Lines 996-1022: growth 16B to 51B to 101B (FLM-101B).",
+   "correction": "MSG also multiplies the new outputs by the mask c (eq. 19), an output gate, rather than using gated centring."
+  },
+  {
+   "claim_in_note": "C: whole new groups (grow(k, new_num_groups=G+k/c)) are exact for any new values; with default num_groups=1 only doubling is possible",
+   "verdict": "partly_wrong",
+   "evidence": "Whole new group with random new values, via torch and via gromo grow(4, new_num_groups=3): 0.0. G=1 growing 8 to 16 with G=2: 0.0. G=1 growing 8 to 24 with G=3 (tripling): 0.0.",
+   "correction": "With G=1, any multiple of the current width works (k in {C, 2C, ...}). Growth is at least doubling, not only doubling."
+  },
+  {
+   "claim_in_note": "C/D: new groups, new nodes and train-mode BN erase an amplitude placed before the norm once s*std >> sqrt(eps); below that the curvature is amplified by 1/sqrt(eps)",
+   "verdict": "confirmed",
+   "evidence": "BN: s* = 4.3e-3. Distance to the s-free value: 2.43 (s=0), 1.88 (1e-3), 0.195 (1e-2), 2.2e-3 (0.1), 2.2e-5 (1). LN over 5 new features: 1.86 (1e-5), 0.35 (1e-2), 3.6e-3 (0.1). Batch-1 BN2d: s=0.1 vs 1 differ by 1.5e-3. Loss curvature with incoming s: L2 = 17.098 vs closed form with (v-m)/sqrt(eps) 17.098.",
+   "correction": "The precise amplification is sqrt((var+eps)/eps) per neuron, not 1/sqrt(eps)."
+  },
+  {
+   "claim_in_note": "D: amplitude after the norm is exact at 0 and linear in s; BN with gain s gives TINY on centred statistics (checked for one neuron, derived only for k neurons); toy curvature 572 vs 7.2",
+   "verdict": "confirmed",
+   "evidence": "Gain = s: <= 1.1e-16. BN gain=s: L2 = 0.29460 vs centred bilinear 0.29460. One neuron: LBFGS max 1.082574 = top singular value of N_c Cov^-1/2. k=2 (new): least-squares residual with per-neuron BN normalisation 2.784644 = rank-2 centred-SVD prediction 2.784644, so the k-neuron case also holds in least-squares form. My toy gives 17.1 vs 0.295 (tanh), not 572 vs 7.2. The structure is the same; the numbers depend on the toy."
+  },
+  {
+   "claim_in_note": "D limit: a linear DAG node with k=1 and LayerNorm is dead whatever the amplitude",
+   "verdict": "confirmed",
+   "evidence": "LN over one feature, then SELU: output 0.0 and gradient wrt alpha 0.0. A conv node with [1,H,W] is not dead (output std 1.01). The archived gromo GrowingLayerNorm(0) and ([0,4,4]) run on empty input."
+  },
+  {
+   "claim_in_note": "BatchNorm escapes channel coupling; BN eval with grow defaults is off from the pass-through by 5e-6; batch size 1",
+   "verdict": "confirmed",
+   "evidence": "Archived GrowingBatchNorm2d in eval after grow(2): new channels equal z/sqrt(1+eps) to 4.4e-16, a relative difference of 5.0e-6 from the pass-through. BN1d train on (1,C) raises ValueError; BN2d train on (1,C,H,W) works."
+  },
+  {
+   "claim_in_note": "Section 1: 'At s=0, growth through a norm preserves the function only if both' conditions hold (neutral or ignored statistics; zero outputs or zero outgoing weights)",
+   "verdict": "partly_wrong",
+   "evidence": "Counterexamples to 'only if': duplicating all channels (k=C) preserves LN[C,H,W] exactly (2.2e-16), and an orthogonal Q with Q1=1 does too (8.9e-16). With Net2Wider-split outgoing weights the new channels output nonzero values through nonzero outgoing weights. Whole new GN groups preserve old outputs for arbitrary new values.",
+   "correction": "The conditions are sufficient. They are necessary only within gromo's convention (old outgoing weights untouched at s=0). Isometric copies and whole new groups are further ways to keep the old statistics."
+  },
+  {
+   "claim_in_note": "E: 'A to D all need this joint call: it is the substrate'",
+   "verdict": "partly_wrong",
+   "evidence": "D for BN, new DAG nodes and new GN groups (C) normalises the extension with its own statistics: per-channel BN, LN over new channels only, F.group_norm on the new groups. None of these needs the main tensor. Only A and B need the old channels' statistics.",
+   "correction": "C and D need the norm to process the extension instead of passing it around, but they do not need joint statistics."
+  },
+  {
+   "claim_in_note": "F: uniform duplication leaves cross-channel statistics unchanged; for joint [C,H,W] statistics it needs k >= C",
+   "verdict": "confirmed",
+   "evidence": "Duplication with k=C: 2.2e-16. Orthogonal Q with Q1=1 at k=C: 8.9e-16. Random A with A1=1 at k=C-1: 1.64. I did not prove that k >= C is necessary for all constructions."
+  },
+  {
+   "claim_in_note": "LN over [C,H,W]: mean kernels + sqrt(rho) buffer leave about 0.1% relative RMS error at r about 0.01 and about 3% on random features",
+   "verdict": "confirmed",
+   "evidence": "Mean is preserved (6.9e-18). Variance factor = (C+kr)/(C+k) to 1.4e-15. Random-conv features (r in [0.22,0.28]): relative RMS 0.0295 vs analytic 1-(1+kr/C)^-1/2 = 0.0294. Analytic value at r=0.009: 0.0011. Per-position LN with the mean neuron: 6.7e-16.",
+   "correction": "These numbers are for C=4, k=1. The error is about kr/(2C) and grows with k/C: at k=C and r=0.25 it is 10.6%."
+  },
+  {
+   "claim_in_note": "Section 4(i): 'it has no neutral point for k < C' (stated flatly) and table row 'LN over [C,H,W] ... exact only with B'",
+   "verdict": "partly_wrong",
+   "evidence": "A global-mean channel, constant over positions, is an exact neutral point with sqrt(rho)/rho, but a 3x3 conv cannot realise it. k >= C copies (duplication, Q) are exact. The Demeter example and the 1.29543/1.39613 case are both k=C. The note's own section 6 lists 'no neutral point' as unproven.",
+   "correction": "Write 'no conv-realisable neutral point for k < C (unproven)' and 'exact only with B, or with k >= C copies'."
+  },
+  {
+   "claim_in_note": "Demeter end node is Sequential(norm, SELU, AvgPool), the norm being non-affine LN over [C,H,W] or affine BatchNorm2d",
+   "verdict": "confirmed",
+   "evidence": "experimental_grow `git show 8874e80:experiments/pipeline/models/cell_arch.py`: lines 62-73 set the end-node post_merge_function to Sequential(_make_conv_normalization, SELU, AvgPool2d). Lines 277-288 give GrowingLayerNorm([C,*shape], elementwise_affine=False) or GrowingBatchNorm2d(C, affine=True)."
+  },
+  {
+   "claim_in_note": "Whether InterMergeExpansion on the end node went through #304's norm removal was read in the code, not run",
+   "verdict": "partly_wrong",
+   "evidence": "gromo.worktrees/fix-strategy-opus/docs/plans/evidence/rerun-gate/families.json reports runs. At 118be45b, end@dag1 post-merge goes from [GrowingLayerNorm, SELU, AvgPool2d] to [Identity, SELU, AvgPool2d] after scoring alone. On fork pins c9f5819b/fc597d29 (#304 fixed), the end expansion gives gamma=0 scored 1.29543 vs installed 1.39613, with the norm growing from [4,16,16] to [8,16,16]. I did not re-run these.",
+   "correction": "Earlier evidence already ran this path. The quoted #305 gap is that end expansion with k = C = 4."
+  },
+  {
+   "claim_in_note": "#305 numbers: s=0 gap 1.29543 vs 1.39613; BatchNorm gap 46x the scored gain, explained by the amplitude-erasure mechanism",
+   "verdict": "unverified",
+   "evidence": "Not reproduced. The evidence files agree with the numbers: 1.29543/1.39613 come from fork pins, not 118be45b (rerun-gate/families.json). The 46x was measured in eval mode with track_running_stats=False in a small ResNet at gamma=1 (305/section.md:21, draft.md:35). That is consistent with installed BN normalising the extension that scoring left raw, but I did not check that the erasure mechanism quantitatively explains 46x."
+  },
+  {
+   "claim_in_note": "Transformers: only d_model crosses a norm; Qwen3 per-head QK-norm does not couple heads; OLMo 2 uses one QK RMSNorm over all heads; gromo transformer/mixer/ViT/residual-MLP norms act on non-growing dims",
+   "verdict": "confirmed",
+   "evidence": "HF main fetched (GET) today. Qwen3: q_norm = RMSNorm(head_dim), applied after the view into heads. OLMo2: q_norm = RMSNorm(num_attention_heads*head_dim), applied before the reshape. gromo: the transformer block grows only the mlp (_growing_layers=[self.mlp]) with LayerNorm(d_model). The mixer grows second_layer (hidden). The residual-MLP norm is LayerNorm(num_features) before the first layer."
+  },
+  {
+   "claim_in_note": "d_model growth needs A at every norm (writers give mean coordinates for LN, zeros for RMS), in the context of 'Pre-LN and Post-LN blocks'; exact in a 3-block toy (2.7e-15); LEMON precedent",
+   "verdict": "partly_wrong",
+   "evidence": "v05: Pre-LN 3.6e-15 and Pre-RMS 2.9e-15 (confirmed). Post-RMS 3.1e-15. Post-LN with the same rule: 3.83. Even with zero read-in columns and new LN bias = mean(old bias), Post-LN with per-coordinate gains gives 1.11. Only uniform gains are exact (3.6e-15). LEMON App. D.2 (txt_lemon.txt:1500-1504) handles Post-LN only for divisible widths, by duplication.",
+   "correction": "A holds for Pre-norm (LN or RMS) and Post-RMS. For Post-LN with affine gains the new LN outputs are a constant b_new, while the mean of the old outputs depends on the input, so A is not exact. In Post-norm blocks the read-in columns are also not free."
+  },
+  {
+   "claim_in_note": "G: DyT matches RMSNorm on LLaMA 7B-70B, fails to replace BN in ResNet-50 (68.9% vs 76.2%), width-dependent alpha0",
+   "verdict": "confirmed",
+   "evidence": "txt_dyt.txt: LLaMA 7B/13B/34B/70B pretraining (line 361). Table 16: ResNet-50 76.2% (BN) vs 68.9% (DyT). Line 677: 'Model width primarily determines alpha0 selection'. Text read from the earlier download; I did not re-fetch it."
+  },
+  {
+   "claim_in_note": "Precedent bert2BERT: loss 1.70 vs 1.67 at 1.5x",
+   "verdict": "confirmed",
+   "evidence": "txt_bert2bert.txt Table 1: S(12,512) to T(12,768), Original 1.67 vs FPI 1.70, attributed to LayerNorm. At 2x, S(12,384) gives 1.89 vs 1.89, which fits copies with k = n being exact."
+  },
+  {
+   "claim_in_note": "Precedents GradMax App. C (zero outgoing weights with BN) and Deep Fusion per-chunk norm",
+   "verdict": "confirmed",
+   "evidence": "txt_gradmax.txt:954-963, Appendix C 'Batch Normalization', zero outgoing weights with GradMaxOpt. txt_deepfusion.txt:214-220, option 1 normalises the sub-models' hidden representations individually and then concatenates them."
+  },
+  {
+   "claim_in_note": "That gromo's TINY statistics ignore the norm (listed as inferred)",
+   "verdict": "unverified",
+   "evidence": "I did not trace S/N. The related first-order factor activation_gradient (growing_module.py:1291-1358), used by new_neurons_fo_improvement (3031), skips BatchNorm in a Sequential (factor 1, so the norm is ignored). For a GrowingLayerNorm in the Sequential it raises RuntimeError ('expected input with shape [*, 4], but got input of size[]'), tested on a LinearGrowingModule pair in the archived 118be45b (v06)."
+  },
+  {
+   "claim_in_note": "B needs a training-loop hook that gromo lacks",
+   "verdict": "confirmed",
+   "evidence": "`git grep -i 'anneal|fade|ramp|callback' 118be45b -- src` finds nothing."
+  },
+  {
+   "claim_in_note": "Base rows must come from the post-delta rows",
+   "verdict": "unverified",
+   "evidence": "In the sequential path, apply_change(apply_previous=True) installs only the previous module's output extension; the delta applies to the outgoing layer. So the incoming layer's old rows are not delta-updated there, and the condition looks moot for the sequential path. I did not trace the DAG case (whether in-edges carry an optimal_delta_layer)."
+  },
+  {
+   "claim_in_note": "Line counts for every option (90-120, 60+40-80, 150-250, 50-100, 80-180, 3/6/15)",
+   "verdict": "unverified",
+   "evidence": "These are estimates and I did not check them."
+  }
+ ],
+ "new_issues": [
+  "Post-LN d_model growth is not covered by A. In a 3-block Post-LN toy, mean-coordinate writers with sqrt(rho)/rho give a 3.83 error. With zero read-in columns and new LN bias = mean(old biases) the error is still 1.11 with per-coordinate gains, and exact only for uniform gains. Post-RMS is exact (3.1e-15). LEMON App. D.2 also limits Post-LN to divisible widths (duplication). bert2BERT and LOIRE are Post-LN models. Section 4(ii) should restrict 'exact with A' to Pre-norm blocks and Post-RMS. Script: /private/tmp/claude-1188235592/s/874500987710/scratchpad/norm-growth/verify-math/v05_residual_stream.py",
+  "The math evidence (M3b) says read-in columns are free because the new norm outputs are 0. That holds only in Pre-norm blocks. In Post-norm blocks the MLP reads the raw stream, whose new LN coordinates are the nonzero mean, so the read-in columns must be zero or compensated.",
+  "gromo's activation_gradient (growing_module.py:1291-1358 at 118be45b) feeds new_neurons_fo_improvement and first_order_improvement (3031-3047). It treats BatchNorm in a post-layer Sequential as the identity (factor 1). With a GrowingLayerNorm in the Sequential it raises RuntimeError, tested with LinearGrowingModule in the archived gromo. Today the sequential first-order prediction ignores BN and crashes for LN; it does not merely mispredict, as section 2D implies. Script: /private/tmp/claude-1188235592/s/874500987710/scratchpad/norm-growth/verify-math/v06_activation_gradient.py",
+  "The SELU kink is not mentioned in the design note. gromo uses the one-sided 0+ slope (known_activations_zero_plus_gradient: SELU 1.0507). For s > 0 the new-neuron term is omega*leaky(alpha x + beta), with slopes 1.0507 and 1.7581. My closed forms matched only with this leaky map. So 'exactly TINY's bilinear form' (B with gated centring, D centred BN) holds for smooth activations. For gromo's DAG and Demeter SELU nodes it inherits TINY's own one-sided approximation.",
+  "Under A for RMSNorm, the alpha-only quadratic Q is not necessarily a small correction to TINY. In a random toy, Q = -1.70 vs 2B~ = 0.65 (tanh) and Q = -12.12 vs 2B~ = 0.07 (SELU). Q < 0 means the norm coupling alone lowers the loss, through an input-dependent rescale of the old features. The TINY direction can therefore be far from optimal; measure this on trained nets.",
+  "The quoted #305 s=0 gap (1.29543 vs 1.39613) comes from the Demeter end-node InterMerge expansion on fork pins c9f5819b/fc597d29, LN [4,16,16] to [8,16,16]. That is exactly k = C, where whole-channel duplication is exact (2.2e-16 in my check). The rerun-gate evidence also already ran the end-node path that section 4(i) calls 'read, not run'.",
+  "The mean-kernel approximation for LN[C,H,W] (0.1% / 3%) was quantified only for C=4, k=1. The error is 1-(1+kr/C)^-1/2, about kr/(2C): 10.6% at k=C with r=0.25. For the Demeter doubling steps the approximation is much worse than quoted, and duplication is the exact alternative.",
+  "A shared eps with unequal per-group growth in GroupNorm breaks exactness (0.048 error at activations x1e-3 in my check). Groups that do not divide raise ValueError before mutation in gromo grow(). The new_num_groups plumbing is not reachable from _grow_post_layer_function, which calls grow(k) only.",
+  "All my scripts are float64 and independent of the original ones (only the two prototypes were re-run, not re-implemented). Files: /private/tmp/claude-1188235592/s/874500987710/scratchpad/norm-growth/verify-math/vcommon.py, v01_rms_ln_neutral.py, v02_chw_groupnorm_bn.py, v03_gated_coupling.py, v04_tiny_terms.py, v05_residual_stream.py, v06_activation_gradient.py; combined log /private/tmp/claude-1188235592/s/874500987710/scratchpad/norm-growth/verify-math/run_all.log"
+ ]
+}

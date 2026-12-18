@@ -1,0 +1,1165 @@
+diff -ru -x __pycache__ a/src/gromo/containers/growing_block.py b/src/gromo/containers/growing_block.py
+--- a/src/gromo/containers/growing_block.py	2026-11-30 19:11:26
++++ b/src/gromo/containers/growing_block.py	2026-12-13 19:41:35
+@@ -281,11 +281,10 @@
+ 
+             return x + identity
+         elif self.first_layer.extended_output_layer is not None:
+-            suppl_pre_activity_first_layer = (
+-                self.scaling_factor * self.first_layer.extended_output_layer(x)
+-            )
+             _, ext_first_layer = self.first_layer._apply_extended_post_layer_function(
+-                None, suppl_pre_activity_first_layer
++                None,
++                self.first_layer.extended_output_layer(x),
++                extension_scale=self.scaling_factor,
+             )
+             assert (
+                 ext_first_layer is not None
+diff -ru -x __pycache__ a/src/gromo/modules/growing_module.py b/src/gromo/modules/growing_module.py
+--- a/src/gromo/modules/growing_module.py	2026-11-30 19:11:26
++++ b/src/gromo/modules/growing_module.py	2026-12-13 19:41:30
+@@ -17,6 +17,7 @@
+ import torch.nn.modules.dropout as dropout_mod
+ 
+ from gromo.config.loader import load_config
++from gromo.modules.growing_normalisation import GrowingBatchNorm, bn_growth_identity_init
+ from gromo.utils.kfac import KFACVariant
+ from gromo.utils.shrinkage import ShrinkageOption, check_shrinkage, fixed_shrinkage
+ from gromo.utils.tensor_statistic import KroneckerFactorStatistic, TensorStatistic
+@@ -1486,6 +1487,13 @@
+             self.layer.weight = value
+         elif key == "bias":
+             self.layer.bias = value
++        elif key == "extended_output_layer":
++            torch.nn.Module.__setattr__(self, key, value)
++            # Reference moments of the unit-scale new pre-activation, taken while
++            # the statistics that produced the extension are still available.
++            self.__dict__["_extension_moments"] = (
++                None if value is None else self._compute_extension_moments()
++            )
+         else:
+             # Warning: if you use __dict__ to set an attribute instead of
+             # Module.__setattr__, the attribute will not be registered as a
+@@ -1528,10 +1536,113 @@
+ 
+         return self.post_layer_function(pre_activity)
+ 
++    def _leading_growing_batch_norm(self) -> GrowingBatchNorm | None:
++        """The GrowingBatchNorm applied first to this layer's output, if any.
++
++        Returns
++        -------
++        GrowingBatchNorm | None
++            ``post_layer_function`` itself or its first sub-module when it is a
++            GrowingBatchNorm (and no deprecated ``extended_post_layer_function``
++            was given), else None
++        """
++        if self._has_explicit_extended_post_layer_function:
++            return None
++        function = self.post_layer_function
++        if isinstance(function, torch.nn.Sequential):
++            function = function[0] if len(function) > 0 else None
++        return function if isinstance(function, GrowingBatchNorm) else None
++
++    @torch.no_grad()
++    def _compute_extension_moments(self) -> dict[str, Any] | None:
++        """Per-channel mean and variance of the unit-scale new pre-activation.
++
++        The new pre-activation is ``z = extended_output_layer(x)``, over samples
++        and positions. With ``x~ = [x, 1]`` (bias column) and the tensor S of this
++        layer, ``S = sum_positions x~ x~^T / n_samples``: the number of positions
++        per sample is ``S[-1, -1]``, ``E[z] = alpha~ . S[:, -1] / S[-1, -1]`` and
++        ``E[z^2] = alpha~^T S alpha~ / S[-1, -1]`` (source ``"tensor_s"``).
++        Without a bias column, S gives ``E[z^2]`` only and the mean comes from the
++        last stored input batch; without S, both come from that batch.
++
++        Returns
++        -------
++        dict[str, Any] | None
++            ``{"mean", "var", "source"}`` (float64 tensors of shape (k,)), or None
++            when no GrowingBatchNorm follows the layer or nothing is available
++        """
++        extension = self.extended_output_layer
++        if extension is None or self._leading_growing_batch_norm() is None:
++            return None
++        alpha = extension.weight.detach().flatten(1).to(torch.float64)
++        number_of_new = alpha.shape[0]
++        use_bias_column = bool(getattr(self, "use_bias", self.layer.bias is not None))
++
++        tensor_s = None
++        try:
++            statistic = self.tensor_s
++            if type(statistic) is TensorStatistic and statistic.samples > 0:
++                tensor_s = statistic().detach().to(torch.float64)
++        except (ValueError, NotImplementedError, AssertionError):
++            tensor_s = None
++        expected_size = alpha.shape[1] + (1 if use_bias_column else 0)
++        if tensor_s is not None and tuple(tensor_s.shape) != (
++            expected_size,
++            expected_size,
++        ):
++            tensor_s = None
++
++        if tensor_s is not None and use_bias_column:
++            bias = (
++                extension.bias.detach().to(torch.float64)
++                if extension.bias is not None
++                else torch.zeros(number_of_new, dtype=torch.float64, device=alpha.device)
++            )
++            alpha_tilde = torch.cat((alpha, bias[:, None]), dim=1)
++            positions_per_sample = tensor_s[-1, -1]
++            mean = alpha_tilde @ tensor_s[:, -1] / positions_per_sample
++            second_moment = (
++                torch.einsum("ka,ab,kb->k", alpha_tilde, tensor_s, alpha_tilde)
++                / positions_per_sample
++            )
++            source = "tensor_s"
++        else:
++            try:
++                stored_input = self.input
++            except (ValueError, AssertionError):
++                stored_input = None
++            if stored_input is None:
++                return None
++            new_pre_activation = extension(stored_input.to(extension.weight.dtype))
++            if isinstance(extension, torch.nn.Linear):
++                per_channel = new_pre_activation.reshape(-1, number_of_new).T
++            else:
++                per_channel = new_pre_activation.transpose(0, 1).reshape(
++                    number_of_new, -1
++                )
++            per_channel = per_channel.to(torch.float64)
++            mean = per_channel.mean(dim=1)
++            if tensor_s is not None:  # no bias column: S gives E[z^2] only
++                positions_per_sample = per_channel.shape[1] / stored_input.shape[0]
++                second_moment = (
++                    torch.einsum("ka,ab,kb->k", alpha, tensor_s, alpha)
++                    / positions_per_sample
++                )
++                source = "tensor_s (second moment) + last stored batch (mean)"
++            else:
++                second_moment = (per_channel**2).mean(dim=1)
++                source = "last stored batch"
++        return {
++            "mean": mean,
++            "var": (second_moment - mean**2).clamp_min(0.0),
++            "source": source,
++        }
++
+     def _apply_extended_post_layer_function(
+         self,
+         pre_activity: torch.Tensor | None,
+         supplementary_pre_activity: torch.Tensor | None,
++        extension_scale: torch.Tensor | float | None = None,
+     ) -> tuple[torch.Tensor | None, torch.Tensor | None]:
+         """Apply the post-layer function to both main and extension pre-activations.
+ 
+@@ -1562,6 +1673,13 @@
+         supplementary_pre_activity: torch.Tensor | None
+             Extension pre-activation tensor (M channels / features) produced by
+             ``extended_output_layer``, or ``None`` when there is no extension.
++        extension_scale: torch.Tensor | float | None
++            None when ``supplementary_pre_activity`` is already at amplitude s.
++            Otherwise it is the unit-scale extension and this is s: it is applied
++            here, unless the post-layer function starts with a GrowingBatchNorm
++            and an identity-init variant is selected (``GROMO_BN_GROWTH`` V2 or
++            V3), in which case the norm receives the unit-scale extension, s and
++            the reference moments.
+ 
+         Returns
+         -------
+@@ -1570,6 +1688,16 @@
+             when the corresponding input was ``None``.
+         """
+         fn = self.post_layer_function
++        norm_kwargs: dict[str, Any] = {}
++        if extension_scale is not None and supplementary_pre_activity is not None:
++            norm = self._leading_growing_batch_norm()
++            if norm is not None and bn_growth_identity_init():
++                norm_kwargs = {
++                    "extension_scale": extension_scale,
++                    "extension_moments": getattr(self, "_extension_moments", None),
++                }
++            else:
++                supplementary_pre_activity = extension_scale * supplementary_pre_activity
+         if self._has_explicit_extended_post_layer_function:
+             return (
+                 fn(pre_activity) if pre_activity is not None else None,
+@@ -1580,13 +1708,17 @@
+                 ),
+             )
+         elif isinstance(fn, SupportsExtendedForward):
+-            return fn.extended_forward(pre_activity, supplementary_pre_activity)
++            return fn.extended_forward(
++                pre_activity, supplementary_pre_activity, **norm_kwargs
++            )
+         elif isinstance(fn, torch.nn.Sequential):
+             x: torch.Tensor | None = pre_activity
+             x_ext: torch.Tensor | None = supplementary_pre_activity
+             for module in fn:
+                 if isinstance(module, SupportsExtendedForward):
+-                    x, x_ext = module.extended_forward(x, x_ext)
++                    # only the leading GrowingBatchNorm receives norm_kwargs
++                    x, x_ext = module.extended_forward(x, x_ext, **norm_kwargs)
++                    norm_kwargs = {}
+                 else:
+                     if x is not None:
+                         x = module(x)
+@@ -1669,11 +1801,10 @@
+                     )
+ 
+         if self.extended_output_layer and use_extended_output:
+-            supplementary_pre_activity = (
+-                self.output_extension_scaling * self.extended_output_layer(x)
+-            )
+             activity, supplementary_activity = self._apply_extended_post_layer_function(
+-                pre_activity, supplementary_pre_activity
++                pre_activity,
++                self.extended_output_layer(x),
++                extension_scale=self.output_extension_scaling,
+             )
+             assert activity is not None  # pre_activity is always a Tensor here
+         else:
+@@ -2338,6 +2469,7 @@
+             f"The layer {self.name} should have an extended output layer to "
+             f"sub-select the output dimension."
+         )
++        moments = getattr(self, "_extension_moments", None)
+         if not zeros_if_not_enough:
+             if keep_neurons == 0:
+                 self.extended_output_layer = None
+@@ -2350,10 +2482,20 @@
+                         else None
+                     ),
+                 )
++                if self._extension_moments is None and moments is not None:
++                    # the statistics are gone: keep the moments of the kept rows
++                    self.__dict__["_extension_moments"] = {
++                        "mean": moments["mean"][:keep_neurons],
++                        "var": moments["var"][:keep_neurons],
++                        "source": moments["source"],
++                    }
+         else:
+             self.extended_output_layer.weight.data[keep_neurons:] = 0.0
+             if self.extended_output_layer.bias is not None:
+                 self.extended_output_layer.bias.data[keep_neurons:] = 0.0
++            if moments is not None:  # zeroed rows: z = 0 exactly
++                moments["mean"][keep_neurons:] = 0.0
++                moments["var"][keep_neurons:] = 0.0
+ 
+     def sub_select_optimal_added_parameters(
+         self,
+@@ -2482,37 +2624,75 @@
+                 f"The layer {self.name} has no output extension but an"
+                 f" extension of size {extension_size} was requested."
+             )
+-            self.layer_out_extension(
+-                weight=scaling_factor * self.extended_output_layer.weight,
+-                bias=(
+-                    scaling_factor * self.extended_output_layer.bias
+-                    if self.extended_output_layer.bias is not None
+-                    else None
+-                ),
+-            )
++            norm = self._leading_growing_batch_norm()
++            moments = getattr(self, "_extension_moments", None)
++            norm_parameters = None
++            if (
++                norm is not None
++                and extension_size > 0
++                and norm.identity_init_applies(moments, extension_size)
++            ):
++                assert moments is not None
++                # Identity init: rows at unit scale, amplitude in the new channels
++                norm_parameters = norm.identity_init_parameters(
++                    scaling_factor, moments["mean"], moments["var"]
++                )
++                self.layer_out_extension(
++                    weight=self.extended_output_layer.weight.detach().clone(),
++                    bias=(
++                        self.extended_output_layer.bias.detach().clone()
++                        if self.extended_output_layer.bias is not None
++                        else None
++                    ),
++                )
++            else:
++                self.layer_out_extension(
++                    weight=scaling_factor * self.extended_output_layer.weight,
++                    bias=(
++                        scaling_factor * self.extended_output_layer.bias
++                        if self.extended_output_layer.bias is not None
++                        else None
++                    ),
++                )
+ 
+             # Grow potential BatchNorm parameters
+-            self._grow_post_layer_function(extension_size=extension_size)
++            self._grow_post_layer_function(
++                extension_size=extension_size, norm_parameters=norm_parameters
++            )
+ 
+             # Update the size of the next module
+             if isinstance(self.next_module, MergeGrowingModule):
+                 self.next_module.update_size()
+                 self.next_module._grow_post_merge_function(extension_size=extension_size)
+ 
+-    def _grow_post_layer_function(self, extension_size: int) -> None:
++    def _grow_post_layer_function(
++        self,
++        extension_size: int,
++        norm_parameters: dict[str, torch.Tensor] | None = None,
++    ) -> None:
+         """Apply growth to sized activation functions
+ 
+         Parameters
+         ----------
+         extension_size: int
+             size of extension
++        norm_parameters: dict[str, torch.Tensor] | None
++            keyword arguments of ``grow`` for the leading GrowingBatchNorm (the
++            identity init, see `GrowingBatchNorm.identity_init_parameters`); None
++            for the default init
+         """
++        leading_norm = self._leading_growing_batch_norm()
+         if isinstance(self.post_layer_function, torch.nn.Sequential):
+-            for module in self.post_layer_function:
+-                if hasattr(module, "grow"):
+-                    module.grow(extension_size)  # type: ignore
+-        elif hasattr(self.post_layer_function, "grow"):
+-            self.post_layer_function.grow(extension_size)  # type: ignore
++            modules = list(self.post_layer_function)
++        else:
++            modules = [self.post_layer_function]
++        for module in modules:
++            if not hasattr(module, "grow"):
++                continue
++            if norm_parameters is not None and module is leading_norm:
++                module.grow(extension_size, **norm_parameters)  # type: ignore
++            else:
++                module.grow(extension_size)  # type: ignore
+ 
+     def apply_change(
+         self,
+diff -ru -x __pycache__ a/src/gromo/modules/growing_normalisation.py b/src/gromo/modules/growing_normalisation.py
+--- a/src/gromo/modules/growing_normalisation.py	2026-11-30 19:11:26
++++ b/src/gromo/modules/growing_normalisation.py	2026-12-13 19:40:04
+@@ -1,15 +1,67 @@
+ """Growing normalization layers and shared normalization configuration types."""
+ 
++import os
++import warnings
+ from typing import Callable, Literal, TypeAlias, TypedDict
+ 
+ import numpy as np
+ import torch
+ import torch.nn as nn
++import torch.nn.functional as F
+ 
+ from gromo.utils.utils import check_prune_indices
+ 
+ 
+ # ---------------------------------------------------------------------------
++# Growth through a GrowingBatchNorm (prototype switch)
++# ---------------------------------------------------------------------------
++
++BN_GROWTH_ENVIRONMENT_VARIABLE = "GROMO_BN_GROWTH"
++#: Environment variable selecting how new channels go through a GrowingBatchNorm.
++BN_GROWTH_VARIANTS = ("baseline", "V1", "V2", "V3")
++#: ``baseline``: the extension passes around the norm unnormalised (scoring) and
++#: the new rows install at amplitude s with weight 1, bias 0, running mean 0,
++#: running variance 1. ``V1`` (honest scoring, E): the extension is normalised as
++#: the grown norm will normalise it. ``V2`` (identity init, D'): the new rows
++#: install at unit scale and the new channels' gain, bias and running statistics
++#: reproduce s times the unit-scale pre-activation. ``V3``: E and D'.
++BN_GROWTH_DEFAULT = "V3"
++
++
++def bn_growth_variant() -> str:
++    """Variant of the growth through a GrowingBatchNorm, read at call time.
++
++    Returns
++    -------
++    str
++        one of ``BN_GROWTH_VARIANTS``, from the environment variable
++        ``GROMO_BN_GROWTH`` (default ``V3``)
++
++    Raises
++    ------
++    ValueError
++        if the environment variable holds an unknown variant
++    """
++    variant = os.environ.get(BN_GROWTH_ENVIRONMENT_VARIABLE, BN_GROWTH_DEFAULT)
++    if variant not in BN_GROWTH_VARIANTS:
++        raise ValueError(
++            f"{BN_GROWTH_ENVIRONMENT_VARIABLE}={variant!r} is not one of "
++            f"{BN_GROWTH_VARIANTS}."
++        )
++    return variant
++
++
++def bn_growth_honest_scoring() -> bool:
++    """Whether extended_forward normalises the extension (variants V1 and V3)."""
++    return bn_growth_variant() in ("V1", "V3")
++
++
++def bn_growth_identity_init() -> bool:
++    """Whether new channels install at unit scale behind an amplitude gain (V2, V3)."""
++    return bn_growth_variant() in ("V2", "V3")
++
++
++# ---------------------------------------------------------------------------
+ # Shared normalization configuration types
+ # ---------------------------------------------------------------------------
+ 
+@@ -270,17 +322,167 @@
+ 
+         # Note: num_batches_tracked is just a counter, so no need to extend
+ 
++    def identity_init_parameters(
++        self,
++        scale: float | torch.Tensor,
++        reference_mean: torch.Tensor,
++        reference_var: torch.Tensor,
++    ) -> dict[str, torch.Tensor]:
++        """Parameters of new channels that reproduce ``scale * z`` at install.
++
++        With ``z`` the unit-scale new pre-activation of mean ``reference_mean``
++        and variance ``reference_var`` (per channel), the new channels get
++        gain ``scale * sqrt(reference_var + eps)``, bias ``scale * reference_mean``,
++        running mean ``reference_mean`` and running variance ``reference_var``.
++        In eval mode with running statistics the norm then maps ``z`` to
++        ``scale * z`` exactly (for any reference); with batch statistics it does
++        so when the batch moments equal the reference moments.
++
++        Parameters
++        ----------
++        scale : float | torch.Tensor
++            amplitude s of the new channels (scalar or tensor of shape (1,))
++        reference_mean : torch.Tensor
++            per-channel mean of the unit-scale new pre-activation, shape (k,)
++        reference_var : torch.Tensor
++            per-channel variance of the unit-scale new pre-activation, shape (k,)
++
++        Returns
++        -------
++        dict[str, torch.Tensor]
++            keyword arguments of `grow`: ``new_weights``, ``new_biases``,
++            ``new_running_mean``, ``new_running_var``
++        """
++        dtype = (
++            self.weight.dtype
++            if self.weight is not None
++            else (
++                self.running_mean.dtype
++                if self.running_mean is not None
++                else torch.get_default_dtype()
++            )
++        )
++        reference_mean = reference_mean.to(dtype)
++        reference_var = reference_var.to(dtype)
++        return {
++            "new_weights": scale * torch.sqrt(reference_var + self.eps),
++            "new_biases": scale * reference_mean,
++            "new_running_mean": reference_mean.clone(),
++            "new_running_var": reference_var.clone(),
++        }
++
++    def identity_init_applies(
++        self,
++        extension_moments: dict[str, torch.Tensor] | None,
++        additional_features: int,
++        warn: bool = True,
++    ) -> bool:
++        """Whether new channels can carry their amplitude in the norm (D').
++
++        It needs the identity-init variants (``V2``, ``V3``), affine parameters
++        (the gain carries the amplitude) and reference moments of the right size.
++        Otherwise the caller falls back to the amplitude on the new rows (rows at
++        s, weight 1, bias 0, running mean 0, running variance 1).
++
++        Parameters
++        ----------
++        extension_moments : dict[str, torch.Tensor] | None
++            ``{"mean", "var", "source"}`` of the unit-scale new pre-activation, as
++            stored by the previous module, or None
++        additional_features : int
++            number of new channels
++        warn : bool
++            warn when an identity-init variant cannot be applied
++
++        Returns
++        -------
++        bool
++            True when the identity init is used
++        """
++        if not bn_growth_identity_init():
++            return False
++        reason = None
++        if not self.affine:
++            reason = (
++                "the norm has no affine parameters (affine=False), so its gain "
++                "cannot carry the amplitude"
++            )
++        elif extension_moments is None:
++            reason = "no reference moments of the new pre-activation are available"
++        elif extension_moments["mean"].shape[0] != additional_features:
++            reason = (
++                f"the reference moments have {extension_moments['mean'].shape[0]} "
++                f"channels, not {additional_features}"
++            )
++        if reason is None:
++            return True
++        if warn:
++            warnings.warn(
++                f"{BN_GROWTH_ENVIRONMENT_VARIABLE}={bn_growth_variant()}: {reason} "
++                f"({self.name}); the new channels keep their amplitude on the new "
++                f"rows and the default init (weight 1, bias 0, running mean 0, "
++                f"running variance 1).",
++                UserWarning,
++            )
++        return False
++
++    def _normalise_without_update(
++        self,
++        values: torch.Tensor,
++        weight: torch.Tensor | None,
++        bias: torch.Tensor | None,
++        running_mean: torch.Tensor | None,
++        running_var: torch.Tensor | None,
++    ) -> torch.Tensor:
++        """Normalise as this norm does in its current mode, without updating statistics.
++
++        Batch statistics in train mode or without running statistics; the given
++        running statistics in eval mode otherwise. No buffer is modified.
++
++        Returns
++        -------
++        torch.Tensor
++            normalised ``values``
++        """
++        use_batch_statistics = self.training or not self.track_running_stats
++        return F.batch_norm(
++            values,
++            None if use_batch_statistics else running_mean,
++            None if use_batch_statistics else running_var,
++            weight,
++            bias,
++            use_batch_statistics,
++            0.0,
++            self.eps,
++        )
++
+     def extended_forward(
+-        self, x: torch.Tensor | None, x_ext: torch.Tensor | None
++        self,
++        x: torch.Tensor | None,
++        x_ext: torch.Tensor | None,
++        extension_scale: torch.Tensor | float | None = None,
++        extension_moments: dict[str, torch.Tensor] | None = None,
+     ) -> tuple[torch.Tensor | None, torch.Tensor | None]:
+-        """Apply batch normalisation to the main tensor; pass the extension through unchanged.
++        """Apply batch normalisation to the main tensor and route the extension.
+ 
+-        Batch normalisation is tied to ``num_features = N`` and cannot process
+-        the extension tensor, which has ``M`` channels.  The correct behaviour
+-        for the extension part is the identity: the next layer's input will see
+-        the raw extension pre-activation, consistent with what stateless
+-        activation functions do to it.
++        The extension (``M`` new channels) is handled according to
++        ``GROMO_BN_GROWTH`` (see ``BN_GROWTH_VARIANTS``):
+ 
++        * ``baseline`` and ``V2``: the extension passes around the norm
++          unnormalised (``scale * x_ext``). With ``V2`` the new channels install
++          with an identity init (see `identity_init_parameters`), so this is exact
++          in eval mode with running statistics.
++        * ``V1``: the extension (already at amplitude s) is normalised as the new
++          channels of the grown norm will be (weight 1, bias 0, running mean 0,
++          running variance 1).
++        * ``V3``: the unit-scale extension is normalised with the identity-init
++          parameters of the new channels (gain ``s sqrt(var + eps)``, bias
++          ``s mean``, running statistics ``mean`` and ``var``).
++
++        Batch statistics are used in train mode or without running statistics,
++        running statistics otherwise. With ``V1`` and ``V3`` no running statistic
++        is updated, of the main channels either.
++
+         Parameters
+         ----------
+         x: torch.Tensor | None
+@@ -289,14 +491,61 @@
+         x_ext: torch.Tensor | None
+             Extension pre-activation tensor (M channels / features), or ``None``
+             when there is no extension.
++        extension_scale: torch.Tensor | float | None
++            None when ``x_ext`` is already at amplitude s; otherwise ``x_ext`` is
++            the unit-scale extension and this is its amplitude s.
++        extension_moments: dict[str, torch.Tensor] | None
++            reference moments ``{"mean", "var", "source"}`` of the unit-scale
++            extension, used by the identity init (``V2``, ``V3``)
+ 
+         Returns
+         -------
+         tuple[torch.Tensor | None, torch.Tensor | None]
+-            ``(self(x), x_ext)`` — batch-normalised main tensor and unmodified
+-            extension tensor.  ``None`` inputs propagate as ``None`` outputs.
++            normalised main tensor and processed extension tensor.  ``None``
++            inputs propagate as ``None`` outputs.
+         """
+-        return self(x) if x is not None else None, x_ext
++        honest_scoring = bn_growth_honest_scoring()
++        if x is None:
++            main = None
++        elif honest_scoring:
++            main = self._normalise_without_update(
++                x, self.weight, self.bias, self.running_mean, self.running_var
++            )
++        else:
++            main = self(x)
++        if x_ext is None:
++            return main, None
++
++        additional_features = x_ext.shape[1]
++        if extension_scale is not None:
++            if self.identity_init_applies(extension_moments, additional_features):
++                assert extension_moments is not None
++                if not honest_scoring:  # V2: pass-through, exact in eval mode
++                    return main, extension_scale * x_ext
++                parameters = self.identity_init_parameters(
++                    extension_scale, extension_moments["mean"], extension_moments["var"]
++                )
++                return main, self._normalise_without_update(
++                    x_ext,
++                    parameters["new_weights"],
++                    parameters["new_biases"],
++                    parameters["new_running_mean"],
++                    parameters["new_running_var"],
++                )
++            x_ext = extension_scale * x_ext
++
++        if not honest_scoring:  # baseline: pass-through
++            return main, x_ext
++        # V1 (or V3 without identity init): the default init of `grow`
++        ones = torch.ones(additional_features, device=x_ext.device, dtype=x_ext.dtype)
++        zeros = torch.zeros(additional_features, device=x_ext.device, dtype=x_ext.dtype)
++        return main, self._normalise_without_update(
++            x_ext,
++            ones if self.affine else None,
++            zeros if self.affine else None,
++            zeros,
++            ones,
++        )
+ 
+     def get_growth_info(self) -> dict:
+         """
+--- a/tests/test_bn_growth_variants.py	1970-01-01 01:00:00
++++ b/tests/test_bn_growth_variants.py	2026-12-13 19:49:54
+@@ -0,0 +1,508 @@
++"""Growth through a GrowingBatchNorm: honest scoring (E) and identity init (D').
++
++The variant is selected by the environment variable ``GROMO_BN_GROWTH``
++(``baseline``, ``V1`` = E, ``V2`` = D', ``V3`` = E + D', the default).
++All checks run in float64 on CPU.
++"""
++
++import copy
++import os
++import unittest
++import warnings
++from unittest import mock
++
++import torch
++
++from gromo.containers.growing_block import Conv2dGrowingBlock, LinearGrowingBlock
++from gromo.containers.resnet import init_full_resnet_structure
++from gromo.modules.growing_normalisation import (
++    BN_GROWTH_ENVIRONMENT_VARIABLE,
++    GrowingBatchNorm,
++    GrowingBatchNorm1d,
++    GrowingBatchNorm2d,
++    bn_growth_variant,
++)
++from gromo.utils.training_utils import compute_statistics
++
++
++# (name, track_running_stats, train mode for scoring and installed forward)
++MODES = (
++    ("eval_running_stats", True, False),
++    ("train_batch_stats", True, True),
++    ("no_running_stats", False, False),
++)
++AMPLITUDES = (0.0, 0.1, 1.0, 3.0)
++
++
++def use_variant(variant: str) -> mock._patch:
++    """Context manager selecting a GROMO_BN_GROWTH variant."""
++    return mock.patch.dict(os.environ, {BN_GROWTH_ENVIRONMENT_VARIABLE: variant})
++
++
++def detach_stale_tensors(module: torch.nn.Module) -> None:
++    """Detach non-leaf tensors cached on modules so that deepcopy works."""
++    for sub_module in module.modules():
++        for name, value in list(vars(sub_module).items()):
++            if isinstance(value, torch.Tensor) and not value.is_leaf:
++                sub_module.__dict__[name] = value.detach()
++
++
++def growing_norm(block: torch.nn.Module) -> GrowingBatchNorm:
++    """The GrowingBatchNorm after the block's first layer."""
++    return next(
++        module
++        for module in block.first_layer.post_layer_function.modules()
++        if isinstance(module, GrowingBatchNorm)
++    )
++
++
++def prepare_block(
++    kind: str,
++    hidden: int,
++    use_bias: bool = True,
++    track_running_stats: bool = True,
++    affine: bool = True,
++    norm: bool = True,
++    seed: int = 0,
++) -> tuple[torch.nn.Module, torch.Tensor]:
++    """A block with a candidate of 2 new neurons computed on one batch (train mode).
++
++    Returns
++    -------
++    tuple[torch.nn.Module, torch.Tensor]
++        the block holding the candidate (statistics reset) and the batch
++    """
++    torch.manual_seed(seed)
++    if kind == "linear":
++        mid = (
++            torch.nn.Sequential(
++                GrowingBatchNorm1d(
++                    hidden, track_running_stats=track_running_stats, affine=affine
++                ),
++                torch.nn.ReLU(),
++            )
++            if norm
++            else torch.nn.ReLU()
++        )
++        block = LinearGrowingBlock(
++            in_features=5,
++            out_features=3,
++            hidden_features=hidden,
++            mid_activation=mid,
++            kwargs_first_layer={"use_bias": use_bias},
++            downsample=torch.nn.Linear(5, 3),
++        )
++        inputs, targets = torch.randn(32, 5), torch.randn(32, 3)
++    else:
++        mid = (
++            torch.nn.Sequential(
++                GrowingBatchNorm2d(
++                    hidden, track_running_stats=track_running_stats, affine=affine
++                ),
++                torch.nn.ReLU(),
++            )
++            if norm
++            else torch.nn.ReLU()
++        )
++        block = Conv2dGrowingBlock(
++            in_channels=3,
++            out_channels=3,
++            kernel_size=3,
++            hidden_channels=hidden,
++            mid_activation=mid,
++            kwargs_first_layer={"use_bias": use_bias, "padding": 1},
++            kwargs_second_layer={"padding": 1},
++        )
++        inputs, targets = torch.randn(8, 3, 6, 6), torch.randn(8, 3, 6, 6)
++    block.train()
++    block.init_computation()
++    ((block(inputs) - targets) ** 2).sum().backward()
++    block.update_computation()
++    block.compute_optimal_updates(maximum_added_neurons=2, dtype=torch.float64)
++    block.reset_computation()
++    detach_stale_tensors(block)
++    return block, inputs
++
++
++def scored_output(
++    block: torch.nn.Module, inputs: torch.Tensor, amplitude: float, train: bool
++) -> torch.Tensor:
++    """Extended forward of a copy of the block at amplitude s."""
++    candidate = copy.deepcopy(block)
++    candidate.set_scaling_factor(amplitude)
++    candidate.train(train)
++    with torch.no_grad():
++        return candidate.extended_forward(inputs)
++
++
++def installed_block(block: torch.nn.Module, amplitude: float) -> torch.nn.Module:
++    """A copy of the block with the candidate installed at amplitude s."""
++    candidate = copy.deepcopy(block)
++    candidate.set_scaling_factor(amplitude)
++    candidate.apply_change()
++    return candidate
++
++
++def installed_output(
++    block: torch.nn.Module, inputs: torch.Tensor, amplitude: float, train: bool
++) -> torch.Tensor:
++    """Forward of a copy of the block with the candidate installed at amplitude s."""
++    candidate = installed_block(block, amplitude)
++    candidate.train(train)
++    with torch.no_grad():
++        return candidate(inputs)
++
++
++class TestBNGrowthVariants(unittest.TestCase):
++    """Scored == installed, s = 0, amplitude survival, fallbacks."""
++
++    def setUp(self) -> None:
++        self.previous_dtype = torch.get_default_dtype()
++        torch.set_default_dtype(torch.float64)
++        warnings.simplefilter("ignore", UserWarning)
++
++    def tearDown(self) -> None:
++        torch.set_default_dtype(self.previous_dtype)
++        warnings.resetwarnings()
++
++    def assert_scored_equals_installed(
++        self, block: torch.nn.Module, inputs: torch.Tensor, train: bool, label: str
++    ) -> None:
++        for amplitude in AMPLITUDES:
++            scored = scored_output(block, inputs, amplitude, train)
++            installed = installed_output(block, inputs, amplitude, train)
++            torch.testing.assert_close(
++                installed,
++                scored,
++                rtol=1e-10,
++                atol=1e-12,
++                msg=f"{label} s={amplitude}",
++            )
++
++    def test_default_variant_is_v3(self) -> None:
++        """Without the environment variable the patched code uses V3."""
++        with mock.patch.dict(os.environ, {}, clear=True):
++            self.assertEqual(bn_growth_variant(), "V3")
++
++    def test_unknown_variant_raises(self) -> None:
++        """An unknown variant name is rejected at call time."""
++        with use_variant("V4"):
++            with self.assertRaises(ValueError):
++                bn_growth_variant()
++
++    def test_scored_equals_installed_v3(self) -> None:
++        """V3: scored == installed for linear/conv, hidden 0/2, with/without bias,
++        in eval mode with running statistics, train mode and without running
++        statistics."""
++        with use_variant("V3"):
++            for kind in ("linear", "conv"):
++                for hidden in (0, 2):
++                    for use_bias in (True, False):
++                        for mode, track, train in MODES:
++                            block, inputs = prepare_block(
++                                kind, hidden, use_bias, track_running_stats=track
++                            )
++                            moments = block.first_layer._extension_moments
++                            self.assertIsNotNone(moments)
++                            self.assert_scored_equals_installed(
++                                block,
++                                inputs,
++                                train,
++                                f"{kind} hidden={hidden} bias={use_bias} {mode}",
++                            )
++
++    def test_scored_equals_installed_v1(self) -> None:
++        """V1 (honest scoring, rows at s): scored == installed in every mode."""
++        with use_variant("V1"):
++            for kind in ("linear", "conv"):
++                for mode, track, train in MODES:
++                    block, inputs = prepare_block(kind, 2, track_running_stats=track)
++                    self.assert_scored_equals_installed(
++                        block, inputs, train, f"{kind} {mode}"
++                    )
++
++    def test_scored_equals_installed_v2_eval_running_stats(self) -> None:
++        """V2 (pass-through scoring, identity init) is exact in eval mode with
++        running statistics, and also on the statistics batch in train mode."""
++        with use_variant("V2"):
++            for kind in ("linear", "conv"):
++                for hidden in (0, 2):
++                    block, inputs = prepare_block(kind, hidden)
++                    self.assert_scored_equals_installed(
++                        block, inputs, False, f"{kind} hidden={hidden} eval"
++                    )
++                    self.assert_scored_equals_installed(
++                        block, inputs, True, f"{kind} hidden={hidden} train"
++                    )
++
++    def test_amplitude_zero_is_exact(self) -> None:
++        """At s = 0, scored output == pre-growth output exactly, installed to 1e-12."""
++        for variant in ("V1", "V2", "V3"):
++            with use_variant(variant):
++                for kind in ("linear", "conv"):
++                    for mode, track, train in MODES:
++                        block, inputs = prepare_block(kind, 2, track_running_stats=track)
++                        reference = copy.deepcopy(block)
++                        reference.train(train)
++                        with torch.no_grad():
++                            pre_growth = reference(inputs)
++                        scored = scored_output(block, inputs, 0.0, train)
++                        self.assertTrue(
++                            torch.equal(scored, pre_growth),
++                            f"{variant} {kind} {mode}: scored at s=0",
++                        )
++                        installed = installed_output(block, inputs, 0.0, train)
++                        torch.testing.assert_close(
++                            installed, pre_growth, rtol=0.0, atol=1e-12
++                        )
++
++    def new_channels_after_norm(
++        self, block: torch.nn.Module, inputs: torch.Tensor, train: bool
++    ) -> tuple[torch.Tensor, int]:
++        """New channels leaving the grown norm in a forward of the block."""
++        norm = growing_norm(block)
++        captured = {}
++
++        def hook(_module, _inputs, output):
++            captured["output"] = output
++
++        handle = norm.register_forward_hook(hook)
++        block.train(train)
++        with torch.no_grad():
++            block(inputs)
++        handle.remove()
++        return captured["output"], norm.num_features
++
++    def test_amplitude_survives_train_mode_forward(self) -> None:
++        """V3 install at s: in a train-mode forward on the statistics batch the new
++        channels leave the norm as s * z (z the unit-scale pre-activation); the
++        baseline install erases s (sanity check that the test discriminates)."""
++        for kind in ("linear", "conv"):
++            for use_bias in (True, False):
++                block, inputs = prepare_block(kind, 2, use_bias)
++                first_layer = block.first_layer
++                with torch.no_grad():
++                    unit_new = first_layer.extended_output_layer(
++                        block.pre_activation(inputs)
++                    )
++                for amplitude in (0.1, 0.5, 3.0):
++                    with use_variant("V3"):
++                        grown = installed_block(block, amplitude)
++                        output, channels = self.new_channels_after_norm(
++                            grown, inputs, train=True
++                        )
++                    new = output[:, channels - 2 :]
++                    torch.testing.assert_close(
++                        new,
++                        amplitude * unit_new,
++                        rtol=1e-8,
++                        atol=1e-10,
++                        msg=f"{kind} bias={use_bias} s={amplitude}",
++                    )
++                    with use_variant("baseline"):
++                        grown = installed_block(block, amplitude)
++                        output, channels = self.new_channels_after_norm(
++                            grown, inputs, train=True
++                        )
++                    baseline_new = output[:, channels - 2 :]
++                    ratio = baseline_new.pow(2).mean().sqrt() / (
++                        amplitude * unit_new
++                    ).pow(2).mean().sqrt()
++                    if amplitude == 0.1:
++                        self.assertGreater(ratio.item(), 2.0)
++
++    def test_reference_moments_match_data_pass(self) -> None:
++        """Moments from S (bias column) equal a direct pass over the same data,
++        for linear and conv layers, with zero and non-zero hidden width."""
++        with use_variant("V3"):
++            for kind in ("linear", "conv"):
++                for hidden in (0, 2):
++                    block, inputs = prepare_block(kind, hidden, use_bias=True)
++                    moments = block.first_layer._extension_moments
++                    self.assertEqual(moments["source"], "tensor_s")
++                    with torch.no_grad():
++                        new = block.first_layer.extended_output_layer(
++                            block.pre_activation(inputs)
++                        )
++                    per_channel = new.transpose(0, 1).reshape(new.shape[1], -1)
++                    torch.testing.assert_close(
++                        moments["mean"], per_channel.mean(1), rtol=1e-9, atol=1e-12
++                    )
++                    torch.testing.assert_close(
++                        moments["var"],
++                        per_channel.var(1, unbiased=False),
++                        rtol=1e-9,
++                        atol=1e-12,
++                    )
++
++    def test_installed_norm_parameters(self) -> None:
++        """V3 install: rows at unit scale, gain s sqrt(var + eps), bias s mean,
++        running statistics = reference moments."""
++        amplitude = 0.7
++        with use_variant("V3"):
++            block, _ = prepare_block("linear", 2)
++            first_layer = block.first_layer
++            moments = first_layer._extension_moments
++            new_rows = first_layer.extended_output_layer.weight.detach().clone()
++            grown = installed_block(block, amplitude)
++            norm = growing_norm(grown)
++            torch.testing.assert_close(grown.first_layer.weight[2:], new_rows)
++            torch.testing.assert_close(
++                norm.weight[2:], amplitude * torch.sqrt(moments["var"] + norm.eps)
++            )
++            torch.testing.assert_close(norm.bias[2:], amplitude * moments["mean"])
++            torch.testing.assert_close(norm.running_mean[2:], moments["mean"])
++            torch.testing.assert_close(norm.running_var[2:], moments["var"])
++
++    def test_scoring_does_not_update_running_statistics(self) -> None:
++        """V1 and V3: a train-mode extended forward leaves the norm's buffers intact."""
++        for variant in ("V1", "V3"):
++            with use_variant(variant):
++                block, inputs = prepare_block("conv", 2)
++                block.set_scaling_factor(0.5)
++                norm = growing_norm(block)
++                buffers = {
++                    name: value.clone() for name, value in norm.named_buffers()
++                }
++                block.train()
++                with torch.no_grad():
++                    block.extended_forward(inputs)
++                for name, value in norm.named_buffers():
++                    self.assertTrue(torch.equal(value, buffers[name]), name)
++
++    def test_no_norm_is_unchanged(self) -> None:
++        """Without a GrowingBatchNorm every variant gives the baseline outputs."""
++        for kind in ("linear", "conv"):
++            outputs = {}
++            for variant in ("baseline", "V1", "V2", "V3"):
++                with use_variant(variant):
++                    block, inputs = prepare_block(kind, 2, norm=False)
++                    self.assertIsNone(block.first_layer._extension_moments)
++                    outputs[variant] = (
++                        scored_output(block, inputs, 0.8, True),
++                        installed_output(block, inputs, 0.8, True),
++                    )
++            for variant in ("V1", "V2", "V3"):
++                for index in (0, 1):
++                    self.assertTrue(
++                        torch.equal(outputs[variant][index], outputs["baseline"][index]),
++                        f"{kind} {variant} output {index}",
++                    )
++
++    def test_affine_false_falls_back_with_warning(self) -> None:
++        """affine=False: no gain to carry s, so V3 warns, keeps the amplitude on the
++        rows (V1 behaviour) and stays exact."""
++        with use_variant("V3"):
++            block, inputs = prepare_block("linear", 2, affine=False)
++            with warnings.catch_warnings(record=True) as caught:
++                warnings.simplefilter("always")
++                grown = installed_block(block, 0.5)
++            self.assertTrue(
++                any("affine=False" in str(w.message) for w in caught),
++                [str(w.message) for w in caught],
++            )
++            torch.testing.assert_close(
++                grown.first_layer.weight[2:],
++                0.5 * block.first_layer.extended_output_layer.weight,
++            )
++            for _, track, train in MODES[:2]:
++                self.assert_scored_equals_installed(block, inputs, train, "affine=False")
++
++    def test_missing_moments_fall_back_with_warning(self) -> None:
++        """Without reference moments, V3 warns and behaves as V1 (still exact)."""
++        with use_variant("V3"):
++            block, inputs = prepare_block("conv", 2)
++            block.first_layer.__dict__["_extension_moments"] = None
++            with warnings.catch_warnings(record=True) as caught:
++                warnings.simplefilter("always")
++                scored_output(block, inputs, 0.5, False)
++            self.assertTrue(
++                any("no reference moments" in str(w.message) for w in caught)
++            )
++            for _, _, train in MODES[:2]:
++                self.assert_scored_equals_installed(block, inputs, train, "no moments")
++
++    def test_sub_selection_keeps_moments(self) -> None:
++        """Sub-selecting the new neurons after reset keeps the matching moments;
++        zeroing a neuron sets its moments to zero (z = 0)."""
++        with use_variant("V3"):
++            block, inputs = prepare_block("linear", 2)
++            moments = block.first_layer._extension_moments
++            kept = copy.deepcopy(block)
++            kept.second_layer.sub_select_optimal_added_parameters(keep_neurons=1)
++            kept_moments = kept.first_layer._extension_moments
++            torch.testing.assert_close(kept_moments["mean"], moments["mean"][:1])
++            torch.testing.assert_close(kept_moments["var"], moments["var"][:1])
++            self.assert_scored_equals_installed(kept, inputs, True, "kept 1")
++            zeroed = copy.deepcopy(block)
++            zeroed.second_layer.sub_select_optimal_added_parameters(
++                keep_neurons=1, zeros_if_not_enough=True
++            )
++            zeroed_moments = zeroed.first_layer._extension_moments
++            self.assertEqual(zeroed_moments["var"][1].item(), 0.0)
++            self.assertEqual(zeroed_moments["mean"][1].item(), 0.0)
++            self.assert_scored_equals_installed(zeroed, inputs, True, "zeroed 1")
++
++
++class TestBNGrowthResNetZeroHidden(unittest.TestCase):
++    """ResNet first growth from zero hidden channels (conv without bias)."""
++
++    def setUp(self) -> None:
++        self.previous_dtype = torch.get_default_dtype()
++        torch.set_default_dtype(torch.float64)
++        warnings.simplefilter("ignore", UserWarning)
++
++    def tearDown(self) -> None:
++        torch.set_default_dtype(self.previous_dtype)
++        warnings.resetwarnings()
++
++    def test_resnet_zero_hidden_scored_equals_installed(self) -> None:
++        """V3 on init_full_resnet_structure (hidden channels 0): scored ==
++        installed in eval mode (running statistics or none) and train mode."""
++        for track in (True, False):
++            with use_variant("V3"):
++                torch.manual_seed(0)
++                model = init_full_resnet_structure(
++                    input_shape=(3, 8, 8),
++                    out_features=4,
++                    number_of_blocks_per_stage=1,
++                    hidden_channels=(0, 0),
++                    inplanes=4,
++                    nb_stages=2,
++                    normalization="batch",
++                    normalization_kwargs=None if track else {"track_running_stats": False},
++                )
++                inputs = torch.randn(16, 3, 8, 8)
++                targets = torch.randint(0, 4, (16,))
++                loader = torch.utils.data.DataLoader(
++                    torch.utils.data.TensorDataset(inputs, targets), batch_size=8
++                )
++                model.set_growing_layers(index=0)
++                compute_statistics(
++                    model, loader, loss_function=torch.nn.CrossEntropyLoss(reduction="sum")
++                )
++                model.compute_optimal_updates(
++                    maximum_added_neurons=2, dtype=torch.float64
++                )
++                model.reset_computation()
++                model.select_update(0)
++                detach_stale_tensors(model)
++                block = model.currently_updated_layer
++                self.assertEqual(block.first_layer.out_channels, 0)
++                moments = block.first_layer._extension_moments
++                self.assertIsNotNone(moments)
++                for train in (False, True):
++                    for amplitude in (0.0, 0.5, 2.0):
++                        scored = scored_output(model, inputs, amplitude, train)
++                        installed = installed_output(model, inputs, amplitude, train)
++                        torch.testing.assert_close(
++                            installed,
++                            scored,
++                            rtol=1e-10,
++                            atol=1e-12,
++                            msg=f"track={track} train={train} s={amplitude}",
++                        )
++
++
++if __name__ == "__main__":
++    unittest.main()

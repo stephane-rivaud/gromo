@@ -1,0 +1,143 @@
+held_out_images values: {2048}; non-finite count: 0
+C0: fewer than 8 eligible 0/240; TINY ineligible 0/240; held-out best all vs eligible differ 0/240
+
+== (1) held-out advantage h(c)-h(f), own mode ==
+drop-train V3 s0: mean +0.00395 (SE 0.00080) median +0.00215 >0 18 <0 1 =0 1
+drop-train V3 s1: mean +0.00621 (SE 0.00186) median +0.00431 >0 17 <0 3 =0 0
+drop-train V3 s2: mean +0.00375 (SE 0.00096) median +0.00225 >0 18 <0 2 =0 0
+drop-train baseline s0: mean +0.11230 (SE 0.02659) median +0.05763 >0 20 <0 0 =0 0
+drop-train baseline s1: mean +0.13579 (SE 0.03790) median +0.08534 >0 20 <0 0 =0 0
+drop-train baseline s2: mean +0.09958 (SE 0.01685) median +0.07632 >0 20 <0 0 =0 0
+drop-eval V3 s0: mean +0.00679 (SE 0.00272) median +0.00067 >0 10 <0 5 =0 5
+drop-eval V3 s1: mean +0.01516 (SE 0.00403) median +0.00698 >0 19 <0 1 =0 0
+drop-eval V3 s2: mean +0.01339 (SE 0.00420) median +0.00719 >0 20 <0 0 =0 0
+drop-eval baseline s0: mean +0.01065 (SE 0.00275) median +0.00757 >0 16 <0 2 =0 2
+drop-eval baseline s1: mean +0.01591 (SE 0.00556) median +0.00356 >0 15 <0 3 =0 2
+drop-eval baseline s2: mean +0.01048 (SE 0.00436) median +0.00789 >0 17 <0 1 =0 2
+pooled drop-train: mean +0.06026 median +0.01295 >0 113 <0 6 =0 1 /120
+pooled drop-eval: mean +0.01206 median +0.00643 >0 97 <0 12 =0 11 /120
+
+== (2) top-1 held-out agreement ==
+drop-train V3 s0: chosen top1 13/20 TINY 0/20
+drop-train V3 s1: chosen top1 8/20 TINY 1/20
+drop-train V3 s2: chosen top1 5/20 TINY 1/20
+drop-train baseline s0: chosen top1 11/20 TINY 0/20
+drop-train baseline s1: chosen top1 14/20 TINY 0/20
+drop-train baseline s2: chosen top1 13/20 TINY 0/20
+pooled drop-train: chosen 64/120 = 53.3% (n/8 = 15.0; with held-out ties 15.25); TINY 2/120
+   held-out rank chosen mean 1.97 median 1.0; TINY mean 6.17 median 7.0
+   shortfall chosen mean 0.00097 median 0.00000; TINY mean 0.06123
+   mean held-out drop chosen 0.00745 TINY -0.05282 best 0.00841
+drop-eval V3 s0: chosen top1 8/20 TINY 6/20
+drop-eval V3 s1: chosen top1 11/20 TINY 0/20
+drop-eval V3 s2: chosen top1 11/20 TINY 0/20
+drop-eval baseline s0: chosen top1 14/20 TINY 3/20
+drop-eval baseline s1: chosen top1 10/20 TINY 3/20
+drop-eval baseline s2: chosen top1 12/20 TINY 1/20
+pooled drop-eval: chosen 66/120 = 55.0% (n/8 = 15.0; with held-out ties 15.38); TINY 13/120
+   held-out rank chosen mean 1.98 median 1.0; TINY mean 4.55 median 5.0
+   shortfall chosen mean 0.00136 median 0.00000; TINY mean 0.01342
+   mean held-out drop chosen 0.04961 TINY 0.03755 best 0.05097
+
+== shrink ratios h(c)/d(c), d(c)-h(c), advantage kept ==
+drop-train V3 s0: median h/d 0.787; median shrink +0.00092; adv kept 0.726 (in-sample adv mean +0.00544)
+drop-train V3 s1: median h/d 0.939; median shrink +0.00019; adv kept 0.852 (in-sample adv mean +0.00729)
+drop-train V3 s2: median h/d 0.772; median shrink +0.00103; adv kept 0.691 (in-sample adv mean +0.00542)
+drop-train baseline s0: median h/d 0.837; median shrink +0.00111; adv kept 1.000 (in-sample adv mean +0.11226)
+drop-train baseline s1: median h/d 0.932; median shrink +0.00033; adv kept 0.943 (in-sample adv mean +0.14404)
+drop-train baseline s2: median h/d 0.882; median shrink +0.00044; adv kept 1.020 (in-sample adv mean +0.09760)
+pooled drop-train: median h/d 0.849 IQR 0.660-1.117; adv kept 0.972
+drop-eval V3 s0: median h/d 1.089; median shrink -0.00295; adv kept 0.897 (in-sample adv mean +0.00757)
+drop-eval V3 s1: median h/d 0.908; median shrink +0.00159; adv kept 1.013 (in-sample adv mean +0.01496)
+drop-eval V3 s2: median h/d 0.977; median shrink +0.00061; adv kept 1.027 (in-sample adv mean +0.01304)
+drop-eval baseline s0: median h/d 0.986; median shrink +0.00027; adv kept 1.049 (in-sample adv mean +0.01015)
+drop-eval baseline s1: median h/d 0.933; median shrink +0.00087; adv kept 1.010 (in-sample adv mean +0.01574)
+drop-eval baseline s2: median h/d 0.943; median shrink +0.00102; adv kept 0.817 (in-sample adv mean +0.01284)
+pooled drop-eval: median h/d 0.966 IQR 0.834-1.148; adv kept 0.974
+
+== TINY's choice in drop-train runs; signs ==
+drop-train V3 s0: TINY=S0B0 20/20, TINY in stage0 20/20, tset has stage0 20/20, |tset|>1 11; held-out TINY drop neg 1 median +0.0028 mean +0.00300 min -0.001; chosen held-out median +0.0060; in-sample TINY neg 1 mean +0.00285
+drop-train V3 s1: TINY=S0B0 20/20, TINY in stage0 20/20, tset has stage0 20/20, |tset|>1 20; held-out TINY drop neg 3 median +0.0026 mean +0.00308 min -0.001; chosen held-out median +0.0073; in-sample TINY neg 5 mean +0.00239
+drop-train V3 s2: TINY=S0B0 20/20, TINY in stage0 20/20, tset has stage0 20/20, |tset|>1 20; held-out TINY drop neg 7 median +0.0017 mean +0.00203 min -0.004; chosen held-out median +0.0044; in-sample TINY neg 6 mean +0.00166
+drop-train baseline s0: TINY=S0B0 20/20, TINY in stage0 20/20, tset has stage0 20/20, |tset|>1 20; held-out TINY drop neg 19 median -0.0528 mean -0.10638 min -0.370; chosen held-out median +0.0060; in-sample TINY neg 20 mean -0.10495
+drop-train baseline s1: TINY=S0B0 20/20, TINY in stage0 20/20, tset has stage0 20/20, |tset|>1 20; held-out TINY drop neg 20 median -0.0784 mean -0.12610 min -0.626; chosen held-out median +0.0081; in-sample TINY neg 20 mean -0.13398
+drop-train baseline s2: TINY=S0B0 20/20, TINY in stage0 20/20, tset has stage0 20/20, |tset|>1 20; held-out TINY drop neg 20 median -0.0679 mean -0.09254 min -0.269; chosen held-out median +0.0049; in-sample TINY neg 20 mean -0.08928
+drop-eval V3 s0: TINY=S0B0 19/20, TINY in stage0 19/20, tset has stage0 19/20, |tset|>1 1; held-out TINY drop neg 1 median +0.0302 mean +0.03950 min -0.000; chosen held-out median +0.0316; in-sample TINY neg 0 mean +0.03701
+drop-eval V3 s1: TINY=S0B0 19/20, TINY in stage0 19/20, tset has stage0 19/20, |tset|>1 19; held-out TINY drop neg 0 median +0.0237 mean +0.03580 min +0.000; chosen held-out median +0.0325; in-sample TINY neg 0 mean +0.03937
+drop-eval V3 s2: TINY=S0B0 20/20, TINY in stage0 20/20, tset has stage0 20/20, |tset|>1 20; held-out TINY drop neg 0 median +0.0180 mean +0.03278 min +0.002; chosen held-out median +0.0269; in-sample TINY neg 0 mean +0.03433
+drop-eval baseline s0: TINY=S0B0 2/20, TINY in stage0 2/20, tset has stage0 2/20, |tset|>1 1; held-out TINY drop neg 0 median +0.0271 mean +0.04244 min +0.002; chosen held-out median +0.0444; in-sample TINY neg 0 mean +0.04063
+drop-eval baseline s1: TINY=S0B0 17/20, TINY in stage0 17/20, tset has stage0 17/20, |tset|>1 12; held-out TINY drop neg 0 median +0.0269 mean +0.03876 min +0.000; chosen held-out median +0.0271; in-sample TINY neg 0 mean +0.04215
+drop-eval baseline s2: TINY=S0B0 6/20, TINY in stage0 6/20, tset has stage0 6/20, |tset|>1 6; held-out TINY drop neg 0 median +0.0352 mean +0.03602 min +0.003; chosen held-out median +0.0394; in-sample TINY neg 0 mean +0.03797
+drop-train: TINY=S0B0 120/120; best-score set has stage0 120/120
+drop-eval: TINY=S0B0 83/120; best-score set has stage0 83/120
+drop-train V3: TINY in-sample neg 12/60 mean +0.00230; held-out neg 11/60; adv where TINY held-out>0: n=49 mean +0.00489 SE 0.00088 >0 42
+drop-train baseline: TINY in-sample neg 60/60 mean -0.10940; held-out neg 59/60; adv where TINY held-out>0: n=1 mean +0.00015 SE nan >0 1
+
+== (3) shrinkage d-h own mode ==
+drop-train n=120: chosen mean +0.00101 (SE 0.00029) median +0.00069; mean in-sample chosen drop 0.00846; ratio 0.120
+   TINY mean -0.00074 (SE 0.00106) median -0.00019
+   non-chosen eligible (n=840) mean -0.00032 (SE 0.00025)
+   paired excess mean +0.00133 (SE 0.00043) median +0.00108 >0 78/120; excess / mean chosen drop 0.157; t = 3.07
+   V3: paired excess +0.00134 (SE 0.00035)
+   baseline: paired excess +0.00132 (SE 0.00080)
+   per-run paired excess means: V3 s0 +0.00144, V3 s1 +0.00116, V3 s2 +0.00141, baseline s0 +0.00082, baseline s1 +0.00318, baseline s2 -0.00005
+   noise scale (median within-event SD non-chosen shrink) 0.00200; median top-2 gap 0.00108
+drop-eval n=120: chosen mean +0.00135 (SE 0.00104) median +0.00043; mean in-sample chosen drop 0.05096; ratio 0.026
+   TINY mean +0.00103 (SE 0.00092) median -0.00022
+   non-chosen eligible (n=840) mean +0.00044 (SE 0.00033)
+   paired excess mean +0.00091 (SE 0.00050) median +0.00041 >0 73/120; excess / mean chosen drop 0.018; t = 1.82
+   V3: paired excess +0.00076 (SE 0.00065)
+   baseline: paired excess +0.00106 (SE 0.00077)
+   per-run paired excess means: V3 s0 +0.00091, V3 s1 +0.00129, V3 s2 +0.00009, baseline s0 -0.00039, baseline s1 +0.00062, baseline s2 +0.00295
+   noise scale (median within-event SD non-chosen shrink) 0.00283; median top-2 gap 0.00177
+
+== (4) in-sample d(c)-d(f) own mode ==
+drop-train V3 s0: mean 0.00544
+drop-train V3 s1: mean 0.00729
+drop-train V3 s2: mean 0.00542
+   V3 share given up (disagreement events) median 0.755 quartiles 0.591-0.901 n=59
+drop-train baseline s0: mean 0.11226
+drop-train baseline s1: mean 0.14404
+drop-train baseline s2: mean 0.09760
+   baseline share given up (disagreement events) median 11.916 quartiles 6.497-25.783 n=60
+pooled drop-train: mean +0.06201 median +0.01372 >0 119 <0 0; coincidences 1: [('V3', 0, 10)]
+drop-eval V3 s0: mean 0.00757
+drop-eval V3 s1: mean 0.01496
+drop-eval V3 s2: mean 0.01304
+   V3 share given up (disagreement events) median 0.268 quartiles 0.154-0.425 n=55
+drop-eval baseline s0: mean 0.01015
+drop-eval baseline s1: mean 0.01574
+drop-eval baseline s2: mean 0.01284
+   baseline share given up (disagreement events) median 0.247 quartiles 0.160-0.376 n=54
+pooled drop-eval: mean +0.01238 median +0.00701 >0 109 <0 0; coincidences 11: [('V3', 0, 0), ('V3', 0, 10), ('V3', 0, 12), ('V3', 0, 15), ('V3', 0, 16), ('baseline', 0, 0), ('baseline', 0, 2), ('baseline', 1, 11), ('baseline', 1, 12), ('baseline', 2, 5), ('baseline', 2, 17)]
+
+== (5) best-score set intersects best-drop set ==
+train-mode drop, all 12 runs: 22/240 = 9.2% (random 30.2/240 = 12.6%)
+   train-mode drop in drop-train runs: 1/120
+   train-mode drop in drop-eval runs: 21/120
+eval-mode drop, all 12 runs: 15/240 = 6.2% (random 31.0/240 = 12.9%)
+   eval-mode drop in drop-train runs: 4/120
+   eval-mode drop in drop-eval runs: 11/120
+Spearman(score, train drop) median over 240 events -0.398
+   in drop-train runs: median -0.494
+   in drop-eval runs: median -0.241
+Spearman(score, eval drop) median over 240 events -0.133
+   in drop-train runs: median -0.205
+   in drop-eval runs: median -0.006
+Spearman(score, own-mode drop) median: train runs -0.494, eval runs -0.006
+eval-best and train-best sets intersect, B6: 90/240 = 37.5%
+
+== round-4 stage B ==
+adam (6 runs): eval 21/120 = 17.5%, train 28/120 = 23.3%; best-score set in stage 0 18/120; eval/train best intersect 23/120 = 19.2%
+sgd (3 runs): eval 7/60 = 11.7%, train 17/60 = 28.3%; best-score set in stage 0 0/60; eval/train best intersect 25/60 = 41.7%
+all (9 runs): eval 28/180 = 15.6%, train 45/180 = 25.0%; best-score set in stage 0 18/180; eval/train best intersect 48/180 = 26.7%
+
+== (6) other mode ==
+drop-train runs, chosen eval-rank mean 2.66 median 2.0 rank1 56/120 {'V3': 28, 'baseline': 28}; TINY eval-rank mean 5.08 rank1 4/120; chosen/best eval drop median 0.952
+   eval drop chosen-TINY in-sample mean +0.00677 median +0.00468 >0 98; held-out mean +0.00555 median +0.00303 >0 85
+   V3: chosen eval drop neg in-sample 0/60 held-out 2/60; TINY eval drop neg in-sample 0/60
+   baseline: chosen eval drop neg in-sample 0/60 held-out 1/60; TINY eval drop neg in-sample 0/60
+drop-eval runs, chosen train-rank mean 3.03 median 2.0 rank1 34/120 {'V3': 17, 'baseline': 17}; TINY train-rank mean 4.69 rank1 21/120; chosen/best train drop median 0.832
+   train drop chosen-TINY in-sample mean +0.03898 median +0.00114 >0 81; held-out mean +0.03879 median +0.00150 >0 79
+   V3: chosen train drop neg in-sample 1/60 held-out 6/60; TINY train drop neg in-sample 10/60
+   baseline: chosen train drop neg in-sample 9/60 held-out 9/60; TINY train drop neg in-sample 22/60

@@ -1,0 +1,690 @@
+====================================================================================================
+PART (i): A0, creation of the stage-0 lead at event 0 (baseline, stopped after epoch 2)
+====================================================================================================
+
+Run checks (status, events, optimiser actually configured, variant, forced):
+  resnet18_adam_baseline_eval_seed0_lsall_stop2: status=stopped events=1 adam lr=0.001 variant=baseline forced=False
+  resnet18_adam_baseline_eval_seed1_lsall_stop2: status=stopped events=1 adam lr=0.001 variant=baseline forced=False
+  resnet18_adam_baseline_eval_seed2_lsall_stop2: status=stopped events=1 adam lr=0.001 variant=baseline forced=False
+  resnet18_adamw_baseline_eval_seed0_wd0.25_lsall_stop2: status=stopped events=1 adamw lr=0.001 wd=0.25 variant=baseline forced=False
+  resnet18_adamw_baseline_eval_seed1_wd0.25_lsall_stop2: status=stopped events=1 adamw lr=0.001 wd=0.25 variant=baseline forced=False
+  resnet18_adamw_baseline_eval_seed2_wd0.25_lsall_stop2: status=stopped events=1 adamw lr=0.001 wd=0.25 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed0_lsall_stop2: status=stopped events=1 sgd lr=0.05 wd=0.0005 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed1_lsall_stop2: status=stopped events=1 sgd lr=0.05 wd=0.0005 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed2_lsall_stop2: status=stopped events=1 sgd lr=0.05 wd=0.0005 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed0_wd0_lsall_stop2: status=stopped events=1 sgd lr=0.05 wd=0 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed1_wd0_lsall_stop2: status=stopped events=1 sgd lr=0.05 wd=0 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed2_wd0_lsall_stop2: status=stopped events=1 sgd lr=0.05 wd=0 variant=baseline forced=False
+  resnet18_adam_baseline_eval_seed0_lr0.0001_lsall_stop2: status=stopped events=1 adam lr=0.0001 variant=baseline forced=False
+  resnet18_adam_baseline_eval_seed1_lr0.0001_lsall_stop2: status=stopped events=1 adam lr=0.0001 variant=baseline forced=False
+  resnet18_adam_baseline_eval_seed2_lr0.0001_lsall_stop2: status=stopped events=1 adam lr=0.0001 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed0_lr0.005_lsall_stop2: status=stopped events=1 sgd lr=0.005 wd=0.0005 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed1_lr0.005_lsall_stop2: status=stopped events=1 sgd lr=0.005 wd=0.0005 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed2_lr0.005_lsall_stop2: status=stopped events=1 sgd lr=0.005 wd=0.0005 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed0_lr0.005_wd0_lsall_stop2: status=stopped events=1 sgd lr=0.005 wd=0 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed1_lr0.005_wd0_lsall_stop2: status=stopped events=1 sgd lr=0.005 wd=0 variant=baseline forced=False
+  resnet18_sgd_baseline_eval_seed2_lr0.005_wd0_lsall_stop2: status=stopped events=1 sgd lr=0.005 wd=0 variant=baseline forced=False
+
+Table i-a. Event-0 leads per setting and seed (score lead; realised eval lead; realised installed-train lead).
+  Drops are loss_before - loss_best at each layer's own best amplitude; stage-0 drop / best other drop.
+  setting                    seed  score   eval   train |     S0 FO  other FO (layer) | S0 dEval oth dEval | S0 dTrain oth dTrain | chosen
+  Adam lr1e-3 (ref)             0   3.18   1.06  -12.02 |   0.01691   0.00531    S1B1 |   0.1009    0.0954 |   -0.3278     0.0273 | S0B0
+  Adam lr1e-3 (ref)             1   3.58   0.59   -0.67 |   0.00510   0.00143    S2B1 |   0.0292    0.0494 |   -0.0254     0.0377 | S0B0
+  Adam lr1e-3 (ref)             2   3.58   0.85   -6.65 |   0.01065   0.00298    S2B1 |   0.0531    0.0622 |   -0.2134     0.0321 | S0B0
+  AdamW lr1e-3 wd0.25           0   2.34   0.74   -6.30 |   0.03796   0.01620    S1B1 |   0.1132    0.1528 |   -0.1670     0.0265 | S0B0
+  AdamW lr1e-3 wd0.25           1   2.65   0.63   -0.77 |   0.00576   0.00217    S2B1 |   0.0341    0.0541 |   -0.0336     0.0436 | S0B0
+  AdamW lr1e-3 wd0.25           2   2.70   0.72   -8.97 |   0.00923   0.00342    S1B1 |   0.0352    0.0486 |   -0.2430     0.0271 | S0B0
+  SGD lr0.05 wd5e-4 (ref)       0   0.49   0.52    0.19 |   0.00091   0.00185    S2B1 |   0.0283    0.0541 |    0.0087     0.0456 | S2B1
+  SGD lr0.05 wd5e-4 (ref)       1   0.48   0.85    0.77 |   0.00103   0.00215    S3B1 |   0.0953    0.1124 |    0.0416     0.0541 | S3B1
+  SGD lr0.05 wd5e-4 (ref)       2   0.39   0.61    0.64 |   0.00104   0.00264    S2B1 |   0.0286    0.0466 |    0.0147     0.0229 | S2B1
+  SGD lr0.05 wd0                0   0.64   0.75   -0.52 |   0.00088   0.00136    S3B1 |   0.0461    0.0617 |   -0.0198     0.0380 | S3B1
+  SGD lr0.05 wd0                1   0.64   0.43    0.39 |   0.00092   0.00144    S3B1 |   0.0621    0.1438 |    0.0231     0.0591 | S3B1
+  SGD lr0.05 wd0                2   0.63   0.69    0.74 |   0.00120   0.00189    S2B1 |   0.0363    0.0523 |    0.0216     0.0291 | S2B1
+  Adam lr1e-4                   0   1.33   0.47    0.29 |   0.00053   0.00040    S2B1 |   0.0123    0.0264 |    0.0088     0.0298 | S0B0
+  Adam lr1e-4                   1   1.54   0.02    0.19 |   0.00068   0.00044    S2B1 |   0.0004    0.0197 |    0.0051     0.0275 | S0B0
+  Adam lr1e-4                   2   1.61   0.34   -0.16 |   0.00088   0.00055    S2B1 |   0.0097    0.0288 |   -0.0060     0.0372 | S0B0
+  SGD lr0.005 wd5e-4            0   1.38   0.45   -1.04 |   0.00187   0.00136    S2B1 |   0.0207    0.0460 |   -0.0303     0.0291 | S0B0
+  SGD lr0.005 wd5e-4            1   1.93   0.63   -1.01 |   0.00389   0.00201    S2B1 |   0.0349    0.0553 |   -0.0554     0.0546 | S0B0
+  SGD lr0.005 wd5e-4            2   1.99   1.11   -2.80 |   0.00451   0.00227    S1B1 |   0.0298    0.0269 |   -0.0632     0.0226 | S0B0
+  SGD lr0.005 wd0               0   1.50   0.53   -0.00 |   0.00218   0.00146    S2B1 |   0.0192    0.0364 |   -0.0002     0.0470 | S0B0
+  SGD lr0.005 wd0               1   1.87   0.71   -1.20 |   0.00334   0.00179    S2B1 |   0.0313    0.0439 |   -0.0627     0.0523 | S0B0
+  SGD lr0.005 wd0               2   2.09   0.93   -1.72 |   0.00429   0.00206    S1B1 |   0.0237    0.0256 |   -0.0415     0.0242 | S0B0
+
+Reference check against the note (score lead at event 0): Adam 3.18 / 3.58 / 3.58, SGD 0.49 / 0.48 / 0.39
+  adam: 3.18 / 3.58 / 3.58  -> MATCH
+  sgd: 0.49 / 0.48 / 0.39  -> MATCH
+  Realised leads of the Adam reference (eval; installed train), as asked to be checked against 3.18/3.58/3.58:
+    seed 0: score 3.18, eval 1.06, train -12.02
+    seed 1: score 3.58, eval 0.59, train -0.67
+    seed 2: score 3.58, eval 0.85, train -6.65
+  Cross-check, round-2 twins (event-0 score lead): adam s0 3.18 (identical FO); adam s1 3.58 (identical FO); adam s2 3.58 (identical FO); sgd s0 0.49 (identical FO); sgd s1 0.48 (identical FO); sgd s2 0.39 (identical FO)
+
+Table i-b. Training state at event 0 (end of epoch 2, before growth) and first-order magnitudes.
+  All 8 first-order improvements (the score is new_neuron_improvements; parameter_update_decreases max |.| shown).
+  setting                    seed ep1 trL ep2 trL ep2 trAcc ep2 teL ep2 teAcc lossB_eval lossB_train | FO x1e3 [S0B0 S1B0 S2B0 S3B0 S0B1 S1B1 S2B1 S3B1] | max|PUD|
+  Adam lr1e-3 (ref)             0  1.6594  1.4565    0.4780  1.4931    0.4779     1.4430      1.3331 | 16.909  4.816  4.172  0.865 16.909  5.312  4.992  0.829 | 0.0e+00
+  Adam lr1e-3 (ref)             1  1.6512  1.4459    0.4795  1.4050    0.4941     1.4126      1.3853 |  5.103  1.029  0.983  0.332  5.103  1.176  1.426  0.285 | 0.0e+00
+  Adam lr1e-3 (ref)             2  1.6613  1.4620    0.4725  1.4392    0.4827     1.4269      1.3889 | 10.645  2.620  2.454  0.560 10.645  2.872  2.976  0.522 | 0.0e+00
+  AdamW lr1e-3 wd0.25           0  1.6641  1.4699    0.4733  1.5482    0.4626     1.5029      1.3583 | 37.956 15.022 10.606  1.689 37.956 16.197 12.538  1.636 | 0.0e+00
+  AdamW lr1e-3 wd0.25           1  1.6567  1.4596    0.4768  1.4150    0.4881     1.4261      1.4011 |  5.756  1.541  1.405  0.453  5.756  1.786  2.170  0.378 | 0.0e+00
+  AdamW lr1e-3 wd0.25           2  1.6665  1.4733    0.4700  1.4254    0.4880     1.4216      1.4068 |  9.231  3.094  2.747  0.583  9.231  3.422  3.398  0.525 | 0.0e+00
+  SGD lr0.05 wd5e-4 (ref)       0  1.6880  1.4963    0.4605  1.4457    0.4758     1.4118      1.3784 |  0.910  0.718  1.395  1.768  0.910  0.743  1.849  1.737 | 0.0e+00
+  SGD lr0.05 wd5e-4 (ref)       1  1.6720  1.4850    0.4614  1.4984    0.4650     1.5349      1.4544 |  1.029  0.849  1.642  2.115  1.029  0.918  2.136  2.149 | 0.0e+00
+  SGD lr0.05 wd5e-4 (ref)       2  1.6752  1.4917    0.4600  1.4553    0.4700     1.4388      1.4079 |  1.036  1.078  2.191  2.228  1.036  1.120  2.636  2.246 | 0.0e+00
+  SGD lr0.05 wd0                0  1.6857  1.4878    0.4634  1.4406    0.4775     1.3982      1.3715 |  0.876  0.511  1.004  1.328  0.876  0.553  1.255  1.359 | 0.0e+00
+  SGD lr0.05 wd0                1  1.6694  1.4796    0.4645  1.4904    0.4690     1.5251      1.4540 |  0.920  0.509  1.008  1.412  0.920  0.556  1.291  1.436 | 0.0e+00
+  SGD lr0.05 wd0                2  1.6737  1.4869    0.4622  1.4449    0.4816     1.4256      1.3930 |  1.198  0.823  1.595  1.637  1.198  0.834  1.888  1.649 | 0.0e+00
+  Adam lr1e-4                   0  1.9059  1.7148    0.3888  1.6379    0.4203     1.6098      1.6119 |  0.527  0.251  0.251  0.232  0.527  0.318  0.397  0.207 | 0.0e+00
+  Adam lr1e-4                   1  1.8985  1.7006    0.3928  1.6204    0.4246     1.6253      1.6267 |  0.681  0.251  0.269  0.273  0.681  0.322  0.443  0.224 | 0.0e+00
+  Adam lr1e-4                   2  1.8927  1.7067    0.3927  1.6346    0.4244     1.6396      1.6445 |  0.884  0.421  0.363  0.300  0.884  0.475  0.548  0.263 | 0.0e+00
+  SGD lr0.005 wd5e-4            0  1.8500  1.6439    0.4060  1.5750    0.4373     1.5463      1.5253 |  1.867  0.909  0.975  1.061  1.867  1.059  1.356  1.012 | 0.0e+00
+  SGD lr0.005 wd5e-4            1  1.8377  1.6195    0.4125  1.5736    0.4289     1.5867      1.5529 |  3.892  1.482  1.464  1.202  3.892  1.668  2.014  1.111 | 0.0e+00
+  SGD lr0.005 wd5e-4            2  1.8390  1.6308    0.4113  1.5590    0.4376     1.5640      1.5510 |  4.510  2.180  1.688  1.288  4.510  2.268  2.199  1.241 | 0.0e+00
+  SGD lr0.005 wd0               0  1.8494  1.6419    0.4063  1.5804    0.4325     1.5508      1.5270 |  2.183  1.049  1.059  1.137  2.183  1.202  1.459  1.094 | 0.0e+00
+  SGD lr0.005 wd0               1  1.8372  1.6179    0.4132  1.5721    0.4309     1.5850      1.5532 |  3.340  1.243  1.267  1.125  3.340  1.415  1.785  1.033 | 0.0e+00
+  SGD lr0.005 wd0               2  1.8383  1.6291    0.4116  1.5561    0.4399     1.5610      1.5483 |  4.288  1.971  1.546  1.222  4.288  2.055  2.019  1.173 | 0.0e+00
+
+Table i-c. Per-setting summary (mean over seeds; min-max).
+  setting                            score lead          eval lead           train lead ep2 trL ep2 teAcc    S0 FO   oth FO
+  Adam lr1e-3 (ref)           3.45 [ 3.18, 3.58]  0.83 [ 0.59, 1.06] -6.45 [-12.02,-0.67]  1.4548    0.4849  0.01089  0.00324
+  AdamW lr1e-3 wd0.25         2.56 [ 2.34, 2.70]  0.70 [ 0.63, 0.74]  -5.35 [-8.97,-0.77]  1.4676    0.4796  0.01765  0.00726
+  SGD lr0.05 wd5e-4 (ref)     0.45 [ 0.39, 0.49]  0.66 [ 0.52, 0.85]   0.53 [ 0.19, 0.77]  1.4910    0.4703  0.00099  0.00221
+  SGD lr0.05 wd0              0.64 [ 0.63, 0.64]  0.62 [ 0.43, 0.75]   0.20 [-0.52, 0.74]  1.4848    0.4760  0.00100  0.00156
+  Adam lr1e-4                 1.49 [ 1.33, 1.61]  0.27 [ 0.02, 0.47]   0.11 [-0.16, 0.29]  1.7073    0.4231  0.00070  0.00046
+  SGD lr0.005 wd5e-4          1.77 [ 1.38, 1.99]  0.73 [ 0.45, 1.11]  -1.62 [-2.80,-1.01]  1.6314    0.4346  0.00342  0.00188
+  SGD lr0.005 wd0             1.82 [ 1.50, 2.09]  0.72 [ 0.53, 0.93]  -0.97 [-1.72,-0.00]  1.6297    0.4344  0.00327  0.00177
+
+Rule (i), at the reference learning rates (Adam 1e-3, AdamW 1e-3 wd0.25, SGD 0.05 wd5e-4, SGD 0.05 wd0):
+  Adam > 1.5: 3/3; AdamW > 1.5: 3/3; SGD ref < 1: 3/3; SGD wd0 < 1: 3/3
+  SGD wd0 > 1.5: 0/3; AdamW < 1: 0/3
+  -> verdict (i): Adam's normalised step
+
+Modifiers (learning rate), event-0 score lead per seed:
+  Adam lr1e-4: 1.33 / 1.54 / 1.61
+  SGD lr0.005 wd5e-4: 1.38 / 1.93 / 1.99
+  SGD lr0.005 wd0: 1.50 / 1.87 / 2.09
+
+Per-seed ratios of event-0 score leads between settings (s0 / s1 / s2):
+  AdamW / Adam (decay, Adam step)                         0.736 / 0.741 / 0.754
+  SGD wd5e-4 / SGD wd0 at lr0.05 (decay, SGD step)        0.763 / 0.748 / 0.619
+  SGD lr0.005 wd5e-4 / SGD lr0.005 wd0 (decay, low lr)    0.920 / 1.033 / 0.953
+  Adam / SGD wd0 (step, no decay)                         4.938 / 5.587 / 5.635
+  AdamW / SGD (step, matched decay)                       4.762 / 5.539 / 6.865
+  Adam lr1e-4 / Adam lr1e-3                               0.417 / 0.430 / 0.451
+  SGD lr0.005 / SGD lr0.05 (wd5e-4)                       2.797 / 4.034 / 5.061
+  SGD lr0.005 / SGD lr0.05 (wd0)                          2.320 / 2.922 / 3.287
+  Adam lr1e-4 / SGD lr0.005 wd5e-4                        0.965 / 0.796 / 0.811
+  Stage-0 FO ratio and best-other FO ratio, Adam / SGD (ref lr): 18.6x, 2.87x / 5.0x, 0.66x / 10.3x, 1.13x
+
+B4 trigger, first part: settings whose event-0 score lead crosses 1 against the family reference
+  Adam family reference (Adam lr1e-3) is above 1 in every seed: crossing = lead < 1.
+  SGD family reference (SGD lr0.05 wd5e-4) is below 1 in every seed: crossing = lead > 1.
+  (reference sides: Adam > 1 in 3/3; SGD < 1 in 3/3)
+  Adam lr1e-4                leads 1.33 / 1.54 / 1.61   crosses in 0/3 seeds
+  AdamW lr1e-3 wd0.25        leads 2.34 / 2.65 / 2.70   crosses in 0/3 seeds
+  SGD lr0.05 wd0             leads 0.64 / 0.64 / 0.63   crosses in 0/3 seeds
+  SGD lr0.005 wd5e-4         leads 1.38 / 1.93 / 1.99   crosses in 3/3 seeds
+  SGD lr0.005 wd0            leads 1.50 / 1.87 / 2.09   crosses in 3/3 seeds
+
+Context for question 1 / B6 (event 0 only): does the score's best layer give the best drop?
+  Score top = argmax first-order improvement; realised top = argmax drop (eval; installed train).
+  Layers 0 and 4 are identical at event 0 and are treated as one (stage 0).
+  Adam lr1e-3 (ref)          s0 score S0 eval S0 train S2B1; s1 score S0 eval S1B1 train S2B1; s2 score S0 eval S3B0 train S2B1
+  AdamW lr1e-3 wd0.25        s0 score S0 eval S3B0 train S2B1; s1 score S0 eval S2B0 train S2B1; s2 score S0 eval S3B0 train S2B1
+  SGD lr0.05 wd5e-4 (ref)    s0 score S2B1 eval S3B1 train S2B1; s1 score S3B1 eval S3B0 train S2B0; s2 score S2B1 eval S3B0 train S2B1
+  SGD lr0.05 wd0             s0 score S3B1 eval S2B1 train S2B1; s1 score S3B1 eval S3B0 train S2B0; s2 score S2B1 eval S1B0 train S2B1
+  Adam lr1e-4                s0 score S0 eval S3B1 train S2B1; s1 score S0 eval S2B1 train S2B1; s2 score S0 eval S2B1 train S2B1
+  SGD lr0.005 wd5e-4         s0 score S0 eval S3B0 train S2B1; s1 score S0 eval S1B0 train S2B1; s2 score S0 eval S0 train S2B1
+  SGD lr0.005 wd0            s0 score S0 eval S3B0 train S2B1; s1 score S0 eval S2B1 train S2B1; s2 score S0 eval S2B1 train S2B1
+  event-0 disagreements over 21 probes: eval 19, installed train 18
+
+====================================================================================================
+PART (ii): A1 (+ A2), keeping the lead; events 0-3 forced to S0B0, stopped after epoch 8
+====================================================================================================
+
+Run checks: status, stop epoch, optimiser, floor; every event forced to S0B0, s*>0, not rejected.
+  resnet18_adam_V3_eval_seed0_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.5] OK
+  resnet18_adam_V3_eval_seed1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[1.0, 4.0, 0.125, 0.125] OK
+  resnet18_adam_V3_eval_seed2_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.25] OK
+  resnet18_adam_V3_eval_seed0_fgf0.2_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.2, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.5] OK
+  resnet18_adam_V3_eval_seed1_fgf0.2_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.2, 'first') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.25] OK
+  resnet18_adam_V3_eval_seed2_fgf0.2_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.2, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed0_fgf0.3_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.3, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed1_fgf0.3_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.3, 'first') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.25] OK
+  resnet18_adam_V3_eval_seed2_fgf0.3_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.3, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.25] OK
+  resnet18_adam_V3_eval_seed0_fgf0.5_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.5, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.5] OK
+  resnet18_adam_V3_eval_seed1_fgf0.5_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.5, 'first') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.25] OK
+  resnet18_adam_V3_eval_seed2_fgf0.5_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.5, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed0_fgf0.7_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.7, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed1_fgf0.7_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.7, 'first') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.25] OK
+  resnet18_adam_V3_eval_seed2_fgf0.7_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(0.7, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'first') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'first') layers=[0, 0, 0, 0] s*=[2.0, 0.25, 0.25, 0.25] OK
+  resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.5] OK
+  resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.5] OK
+  resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.25, 0.5, 0.5] OK
+  resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'regrowth') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.5] OK
+  resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'regrowth') layers=[0, 0, 0, 0] s*=[1.0, 4.0, 0.125, 0.125] OK
+  resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8: status=stopped stop=8 adam lr=0.001 floor=(1.0, 'regrowth') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.5] OK
+  resnet18_adamw_V3_eval_seed0_wd0.25_forced_lsall_stop8: status=stopped stop=8 adamw lr=0.001 wd=0.25 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.25, 0.5] OK
+  resnet18_adamw_V3_eval_seed1_wd0.25_forced_lsall_stop8: status=stopped stop=8 adamw lr=0.001 wd=0.25 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.25] OK
+  resnet18_adamw_V3_eval_seed2_wd0.25_forced_lsall_stop8: status=stopped stop=8 adamw lr=0.001 wd=0.25 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[2.0, 2.0, 0.25, 0.25] OK
+  resnet18_adamw_V3_eval_seed0_wd0.25_gf1_forced_lsall_stop8: status=stopped stop=8 adamw lr=0.001 wd=0.25 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.5] OK
+  resnet18_adamw_V3_eval_seed1_wd0.25_gf1_forced_lsall_stop8: status=stopped stop=8 adamw lr=0.001 wd=0.25 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[1.0, 0.5, 0.5, 0.5] OK
+  resnet18_adamw_V3_eval_seed2_wd0.25_gf1_forced_lsall_stop8: status=stopped stop=8 adamw lr=0.001 wd=0.25 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.25, 0.5, 0.5] OK
+  resnet18_sgd_V3_eval_seed0_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0.0005 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 2.0, 0.25] OK
+  resnet18_sgd_V3_eval_seed1_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0.0005 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[4.0, 0.5, 2.0, 0.25] OK
+  resnet18_sgd_V3_eval_seed2_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0.0005 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 2.0, 0.25] OK
+  resnet18_sgd_V3_eval_seed0_gf1_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0.0005 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.5] OK
+  resnet18_sgd_V3_eval_seed1_gf1_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0.0005 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[4.0, 0.5, 0.5, 0.5] OK
+  resnet18_sgd_V3_eval_seed2_gf1_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0.0005 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.5] OK
+  resnet18_sgd_V3_eval_seed0_wd0_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[4.0, 0.5, 2.0, 0.25] OK
+  resnet18_sgd_V3_eval_seed1_wd0_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[4.0, 0.5, 2.0, 0.25] OK
+  resnet18_sgd_V3_eval_seed2_wd0_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0 floor=(None, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 2.0, 0.25] OK
+  resnet18_sgd_V3_eval_seed0_wd0_gf1_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[4.0, 0.5, 0.5, 0.5] OK
+  resnet18_sgd_V3_eval_seed1_wd0_gf1_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[4.0, 0.5, 0.5, 0.5] OK
+  resnet18_sgd_V3_eval_seed2_wd0_gf1_forced_lsall_stop8: status=stopped stop=8 sgd lr=0.05 wd=0 floor=(1.0, 'all') layers=[0, 0, 0, 0] s*=[2.0, 0.5, 0.5, 0.5] OK
+
+Gain floor records at event 0 (raised channels, median factor) for floored arms:
+  adam     fgf0.2  s0: event0 floor=0.2 scope=first raised=32 factor_median=2.640; event1 raised=0
+  adam     fgf0.2  s1: event0 floor=0.2 scope=first raised=32 factor_median=5.087; event1 raised=0
+  adam     fgf0.2  s2: event0 floor=0.2 scope=first raised=32 factor_median=2.720; event1 raised=0
+  adam     fgf0.3  s0: event0 floor=0.3 scope=first raised=32 factor_median=3.960; event1 raised=0
+  adam     fgf0.3  s1: event0 floor=0.3 scope=first raised=32 factor_median=7.631; event1 raised=0
+  adam     fgf0.3  s2: event0 floor=0.3 scope=first raised=32 factor_median=4.080; event1 raised=0
+  adam     fgf0.5  s0: event0 floor=0.5 scope=first raised=32 factor_median=6.600; event1 raised=0
+  adam     fgf0.5  s1: event0 floor=0.5 scope=first raised=32 factor_median=12.718; event1 raised=0
+  adam     fgf0.5  s2: event0 floor=0.5 scope=first raised=32 factor_median=6.801; event1 raised=0
+  adam     fgf0.7  s0: event0 floor=0.7 scope=first raised=32 factor_median=9.239; event1 raised=0
+  adam     fgf0.7  s1: event0 floor=0.7 scope=first raised=32 factor_median=17.805; event1 raised=0
+  adam     fgf0.7  s2: event0 floor=0.7 scope=first raised=32 factor_median=9.521; event1 raised=0
+  adam     fgf1    s0: event0 floor=1.0 scope=first raised=32 factor_median=13.199; event1 raised=0
+  adam     fgf1    s1: event0 floor=1.0 scope=first raised=32 factor_median=25.435; event1 raised=0
+  adam     fgf1    s2: event0 floor=1.0 scope=first raised=32 factor_median=13.601; event1 raised=0
+  adam     gf1     s0: event0 floor=1.0 scope=all raised=32 factor_median=13.199; event1 raised=32
+  adam     gf1     s1: event0 floor=1.0 scope=all raised=32 factor_median=25.435; event1 raised=32
+  adam     gf1     s2: event0 floor=1.0 scope=all raised=32 factor_median=13.601; event1 raised=32
+  adam     rgf1    s0: event0 floor=1.0 scope=regrowth raised=0 factor_median=1.000; event1 raised=32
+  adam     rgf1    s1: event0 floor=1.0 scope=regrowth raised=0 factor_median=1.000; event1 raised=32
+  adam     rgf1    s2: event0 floor=1.0 scope=regrowth raised=0 factor_median=1.000; event1 raised=32
+  adamw    gf1     s0: event0 floor=1.0 scope=all raised=32 factor_median=28.134; event1 raised=32
+  adamw    gf1     s1: event0 floor=1.0 scope=all raised=32 factor_median=26.782; event1 raised=32
+  adamw    gf1     s2: event0 floor=1.0 scope=all raised=32 factor_median=13.629; event1 raised=32
+  sgd      gf1     s0: event0 floor=1.0 scope=all raised=32 factor_median=12.780; event1 raised=19
+  sgd      gf1     s1: event0 floor=1.0 scope=all raised=32 factor_median=6.690; event1 raised=20
+  sgd      gf1     s2: event0 floor=1.0 scope=all raised=32 factor_median=13.210; event1 raised=32
+  sgd_wd0  gf1     s0: event0 floor=1.0 scope=all raised=32 factor_median=6.269; event1 raised=18
+  sgd_wd0  gf1     s1: event0 floor=1.0 scope=all raised=32 factor_median=6.457; event1 raised=18
+  sgd_wd0  gf1     s2: event0 floor=1.0 scope=all raised=32 factor_median=12.688; event1 raised=32
+
+Table ii-a. A1 score leads per event, V3 and gf1, and the ratio V3/gf1 (same setting, same seed).
+  setting       seed |              V3 lead e0..e3 |             gf1 lead e0..e3 |        V3/gf1 e1..e3
+  Adam             0 |  3.183  2.825  3.376  2.355 |  3.183  1.122  0.654  0.487 |   2.52   5.16   4.84
+  Adam             1 |  3.578  3.245  2.956  2.363 |  3.578  1.234  0.715  0.499 |   2.63   4.13   4.73
+  Adam             2 |  3.576  2.973  2.479  2.644 |  3.576  1.176  0.684  0.648 |   2.53   3.62   4.08
+  SGD              0 |  0.492  0.207  0.096  0.039 |  0.492  0.130  0.069  0.031 |   1.59   1.40   1.26
+  SGD              1 |  0.479  0.158  0.090  0.043 |  0.479  0.088  0.046  0.031 |   1.79   1.94   1.38
+  SGD              2 |  0.393  0.169  0.094  0.038 |  0.393  0.122  0.053  0.035 |   1.39   1.78   1.07
+  AdamW wd0.25     0 |  2.343  1.437  1.006  0.639 |  2.343  0.549  0.282  0.149 |   2.62   3.57   4.29
+  AdamW wd0.25     1 |  2.653  1.589  1.151  0.764 |  2.653  0.689  0.259  0.145 |   2.31   4.43   5.28
+  AdamW wd0.25     2 |  2.698  1.908  0.856  0.740 |  2.698  0.673  0.265  0.186 |   2.84   3.23   3.98
+  SGD wd0          0 |  0.645  0.411  0.287  0.144 |  0.645  0.234  0.177  0.097 |   1.76   1.63   1.49
+  SGD wd0          1 |  0.640  0.294  0.289  0.180 |  0.640  0.147  0.139  0.143 |   2.00   2.07   1.26
+  SGD wd0          2 |  0.635  0.361  0.288  0.190 |  0.635  0.223  0.122  0.149 |   1.62   2.36   1.28
+
+Table ii-b. A1 realised leads (eval / installed train) per event, V3 and gf1.
+  Adam          s0 V3  : e0 1.06/0.26  e1 1.02/0.37  e2 0.78/0.34  e3 0.92/0.58
+  Adam          s0 gf1 : e0 1.06/0.26  e1 0.91/1.06  e2 1.10/0.72  e3 0.85/0.49
+  Adam          s1 V3  : e0 0.59/0.11  e1 0.88/0.77  e2 0.99/0.68  e3 0.93/0.52
+  Adam          s1 gf1 : e0 0.59/0.11  e1 1.13/0.32  e2 1.07/0.78  e3 0.94/0.77
+  Adam          s2 V3  : e0 0.85/0.52  e1 0.86/0.46  e2 1.04/0.76  e3 0.88/0.74
+  Adam          s2 gf1 : e0 0.85/0.52  e1 0.83/0.25  e2 0.99/0.78  e3 1.59/0.82
+  SGD           s0 V3  : e0 0.52/0.21  e1 0.64/0.49  e2 0.93/0.49  e3 0.85/0.66
+  SGD           s0 gf1 : e0 0.52/0.21  e1 0.56/0.49  e2 0.98/0.37  e3 0.95/0.63
+  SGD           s1 V3  : e0 0.85/0.68  e1 1.05/0.43  e2 0.87/0.67  e3 0.93/0.50
+  SGD           s1 gf1 : e0 0.85/0.68  e1 0.85/0.49  e2 1.16/1.12  e3 0.96/1.04
+  SGD           s2 V3  : e0 0.61/0.21  e1 0.93/0.40  e2 0.92/0.52  e3 0.89/0.51
+  SGD           s2 gf1 : e0 0.61/0.21  e1 1.03/0.26  e2 0.86/0.34  e3 0.98/0.68
+  AdamW wd0.25  s0 V3  : e0 0.74/0.51  e1 0.87/0.49  e2 0.76/0.22  e3 0.79/0.37
+  AdamW wd0.25  s0 gf1 : e0 0.74/0.51  e1 1.12/0.72  e2 0.83/0.43  e3 0.97/0.75
+  AdamW wd0.25  s1 V3  : e0 0.63/0.10  e1 0.78/0.41  e2 1.05/0.41  e3 0.80/1.49
+  AdamW wd0.25  s1 gf1 : e0 0.63/0.10  e1 1.10/0.38  e2 0.89/0.88  e3 0.87/0.55
+  AdamW wd0.25  s2 V3  : e0 0.72/0.46  e1 0.70/0.52  e2 0.82/0.55  e3 0.68/0.46
+  AdamW wd0.25  s2 gf1 : e0 0.72/0.46  e1 0.80/0.46  e2 0.98/0.77  e3 1.19/0.72
+  SGD wd0       s0 V3  : e0 0.75/0.43  e1 0.62/0.36  e2 0.90/0.31  e3 0.94/0.98
+  SGD wd0       s0 gf1 : e0 0.75/0.43  e1 1.06/0.77  e2 0.91/0.41  e3 0.92/0.68
+  SGD wd0       s1 V3  : e0 0.43/0.36  e1 0.78/0.39  e2 1.22/0.66  e3 0.93/0.66
+  SGD wd0       s1 gf1 : e0 0.43/0.36  e1 0.66/0.47  e2 0.92/1.05  e3 1.00/0.99
+  SGD wd0       s2 V3  : e0 0.69/0.30  e1 0.89/0.26  e2 0.76/0.31  e3 0.70/0.49
+  SGD wd0       s2 gf1 : e0 0.69/0.30  e1 0.89/0.44  e2 0.90/0.70  e3 1.13/0.47
+
+Table ii-c. First install (event 0 channels): gain_new | eval_gain_new, right after install (epoch 2,
+  channels_after_growth of event 0) and at the end-of-epoch records 4, 6, 8 (each just before that epoch's growth).
+  setting       arm     seed | gain ep2+     ep4     ep6     ep8 | evalg ep2+     ep4     ep6     ep8 | fan_out ep2+     ep4     ep6     ep8 | dead ep4/6/8
+  adam          V3         0 |    0.0739  0.1509  0.1896  0.2094 |     2.0000  0.1300  0.1303  0.1344 |       0.2252  0.9655  1.3280  1.5525 | 0.00/0.00/0.00
+  adam          V3         1 |    0.0381  0.1298  0.1718  0.1941 |     1.0000  0.0871  0.1073  0.1158 |       0.0880  1.0169  1.3937  1.6540 | 0.03/0.03/0.03
+  adam          V3         2 |    0.0717  0.1461  0.1902  0.2180 |     2.0000  0.1234  0.1423  0.1343 |       0.1902  1.0340  1.3586  1.6011 | 0.00/0.00/0.00
+  adam          gf1        0 |    1.0000  0.9180  0.9489  0.9635 |    26.3981  0.7951  0.6702  0.6372 |       0.0166  0.5191  0.8585  1.1217 | 0.00/0.00/0.00
+  adam          gf1        1 |    1.0000  0.9190  0.9389  0.9646 |    25.4351  0.7507  0.6453  0.6103 |       0.0034  0.5211  0.8770  1.1162 | 0.00/0.00/0.00
+  adam          gf1        2 |    1.0000  0.9317  0.9528  0.9791 |    27.2023  0.7861  0.6474  0.5923 |       0.0136  0.5412  0.8617  1.1272 | 0.00/0.00/0.00
+  sgd           V3         0 |    0.0777  0.4071  0.5417  0.6120 |     2.0000  0.5124  0.5979  0.7192 |       0.1175  0.7325  1.1038  1.3023 | 0.00/0.00/0.00
+  sgd           V3         1 |    0.1467  0.3774  0.5693  0.6704 |     4.0000  0.4339  0.5400  0.6362 |       0.2235  0.7666  1.1217  1.3335 | 0.00/0.00/0.00
+  sgd           V3         2 |    0.0742  0.3858  0.5189  0.6392 |     2.0000  0.4594  0.5512  0.6255 |       0.1127  0.6962  1.0329  1.3282 | 0.00/0.00/0.00
+  sgd           gf1        0 |    1.0000  0.8273  0.8523  0.8754 |    25.5594  0.6095  0.7215  0.8207 |       0.0091  1.0261  1.2875  1.4265 | 0.00/0.00/0.00
+  sgd           gf1        1 |    1.0000  0.7746  0.7958  0.7775 |    26.7601  0.5837  0.6776  0.7588 |       0.0328  0.8970  1.2014  1.3461 | 0.00/0.00/0.00
+  sgd           gf1        2 |    1.0000  0.7865  0.8211  0.7637 |    26.4191  0.6231  0.7048  0.7469 |       0.0084  0.9773  1.2454  1.3731 | 0.00/0.00/0.00
+  adamw         V3         0 |    0.0349  0.1162  0.1384  0.1471 |     1.0000  0.1050  0.1659  0.2228 |       0.1246  0.9668  1.1402  1.1993 | 0.19/0.22/0.22
+  adamw         V3         1 |    0.0371  0.1171  0.1245  0.1337 |     1.0000  0.1063  0.1655  0.2033 |       0.0869  0.9460  1.1364  1.2536 | 0.00/0.00/0.00
+  adamw         V3         2 |    0.0723  0.1397  0.1554  0.1591 |     2.0000  0.1752  0.2005  0.2436 |       0.1850  0.8714  1.0724  1.1540 | 0.03/0.03/0.03
+  adamw         gf1        0 |    1.0000  0.7623  0.6571  0.5730 |    28.1344  0.8526  0.8453  0.8920 |       0.0043  0.4722  0.7439  0.8871 | 0.00/0.00/0.00
+  adamw         gf1        1 |    1.0000  0.7542  0.6619  0.5754 |    26.7825  0.8418  0.8226  0.8981 |       0.0032  0.4792  0.7612  0.9042 | 0.00/0.00/0.00
+  adamw         gf1        2 |    1.0000  0.7747  0.6684  0.5694 |    27.2588  0.9016  0.8205  0.8851 |       0.0134  0.4775  0.7361  0.8731 | 0.00/0.00/0.00
+  sgd_wd0       V3         0 |    0.1551  0.4755  0.6295  0.7752 |     4.0000  0.3929  0.3602  0.3444 |       0.2306  0.9301  1.3942  1.7664 | 0.00/0.00/0.00
+  sgd_wd0       V3         1 |    0.1516  0.4403  0.6301  0.7742 |     4.0000  0.4031  0.3701  0.3740 |       0.2243  0.8789  1.3299  1.6562 | 0.00/0.00/0.00
+  sgd_wd0       V3         2 |    0.0761  0.4286  0.6237  0.7624 |     2.0000  0.3967  0.3834  0.3429 |       0.1205  0.7665  1.2296  1.6221 | 0.00/0.00/0.00
+  sgd_wd0       gf1        0 |    1.0000  0.9580  1.0497  1.1517 |    25.0757  0.5409  0.5146  0.5010 |       0.0358  1.0784  1.5171  1.8154 | 0.00/0.00/0.00
+  sgd_wd0       gf1        1 |    1.0000  0.8918  0.9832  1.0245 |    25.8277  0.4794  0.4563  0.4358 |       0.0340  1.0720  1.4635  1.7791 | 0.00/0.00/0.00
+  sgd_wd0       gf1        2 |    1.0000  0.8904  1.0076  1.0667 |    25.3769  0.5006  0.4793  0.4497 |       0.0092  1.0563  1.4782  1.7535 | 0.00/0.00/0.00
+  adam          fgf0.2     0 |    0.2000  0.2303  0.2720  0.2913 |     5.2796  0.1876  0.1783  0.1719 |       0.0832  0.7528  1.1298  1.3803 | 0.00/0.00/0.00
+  adam          fgf0.2     1 |    0.2000  0.2277  0.2673  0.2857 |     5.0870  0.1795  0.1811  0.1660 |       0.0168  0.7966  1.1710  1.4399 | 0.00/0.00/0.00
+  adam          fgf0.2     2 |    0.2000  0.2305  0.2729  0.3017 |     5.4405  0.2005  0.1907  0.1713 |       0.0682  0.7714  1.1509  1.3772 | 0.00/0.00/0.00
+  adam          fgf0.3     0 |    0.3000  0.2975  0.3292  0.3546 |     7.9194  0.2555  0.2285  0.1987 |       0.0555  0.6675  1.0589  1.3050 | 0.00/0.00/0.00
+  adam          fgf0.3     1 |    0.3000  0.3055  0.3321  0.3494 |     7.6305  0.2421  0.2231  0.2034 |       0.0112  0.7064  1.0847  1.3253 | 0.00/0.00/0.00
+  adam          fgf0.3     2 |    0.3000  0.3082  0.3381  0.3544 |     8.1607  0.2681  0.2332  0.2027 |       0.0454  0.7054  1.0700  1.3211 | 0.00/0.00/0.00
+  adam          fgf0.5     0 |    0.5000  0.4670  0.4924  0.4989 |    13.1990  0.3849  0.3098  0.2819 |       0.0333  0.6122  0.9655  1.1971 | 0.00/0.00/0.00
+  adam          fgf0.5     1 |    0.5000  0.4569  0.4729  0.4842 |    12.7176  0.3793  0.3152  0.2746 |       0.0067  0.6201  0.9746  1.2143 | 0.00/0.00/0.00
+  adam          fgf0.5     2 |    0.5000  0.4636  0.4823  0.4849 |    13.6012  0.4056  0.3389  0.2890 |       0.0273  0.6225  0.9599  1.1683 | 0.00/0.00/0.00
+  adam          fgf0.7     0 |    0.7000  0.6380  0.6546  0.6615 |    18.4786  0.5259  0.4328  0.3867 |       0.0238  0.5610  0.9016  1.1473 | 0.00/0.00/0.00
+  adam          fgf0.7     1 |    0.7000  0.6319  0.6400  0.6521 |    17.8046  0.5201  0.4018  0.3678 |       0.0048  0.5560  0.9178  1.1547 | 0.00/0.00/0.00
+  adam          fgf0.7     2 |    0.7000  0.6511  0.6488  0.6502 |    19.0416  0.5607  0.4507  0.3810 |       0.0195  0.5783  0.9106  1.1316 | 0.00/0.00/0.00
+  adam          fgf1       0 |    1.0000  0.9180  0.9158  0.9134 |    26.3981  0.7951  0.6151  0.5506 |       0.0166  0.5191  0.8345  1.0524 | 0.00/0.00/0.00
+  adam          fgf1       1 |    1.0000  0.9190  0.9155  0.9221 |    25.4351  0.7507  0.5836  0.5334 |       0.0034  0.5211  0.8455  1.0605 | 0.00/0.00/0.00
+  adam          fgf1       2 |    1.0000  0.9317  0.9181  0.9171 |    27.2023  0.7861  0.5979  0.5074 |       0.0136  0.5412  0.8372  1.0417 | 0.00/0.00/0.00
+  adam          rgf1       0 |    0.0739  0.1509  0.2055  0.2537 |     2.0000  0.1300  0.1565  0.1679 |       0.2252  0.9655  1.3550  1.6485 | 0.00/0.00/0.00
+  adam          rgf1       1 |    0.0381  0.1298  0.1870  0.2410 |     1.0000  0.0871  0.1270  0.1516 |       0.0880  1.0169  1.4473  1.7276 | 0.03/0.03/0.03
+  adam          rgf1       2 |    0.0717  0.1461  0.2184  0.2670 |     2.0000  0.1234  0.1580  0.1751 |       0.1902  1.0340  1.4046  1.6797 | 0.00/0.00/0.00
+
+Table ii-d. Training state of the A1 probes (train loss | test accuracy) at epochs 2, 4, 6, 8.
+  Adam          s0 V3  : ep2 1.4565|0.4779  ep4 1.2281|0.5641  ep6 1.0792|0.6343  ep8 0.9895|0.6247
+  Adam          s0 gf1 : ep2 1.4565|0.4779  ep4 1.1962|0.5758  ep6 1.0396|0.6407  ep8 0.9491|0.6656
+  Adam          s1 V3  : ep2 1.4459|0.4941  ep4 1.2211|0.5662  ep6 1.0776|0.5719  ep8 0.9800|0.6271
+  Adam          s1 gf1 : ep2 1.4459|0.4941  ep4 1.1776|0.5301  ep6 1.0342|0.5726  ep8 0.9443|0.6268
+  Adam          s2 V3  : ep2 1.4620|0.4827  ep4 1.2224|0.5435  ep6 1.0767|0.6084  ep8 0.9895|0.6578
+  Adam          s2 gf1 : ep2 1.4620|0.4827  ep4 1.1908|0.5639  ep6 1.0480|0.6364  ep8 0.9569|0.6752
+  SGD           s0 V3  : ep2 1.4963|0.4758  ep4 1.2466|0.5693  ep6 1.0918|0.5340  ep8 1.0113|0.6434
+  SGD           s0 gf1 : ep2 1.4963|0.4758  ep4 1.2095|0.5911  ep6 1.0700|0.5984  ep8 0.9894|0.6377
+  SGD           s1 V3  : ep2 1.4850|0.4650  ep4 1.2212|0.5533  ep6 1.0748|0.5928  ep8 1.0006|0.5870
+  SGD           s1 gf1 : ep2 1.4850|0.4650  ep4 1.2036|0.5643  ep6 1.0600|0.5354  ep8 0.9799|0.6147
+  SGD           s2 V3  : ep2 1.4917|0.4700  ep4 1.2440|0.5136  ep6 1.0876|0.5986  ep8 1.0008|0.6361
+  SGD           s2 gf1 : ep2 1.4917|0.4700  ep4 1.2034|0.5275  ep6 1.0643|0.6150  ep8 0.9821|0.6506
+  AdamW wd0.25  s0 V3  : ep2 1.4699|0.4626  ep4 1.2509|0.5368  ep6 1.1108|0.6196  ep8 1.0327|0.6103
+  AdamW wd0.25  s0 gf1 : ep2 1.4699|0.4626  ep4 1.2070|0.5623  ep6 1.0620|0.6214  ep8 0.9767|0.6397
+  AdamW wd0.25  s1 V3  : ep2 1.4596|0.4881  ep4 1.2261|0.5375  ep6 1.0937|0.5625  ep8 1.0048|0.5984
+  AdamW wd0.25  s1 gf1 : ep2 1.4596|0.4881  ep4 1.1890|0.5571  ep6 1.0501|0.5608  ep8 0.9710|0.6322
+  AdamW wd0.25  s2 V3  : ep2 1.4733|0.4880  ep4 1.2311|0.5388  ep6 1.0971|0.6063  ep8 1.0151|0.6364
+  AdamW wd0.25  s2 gf1 : ep2 1.4733|0.4880  ep4 1.2014|0.5546  ep6 1.0611|0.6259  ep8 0.9733|0.6555
+  SGD wd0       s0 V3  : ep2 1.4878|0.4775  ep4 1.2211|0.5784  ep6 1.0589|0.5646  ep8 0.9709|0.6553
+  SGD wd0       s0 gf1 : ep2 1.4878|0.4775  ep4 1.1857|0.5964  ep6 1.0388|0.5862  ep8 0.9540|0.6602
+  SGD wd0       s1 V3  : ep2 1.4796|0.4690  ep4 1.2167|0.5404  ep6 1.0551|0.6327  ep8 0.9679|0.6185
+  SGD wd0       s1 gf1 : ep2 1.4796|0.4690  ep4 1.2028|0.5741  ep6 1.0463|0.6144  ep8 0.9542|0.6339
+  SGD wd0       s2 V3  : ep2 1.4869|0.4816  ep4 1.2384|0.5243  ep6 1.0763|0.6064  ep8 0.9814|0.6585
+  SGD wd0       s2 gf1 : ep2 1.4869|0.4816  ep4 1.2026|0.5315  ep6 1.0514|0.6326  ep8 0.9595|0.6690
+
+Table ii-e. A2 score leads per event and the ratio to the Adam gf1 probe of the same seed.
+  arm     seed |                 lead e0..e3 | ratio to Adam gf1 e1..e3
+  fgf0.2     0 |  3.183  2.739  2.776  2.124 |   2.44   4.25   4.36
+  fgf0.2     1 |  3.578  2.916  2.616  2.094 |   2.36   3.66   4.19
+  fgf0.2     2 |  3.576  3.120  2.408  2.238 |   2.65   3.52   3.45
+  fgf0.3     0 |  3.183  2.809  2.183  1.951 |   2.50   3.34   4.01
+  fgf0.3     1 |  3.578  2.688  2.308  2.064 |   2.18   3.23   4.13
+  fgf0.3     2 |  3.576  2.971  2.179  2.265 |   2.53   3.18   3.50
+  fgf0.5     0 |  3.183  2.079  1.981  1.400 |   1.85   3.03   2.88
+  fgf0.5     1 |  3.578  2.188  1.781  1.633 |   1.77   2.49   3.27
+  fgf0.5     2 |  3.576  2.439  1.623  1.762 |   2.07   2.37   2.72
+  fgf0.7     0 |  3.183  1.757  1.235  1.175 |   1.57   1.89   2.41
+  fgf0.7     1 |  3.578  1.656  1.359  1.107 |   1.34   1.90   2.22
+  fgf0.7     2 |  3.576  1.972  1.240  1.276 |   1.68   1.81   1.97
+  fgf1       0 |  3.183  1.122  0.791  0.680 |   1.00   1.21   1.40
+  fgf1       1 |  3.578  1.234  0.939  0.770 |   1.00   1.31   1.54
+  fgf1       2 |  3.576  1.176  0.837  0.852 |   1.00   1.22   1.32
+  rgf1       0 |  3.183  2.825  2.072  1.067 |   2.52   3.17   2.19
+  rgf1       1 |  3.578  3.245  1.654  1.072 |   2.63   2.31   2.15
+  rgf1       2 |  3.576  2.973  1.667  1.452 |   2.53   2.44   2.24
+
+Table ii-f. Points: first-install gain at the record preceding event k (epoch 2(k+1)), the arm's score lead,
+  the same-setting same-seed gf1 lead, and the ratio. A2 arms use the Adam gf1 probe of the same seed.
+  setting  arm     seed ev rec |    gain   evalg gf1 gain |   lead gf1 lead  ratio | evalRealRatio | regrowth g gf1 regr g
+  adam     V3         0  1   4 |  0.1509  0.1300   0.9180 |  2.825    1.122   2.52 |          1.12 |       None       None
+  adam     V3         0  2   6 |  0.1896  0.1303   0.9489 |  3.376    0.654   5.16 |          0.71 |     0.0012     0.7959
+  adam     V3         0  3   8 |  0.2094  0.1344   0.9635 |  2.355    0.487   4.84 |          1.08 |     0.0013     0.7610
+  adam     V3         1  1   4 |  0.1298  0.0871   0.9190 |  3.245    1.234   2.63 |          0.78 |       None       None
+  adam     V3         1  2   6 |  0.1718  0.1073   0.9389 |  2.956    0.715   4.13 |          0.92 |     0.0713     0.7932
+  adam     V3         1  3   8 |  0.1941  0.1158   0.9646 |  2.363    0.499   4.73 |          0.99 |     0.0426     0.7452
+  adam     V3         2  1   4 |  0.1461  0.1234   0.9317 |  2.973    1.176   2.53 |          1.03 |       None       None
+  adam     V3         2  2   6 |  0.1902  0.1423   0.9528 |  2.479    0.684   3.62 |          1.05 |     0.0014     0.7973
+  adam     V3         2  3   8 |  0.2180  0.1343   0.9791 |  2.644    0.648   4.08 |          0.55 |     0.0018     0.7594
+  adam     fgf0.2     0  1   4 |  0.2303  0.1876   0.9180 |  2.739    1.122   2.44 |          1.02 |       None       None
+  adam     fgf0.2     0  2   6 |  0.2720  0.1783   0.9489 |  2.776    0.654   4.25 |          0.67 |     0.0012     0.7959
+  adam     fgf0.2     0  3   8 |  0.2913  0.1719   0.9635 |  2.124    0.487   4.36 |          1.30 |     0.0012     0.7610
+  adam     fgf0.2     1  1   4 |  0.2277  0.1795   0.9190 |  2.916    1.234   2.36 |          0.87 |       None       None
+  adam     fgf0.2     1  2   6 |  0.2673  0.1811   0.9389 |  2.616    0.715   3.66 |          0.90 |     0.0018     0.7932
+  adam     fgf0.2     1  3   8 |  0.2857  0.1660   0.9646 |  2.094    0.499   4.19 |          0.90 |     0.0013     0.7452
+  adam     fgf0.2     2  1   4 |  0.2305  0.2005   0.9317 |  3.120    1.176   2.65 |          1.07 |       None       None
+  adam     fgf0.2     2  2   6 |  0.2729  0.1907   0.9528 |  2.408    0.684   3.52 |          1.16 |     0.0014     0.7973
+  adam     fgf0.2     2  3   8 |  0.3017  0.1713   0.9791 |  2.238    0.648   3.45 |          0.71 |     0.0016     0.7594
+  adam     fgf0.3     0  1   4 |  0.2975  0.2555   0.9180 |  2.809    1.122   2.50 |          1.02 |       None       None
+  adam     fgf0.3     0  2   6 |  0.3292  0.2285   0.9489 |  2.183    0.654   3.34 |          0.97 |     0.0014     0.7959
+  adam     fgf0.3     0  3   8 |  0.3546  0.1987   0.9635 |  1.951    0.487   4.01 |          0.96 |     0.0012     0.7610
+  adam     fgf0.3     1  1   4 |  0.3055  0.2421   0.9190 |  2.688    1.234   2.18 |          0.90 |       None       None
+  adam     fgf0.3     1  2   6 |  0.3321  0.2231   0.9389 |  2.308    0.715   3.23 |          0.91 |     0.0013     0.7932
+  adam     fgf0.3     1  3   8 |  0.3494  0.2034   0.9646 |  2.064    0.499   4.13 |          0.78 |     0.0010     0.7452
+  adam     fgf0.3     2  1   4 |  0.3082  0.2681   0.9317 |  2.971    1.176   2.53 |          1.09 |       None       None
+  adam     fgf0.3     2  2   6 |  0.3381  0.2332   0.9528 |  2.179    0.684   3.18 |          1.09 |     0.0010     0.7973
+  adam     fgf0.3     2  3   8 |  0.3544  0.2027   0.9791 |  2.265    0.648   3.50 |          0.29 |     0.0016     0.7594
+  adam     fgf0.5     0  1   4 |  0.4670  0.3849   0.9180 |  2.079    1.122   1.85 |          0.97 |       None       None
+  adam     fgf0.5     0  2   6 |  0.4924  0.3098   0.9489 |  1.981    0.654   3.03 |          0.57 |     0.0013     0.7959
+  adam     fgf0.5     0  3   8 |  0.4989  0.2819   0.9635 |  1.400    0.487   2.88 |          0.88 |     0.0012     0.7610
+  adam     fgf0.5     1  1   4 |  0.4569  0.3793   0.9190 |  2.188    1.234   1.77 |          0.88 |       None       None
+  adam     fgf0.5     1  2   6 |  0.4729  0.3152   0.9389 |  1.781    0.715   2.49 |          0.82 |     0.0015     0.7932
+  adam     fgf0.5     1  3   8 |  0.4842  0.2746   0.9646 |  1.633    0.499   3.27 |          0.98 |     0.0013     0.7452
+  adam     fgf0.5     2  1   4 |  0.4636  0.4056   0.9317 |  2.439    1.176   2.07 |          0.95 |       None       None
+  adam     fgf0.5     2  2   6 |  0.4823  0.3389   0.9528 |  1.623    0.684   2.37 |          1.12 |     0.0011     0.7973
+  adam     fgf0.5     2  3   8 |  0.4849  0.2890   0.9791 |  1.762    0.648   2.72 |          0.45 |     0.0011     0.7594
+  adam     fgf0.7     0  1   4 |  0.6380  0.5259   0.9180 |  1.757    1.122   1.57 |          1.12 |       None       None
+  adam     fgf0.7     0  2   6 |  0.6546  0.4328   0.9489 |  1.235    0.654   1.89 |          0.78 |     0.0013     0.7959
+  adam     fgf0.7     0  3   8 |  0.6615  0.3867   0.9635 |  1.175    0.487   2.41 |          0.83 |     0.0012     0.7610
+  adam     fgf0.7     1  1   4 |  0.6319  0.5201   0.9190 |  1.656    1.234   1.34 |          0.85 |       None       None
+  adam     fgf0.7     1  2   6 |  0.6400  0.4018   0.9389 |  1.359    0.715   1.90 |          0.67 |     0.0011     0.7932
+  adam     fgf0.7     1  3   8 |  0.6521  0.3678   0.9646 |  1.107    0.499   2.22 |          0.77 |     0.0010     0.7452
+  adam     fgf0.7     2  1   4 |  0.6511  0.5607   0.9317 |  1.972    1.176   1.68 |          1.08 |       None       None
+  adam     fgf0.7     2  2   6 |  0.6488  0.4507   0.9528 |  1.240    0.684   1.81 |          0.86 |     0.0009     0.7973
+  adam     fgf0.7     2  3   8 |  0.6502  0.3810   0.9791 |  1.276    0.648   1.97 |          0.53 |     0.0011     0.7594
+  adam     fgf1       0  1   4 |  0.9180  0.7951   0.9180 |  1.122    1.122   1.00 |          1.00 |       None       None
+  adam     fgf1       0  2   6 |  0.9158  0.6151   0.9489 |  0.791    0.654   1.21 |          0.78 |     0.0010     0.7959
+  adam     fgf1       0  3   8 |  0.9134  0.5506   0.9635 |  0.680    0.487   1.40 |          0.94 |     0.0011     0.7610
+  adam     fgf1       1  1   4 |  0.9190  0.7507   0.9190 |  1.234    1.234   1.00 |          1.00 |       None       None
+  adam     fgf1       1  2   6 |  0.9155  0.5836   0.9389 |  0.939    0.715   1.31 |          0.74 |     0.0012     0.7932
+  adam     fgf1       1  3   8 |  0.9221  0.5334   0.9646 |  0.770    0.499   1.54 |          0.96 |     0.0014     0.7452
+  adam     fgf1       2  1   4 |  0.9317  0.7861   0.9317 |  1.176    1.176   1.00 |          1.00 |       None       None
+  adam     fgf1       2  2   6 |  0.9181  0.5979   0.9528 |  0.837    0.684   1.22 |          0.77 |     0.0007     0.7973
+  adam     fgf1       2  3   8 |  0.9171  0.5074   0.9791 |  0.852    0.648   1.32 |          0.56 |     0.0011     0.7594
+  adam     rgf1       0  1   4 |  0.1509  0.1300   0.9180 |  2.825    1.122   2.52 |          1.12 |       None       None
+  adam     rgf1       0  2   6 |  0.2055  0.1565   0.9489 |  2.072    0.654   3.17 |          0.90 |     0.7894     0.7959
+  adam     rgf1       0  3   8 |  0.2537  0.1679   0.9635 |  1.067    0.487   2.19 |          1.13 |     0.7499     0.7610
+  adam     rgf1       1  1   4 |  0.1298  0.0871   0.9190 |  3.245    1.234   2.63 |          0.78 |       None       None
+  adam     rgf1       1  2   6 |  0.1870  0.1270   0.9389 |  1.654    0.715   2.31 |          0.96 |     0.8078     0.7932
+  adam     rgf1       1  3   8 |  0.2410  0.1516   0.9646 |  1.072    0.499   2.15 |          1.19 |     0.7701     0.7452
+  adam     rgf1       2  1   4 |  0.1461  0.1234   0.9317 |  2.973    1.176   2.53 |          1.03 |       None       None
+  adam     rgf1       2  2   6 |  0.2184  0.1580   0.9528 |  1.667    0.684   2.44 |          1.05 |     0.7940     0.7973
+  adam     rgf1       2  3   8 |  0.2670  0.1751   0.9791 |  1.452    0.648   2.24 |          0.75 |     0.7515     0.7594
+  adamw    V3         0  1   4 |  0.1162  0.1050   0.7623 |  1.437    0.549   2.62 |          0.78 |       None       None
+  adamw    V3         0  2   6 |  0.1384  0.1659   0.6571 |  1.006    0.282   3.57 |          0.91 |     0.0013     0.6461
+  adamw    V3         0  3   8 |  0.1471  0.2228   0.5730 |  0.639    0.149   4.29 |          0.82 |     0.0011     0.5740
+  adamw    V3         1  1   4 |  0.1171  0.1063   0.7542 |  1.589    0.689   2.31 |          0.70 |       None       None
+  adamw    V3         1  2   6 |  0.1245  0.1655   0.6619 |  1.151    0.259   4.43 |          1.19 |     0.0011     0.6422
+  adamw    V3         1  3   8 |  0.1337  0.2033   0.5754 |  0.764    0.145   5.28 |          0.92 |     0.0009     0.5623
+  adamw    V3         2  1   4 |  0.1397  0.1752   0.7747 |  1.908    0.673   2.84 |          0.88 |       None       None
+  adamw    V3         2  2   6 |  0.1554  0.2005   0.6684 |  0.856    0.265   3.23 |          0.84 |     0.0147     0.6538
+  adamw    V3         2  3   8 |  0.1591  0.2436   0.5694 |  0.740    0.186   3.98 |          0.57 |     0.0028     0.5691
+  sgd      V3         0  1   4 |  0.4071  0.5124   0.8273 |  0.207    0.130   1.59 |          1.15 |       None       None
+  sgd      V3         0  2   6 |  0.5417  0.5979   0.8523 |  0.096    0.069   1.40 |          0.95 |     0.0119     0.7311
+  sgd      V3         0  3   8 |  0.6120  0.7192   0.8754 |  0.039    0.031   1.26 |          0.89 |     0.0243     0.7217
+  sgd      V3         1  1   4 |  0.3774  0.4339   0.7746 |  0.158    0.088   1.79 |          1.23 |       None       None
+  sgd      V3         1  2   6 |  0.5693  0.5400   0.7958 |  0.090    0.046   1.94 |          0.75 |     0.0113     0.7384
+  sgd      V3         1  3   8 |  0.6704  0.6362   0.7775 |  0.043    0.031   1.38 |          0.97 |     0.0159     0.7369
+  sgd      V3         2  1   4 |  0.3858  0.4594   0.7865 |  0.169    0.122   1.39 |          0.90 |       None       None
+  sgd      V3         2  2   6 |  0.5189  0.5512   0.8211 |  0.094    0.053   1.78 |          1.06 |     0.0119     0.7329
+  sgd      V3         2  3   8 |  0.6392  0.6255   0.7637 |  0.038    0.035   1.07 |          0.91 |     0.0164     0.6895
+  sgd_wd0  V3         0  1   4 |  0.4755  0.3929   0.9580 |  0.411    0.234   1.76 |          0.59 |       None       None
+  sgd_wd0  V3         0  2   6 |  0.6295  0.3602   1.0497 |  0.287    0.177   1.63 |          0.99 |     0.0165     0.8916
+  sgd_wd0  V3         0  3   8 |  0.7752  0.3444   1.1517 |  0.144    0.097   1.49 |          1.03 |     0.0344     0.9060
+  sgd_wd0  V3         1  1   4 |  0.4403  0.4031   0.8918 |  0.294    0.147   2.00 |          1.19 |       None       None
+  sgd_wd0  V3         1  2   6 |  0.6301  0.3701   0.9832 |  0.289    0.139   2.07 |          1.33 |     0.0156     0.9062
+  sgd_wd0  V3         1  3   8 |  0.7742  0.3740   1.0245 |  0.180    0.143   1.26 |          0.93 |     0.0178     0.9120
+  sgd_wd0  V3         2  1   4 |  0.4286  0.3967   0.8904 |  0.361    0.223   1.62 |          0.99 |       None       None
+  sgd_wd0  V3         2  2   6 |  0.6237  0.3834   1.0076 |  0.288    0.122   2.36 |          0.84 |     0.0146     0.8839
+  sgd_wd0  V3         2  3   8 |  0.7624  0.3429   1.0667 |  0.190    0.149   1.28 |          0.62 |     0.0217     0.9067
+
+  gf1 anchors (ratio 1 by definition): setting seed event gain
+    adam     s0 e1 gain 0.9180 eval_gain 0.7951
+    adam     s0 e2 gain 0.9489 eval_gain 0.6702
+    adam     s0 e3 gain 0.9635 eval_gain 0.6372
+    adam     s1 e1 gain 0.9190 eval_gain 0.7507
+    adam     s1 e2 gain 0.9389 eval_gain 0.6453
+    adam     s1 e3 gain 0.9646 eval_gain 0.6103
+    adam     s2 e1 gain 0.9317 eval_gain 0.7861
+    adam     s2 e2 gain 0.9528 eval_gain 0.6474
+    adam     s2 e3 gain 0.9791 eval_gain 0.5923
+    adamw    s0 e1 gain 0.7623 eval_gain 0.8526
+    adamw    s0 e2 gain 0.6571 eval_gain 0.8453
+    adamw    s0 e3 gain 0.5730 eval_gain 0.8920
+    adamw    s1 e1 gain 0.7542 eval_gain 0.8418
+    adamw    s1 e2 gain 0.6619 eval_gain 0.8226
+    adamw    s1 e3 gain 0.5754 eval_gain 0.8981
+    adamw    s2 e1 gain 0.7747 eval_gain 0.9016
+    adamw    s2 e2 gain 0.6684 eval_gain 0.8205
+    adamw    s2 e3 gain 0.5694 eval_gain 0.8851
+    sgd      s0 e1 gain 0.8273 eval_gain 0.6095
+    sgd      s0 e2 gain 0.8523 eval_gain 0.7215
+    sgd      s0 e3 gain 0.8754 eval_gain 0.8207
+    sgd      s1 e1 gain 0.7746 eval_gain 0.5837
+    sgd      s1 e2 gain 0.7958 eval_gain 0.6776
+    sgd      s1 e3 gain 0.7775 eval_gain 0.7588
+    sgd      s2 e1 gain 0.7865 eval_gain 0.6231
+    sgd      s2 e2 gain 0.8211 eval_gain 0.7048
+    sgd      s2 e3 gain 0.7637 eval_gain 0.7469
+    sgd_wd0  s0 e1 gain 0.9580 eval_gain 0.5409
+    sgd_wd0  s0 e2 gain 1.0497 eval_gain 0.5146
+    sgd_wd0  s0 e3 gain 1.1517 eval_gain 0.5010
+    sgd_wd0  s1 e1 gain 0.8918 eval_gain 0.4794
+    sgd_wd0  s1 e2 gain 0.9832 eval_gain 0.4563
+    sgd_wd0  s1 e3 gain 1.0245 eval_gain 0.4358
+    sgd_wd0  s2 e1 gain 0.8904 eval_gain 0.5006
+    sgd_wd0  s2 e2 gain 1.0076 eval_gain 0.4793
+    sgd_wd0  s2 e3 gain 1.0667 eval_gain 0.4497
+
+Table ii-h. Compact: per setting/arm and event, first-install gain_new at the preceding record (min-max over seeds)
+  -> score-lead ratio to gf1 (min-max), and the arm's own score lead (min-max).
+  adam     V3      | e1: g 0.13-0.15 -> r 2.52-2.63 (lead 2.83-3.25) | e2: g 0.17-0.19 -> r 3.62-5.16 (lead 2.48-3.38) | e3: g 0.19-0.22 -> r 4.08-4.84 (lead 2.35-2.64)
+  adam     fgf0.2  | e1: g 0.23-0.23 -> r 2.36-2.65 (lead 2.74-3.12) | e2: g 0.27-0.27 -> r 3.52-4.25 (lead 2.41-2.78) | e3: g 0.29-0.30 -> r 3.45-4.36 (lead 2.09-2.24)
+  adam     fgf0.3  | e1: g 0.30-0.31 -> r 2.18-2.53 (lead 2.69-2.97) | e2: g 0.33-0.34 -> r 3.18-3.34 (lead 2.18-2.31) | e3: g 0.35-0.35 -> r 3.50-4.13 (lead 1.95-2.26)
+  adam     fgf0.5  | e1: g 0.46-0.47 -> r 1.77-2.07 (lead 2.08-2.44) | e2: g 0.47-0.49 -> r 2.37-3.03 (lead 1.62-1.98) | e3: g 0.48-0.50 -> r 2.72-3.27 (lead 1.40-1.76)
+  adam     fgf0.7  | e1: g 0.63-0.65 -> r 1.34-1.68 (lead 1.66-1.97) | e2: g 0.64-0.65 -> r 1.81-1.90 (lead 1.24-1.36) | e3: g 0.65-0.66 -> r 1.97-2.41 (lead 1.11-1.28)
+  adam     fgf1    | e1: g 0.92-0.93 -> r 1.00-1.00 (lead 1.12-1.23) | e2: g 0.92-0.92 -> r 1.21-1.31 (lead 0.79-0.94) | e3: g 0.91-0.92 -> r 1.32-1.54 (lead 0.68-0.85)
+  adam     rgf1    | e1: g 0.13-0.15 -> r 2.52-2.63 (lead 2.83-3.25) | e2: g 0.19-0.22 -> r 2.31-3.17 (lead 1.65-2.07) | e3: g 0.24-0.27 -> r 2.15-2.24 (lead 1.07-1.45)
+  adamw    V3      | e1: g 0.12-0.14 -> r 2.31-2.84 (lead 1.44-1.91) | e2: g 0.12-0.16 -> r 3.23-4.43 (lead 0.86-1.15) | e3: g 0.13-0.16 -> r 3.98-5.28 (lead 0.64-0.76)
+  sgd      V3      | e1: g 0.38-0.41 -> r 1.39-1.79 (lead 0.16-0.21) | e2: g 0.52-0.57 -> r 1.40-1.94 (lead 0.09-0.10) | e3: g 0.61-0.67 -> r 1.07-1.38 (lead 0.04-0.04)
+  sgd_wd0  V3      | e1: g 0.43-0.48 -> r 1.62-2.00 (lead 0.29-0.41) | e2: g 0.62-0.63 -> r 1.63-2.36 (lead 0.29-0.29) | e3: g 0.76-0.78 -> r 1.26-1.49 (lead 0.14-0.19)
+  adam     gf1     | e1: g 0.92-0.93 lead 1.12-1.23 | e2: g 0.94-0.95 lead 0.65-0.72 | e3: g 0.96-0.98 lead 0.49-0.65
+  adamw    gf1     | e1: g 0.75-0.77 lead 0.55-0.69 | e2: g 0.66-0.67 lead 0.26-0.28 | e3: g 0.57-0.58 lead 0.14-0.19
+  sgd      gf1     | e1: g 0.77-0.83 lead 0.09-0.13 | e2: g 0.80-0.85 lead 0.05-0.07 | e3: g 0.76-0.88 lead 0.03-0.04
+  sgd_wd0  gf1     | e1: g 0.89-0.96 lead 0.15-0.23 | e2: g 0.98-1.05 lead 0.12-0.18 | e3: g 1.02-1.15 lead 0.10-0.15
+
+Relationship, log(ratio) against log(first-install gain at the preceding record):
+  all non-anchor points: n=90 Spearman rho=-0.745 (perm p=0.00005); log ratio = +0.329 -0.499 log gain; R2=0.533 resid SD=0.293
+  Adam curve (A1 Adam V3 + A2 fgf*/rgf1): n=63 Spearman rho=-0.640 (perm p=0.00005); log ratio = +0.397 -0.488 log gain; R2=0.489 resid SD=0.297
+  Adam curve without rgf1: n=54 Spearman rho=-0.768 (perm p=0.00005); log ratio = +0.333 -0.613 log gain; R2=0.612 resid SD=0.279
+  Adam curve without fgf1 at event 1 (ratio exactly 1 by identity): n=60 Spearman rho=-0.584 (perm p=0.00005); log ratio = +0.490 -0.420 log gain; R2=0.415 resid SD=0.285
+  Adam curve, event 1 only: n=21 Spearman rho=-0.902 (perm p=0.00005); log ratio = +0.171 -0.448 log gain; R2=0.821 resid SD=0.148
+  Adam curve, event 2 only: n=21 Spearman rho=-0.770 (perm p=0.00025); log ratio = +0.351 -0.615 log gain; R2=0.718 resid SD=0.226
+  Adam curve, event 3 only: n=21 Spearman rho=-0.658 (perm p=0.00165); log ratio = +0.484 -0.599 log gain; R2=0.571 resid SD=0.272
+  Adam curve, x = eval_gain: n=63 Spearman rho=-0.728 (perm p=0.00005); log ratio = +0.121 -0.557 log eval_gain; R2=0.626 resid SD=0.255
+  SGD + SGD wd0 points: n=18 Spearman rho=-0.383 (perm p=0.11744); log ratio = +0.299 -0.272 log gain; R2=0.097 resid SD=0.203
+
+Monotonicity on Adam's curve: within each (seed, event), arms sorted by first-install gain; ratio should fall.
+  seed 0 event 1: V3 0.151->2.52, rgf1 0.151->2.52, fgf0.2 0.230->2.44, fgf0.3 0.298->2.50, fgf0.5 0.467->1.85, fgf0.7 0.638->1.57, fgf1 0.918->1.00   discordant pairs 1/20
+  seed 0 event 2: V3 0.190->5.16, rgf1 0.205->3.17, fgf0.2 0.272->4.25, fgf0.3 0.329->3.34, fgf0.5 0.492->3.03, fgf0.7 0.655->1.89, fgf1 0.916->1.21   discordant pairs 2/21
+  seed 0 event 3: V3 0.209->4.84, rgf1 0.254->2.19, fgf0.2 0.291->4.36, fgf0.3 0.355->4.01, fgf0.5 0.499->2.88, fgf0.7 0.661->2.41, fgf1 0.913->1.40   discordant pairs 4/21
+  seed 1 event 1: V3 0.130->2.63, rgf1 0.130->2.63, fgf0.2 0.228->2.36, fgf0.3 0.306->2.18, fgf0.5 0.457->1.77, fgf0.7 0.632->1.34, fgf1 0.919->1.00   discordant pairs 0/20
+  seed 1 event 2: V3 0.172->4.13, rgf1 0.187->2.31, fgf0.2 0.267->3.66, fgf0.3 0.332->3.23, fgf0.5 0.473->2.49, fgf0.7 0.640->1.90, fgf1 0.915->1.31   discordant pairs 3/21
+  seed 1 event 3: V3 0.194->4.73, rgf1 0.241->2.15, fgf0.2 0.286->4.19, fgf0.3 0.349->4.13, fgf0.5 0.484->3.27, fgf0.7 0.652->2.22, fgf1 0.922->1.54   discordant pairs 4/21
+  seed 2 event 1: V3 0.146->2.53, rgf1 0.146->2.53, fgf0.2 0.230->2.65, fgf0.3 0.308->2.53, fgf0.5 0.464->2.07, fgf0.7 0.651->1.68, fgf1 0.932->1.00   discordant pairs 2/20
+  seed 2 event 2: V3 0.190->3.62, rgf1 0.218->2.44, fgf0.2 0.273->3.52, fgf0.3 0.338->3.18, fgf0.5 0.482->2.37, fgf0.7 0.649->1.81, fgf1 0.918->1.22   discordant pairs 2/21
+  seed 2 event 3: V3 0.218->4.08, rgf1 0.267->2.24, fgf0.2 0.302->3.45, fgf0.3 0.354->3.50, fgf0.5 0.485->2.72, fgf0.7 0.650->1.97, fgf1 0.917->1.32   discordant pairs 4/21
+  total discordant pairs: 22/186
+
+Rule (ii): do the SGD points fall on Adam's curve? Adam curve = A1 Adam V3 + A2 (all arms), pooled events 1-3.
+  fit: log ratio = +0.3970 + (-0.4876) log gain; n=63, resid SD=0.2974, max |resid|=0.5095, x range gain 0.1298-0.9317; t95=2.0
+  setting  arm  seed ev |    gain  ratio   pred          95% PI in PI   resid in x-range | ev-fit pred           ev PI  in
+  adamw    V3      0  1 |  0.1162   2.62   4.25 [  2.29,  7.87]   yes  -0.484         no |        3.11 [  2.23,  4.35] yes
+  adamw    V3      0  2 |  0.1384   3.57   3.90 [  2.12,  7.19]   yes  -0.089        yes |        4.79 [  2.86,  8.04] yes
+  adamw    V3      0  3 |  0.1471   4.29   3.79 [  2.06,  6.97]   yes  +0.125        yes |        5.11 [  2.72,  9.63] yes
+  adamw    V3      1  1 |  0.1171   2.31   4.23 [  2.28,  7.84]   yes  -0.607         no |        3.10 [  2.22,  4.33] yes
+  adamw    V3      1  2 |  0.1245   4.43   4.11 [  2.22,  7.60]   yes  +0.077         no |        5.12 [  3.03,  8.65] yes
+  adamw    V3      1  3 |  0.1337   5.28   3.97 [  2.15,  7.32]   yes  +0.285        yes |        5.41 [  2.85, 10.29] yes
+  adamw    V3      2  1 |  0.1397   2.84   3.88 [  2.11,  7.16]   yes  -0.314        yes |        2.87 [  2.06,  3.98] yes
+  adamw    V3      2  2 |  0.1554   3.23   3.69 [  2.00,  6.78]   yes  -0.132        yes |        4.47 [  2.68,  7.44] yes
+  adamw    V3      2  3 |  0.1591   3.98   3.64 [  1.98,  6.70]   yes  +0.088        yes |        4.88 [  2.61,  9.12] yes
+  sgd      V3      0  1 |  0.4071   1.59   2.31 [  1.27,  4.20]   yes  -0.370        yes |        1.78 [  1.29,  2.44] yes
+  sgd      V3      0  2 |  0.5417   1.40   2.01 [  1.10,  3.66]   yes  -0.362        yes |        2.07 [  1.27,  3.38] yes
+  sgd      V3      0  3 |  0.6120   1.26   1.89 [  1.03,  3.45]   yes  -0.404        yes |        2.18 [  1.20,  3.93] yes
+  sgd      V3      1  1 |  0.3774   1.79   2.39 [  1.31,  4.36]   yes  -0.290        yes |        1.84 [  1.34,  2.53] yes
+  sgd      V3      1  2 |  0.5693   1.94   1.96 [  1.07,  3.57]   yes  -0.009        yes |        2.01 [  1.23,  3.28] yes
+  sgd      V3      1  3 |  0.6704   1.38   1.81 [  0.99,  3.31]   yes  -0.267        yes |        2.06 [  1.14,  3.74] yes
+  sgd      V3      2  1 |  0.3858   1.39   2.37 [  1.30,  4.31]   yes  -0.531        yes |        1.82 [  1.32,  2.50] yes
+  sgd      V3      2  2 |  0.5189   1.78   2.05 [  1.12,  3.74]   yes  -0.139        yes |        2.13 [  1.31,  3.47] yes
+  sgd      V3      2  3 |  0.6392   1.07   1.85 [  1.01,  3.38]   yes  -0.552        yes |        2.12 [  1.17,  3.84]  NO
+  sgd_wd0  V3      0  1 |  0.4755   1.76   2.14 [  1.17,  3.90]   yes  -0.196        yes |        1.66 [  1.20,  2.28] yes
+  sgd_wd0  V3      0  2 |  0.6295   1.63   1.86 [  1.02,  3.41]   yes  -0.137        yes |        1.89 [  1.15,  3.10] yes
+  sgd_wd0  V3      0  3 |  0.7752   1.49   1.68 [  0.92,  3.09]   yes  -0.121        yes |        1.89 [  1.03,  3.46] yes
+  sgd_wd0  V3      1  1 |  0.4403   2.00   2.22 [  1.22,  4.04]   yes  -0.102        yes |        1.71 [  1.25,  2.36] yes
+  sgd_wd0  V3      1  2 |  0.6301   2.07   1.86 [  1.02,  3.41]   yes  +0.106        yes |        1.89 [  1.15,  3.09] yes
+  sgd_wd0  V3      1  3 |  0.7742   1.26   1.68 [  0.92,  3.09]   yes  -0.290        yes |        1.89 [  1.03,  3.46] yes
+  sgd_wd0  V3      2  1 |  0.4286   1.62   2.25 [  1.23,  4.10]   yes  -0.330        yes |        1.74 [  1.26,  2.39] yes
+  sgd_wd0  V3      2  2 |  0.6237   2.36   1.87 [  1.02,  3.42]   yes  +0.231        yes |        1.90 [  1.16,  3.11] yes
+  sgd_wd0  V3      2  3 |  0.7624   1.28   1.70 [  0.93,  3.11]   yes  -0.286        yes |        1.91 [  1.04,  3.49] yes
+  sgd: inside pooled 95% PI 9/9; inside per-event PI 8/9; within Adam's gain range 9/9; mean log residual -0.325 (ratio x0.72); residual < 0 in 9/9
+  sgd_wd0: inside pooled 95% PI 9/9; inside per-event PI 9/9; within Adam's gain range 9/9; mean log residual -0.125 (ratio x0.88); residual < 0 in 7/9
+  adamw: inside pooled 95% PI 9/9; inside per-event PI 9/9; within Adam's gain range 6/9; mean log residual -0.117 (ratio x0.89); residual < 0 in 5/9
+  Adam's own residuals: mean +0.000, SD 0.297, range [-0.439, +0.509]
+
+Nearest Adam point (same event, same seed, closest first-install gain) for each SGD/SGD-wd0/AdamW point:
+  adamw    s0 e1 gain 0.1162 ratio 2.62  vs  Adam V3 gain 0.1509 ratio 2.52
+  adamw    s0 e2 gain 0.1384 ratio 3.57  vs  Adam V3 gain 0.1896 ratio 5.16
+  adamw    s0 e3 gain 0.1471 ratio 4.29  vs  Adam V3 gain 0.2094 ratio 4.84
+  adamw    s1 e1 gain 0.1171 ratio 2.31  vs  Adam V3 gain 0.1298 ratio 2.63
+  adamw    s1 e2 gain 0.1245 ratio 4.43  vs  Adam V3 gain 0.1718 ratio 4.13
+  adamw    s1 e3 gain 0.1337 ratio 5.28  vs  Adam V3 gain 0.1941 ratio 4.73
+  adamw    s2 e1 gain 0.1397 ratio 2.84  vs  Adam V3 gain 0.1461 ratio 2.53
+  adamw    s2 e2 gain 0.1554 ratio 3.23  vs  Adam V3 gain 0.1902 ratio 3.62
+  adamw    s2 e3 gain 0.1591 ratio 3.98  vs  Adam V3 gain 0.2180 ratio 4.08
+  sgd      s0 e1 gain 0.4071 ratio 1.59  vs  Adam fgf0.5 gain 0.4670 ratio 1.85
+  sgd      s0 e2 gain 0.5417 ratio 1.40  vs  Adam fgf0.5 gain 0.4924 ratio 3.03
+  sgd      s0 e3 gain 0.6120 ratio 1.26  vs  Adam fgf0.7 gain 0.6615 ratio 2.41
+  sgd      s1 e1 gain 0.3774 ratio 1.79  vs  Adam fgf0.5 gain 0.4569 ratio 1.77
+  sgd      s1 e2 gain 0.5693 ratio 1.94  vs  Adam fgf0.7 gain 0.6400 ratio 1.90
+  sgd      s1 e3 gain 0.6704 ratio 1.38  vs  Adam fgf0.7 gain 0.6521 ratio 2.22
+  sgd      s2 e1 gain 0.3858 ratio 1.39  vs  Adam fgf0.5 gain 0.4636 ratio 2.07
+  sgd      s2 e2 gain 0.5189 ratio 1.78  vs  Adam fgf0.5 gain 0.4823 ratio 2.37
+  sgd      s2 e3 gain 0.6392 ratio 1.07  vs  Adam fgf0.7 gain 0.6502 ratio 1.97
+  sgd_wd0  s0 e1 gain 0.4755 ratio 1.76  vs  Adam fgf0.5 gain 0.4670 ratio 1.85
+  sgd_wd0  s0 e2 gain 0.6295 ratio 1.63  vs  Adam fgf0.7 gain 0.6546 ratio 1.89
+  sgd_wd0  s0 e3 gain 0.7752 ratio 1.49  vs  Adam fgf0.7 gain 0.6615 ratio 2.41
+  sgd_wd0  s1 e1 gain 0.4403 ratio 2.00  vs  Adam fgf0.5 gain 0.4569 ratio 1.77
+  sgd_wd0  s1 e2 gain 0.6301 ratio 2.07  vs  Adam fgf0.7 gain 0.6400 ratio 1.90
+  sgd_wd0  s1 e3 gain 0.7742 ratio 1.26  vs  Adam fgf0.7 gain 0.6521 ratio 2.22
+  sgd_wd0  s2 e1 gain 0.4286 ratio 1.62  vs  Adam fgf0.5 gain 0.4636 ratio 2.07
+  sgd_wd0  s2 e2 gain 0.6237 ratio 2.36  vs  Adam fgf0.7 gain 0.6488 ratio 1.81
+  sgd_wd0  s2 e3 gain 0.7624 ratio 1.28  vs  Adam fgf0.7 gain 0.6502 ratio 1.97
+
+Table ii-g. Growth of the first install's gain_new (median over seeds; per seed in brackets):
+  factor ep2+ -> ep4, increase ep2+ -> ep4, increase ep4 -> ep6, increase ep6 -> ep8; regrowths' gain (gain_other of the event-0 entry) at ep6 and ep8
+  adam     V3    : x2.04 [2.04, 3.41, 2.04]  +0.077 [0.077, 0.092, 0.074]  +0.042 [0.039, 0.042, 0.044]  +0.022 [0.020, 0.022, 0.028]  regrowth gain ep6 0.001 [0.001, 0.071, 0.001] ep8 0.002 [0.001, 0.043, 0.002]
+  adamw    V3    : x3.15 [3.33, 3.15, 1.93]  +0.080 [0.081, 0.080, 0.067]  +0.016 [0.022, 0.007, 0.016]  +0.009 [0.009, 0.009, 0.004]  regrowth gain ep6 0.001 [0.001, 0.001, 0.015] ep8 0.001 [0.001, 0.001, 0.003]
+  sgd      V3    : x5.20 [5.24, 2.57, 5.20]  +0.312 [0.329, 0.231, 0.312]  +0.135 [0.135, 0.192, 0.133]  +0.101 [0.070, 0.101, 0.120]  regrowth gain ep6 0.012 [0.012, 0.011, 0.012] ep8 0.016 [0.024, 0.016, 0.016]
+  sgd_wd0  V3    : x3.07 [3.07, 2.90, 5.63]  +0.320 [0.320, 0.289, 0.353]  +0.190 [0.154, 0.190, 0.195]  +0.144 [0.146, 0.144, 0.139]  regrowth gain ep6 0.016 [0.016, 0.016, 0.015] ep8 0.022 [0.034, 0.018, 0.022]
+  adam     rgf1  : x2.04 [2.04, 3.41, 2.04]  +0.077 [0.077, 0.092, 0.074]  +0.057 [0.055, 0.057, 0.072]  +0.049 [0.048, 0.054, 0.049]  regrowth gain ep6 0.794 [0.789, 0.808, 0.794] ep8 0.751 [0.750, 0.770, 0.751]
+  adam     fgf0.2: x1.15 [1.15, 1.14, 1.15]  +0.030 [0.030, 0.028, 0.030]  +0.042 [0.042, 0.040, 0.042]  +0.019 [0.019, 0.018, 0.029]  regrowth gain ep6 0.001 [0.001, 0.002, 0.001] ep8 0.001 [0.001, 0.001, 0.002]
+  adam     fgf0.5: x0.93 [0.93, 0.91, 0.93]  +-0.036 [-0.033, -0.043, -0.036]  +0.019 [0.025, 0.016, 0.019]  +0.007 [0.007, 0.011, 0.003]  regrowth gain ep6 0.001 [0.001, 0.002, 0.001] ep8 0.001 [0.001, 0.001, 0.001]
+  adam     fgf1  : x0.92 [0.92, 0.92, 0.93]  +-0.081 [-0.082, -0.081, -0.068]  +-0.004 [-0.002, -0.004, -0.014]  +-0.001 [-0.002, 0.007, -0.001]  regrowth gain ep6 0.001 [0.001, 0.001, 0.001] ep8 0.001 [0.001, 0.001, 0.001]
+  adam     gf1   : x0.92 [0.92, 0.92, 0.93]  +-0.081 [-0.082, -0.081, -0.068]  +0.021 [0.031, 0.020, 0.021]  +0.026 [0.015, 0.026, 0.026]  regrowth gain ep6 0.796 [0.796, 0.793, 0.797] ep8 0.759 [0.761, 0.745, 0.759]
+  adamw    gf1   : x0.76 [0.76, 0.75, 0.77]  +-0.238 [-0.238, -0.246, -0.225]  +-0.105 [-0.105, -0.092, -0.106]  +-0.087 [-0.084, -0.087, -0.099]  regrowth gain ep6 0.646 [0.646, 0.642, 0.654] ep8 0.569 [0.574, 0.562, 0.569]
+  sgd      gf1   : x0.79 [0.83, 0.77, 0.79]  +-0.214 [-0.173, -0.225, -0.214]  +0.025 [0.025, 0.021, 0.035]  +-0.018 [0.023, -0.018, -0.057]  regrowth gain ep6 0.733 [0.731, 0.738, 0.733] ep8 0.722 [0.722, 0.737, 0.689]
+  sgd_wd0  gf1   : x0.89 [0.96, 0.89, 0.89]  +-0.108 [-0.042, -0.108, -0.110]  +0.092 [0.092, 0.091, 0.117]  +0.059 [0.102, 0.041, 0.059]  regrowth gain ep6 0.892 [0.892, 0.906, 0.884] ep8 0.907 [0.906, 0.912, 0.907]
+
+Rule (ii), per event. Primary Adam curve = Adam V3 + fgf0.2..fgf1 (tiny regrowths, like SGD V3);
+  rgf1 is left out (identical to V3 at event 1; gain-1 regrowths at events 2-3). Residual = log(ratio) - fit.
+  'z' = residual / Adam's residual SD at that event.
+
+  [x = log gain, Adam curve without rgf1]
+    event 1: Adam n=18 log ratio = +0.146 -0.491 log gain; R2=0.825; resid SD=0.151; Spearman -0.903 (p=0.0002); x range 0.130-0.932
+      sgd     : s0 x=0.407 r=1.59 pred=1.80 res=-0.123 z=-0.8, s1 x=0.377 r=1.79 pred=1.87 res=-0.043 z=-0.3, s2 x=0.386 r=1.39 pred=1.85 res=-0.284 z=-1.9
+      sgd_wd0 : s0 x=0.476 r=1.76 pred=1.67 res=+0.051 z=+0.3, s1 x=0.440 r=2.00 pred=1.73 res=+0.145 z=+1.0, s2 x=0.429 r=1.62 pred=1.76 res=-0.083 z=-0.5
+      adamw   : s0 x=0.116 r=2.62 pred=3.33 res=-0.242 z=-1.6, s1 x=0.117 r=2.31 pred=3.32 res=-0.365 z=-2.4 OUT, s2 x=0.140 r=2.84 pred=3.05 res=-0.071 z=-0.5
+    event 2: Adam n=18 log ratio = +0.278 -0.767 log gain; R2=0.912; resid SD=0.137; Spearman -0.971 (p=0.0002); x range 0.172-0.918
+      sgd     : s0 x=0.542 r=1.40 pred=2.11 res=-0.414 z=-3.0 OUT, s1 x=0.569 r=1.94 pred=2.03 res=-0.047 z=-0.3, s2 x=0.519 r=1.78 pred=2.18 res=-0.202 z=-1.5
+      sgd_wd0 : s0 x=0.630 r=1.63 pred=1.88 res=-0.147 z=-1.1, s1 x=0.630 r=2.07 pred=1.88 res=+0.097 z=+0.7, s2 x=0.624 r=2.36 pred=1.90 res=+0.219 z=+1.6
+      adamw   : s0 x=0.138 r=3.57 pred=6.01 res=-0.522 z=-3.8 OUT, s1 x=0.125 r=4.43 pred=6.52 res=-0.386 z=-2.8 OUT, s2 x=0.155 r=3.23 pred=5.50 res=-0.533 z=-3.9 OUT
+    event 3: Adam n=18 log ratio = +0.414 -0.784 log gain; R2=0.903; resid SD=0.136; Spearman -0.950 (p=0.0002); x range 0.194-0.922
+      sgd     : s0 x=0.612 r=1.26 pred=2.22 res=-0.567 z=-4.2 OUT, s1 x=0.670 r=1.38 pred=2.07 res=-0.403 z=-3.0 OUT, s2 x=0.639 r=1.07 pred=2.15 res=-0.702 z=-5.2 OUT
+      sgd_wd0 : s0 x=0.775 r=1.49 pred=1.85 res=-0.214 z=-1.6, s1 x=0.774 r=1.26 pred=1.85 res=-0.383 z=-2.8 OUT, s2 x=0.762 r=1.28 pred=1.87 res=-0.384 z=-2.8 OUT
+      adamw   : s0 x=0.147 r=4.29 pred=6.80 res=-0.460 z=-3.4 OUT, s1 x=0.134 r=5.28 pred=7.33 res=-0.328 z=-2.4, s2 x=0.159 r=3.98 pred=6.39 res=-0.474 z=-3.5 OUT
+
+  [x = log gain, Adam curve with rgf1]
+    event 1: Adam n=21 log ratio = +0.171 -0.448 log gain; R2=0.821; resid SD=0.148; Spearman -0.902 (p=0.0002); x range 0.130-0.932
+      sgd     : s0 x=0.407 r=1.59 pred=1.78 res=-0.109 z=-0.7, s1 x=0.377 r=1.79 pred=1.84 res=-0.026 z=-0.2, s2 x=0.386 r=1.39 pred=1.82 res=-0.268 z=-1.8
+      sgd_wd0 : s0 x=0.476 r=1.76 pred=1.66 res=+0.058 z=+0.4, s1 x=0.440 r=2.00 pred=1.71 res=+0.156 z=+1.0, s2 x=0.429 r=1.62 pred=1.74 res=-0.071 z=-0.5
+      adamw   : s0 x=0.116 r=2.62 pred=3.11 res=-0.174 z=-1.2, s1 x=0.117 r=2.31 pred=3.10 res=-0.297 z=-2.0, s2 x=0.140 r=2.84 pred=2.87 res=-0.011 z=-0.1
+    event 2: Adam n=21 log ratio = +0.351 -0.615 log gain; R2=0.718; resid SD=0.226; Spearman -0.770 (p=0.0010); x range 0.172-0.918
+      sgd     : s0 x=0.542 r=1.40 pred=2.07 res=-0.395 z=-1.7, s1 x=0.569 r=1.94 pred=2.01 res=-0.035 z=-0.2, s2 x=0.519 r=1.78 pred=2.13 res=-0.176 z=-0.8
+      sgd_wd0 : s0 x=0.630 r=1.63 pred=1.89 res=-0.150 z=-0.7, s1 x=0.630 r=2.07 pred=1.89 res=+0.093 z=+0.4, s2 x=0.624 r=2.36 pred=1.90 res=+0.217 z=+1.0
+      adamw   : s0 x=0.138 r=3.57 pred=4.79 res=-0.296 z=-1.3, s1 x=0.125 r=4.43 pred=5.12 res=-0.143 z=-0.6, s2 x=0.155 r=3.23 pred=4.47 res=-0.324 z=-1.4
+    event 3: Adam n=21 log ratio = +0.484 -0.599 log gain; R2=0.571; resid SD=0.272; Spearman -0.658 (p=0.0020); x range 0.194-0.922
+      sgd     : s0 x=0.612 r=1.26 pred=2.18 res=-0.546 z=-2.0, s1 x=0.670 r=1.38 pred=2.06 res=-0.398 z=-1.5, s2 x=0.639 r=1.07 pred=2.12 res=-0.689 z=-2.5 OUT
+      sgd_wd0 : s0 x=0.775 r=1.49 pred=1.89 res=-0.237 z=-0.9, s1 x=0.774 r=1.26 pred=1.89 res=-0.405 z=-1.5, s2 x=0.762 r=1.28 pred=1.91 res=-0.403 z=-1.5
+      adamw   : s0 x=0.147 r=4.29 pred=5.11 res=-0.176 z=-0.6, s1 x=0.134 r=5.28 pred=5.41 res=-0.026 z=-0.1, s2 x=0.159 r=3.98 pred=4.88 res=-0.203 z=-0.7
+
+  [x = log eval_gain, Adam curve without rgf1]
+    event 1: Adam n=18 log ratio = +0.085 -0.464 log eval_gain; R2=0.793; resid SD=0.164; Spearman -0.895 (p=0.0002); x range 0.087-0.795
+      sgd     : s0 x=0.512 r=1.59 pred=1.49 res=+0.069 z=+0.4, s1 x=0.434 r=1.79 pred=1.61 res=+0.109 z=+0.7, s2 x=0.459 r=1.39 pred=1.56 res=-0.117 z=-0.7
+      sgd_wd0 : s0 x=0.393 r=1.76 pred=1.68 res=+0.044 z=+0.3, s1 x=0.403 r=2.00 pred=1.66 res=+0.187 z=+1.1, s2 x=0.397 r=1.62 pred=1.67 res=-0.035 z=-0.2
+      adamw   : s0 x=0.105 r=2.62 pred=3.10 res=-0.170 z=-1.0, s1 x=0.106 r=2.31 pred=3.08 res=-0.291 z=-1.8, s2 x=0.175 r=2.84 pred=2.45 res=+0.148 z=+0.9
+    event 2: Adam n=18 log ratio = -0.058 -0.790 log eval_gain; R2=0.917; resid SD=0.132; Spearman -0.983 (p=0.0002); x range 0.107-0.615
+      sgd     : s0 x=0.598 r=1.40 pred=1.42 res=-0.015 z=-0.1, s1 x=0.540 r=1.94 pred=1.54 res=+0.234 z=+1.8, s2 x=0.551 r=1.78 pred=1.51 res=+0.166 z=+1.3
+      sgd_wd0 : s0 x=0.360 r=1.63 pred=2.11 res=-0.263 z=-2.0, s1 x=0.370 r=2.07 pred=2.07 res=+0.001 z=+0.0, s2 x=0.383 r=2.36 pred=2.01 res=+0.159 z=+1.2
+      adamw   : s0 x=0.166 r=3.57 pred=3.90 res=-0.089 z=-0.7, s1 x=0.165 r=4.43 pred=3.91 res=+0.127 z=+1.0, s2 x=0.200 r=3.23 pred=3.36 res=-0.039 z=-0.3
+    event 3: Adam n=18 log ratio = -0.048 -0.813 log eval_gain; R2=0.914; resid SD=0.128; Spearman -0.924 (p=0.0002); x range 0.116-0.551
+      sgd     : s0 x=0.719 r=1.26 pred=1.25 res=+0.013 z=+0.1, s1 x=0.636 r=1.38 pred=1.38 res=+0.006 z=+0.0, s2 x=0.626 r=1.07 pred=1.40 res=-0.270 z=-2.1
+      sgd_wd0 : s0 x=0.344 r=1.49 pred=2.27 res=-0.418 z=-3.3 OUT, s1 x=0.374 r=1.26 pred=2.12 res=-0.519 z=-4.1 OUT, s2 x=0.343 r=1.28 pred=2.27 res=-0.578 z=-4.5 OUT
+      adamw   : s0 x=0.223 r=4.29 pred=3.23 res=+0.284 z=+2.2 OUT, s1 x=0.203 r=5.28 pred=3.48 res=+0.417 z=+3.3 OUT, s2 x=0.244 r=3.98 pred=3.00 res=+0.282 z=+2.2 OUT
+
+  [x = log eval_gain, Adam curve with rgf1]
+    event 1: Adam n=21 log ratio = +0.121 -0.420 log eval_gain; R2=0.789; resid SD=0.161; Spearman -0.897 (p=0.0002); x range 0.087-0.795
+      sgd     : s0 x=0.512 r=1.59 pred=1.49 res=+0.064 z=+0.4, s1 x=0.434 r=1.79 pred=1.60 res=+0.111 z=+0.7, s2 x=0.459 r=1.39 pred=1.56 res=-0.117 z=-0.7
+      sgd_wd0 : s0 x=0.393 r=1.76 pred=1.67 res=+0.050 z=+0.3, s1 x=0.403 r=2.00 pred=1.65 res=+0.192 z=+1.2, s2 x=0.397 r=1.62 pred=1.66 res=-0.029 z=-0.2
+      adamw   : s0 x=0.105 r=2.62 pred=2.91 res=-0.106 z=-0.7, s1 x=0.106 r=2.31 pred=2.89 res=-0.227 z=-1.4, s2 x=0.175 r=2.84 pred=2.35 res=+0.190 z=+1.2
+    event 2: Adam n=21 log ratio = +0.067 -0.647 log eval_gain; R2=0.734; resid SD=0.219; Spearman -0.779 (p=0.0008); x range 0.107-0.615
+      sgd     : s0 x=0.598 r=1.40 pred=1.49 res=-0.067 z=-0.3, s1 x=0.540 r=1.94 pred=1.59 res=+0.196 z=+0.9, s2 x=0.551 r=1.78 pred=1.57 res=+0.125 z=+0.6
+      sgd_wd0 : s0 x=0.360 r=1.63 pred=2.07 res=-0.243 z=-1.1, s1 x=0.370 r=2.07 pred=2.04 res=+0.018 z=+0.1, s2 x=0.383 r=2.36 pred=1.99 res=+0.170 z=+0.8
+      adamw   : s0 x=0.166 r=3.57 pred=3.42 res=+0.042 z=+0.2, s1 x=0.165 r=4.43 pred=3.43 res=+0.258 z=+1.2, s2 x=0.200 r=3.23 pred=3.03 res=+0.065 z=+0.3
+    event 3: Adam n=21 log ratio = +0.076 -0.664 log eval_gain; R2=0.632; resid SD=0.252; Spearman -0.694 (p=0.0020); x range 0.116-0.551
+      sgd     : s0 x=0.719 r=1.26 pred=1.34 res=-0.063 z=-0.2, s1 x=0.636 r=1.38 pred=1.46 res=-0.051 z=-0.2, s2 x=0.626 r=1.07 pred=1.47 res=-0.324 z=-1.3
+      sgd_wd0 : s0 x=0.344 r=1.49 pred=2.19 res=-0.384 z=-1.5, s1 x=0.374 r=1.26 pred=2.07 res=-0.497 z=-2.0, s2 x=0.343 r=1.28 pred=2.20 res=-0.544 z=-2.2
+      adamw   : s0 x=0.223 r=4.29 pred=2.92 res=+0.383 z=+1.5, s1 x=0.203 r=5.28 pred=3.11 res=+0.530 z=+2.1, s2 x=0.244 r=3.98 pred=2.76 res=+0.368 z=+1.5
+
+  Monotonicity without rgf1: discordant pairs 3/135 (within seed and event, ordered by first-install gain)
+    event 1: 2/45
+    event 2: 0/45
+    event 3: 1/45
+
+  rgf1 against V3 (same untouched first install; rgf1's regrowths floored at 1):
+    s0 e2: V3 gain 0.190 regrowth gain 0.001 ratio 5.16 | rgf1 gain 0.205 regrowth gain 0.789 ratio 3.17
+    s0 e3: V3 gain 0.209 regrowth gain 0.001 ratio 4.84 | rgf1 gain 0.254 regrowth gain 0.750 ratio 2.19
+    s1 e2: V3 gain 0.172 regrowth gain 0.071 ratio 4.13 | rgf1 gain 0.187 regrowth gain 0.808 ratio 2.31
+    s1 e3: V3 gain 0.194 regrowth gain 0.043 ratio 4.73 | rgf1 gain 0.241 regrowth gain 0.770 ratio 2.15
+    s2 e2: V3 gain 0.190 regrowth gain 0.001 ratio 3.62 | rgf1 gain 0.218 regrowth gain 0.794 ratio 2.44
+    s2 e3: V3 gain 0.218 regrowth gain 0.002 ratio 4.08 | rgf1 gain 0.267 regrowth gain 0.751 ratio 2.24
+
+  Regrowth gain at the preceding record (events 2, 3) for V3 arms, per setting:
+    adam    : s0 e2 0.001, s0 e3 0.001, s1 e2 0.071, s1 e3 0.043, s2 e2 0.001, s2 e3 0.002
+    adamw   : s0 e2 0.001, s0 e3 0.001, s1 e2 0.001, s1 e3 0.001, s2 e2 0.015, s2 e3 0.003
+    sgd     : s0 e2 0.012, s0 e3 0.024, s1 e2 0.011, s1 e3 0.016, s2 e2 0.012, s2 e3 0.016
+    sgd_wd0 : s0 e2 0.016, s0 e3 0.034, s1 e2 0.016, s1 e3 0.018, s2 e2 0.015, s2 e3 0.022
+
+Round-3 cross-check of 'V3/gain-1 ratio 1.6-1.8 (SGD) vs 2.5-2.6 (Adam)' at event 1:
+  seed 0: SGD V3/SGD-baseline (round 3) e1..e3 1.82 1.52 1.08; Adam V3/gf1 (rounds 2/3) e1..e3 2.52 5.16 4.84; SGD V3/SGD-gf1 (round 4) e1..e3 1.59 1.40 1.26
+  seed 1: SGD V3/SGD-baseline (round 3) e1..e3 1.70 1.59 1.28; Adam V3/gf1 (rounds 2/3) e1..e3 2.63 4.13 4.73; SGD V3/SGD-gf1 (round 4) e1..e3 1.79 1.94 1.38
+  seed 2: SGD V3/SGD-baseline (round 3) e1..e3 1.60 1.61 1.02; Adam V3/gf1 (rounds 2/3) e1..e3 2.53 3.62 4.08; SGD V3/SGD-gf1 (round 4) e1..e3 1.39 1.78 1.07
+
+Missing files: none

@@ -1,0 +1,15 @@
+lr0.005 S2B0: n 42 median gain 0.006472 median s* 0.125 median gain/s* 0.02754 | median gain / median s* 0.05178 | GM gain 0.005829 GM s* 0.192 GM gain/s* 0.03036
+lr0.05 S2B0: n 13 median gain 0.015 median s* 0.25 median gain/s* 0.0529 | median gain / median s* 0.05999 | GM gain 0.01613 GM s* 0.3094 GM gain/s* 0.05212
+lr0.05 S3B0: n 39 median gain 0.02512 median s* 0.5 median gain/s* 0.05061 | median gain / median s* 0.05023 | GM gain 0.02609 GM s* 0.4415 GM gain/s* 0.05908
+ratio lr0.05/lr0.005 S2B0: median gain 2.32; median s* 2.00; median gain/s* 1.92; GM gain 2.77; GM s* 1.61; GM gain/s* 1.72
+  lr0.005 s*=0.0625: n 5 median gain/s* 0.0207
+  lr0.005 s*=0.125: n 20 median gain/s* 0.0275
+  lr0.005 s*=0.25: n 11 median gain/s* 0.0363
+  lr0.005 s*=0.5: n 2 median gain/s* 0.0143
+  lr0.005 s*=1.0: n 1 median gain/s* 0.0080
+  lr0.005 s*=2.0: n 2 median gain/s* 0.0123
+  lr0.005 s*=4.0: n 1 median gain/s* 0.0092
+  lr0.05 S2B0 s*=0.125: n 1 median gain/s* 0.0475
+  lr0.05 S2B0 s*=0.25: n 9 median gain/s* 0.0582
+  lr0.05 S2B0 s*=0.5: n 2 median gain/s* 0.0378
+  lr0.05 S2B0 s*=2.0: n 1 median gain/s* 0.0435

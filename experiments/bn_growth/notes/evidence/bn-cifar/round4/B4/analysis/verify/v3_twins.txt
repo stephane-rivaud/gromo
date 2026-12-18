@@ -1,0 +1,66 @@
+=== C11 ===
+s0 probe(wd): head leaves 18 diffs 0; epoch channels leaves 0 diffs 0; growth[0] leaves 360 diffs 0
+   config diffs {'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'stop_after_epoch': (None, 2), 'followup_index': (156, 87)}
+   commits dd706ffc vs 977c112c
+   F[0]=0.0018672109581530094 F[4]=0.0018672109581530094 equal True; max True
+s0 probe_wd0: head leaves 18 diffs 8; epoch channels leaves 0 diffs 0; growth[0] leaves 360 diffs 248
+   config diffs {'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'weight_decay': (0.0005, 0.0), 'stop_after_epoch': (None, 2), 'followup_index': (156, 90)}
+   commits dd706ffc vs 977c112c
+   first head diffs: [('.epochs[0].test_accuracy', 0.3888, 0.3889), ('.epochs[0].test_loss', 1.6951480529785157, 1.69198701171875), ('.epochs[0].train_accuracy', 0.32762419871794873, 0.327744391025641), ('.epochs[0].train_loss', 1.849994912208655, 1.8493733066778917), ('.epochs[1].test_accuracy', 0.4373, 0.4325), ('.epochs[1].test_loss', 1.5749590209960938, 1.5804236541748047)]
+   first growth diffs: [('.amplitude', 2.0, 1.0), ('.channels_after_growth[0].fan_out_new', 0.12973178328883542, 0.06640724283933895), ('.channels_installed.fan_out_new', 0.12973178328883542, 0.06640724283933895)]
+s1 probe(wd): head leaves 18 diffs 0; epoch channels leaves 0 diffs 0; growth[0] leaves 360 diffs 0
+   config diffs {'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'stop_after_epoch': (None, 2), 'followup_index': (157, 88)}
+   commits dd706ffc vs 977c112c
+   F[0]=0.0038916992489248514 F[4]=0.0038916992489248514 equal True; max True
+s1 probe_wd0: head leaves 18 diffs 8; epoch channels leaves 0 diffs 0; growth[0] leaves 360 diffs 244
+   config diffs {'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'weight_decay': (0.0005, 0.0), 'stop_after_epoch': (None, 2), 'followup_index': (157, 91)}
+   commits dd706ffc vs 977c112c
+   first head diffs: [('.epochs[0].test_accuracy', 0.4025, 0.4029), ('.epochs[0].test_loss', 1.6588537567138673, 1.6583717254638672), ('.epochs[0].train_accuracy', 0.32880608974358977, 0.32876602564102564), ('.epochs[0].train_loss', 1.8377349517284296, 1.837162060309679), ('.epochs[1].test_accuracy', 0.4289, 0.4309), ('.epochs[1].test_loss', 1.5735714141845702, 1.5721178161621094)]
+   first growth diffs: [('.channels_after_growth[0].fan_out_new', 0.12425958871980504, 0.12489344041478076), ('.channels_installed.fan_out_new', 0.12425958871980504, 0.12489344041478076), ('.first_order_improvements[0]', 0.0038916992489248514, 0.0033404941204935312)]
+s2 probe(wd): head leaves 18 diffs 0; epoch channels leaves 0 diffs 0; growth[0] leaves 360 diffs 0
+   config diffs {'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'stop_after_epoch': (None, 2), 'followup_index': (158, 89)}
+   commits dd706ffc vs 977c112c
+   F[0]=0.004510069265961647 F[4]=0.004510069265961647 equal True; max True
+s2 probe_wd0: head leaves 18 diffs 8; epoch channels leaves 0 diffs 0; growth[0] leaves 360 diffs 244
+   config diffs {'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'weight_decay': (0.0005, 0.0), 'stop_after_epoch': (None, 2), 'followup_index': (158, 92)}
+   commits dd706ffc vs 977c112c
+   first head diffs: [('.epochs[0].test_accuracy', 0.3971, 0.3985), ('.epochs[0].test_loss', 1.666594207763672, 1.6645001678466798), ('.epochs[0].train_accuracy', 0.32822516025641024, 0.32848557692307695), ('.epochs[0].train_loss', 1.838991377903865, 1.838348938868596), ('.epochs[1].test_accuracy', 0.4376, 0.4399), ('.epochs[1].test_loss', 1.5590015899658203, 1.5561341857910156)]
+   first growth diffs: [('.channels_after_growth[0].fan_out_new', 0.1490083920776524, 0.14634445400641852), ('.channels_installed.fan_out_new', 0.1490083920776524, 0.14634445400641852), ('.first_order_improvements[0]', 0.004510069265961647, 0.004287859424948692)]
+
+=== C12 ===
+s0 initial_parameters equal True
+s0 initial_test equal True
+s0 epochs 1-2 leaves 15 diffs 0
+s0 growth[0] identical keys: ['added_neurons', 'amplitude', 'amplitudes', 'channel_range', 'epoch', 'first_order_improvements', 'forced', 'free_choice_index', 'gain_floor', 'layer_index', 'layer_name', 'loss_before_eval', 'loss_before_train', 'loss_scored_eval', 'new_neuron_improvements', 'parameter_update_decreases', 'parameters', 'rejected', 'test_accuracy_after', 'test_accuracy_before', 'test_loss_before']
+s0 growth[0] differing keys: ['channels_after_growth', 'channels_installed', 'gap_eval', 'gap_train', 'identity_init', 'line_search', 'line_search_all', 'loss_installed_eval', 'loss_installed_train', 'loss_scored_train', 'survival_eval', 'survival_train', 'test_loss_after']
+   line_search_all same ['mode', 'amplitudes', 'layer_names', 'loss_before_eval', 'loss_before_train', 'best_amplitude', 'added_neurons', 'chosen_installed_minus_search_train']; diff ['variant', 'curves', 'loss_best_eval', 'loss_best_train', 'loss_best_train_installed', 'chosen_installed_minus_search_eval']
+   eval curves max rel diff 4.22e-08 (mode eval/eval)
+   loss_best_eval max abs diff 2.98e-08
+   loss_best_train_installed max abs diff 0.0381
+   loss_best_train max abs diff 0.0298
+   install gain_new V3 0.0729 baseline 1.0000
+   first epoch with different train loss: 3; ep3 V3 1.509136 bl 1.434747
+s1 initial_parameters equal True
+s1 initial_test equal True
+s1 epochs 1-2 leaves 15 diffs 0
+s1 growth[0] identical keys: ['added_neurons', 'amplitude', 'amplitudes', 'channel_range', 'epoch', 'first_order_improvements', 'forced', 'free_choice_index', 'gain_floor', 'layer_index', 'layer_name', 'loss_before_eval', 'loss_before_train', 'loss_scored_eval', 'new_neuron_improvements', 'parameter_update_decreases', 'parameters', 'rejected', 'test_accuracy_after', 'test_accuracy_before', 'test_loss_before']
+s1 growth[0] differing keys: ['channels_after_growth', 'channels_installed', 'gap_eval', 'gap_train', 'identity_init', 'line_search', 'line_search_all', 'loss_installed_eval', 'loss_installed_train', 'loss_scored_train', 'survival_eval', 'survival_train', 'test_loss_after']
+   line_search_all same ['mode', 'amplitudes', 'layer_names', 'loss_before_eval', 'loss_before_train', 'best_amplitude', 'added_neurons', 'chosen_installed_minus_search_train']; diff ['variant', 'curves', 'loss_best_eval', 'loss_best_train', 'loss_best_train_installed', 'chosen_installed_minus_search_eval']
+   eval curves max rel diff 5.85e-08 (mode eval/eval)
+   loss_best_eval max abs diff 2.98e-08
+   loss_best_train_installed max abs diff 0.0773
+   loss_best_train max abs diff 0.1661
+   install gain_new V3 0.0649 baseline 1.0000
+   first epoch with different train loss: 3; ep3 V3 1.480479 bl 1.416832
+s2 initial_parameters equal True
+s2 initial_test equal True
+s2 epochs 1-2 leaves 15 diffs 0
+s2 growth[0] identical keys: ['added_neurons', 'amplitude', 'amplitudes', 'channel_range', 'epoch', 'first_order_improvements', 'forced', 'free_choice_index', 'gain_floor', 'gap_eval', 'layer_index', 'layer_name', 'loss_before_eval', 'loss_before_train', 'new_neuron_improvements', 'parameter_update_decreases', 'parameters', 'rejected', 'test_accuracy_after', 'test_accuracy_before', 'test_loss_before']
+s2 growth[0] differing keys: ['channels_after_growth', 'channels_installed', 'gap_train', 'identity_init', 'line_search', 'line_search_all', 'loss_installed_eval', 'loss_installed_train', 'loss_scored_eval', 'loss_scored_train', 'survival_eval', 'survival_train', 'test_loss_after']
+   line_search_all same ['mode', 'amplitudes', 'layer_names', 'loss_before_eval', 'loss_before_train', 'best_amplitude', 'added_neurons', 'chosen_installed_minus_search_eval', 'chosen_installed_minus_search_train']; diff ['variant', 'curves', 'loss_best_eval', 'loss_best_train', 'loss_best_train_installed']
+   eval curves max rel diff 5.37e-08 (mode eval/eval)
+   loss_best_eval max abs diff 2.98e-08
+   loss_best_train_installed max abs diff 0.0706
+   loss_best_train max abs diff 0.0465
+   install gain_new V3 0.0703 baseline 1.0000
+   first epoch with different train loss: 3; ep3 V3 1.499394 bl 1.425768

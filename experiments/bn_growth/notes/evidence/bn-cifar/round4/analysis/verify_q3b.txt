@@ -1,0 +1,260 @@
+====================================================================================================
+0. Run identity, status, mapping, sequence
+V3       s0 run=resnet18_adam_V3_eval_seed0 status=done seed=0 variant=V3 opt=adam floor=None scope=None force=None gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1696458
+V3       s1 run=resnet18_adam_V3_eval_seed1 status=done seed=1 variant=V3 opt=adam floor=None scope=None force=None gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1549002
+V3       s2 run=resnet18_adam_V3_eval_seed2 status=done seed=2 variant=V3 opt=adam floor=None scope=None force=None gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=922314
+rgf1     s0 run=resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall status=done seed=0 variant=V3 opt=adam floor=1.0 scope=regrowth force=resnet18_adam_V3_eval_seed0 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1679148
+rgf1     s1 run=resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall status=done seed=1 variant=V3 opt=adam floor=1.0 scope=regrowth force=resnet18_adam_V3_eval_seed1 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1514382
+rgf1     s2 run=resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall status=done seed=2 variant=V3 opt=adam floor=1.0 scope=regrowth force=resnet18_adam_V3_eval_seed2 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=811530
+first1   s0 run=resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall status=done seed=0 variant=V3 opt=adam floor=1.0 scope=first force=resnet18_adam_V3_eval_seed0 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1696458
+first1   s1 run=resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall status=done seed=1 variant=V3 opt=adam floor=1.0 scope=first force=resnet18_adam_V3_eval_seed1 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1549002
+first1   s2 run=resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall status=done seed=2 variant=V3 opt=adam floor=1.0 scope=first force=resnet18_adam_V3_eval_seed2 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=922314
+gf1      s0 run=resnet18_adam_V3_eval_seed0_gf1_replay-V3 status=done seed=0 variant=V3 opt=adam floor=1.0 scope=all force=resnet18_adam_V3_eval_seed0 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1602984
+gf1      s1 run=resnet18_adam_V3_eval_seed1_gf1_replay-V3 status=done seed=1 variant=V3 opt=adam floor=1.0 scope=all force=resnet18_adam_V3_eval_seed1 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1409368
+gf1      s2 run=resnet18_adam_V3_eval_seed2_gf1_replay-V3 status=done seed=2 variant=V3 opt=adam floor=1.0 scope=all force=resnet18_adam_V3_eval_seed2 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=600348
+baseline s0 run=resnet18_adam_baseline_eval_seed0_replay-V3 status=done seed=0 variant=baseline opt=adam floor=None scope=None force=resnet18_adam_V3_eval_seed0 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1615678
+baseline s1 run=resnet18_adam_baseline_eval_seed1_replay-V3 status=done seed=1 variant=baseline opt=adam floor=None scope=None force=resnet18_adam_V3_eval_seed1 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=1409368
+baseline s2 run=resnet18_adam_baseline_eval_seed2_replay-V3 status=done seed=2 variant=baseline opt=adam floor=None scope=None force=resnet18_adam_V3_eval_seed2 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 epochs=50 final_params=606118
+seq s0 V3       equal_to_V3=True stage0=10
+seq s0 rgf1     equal_to_V3=True stage0=10
+seq s0 first1   equal_to_V3=True stage0=10
+seq s0 gf1      equal_to_V3=True stage0=10
+seq s0 baseline equal_to_V3=True stage0=10
+  V3 s0 sequence [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+seq s1 V3       equal_to_V3=True stage0=13
+seq s1 rgf1     equal_to_V3=True stage0=13
+seq s1 first1   equal_to_V3=True stage0=13
+seq s1 gf1      equal_to_V3=True stage0=13
+seq s1 baseline equal_to_V3=True stage0=13
+  V3 s1 sequence [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2]
+seq s2 V3       equal_to_V3=True stage0=20
+seq s2 rgf1     equal_to_V3=True stage0=20
+seq s2 first1   equal_to_V3=True stage0=20
+seq s2 gf1      equal_to_V3=True stage0=20
+seq s2 baseline equal_to_V3=True stage0=20
+  V3 s2 sequence [0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+====================================================================================================
+1. Score leads, events 0-19, and counts of events 1-19 with lead > 1
+V3       s0 count(lead>1, ev1-19)=9 (>=1: 9) events=[1, 2, 3, 4, 5, 6, 7, 8, 10] free_choice_stage0=[1, 2, 3, 4, 5, 6, 7, 8, 10] same=True min_denominator=1.274e-03
+    leads: 0:3.18 1:2.83 2:3.38 3:2.35 4:2.15 5:2.08 6:1.89 7:1.27 8:1.23 9:0.97 10:1.00 11:0.99 12:0.64 13:0.57 14:0.43 15:0.50 16:0.42 17:0.40 18:0.40 19:0.34
+V3       s1 count(lead>1, ev1-19)=12 (>=1: 12) events=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] free_choice_stage0=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] same=True min_denominator=1.088e-03
+    leads: 0:3.58 1:3.25 2:2.96 3:2.36 4:1.97 5:2.48 6:1.88 7:1.66 8:1.62 9:1.46 10:1.29 11:1.07 12:1.19 13:0.96 14:0.93 15:0.98 16:0.82 17:0.65 18:0.59 19:0.53
+V3       s2 count(lead>1, ev1-19)=19 (>=1: 19) events=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] free_choice_stage0=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] same=True min_denominator=9.546e-04
+    leads: 0:3.58 1:2.97 2:2.48 3:2.64 4:2.24 5:1.64 6:1.42 7:1.39 8:1.48 9:1.38 10:1.21 11:1.24 12:1.12 13:1.33 14:1.11 15:1.43 16:1.48 17:1.20 18:1.11 19:1.26
+rgf1     s0 count(lead>1, ev1-19)=3 (>=1: 3) events=[1, 2, 3] free_choice_stage0=[1, 2, 3] same=True min_denominator=1.080e-03
+    leads: 0:3.18 1:2.83 2:2.07 3:1.07 4:0.87 5:0.85 6:0.96 7:0.65 8:0.56 9:0.50 10:0.52 11:0.49 12:0.31 13:0.31 14:0.30 15:0.35 16:0.33 17:0.37 18:0.37 19:0.37
+rgf1     s1 count(lead>1, ev1-19)=3 (>=1: 3) events=[1, 2, 3] free_choice_stage0=[1, 2, 3] same=True min_denominator=9.819e-04
+    leads: 0:3.58 1:3.25 2:1.65 3:1.07 4:0.67 5:0.60 6:0.47 7:0.37 8:0.38 9:0.30 10:0.30 11:0.28 12:0.22 13:0.22 14:0.17 15:0.20 16:0.18 17:0.18 18:0.17 19:0.13
+rgf1     s2 count(lead>1, ev1-19)=3 (>=1: 3) events=[1, 2, 3] free_choice_stage0=[1, 2, 3] same=True min_denominator=7.968e-04
+    leads: 0:3.58 1:2.97 2:1.67 3:1.45 4:0.82 5:0.69 6:0.71 7:0.53 8:0.53 9:0.56 10:0.64 11:0.76 12:0.71 13:0.32 14:0.32 15:0.30 16:0.36 17:0.36 18:0.31 19:0.30
+first1   s0 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=9.281e-04
+    leads: 0:3.18 1:1.12 2:0.79 3:0.68 4:0.60 5:0.49 6:0.50 7:0.38 8:0.34 9:0.31 10:0.41 11:0.32 12:0.26 13:0.22 14:0.22 15:0.20 16:0.18 17:0.19 18:0.18 19:0.17
+first1   s1 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=8.897e-04
+    leads: 0:3.58 1:1.23 2:0.94 3:0.77 4:0.54 5:0.64 6:0.50 7:0.42 8:0.42 9:0.40 10:0.37 11:0.25 12:0.30 13:0.27 14:0.29 15:0.29 16:0.23 17:0.19 18:0.18 19:0.16
+first1   s2 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=7.992e-04
+    leads: 0:3.58 1:1.18 2:0.84 3:0.85 4:0.68 5:0.48 6:0.45 7:0.40 8:0.38 9:0.39 10:0.32 11:0.37 12:0.32 13:0.34 14:0.31 15:0.40 16:0.36 17:0.35 18:0.38 19:0.37
+gf1      s0 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=8.994e-04
+    leads: 0:3.18 1:1.12 2:0.65 3:0.49 4:0.36 5:0.33 6:0.46 7:0.29 8:0.33 9:0.20 10:0.19 11:0.18 12:0.19 13:0.15 14:0.17 15:0.16 16:0.15 17:0.15 18:0.13 19:0.13
+gf1      s1 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=8.512e-04
+    leads: 0:3.58 1:1.23 2:0.72 3:0.50 4:0.35 5:0.47 6:0.38 7:0.32 8:0.50 9:0.37 10:0.41 11:0.28 12:0.29 13:0.28 14:0.27 15:0.26 16:0.23 17:0.23 18:0.16 19:0.16
+gf1      s2 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=6.425e-04
+    leads: 0:3.58 1:1.18 2:0.68 3:0.65 4:0.45 5:0.32 6:0.34 7:0.26 8:0.32 9:0.30 10:0.29 11:0.35 12:0.43 13:0.41 14:0.34 15:0.46 16:0.52 17:0.62 18:0.61 19:0.66
+baseline s0 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=9.307e-04
+    leads: 0:3.18 1:1.02 2:0.60 3:0.43 4:0.39 5:0.29 6:0.39 7:0.32 8:0.40 9:0.25 10:0.27 11:0.29 12:0.27 13:0.19 14:0.24 15:0.23 16:0.21 17:0.21 18:0.19 19:0.19
+baseline s1 count(lead>1, ev1-19)=1 (>=1: 1) events=[1] free_choice_stage0=[1] same=True min_denominator=8.075e-04
+    leads: 0:3.58 1:1.12 2:0.60 3:0.49 4:0.34 5:0.51 6:0.38 7:0.31 8:0.49 9:0.38 10:0.41 11:0.39 12:0.42 13:0.34 14:0.26 15:0.27 16:0.22 17:0.20 18:0.17 19:0.16
+baseline s2 count(lead>1, ev1-19)=0 (>=1: 0) events=[] free_choice_stage0=[] same=True min_denominator=5.762e-04
+    leads: 0:3.58 1:0.85 2:0.52 3:0.46 4:0.43 5:0.32 6:0.37 7:0.25 8:0.22 9:0.28 10:0.27 11:0.33 12:0.33 13:0.40 14:0.33 15:0.41 16:0.52 17:0.57 18:0.61 19:0.60
+event0 V3       s0 fo0=0.0169093 fo4=0.0169093 tie=True free=0
+event0 V3       s1 fo0=0.00510304 fo4=0.00510304 tie=True free=0
+event0 V3       s2 fo0=0.0106452 fo4=0.0106452 tie=True free=0
+event0 rgf1     s0 fo0=0.0169093 fo4=0.0169093 tie=True free=0
+event0 rgf1     s1 fo0=0.00510304 fo4=0.00510304 tie=True free=0
+event0 rgf1     s2 fo0=0.0106452 fo4=0.0106452 tie=True free=0
+event0 first1   s0 fo0=0.0169093 fo4=0.0169093 tie=True free=0
+event0 first1   s1 fo0=0.00510304 fo4=0.00510304 tie=True free=0
+event0 first1   s2 fo0=0.0106452 fo4=0.0106452 tie=True free=0
+event0 gf1      s0 fo0=0.0169093 fo4=0.0169093 tie=True free=0
+event0 gf1      s1 fo0=0.00510304 fo4=0.00510304 tie=True free=0
+event0 gf1      s2 fo0=0.0106452 fo4=0.0106452 tie=True free=0
+event0 baseline s0 fo0=0.0169093 fo4=0.0169093 tie=True free=0
+event0 baseline s1 fo0=0.00510304 fo4=0.00510304 tie=True free=0
+event0 baseline s2 fo0=0.0106452 fo4=0.0106452 tie=True free=0
+counts {'V3': [9, 12, 19], 'rgf1': [3, 3, 3], 'first1': [1, 1, 1], 'gf1': [1, 1, 1], 'baseline': [1, 1, 0]}
+rule first-install-decides=False regrowths-decide=False recreate=False
+V3       e1-4: 3.18/3.58/3.58 | 2.83/3.25/2.97 | 3.38/2.96/2.48 | 2.35/2.36/2.64 | 2.15/1.97/2.24 ; max e4-19 2.15/2.48/2.24 at [4, 5, 4] ; geo-mean e4-19 0.79/1.14/1.36
+rgf1     e1-4: 3.18/3.58/3.58 | 2.83/3.25/2.97 | 2.07/1.65/1.67 | 1.07/1.07/1.45 | 0.87/0.67/0.82 ; max e4-19 0.96/0.67/0.82 at [6, 4, 4] ; geo-mean e4-19 0.47/0.27/0.48
+first1   e1-4: 3.18/3.58/3.58 | 1.12/1.23/1.18 | 0.79/0.94/0.84 | 0.68/0.77/0.85 | 0.60/0.54/0.68 ; max e4-19 0.60/0.64/0.68 at [4, 5, 4] ; geo-mean e4-19 0.29/0.32/0.39
+gf1      e1-4: 3.18/3.58/3.58 | 1.12/1.23/1.18 | 0.65/0.72/0.68 | 0.49/0.50/0.65 | 0.36/0.35/0.45 ; max e4-19 0.46/0.50/0.66 at [6, 8, 19] ; geo-mean e4-19 0.21/0.29/0.40
+baseline e1-4: 3.18/3.58/3.58 | 1.02/1.12/0.85 | 0.60/0.60/0.52 | 0.43/0.49/0.46 | 0.39/0.34/0.43 ; max e4-19 0.40/0.51/0.61 at [8, 5, 18] ; geo-mean e4-19 0.26/0.31/0.37
+log2 lead interaction e4-19 (V3-first1-rgf1+gf1): +0.28/+1.97/+1.54
+s0 event1 scores rgf1==V3 True, first1==gf1 True; event2 rgf1==V3 False
+s1 event1 scores rgf1==V3 True, first1==gf1 True; event2 rgf1==V3 False
+s2 event1 scores rgf1==V3 True, first1==gf1 True; event2 rgf1==V3 False
+====================================================================================================
+2. Accuracy
+V3       86.49/85.97/82.19  mean 84.88 +- 2.35
+rgf1     88.63/87.86/85.68  mean 87.39 +- 1.53
+first1   87.69/86.41/83.15  mean 85.75 +- 2.34
+gf1      89.11/87.89/85.60  mean 87.53 +- 1.78
+baseline 89.24/88.02/85.76  mean 87.67 +- 1.77
+first1 - gf1                     -1.42/-1.48/-2.45   -1.78 +- 0.58
+rgf1 - gf1                       -0.48/-0.03/+0.08   -0.14 +- 0.30
+V3 - first1                      -1.20/-0.44/-0.96   -0.87 +- 0.39
+V3 - rgf1                        -2.14/-1.89/-3.49   -2.51 +- 0.86
+gf1 - baseline                   -0.13/-0.13/-0.16   -0.14 +- 0.02
+V3 - gf1                         -2.62/-1.92/-3.41   -2.65 +- 0.75
+V3 - baseline                    -2.75/-2.05/-3.57   -2.79 +- 0.76
+sum of single costs              -1.90/-1.51/-2.37   -1.93 +- 0.43
+interaction                      -0.72/-0.41/-1.04   -0.72 +- 0.32
+main effect tiny first install   -0.84/-0.23/-0.44   -0.51 +- 0.31
+main effect tiny regrowths       -1.78/-1.69/-2.97   -2.15 +- 0.72
+sum / (V3 - gf1) = 0.73/0.79/0.70
+rgf1 - gf1 signs: [np.float64(-1.0), np.float64(-1.0), np.float64(1.0)]
+====================================================================================================
+3. Mechanism: event-0 channels median |gamma|
+V3       install 0.074/0.038/0.072 ; ep4 0.151/0.130/0.146 ; ep6 0.190/0.172/0.190 ; ep8 0.209/0.194/0.218 ; ep20 0.290/0.236/0.273 ; ep50 0.308/0.249/0.278
+rgf1     install 0.074/0.038/0.072 ; ep4 0.151/0.130/0.146 ; ep6 0.205/0.187/0.218 ; ep8 0.254/0.241/0.267 ; ep20 0.358/0.337/0.368 ; ep50 0.343/0.335/0.345
+first1   install 1.000/1.000/1.000 ; ep4 0.918/0.919/0.932 ; ep6 0.916/0.915/0.918 ; ep8 0.913/0.922/0.917 ; ep20 0.916/0.909/0.939 ; ep50 0.951/0.921/0.910
+gf1      install 1.000/1.000/1.000 ; ep4 0.918/0.919/0.932 ; ep6 0.949/0.939/0.953 ; ep8 0.964/0.965/0.979 ; ep20 0.976/0.976/0.977 ; ep50 0.945/0.971/0.917
+baseline install 1.000/1.000/1.000 ; ep4 0.937/0.931/0.943 ; ep6 0.960/0.960/0.971 ; ep8 0.986/0.981/0.996 ; ep20 0.995/1.006/1.022 ; ep50 0.955/0.984/0.953
+first-install events and floors
+  V3       s0 first installs [0, 9, 11] raised-by-floor events []
+  V3       s1 first installs [0, 13, 16] raised-by-floor events []
+  V3       s2 first installs [0, 7] raised-by-floor events []
+  rgf1     s0 first installs [0, 9, 11] raised-by-floor events [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19]
+  rgf1     s1 first installs [0, 13, 16] raised-by-floor events [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 19]
+  rgf1     s2 first installs [0, 7] raised-by-floor events [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  first1   s0 first installs [0, 9, 11] raised-by-floor events [0, 9, 11]
+  first1   s1 first installs [0, 13, 16] raised-by-floor events [0, 13, 16]
+  first1   s2 first installs [0, 7] raised-by-floor events [0, 7]
+  gf1      s0 first installs [0, 9, 11] raised-by-floor events [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  gf1      s1 first installs [0, 13, 16] raised-by-floor events [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  gf1      s2 first installs [0, 7] raised-by-floor events [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  baseline s0 first installs [0, 9, 11] raised-by-floor events []
+  baseline s1 first installs [0, 13, 16] raised-by-floor events []
+  baseline s2 first installs [0, 7] raised-by-floor events []
+  later first installs V3       s0: ['e9: 0.154->0.391', 'e11: 0.3->0.311']
+  later first installs V3       s1: ['e13: 0.299->0.485', 'e16: 0.301->0.304']
+  later first installs V3       s2: ['e7: 0.0758->0.235']
+  later first installs rgf1     s0: ['e9: 0.145->0.409', 'e11: 0.15->0.11']
+  later first installs rgf1     s1: ['e13: 0.151->0.259', 'e16: 0.289->0.251']
+  later first installs rgf1     s2: ['e7: 0.147->0.339']
+  later first installs first1   s0: ['e9: 1->1.08', 'e11: 1->0.858']
+  later first installs first1   s1: ['e13: 1->1.05', 'e16: 1->0.96']
+  later first installs first1   s2: ['e7: 1->0.94']
+  later first installs gf1      s0: ['e9: 1->1.07', 'e11: 1->0.851']
+  later first installs gf1      s1: ['e13: 1->1.04', 'e16: 1->0.95']
+  later first installs gf1      s2: ['e7: 1->0.999']
+Regrowths: medians over the run's regrowths
+V3       s0 n=17 install 7.15e-03 +2 1.23e-03 ep50 9.20e-04 ; dead(channelwise) n/a ; dead(proxy) +2 11 ep50 17
+V3       s1 n=17 install 2.03e-02 +2 4.04e-03 ep50 1.77e-03 ; dead(channelwise) n/a ; dead(proxy) +2 10 ep50 15
+V3       s2 n=18 install 6.08e-03 +2 6.21e-04 ep50 5.03e-04 ; dead(channelwise) n/a ; dead(proxy) +2 18 ep50 18
+rgf1     s0 n=17 install 1.00e+00 +2 8.34e-01 ep50 7.39e-01 ; dead(channelwise) +2 0 ep50 0 any-record 0 ; dead(proxy) +2 0 ep50 0
+rgf1     s1 n=17 install 1.00e+00 +2 8.09e-01 ep50 6.64e-01 ; dead(channelwise) +2 0 ep50 0 any-record 0 ; dead(proxy) +2 0 ep50 0
+rgf1     s2 n=18 install 1.00e+00 +2 8.51e-01 ep50 7.03e-01 ; dead(channelwise) +2 0 ep50 0 any-record 0 ; dead(proxy) +2 0 ep50 0
+first1   s0 n=17 install 4.80e-03 +2 8.60e-04 ep50 6.94e-04 ; dead(channelwise) +2 16 ep50 17 any-record 17 ; dead(proxy) +2 16 ep50 17
+first1   s1 n=17 install 4.76e-03 +2 9.15e-04 ep50 7.43e-04 ; dead(channelwise) +2 15 ep50 17 any-record 17 ; dead(proxy) +2 15 ep50 17
+first1   s2 n=18 install 4.50e-03 +2 5.78e-04 ep50 5.81e-04 ; dead(channelwise) +2 18 ep50 18 any-record 18 ; dead(proxy) +2 18 ep50 18
+gf1      s0 n=17 install 1.00e+00 +2 8.51e-01 ep50 7.19e-01 ; dead(channelwise) +2 0 ep50 0 any-record 0 ; dead(proxy) +2 0 ep50 0
+gf1      s1 n=17 install 1.00e+00 +2 8.21e-01 ep50 6.82e-01 ; dead(channelwise) +2 0 ep50 0 any-record 0 ; dead(proxy) +2 0 ep50 0
+gf1      s2 n=18 install 1.00e+00 +2 8.49e-01 ep50 7.56e-01 ; dead(channelwise) +2 0 ep50 0 any-record 0 ; dead(proxy) +2 0 ep50 0
+baseline s0 n=17 install 1.00e+00 +2 8.41e-01 ep50 7.51e-01 ; dead(channelwise) n/a ; dead(proxy) +2 0 ep50 0
+baseline s1 n=17 install 1.00e+00 +2 8.07e-01 ep50 7.15e-01 ; dead(channelwise) n/a ; dead(proxy) +2 0 ep50 0
+baseline s2 n=18 install 1.00e+00 +2 8.55e-01 ep50 7.53e-01 ; dead(channelwise) n/a ; dead(proxy) +2 0 ep50 0
+Final ablation (cost in pt = reference - ablated; raw ; recalibrated)
+  rgf1 s0 groups ['first_installs', 'regrowths', 'regrowths_floored'] check_ok=True ref acc 0.8863 recal 0.8866
+     first_installs: events [0, 9, 11] raw +69.49 recal +34.40
+     regrowths: events [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19] raw +76.58 recal +23.72
+     regrowths_floored: same as regrowths events [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19]
+     event0: raw +56.69 recal +14.95
+  rgf1 s1 groups ['first_installs', 'regrowths', 'regrowths_floored'] check_ok=True ref acc 0.8786 recal 0.8784
+     first_installs: events [0, 13, 16] raw +65.48 recal +22.34
+     regrowths: events [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 19] raw +73.63 recal +28.48
+     regrowths_floored: same as regrowths events [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 19]
+     event0: raw +55.75 recal +14.01
+  rgf1 s2 groups ['first_installs', 'regrowths', 'regrowths_floored'] check_ok=True ref acc 0.8568 recal 0.8570
+     first_installs: events [0, 7] raw +67.88 recal +29.48
+     regrowths: events [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] raw +66.64 recal +29.22
+     regrowths_floored: same as regrowths events [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+     event0: raw +65.09 recal +17.66
+  first1 s0 groups ['first_installs', 'regrowths', 'regrowths_tiny'] check_ok=True ref acc 0.8769 recal 0.8759
+     first_installs: events [0, 9, 11] raw +77.69 recal +60.12
+     regrowths: events [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19] raw +0.00 recal +0.00
+     regrowths_tiny: same as regrowths events [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19]
+     event0: raw +78.47 recal +59.86
+  first1 s1 groups ['first_installs', 'regrowths', 'regrowths_tiny'] check_ok=True ref acc 0.8641 recal 0.8623
+     first_installs: events [0, 13, 16] raw +76.40 recal +61.18
+     regrowths: events [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 19] raw +0.01 recal -0.04
+     regrowths_tiny: same as regrowths events [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 19]
+     event0: raw +76.41 recal +62.74
+  first1 s2 groups ['first_installs', 'regrowths', 'regrowths_tiny'] check_ok=True ref acc 0.8315 recal 0.8325
+     first_installs: events [0, 7] raw +71.98 recal +58.60
+     regrowths: events [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] raw +0.00 recal +0.01
+     regrowths_tiny: same as regrowths events [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+     event0: raw +73.13 recal +61.11
+====================================================================================================
+4. A2 probes against B2 / comparators
+V3       s0 probe=resnet18_adam_V3_eval_seed0_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=n/a (full run has no lsall) leads e0-3 3.18/2.83/3.38/2.35 count e1-3 3
+V3       s1 probe=resnet18_adam_V3_eval_seed1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=n/a (full run has no lsall) leads e0-3 3.58/3.25/2.96/2.36 count e1-3 3
+V3       s2 probe=resnet18_adam_V3_eval_seed2_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=n/a (full run has no lsall) leads e0-3 3.58/2.97/2.48/2.64 count e1-3 3
+rgf1     s0 probe=resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=True leads e0-3 3.18/2.83/2.07/1.07 count e1-3 3
+rgf1     s1 probe=resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=True leads e0-3 3.58/3.25/1.65/1.07 count e1-3 3
+rgf1     s2 probe=resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=True leads e0-3 3.58/2.97/1.67/1.45 count e1-3 3
+first1   s0 probe=resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=True leads e0-3 3.18/1.12/0.79/0.68 count e1-3 1
+first1   s1 probe=resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=True leads e0-3 3.58/1.23/0.94/0.77 count e1-3 1
+first1   s2 probe=resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=True leads e0-3 3.58/1.18/0.84/0.85 count e1-3 1
+gf1      s0 probe=resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=n/a (full run has no lsall) leads e0-3 3.18/1.12/0.65/0.49 count e1-3 1
+gf1      s1 probe=resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=n/a (full run has no lsall) leads e0-3 3.58/1.23/0.72/0.50 count e1-3 1
+gf1      s2 probe=resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8 status=stopped n_events=4 same epochs1-8=True same growth0-3=True same lsall=n/a (full run has no lsall) leads e0-3 3.58/1.18/0.68/0.65 count e1-3 1
+V3       full-run counts e1-3 [3, 3, 3] e4-19 [6, 9, 16]
+rgf1     full-run counts e1-3 [3, 3, 3] e4-19 [0, 0, 0]
+first1   full-run counts e1-3 [1, 1, 1] e4-19 [0, 0, 0]
+gf1      full-run counts e1-3 [1, 1, 1] e4-19 [0, 0, 0]
+epoch-8 train loss V3       0.9895/0.9800/0.9895
+epoch-8 train loss rgf1     0.9690/0.9629/0.9707
+epoch-8 train loss first1   0.9617/0.9543/0.9660
+epoch-8 train loss gf1      0.9491/0.9443/0.9569
+epoch-8 train loss main effect tiny first install +0.0239/+0.0221/+0.0187
+epoch-8 train loss main effect tiny regrowths    +0.0165/+0.0135/+0.0139
+  epoch-8 train loss V3-first1: +0.0278/+0.0257/+0.0235
+  epoch-8 train loss rgf1-gf1: +0.0200/+0.0185/+0.0138
+  epoch-8 train loss V3-rgf1: +0.0204/+0.0171/+0.0187
+  epoch-8 train loss first1-gf1: +0.0126/+0.0099/+0.0091
+epoch-8 test acc V3       62.47/62.71/65.78
+epoch-8 test acc rgf1     63.09/64.15/66.77
+epoch-8 test acc first1   65.73/64.37/66.39
+epoch-8 test acc gf1      66.56/62.68/67.52
+====================================================================================================
+5. Trigger supplements (B6 / B1)
+rgf1     s0 top layer differs eval 17/20 train 16/20 ; stage-level differs eval 5/20 train 7/20 ; realised eval lead>1 ev1-19 4
+rgf1     s1 top layer differs eval 17/20 train 16/20 ; stage-level differs eval 8/20 train 8/20 ; realised eval lead>1 ev1-19 8
+rgf1     s2 top layer differs eval 16/20 train 13/20 ; stage-level differs eval 8/20 train 6/20 ; realised eval lead>1 ev1-19 8
+first1   s0 top layer differs eval 15/20 train 15/20 ; stage-level differs eval 5/20 train 2/20 ; realised eval lead>1 ev1-19 4
+first1   s1 top layer differs eval 15/20 train 16/20 ; stage-level differs eval 7/20 train 2/20 ; realised eval lead>1 ev1-19 7
+first1   s2 top layer differs eval 19/20 train 16/20 ; stage-level differs eval 8/20 train 3/20 ; realised eval lead>1 ev1-19 6
+first1   s0 regrowths followed by same-block growth 15, dead before it 14; next s* range 0.125-0.5; fan-out ratio range 1.0000-1.0000
+first1   s1 regrowths followed by same-block growth 14, dead before it 13; next s* range 0.25-0.5; fan-out ratio range 1.0000-1.0000
+first1   s2 regrowths followed by same-block growth 16, dead before it 16; next s* range 0.0625-0.25; fan-out ratio range 1.0000-1.0000
+rgf1     s0 regrowths followed by same-block growth 15, dead before it 0; next s* range 0.0625-2; fan-out ratio range 1.0068-1.4736
+   rgf1 s0 followed at s*>=1: 2 fan-out ratios [1.019, 1.046]
+rgf1     s1 regrowths followed by same-block growth 14, dead before it 0; next s* range 0.125-1; fan-out ratio range 1.0489-1.9489
+   rgf1 s1 followed at s*>=1: 1 fan-out ratios [1.949]
+rgf1     s2 regrowths followed by same-block growth 16, dead before it 0; next s* range 0.0625-1; fan-out ratio range 1.0154-1.5551
+   rgf1 s2 followed at s*>=1: 2 fan-out ratios [1.478, 1.555]
+final parameters (M):
+  V3       1.696/1.549/0.922
+  rgf1     1.679/1.514/0.812
+  first1   1.696/1.549/0.922
+  gf1      1.603/1.409/0.600
+  baseline 1.616/1.409/0.606
+====================================================================================================
+6. Extra checks
+  borderline lead V3 s0 e10: 1.00168
+  borderline lead V3 s0 e11: 0.98562
+  borderline lead V3 s1 e15: 0.98338
+  borderline lead baseline s0 e1: 1.01890
+  log-error interaction +0.050/+0.029/+0.061 ; sum of singles / total 0.77/0.80/0.71
+  accuracy interaction t (df 2) = -3.98
+  first1-gf1 t (df 2) = -5.34
+  rgf1-gf1 t (df 2) = -0.84

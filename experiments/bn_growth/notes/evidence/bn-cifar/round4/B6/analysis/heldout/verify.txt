@@ -1,0 +1,14 @@
+train V3 s0: mean held-out adv +0.00395, top1 13/20, TINY==chosen 1/20
+train V3 s1: mean held-out adv +0.00621, top1 8/20, TINY==chosen 0/20
+train V3 s2: mean held-out adv +0.00375, top1 5/20, TINY==chosen 0/20
+train baseline s0: mean held-out adv +0.11230, top1 11/20, TINY==chosen 0/20
+train baseline s1: mean held-out adv +0.13579, top1 14/20, TINY==chosen 0/20
+train baseline s2: mean held-out adv +0.09958, top1 13/20, TINY==chosen 0/20
+train pooled top1 64/120
+eval V3 s0: mean held-out adv +0.00679, top1 8/20, TINY==chosen 5/20
+eval V3 s1: mean held-out adv +0.01516, top1 11/20, TINY==chosen 0/20
+eval V3 s2: mean held-out adv +0.01339, top1 11/20, TINY==chosen 0/20
+eval baseline s0: mean held-out adv +0.01065, top1 14/20, TINY==chosen 2/20
+eval baseline s1: mean held-out adv +0.01591, top1 10/20, TINY==chosen 2/20
+eval baseline s2: mean held-out adv +0.01048, top1 12/20, TINY==chosen 2/20
+eval pooled top1 66/120

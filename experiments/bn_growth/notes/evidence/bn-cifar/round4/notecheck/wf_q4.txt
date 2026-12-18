@@ -1,0 +1,219 @@
+## verdicts
+[
+ {
+  "rule": "Reference check (A0 against the note and the round-2 twins)",
+  "verdict": "Matches",
+  "evidence": "Event-0 score leads: Adam reference (resnet18_adam_baseline_eval_seed{0,1,2}_lsall_stop2) 3.18 / 3.58 / 3.58. SGD reference (resnet18_sgd_baseline_eval_seed{0,1,2}_lsall_stop2) 0.49 / 0.48 / 0.39. All 8 first_order_improvements are identical to the round-2 twins resnet18_{adam,sgd}_baseline_eval_seed{s} at growth[0]. The note has no realised leads to check against. The new ones for the Adam reference, event 0, are eval 1.06 / 0.59 / 0.85 and installed train -12.0 / -0.67 / -6.65. The train values are negative because installing stage 0 in train mode raises the loss by 0.025-0.33 nats while the best other layer lowers it by 0.027-0.038."
+ },
+ {
+  "rule": "Q4 (i), creation of the lead, at the reference learning rates",
+  "verdict": "Adam's normalised step (holds at the reference learning rates only; the learning-rate modifiers qualify it)",
+  "evidence": "Event-0 score lead per seed (s0/s1/s2), all A0 stop2 probes:\n- Adam 1e-3: 3.18/3.58/3.58, above 1.5 in 3/3.\n- AdamW 1e-3 wd0.25: 2.34/2.65/2.70, above 1.5 in 3/3.\n- SGD 0.05 wd5e-4: 0.49/0.48/0.39, below 1 in 3/3.\n- SGD 0.05 wd0: 0.64/0.64/0.63, below 1 in 3/3.\nThe 'weight decay' label fails: SGD wd0 is above 1.5 in 0/3 and AdamW below 1 in 0/3.\n\nWeight decay only scales the lead. AdamW/Adam is 0.736/0.741/0.754, SGD wd5e-4/wd0 is 0.763/0.748/0.619, and at lr 0.005 the same ratio is 0.920/1.033/0.953. At equal decay status, the optimiser multiplies the lead by 4.9-5.6 (Adam/SGD wd0) and 4.8-6.9 (AdamW/SGD).\n\nThe training state does not explain it. At epoch 2 the train loss is 1.446-1.462 for Adam against 1.485-1.496 for SGD, and test accuracy 47.8-49.4% against 46.5-47.6%. The difference is in the stage-0 score: Adam's stage-0 first-order improvement is 18.6x / 5.0x / 10.3x SGD's, while its best other layer is only 2.87x / 0.66x / 1.13x.\n\nModifiers (event-0 score lead per seed):\n- Adam lr 1e-4: 1.33/1.54/1.61 (x0.42-0.45 of Adam 1e-3).\n- SGD lr 0.005 wd5e-4: 1.38/1.93/1.99 (x2.8-5.1 of the SGD reference).\n- SGD lr 0.005 wd0: 1.50/1.87/2.09.\nAt 10x lower learning rates both optimisers give a lead of 1.3-2.1 (Adam 1e-4 over SGD 0.005 is 0.80-0.97 per seed), with less-trained networks (train loss 1.70-1.71 and 1.62-1.64). So Adam does not create the lead by itself: it depends on optimiser and learning rate together.\n\nRealised event-0 eval leads are below 1 in 19 of 21 A0 probes, whatever the score lead. The exceptions are Adam s0 at 1.06 and SGD lr0.005 s2 at 1.11."
+ },
+ {
+  "rule": "B4 trigger, first part: event-0 score lead crosses 1 against the family reference",
+  "verdict": "Met by SGD lr0.005 wd5e-4 (3/3 seeds) and SGD lr0.005 wd0 (3/3); not met by AdamW wd0.25, Adam lr1e-4 or SGD lr0.05 wd0 (0/3 each)",
+  "evidence": "The references sit on opposite sides of 1 in every seed: Adam reference 3.18/3.58/3.58, all above 1; SGD reference 0.49/0.48/0.39, all below 1.\n\nAdam family (crossing = lead below 1):\n- Adam lr1e-4: 1.33/1.54/1.61, crosses 0/3.\n- AdamW: 2.34/2.65/2.70, crosses 0/3.\n\nSGD family (crossing = lead above 1):\n- SGD wd0: 0.64/0.64/0.63, crosses 0/3.\n- SGD lr0.005 wd5e-4: 1.38/1.93/1.99, crosses 3/3.\n- SGD lr0.005 wd0: 1.50/1.87/2.09, crosses 3/3.\n\nIn all six crossing probes the baseline chose S0B0 at event 0."
+ },
+ {
+  "rule": "Q4 (ii), keeping the lead: do the SGD points fall on Adam's curve?",
+  "verdict": "Partly. 'The optimiser acts through how fast the tiny gain grows' holds at event 1, where only the first install differs; it is not established at events 2-3.",
+  "evidence": "**How fast the gain grows.** The first install's gain_new over the first two epochs after install (channels_after_growth to the epoch-4 record):\n- Adam V3: +0.074 to +0.092, reaching 0.130-0.151.\n- AdamW V3: +0.067 to +0.081, reaching 0.116-0.140.\n- SGD V3: +0.231 to +0.329, reaching 0.377-0.407.\n- SGD wd0 V3: +0.289 to +0.353, reaching 0.429-0.476.\n\n**Adam's curve.** Adam V3 plus fgf0.2-fgf1, per event, n = 18 each. The ratio falls as the gain rises: 3 discordant pairs out of 135 within seed and event. Spearman is -0.90 / -0.97 / -0.95 at events 1/2/3. The log-log fits have slopes -0.49 / -0.77 / -0.78 and R2 0.83 / 0.91 / 0.90. At event 1 the curve is flat from gain 0.13 to 0.31 (ratio 2.18-2.65), then falls.\n\n**Event 1 (gain from the epoch-4 record).**\n- SGD: gain 0.377-0.407, ratios 1.59/1.79/1.39 against a prediction of 1.80/1.87/1.85. Residuals are -0.8/-0.3/-1.9 Adam residual SDs.\n- SGD wd0: ratios 1.76/2.00/1.62, residuals +0.3/+1.0/-0.5 SD.\n- All 6 are inside the 95% prediction interval, also with eval_gain as the gain measure.\n- Adam's own floors at the same gain give the same ratios: fgf0.5 at gain 0.46-0.47 gives 1.77-2.07.\n- So the round-3 gap (SGD 1.6-1.8 against Adam 2.5-2.6) comes from SGD's gain growing about 3-4x faster.\n\n**Events 2-3, with gain_new.**\n- SGD lies below the curve: residuals at event 2 are -3.0/-0.3/-1.5 SD; at event 3, -4.2/-3.0/-5.2 SD, all 3 outside the interval. Its ratios are 1.07-1.38 against a prediction of 2.07-2.22.\n- SGD wd0 is on the curve at event 2 and at -1.6/-2.8/-2.8 SD at event 3, 2 of 3 outside.\n\n**Events 2-3, with eval_gain.**\n- SGD is on the curve (|z| at most 2.1).\n- SGD wd0 is below at event 3: -3.3/-4.1/-4.5 SD, 3 of 3 outside.\n\nSo no single gain measure puts both SGD settings on Adam's curve at event 3.\n\n**The regrowths matter at events 2-3.** rgf1 has the same untouched first install as V3 but gain-1 regrowths. At similar first-install gain (0.19-0.27 against 0.17-0.22), its ratios are 2.15-3.17 against V3's 3.62-5.16. SGD V3's regrowths have gain 0.011-0.034 at epochs 6-8, against 0.001-0.002 for Adam V3 (seed 1: 0.07/0.04).\n\n**The plan's literal pooled fit** (all events, with rgf1; slope -0.49, R2 0.49, residual SD 0.30) puts all 18 SGD points inside its wide interval. But the SGD residuals are negative in 9/9 (mean x0.72) and the SGD wd0 residuals in 7/9 (mean x0.88).\n\n**Round-3 figures reproduced.** At event 1, SGD V3 over the SGD baseline (round 3) gives 1.82/1.70/1.60, and Adam V3 over gf1 gives 2.52/2.63/2.53. Against the new SGD gf1 comparator, SGD gives 1.59/1.79/1.39."
+ }
+]
+## triggers
+"**B4.** The first part of the trigger is met by two settings, each in 3/3 seeds: SGD lr 0.005 wd5e-4 (event-0 lead 1.38/1.93/1.99) and SGD lr 0.005 wd0 (1.50/1.87/2.09). AdamW wd0.25, Adam lr 1e-4 and SGD lr 0.05 wd0 do not cross 1 in any seed.\n- B4 allows at most 2 settings, so both are eligible.\n- They are close to duplicates: at lr 0.005, weight decay moves the lead by only x0.92-1.03. One setting may be enough. SGD lr 0.005 wd5e-4 is the one that differs from the SGD reference in learning rate only.\n- The B4 prediction (V3 keeps stage 0 at 6 or more events, the baseline at 3 or fewer) is untested at lr 0.005. A1 has no probe at that learning rate.\n- At lr 0.05 under SGD, the tiny first-install gain grows about 3-4x faster than under Adam, and at event 1 that is what cuts retention. How fast it grows at lr 0.005 was not measured.\n- The baseline also faces a lead above 1 at event 0 in these settings: all six probes grew S0B0 at event 0.\n- AdamW does not trigger B4. Its forced V3 probes keep Adam's ratio to gf1, but their absolute lead falls to 0.86-1.15 at event 2 and 0.64-0.76 at event 3.\n\n**B6.** This question does not decide B6, which belongs to question 1. Context from event 0 of the A0 probes:\n- The score's top layer, with stage 0 counted as one, differs from the realised eval-best layer in 19/21 probes and from the installed-train-best layer in 18/21.\n- In the Adam reference, the realised eval lead is above 1 in 1/3 seeds (1.06/0.59/0.85), and the installed-train lead is negative in 3/3.\n\n**B1.** Nothing from question 4."
+## caveats
+[
+ "Rule (i) is applied at the reference learning rates as the plan says. At 10x lower learning rates the optimiser gap disappears: Adam lr1e-4 gives 1.33-1.61 and SGD lr0.005 gives 1.38-2.09. So the 'Adam's normalised step' label describes Adam 1e-3 against SGD 0.05, not Adam as such. Each modifier is a single point at 10x lower lr.",
+ "Realised train-mode leads at event 0 for the baseline are often negative, because installing stage 0 raises the train-mode loss. Read only their sign, not the ratio's size. The realised eval lead is below 1 in 19 of 21 A0 probes, so the score lead that rule (i) and B4 use does not track the realised drop at event 0.",
+ "Under SGD the absolute stage-0 leads are tiny: V3 0.04-0.21 and gf1 0.03-0.13 at events 1-3 (SGD wd0: 0.10-0.41). The ratio of such small numbers is sensitive. SGD 'retention' is relative only and never brings stage 0 near 1.",
+ "The plan sets no numeric tolerance for 'falls on Adam's curve'. I used per-event 95% prediction intervals (t-based) and z = residual / Adam's residual SD. The plan's literal pooled fit (events 1-3 and rgf1 together) has a residual SD of 0.30 in log, an interval of roughly x0.55 to x1.8, and accepts all 18 SGD points. It still shows every SGD point below the line (9/9).",
+ "The events 2-3 conclusion depends on two choices. One is the gain measure (|gamma| or eval gain), which flips which SGD setting falls off the curve. The other is whether rgf1 belongs to the Adam curve: with it, the event 2-3 SDs grow to 0.23/0.27 and only 1 of 18 SGD points falls outside.",
+ "Points are not independent. There are 3 seeds x 3 events; all A2 arms share their seed's Adam gf1 comparator; A2 arms share history with V3 or gf1 up to epoch 2 or 4; fgf1 at event 1 equals gf1 (ratio exactly 1); rgf1 at event 1 equals V3. The permutation p-values treat points as exchangeable and are optimistic; 0.00005 is the resolution limit of 20000 permutations.",
+ "AdamW's first-install gains (0.116-0.159) sit at or below the low end of Adam's range (event 1 at least 0.130, events 2-3 at least 0.172), so their residuals are partly extrapolated.",
+ "For x I used each arm's gain at the record just before growth k: epochs 4, 6 and 8 for events 1, 2 and 3. The plan names epochs 4 and 6; I added epoch 8 for event 3. The eval_gain right after install is an install artefact (V3 equals s*, 1-4; gf1 is about 25-28), so I did not use it as x.",
+ "The regrowth gain under SGD V3 (0.011-0.034 at epochs 6-8, against 0.001-0.002 for Adam V3) is a candidate reason for SGD falling below Adam's curve at events 2-3, as rgf1 suggests. It is not tested directly.",
+ "No run was missing. Round-4 stage B was not used."
+]
+## tables
+**A0, event 0 (baseline, stop2), per seed s0/s1/s2.** First-order (FO) scores are ×1e3; realised leads use loss drops (eval, and installed train).
+
+| setting | score lead | realised eval | realised train (installed) | ep2 train loss | ep2 test acc % | stage-0 FO | best other FO |
+|---|---|---|---|---|---|---|---|
+| Adam 1e-3 (ref) | 3.18/3.58/3.58 | 1.06/0.59/0.85 | -12.0/-0.67/-6.65 | 1.446-1.462 | 47.8/49.4/48.3 | 16.9/5.10/10.6 | 5.31/1.43/2.98 |
+| AdamW 1e-3 wd0.25 | 2.34/2.65/2.70 | 0.74/0.63/0.72 | -6.30/-0.77/-8.97 | 1.460-1.473 | 46.3/48.8/48.8 | 38.0/5.76/9.23 | 16.2/2.17/3.42 |
+| SGD 0.05 wd5e-4 (ref) | 0.49/0.48/0.39 | 0.52/0.85/0.61 | 0.19/0.77/0.64 | 1.485-1.496 | 47.6/46.5/47.0 | 0.91/1.03/1.04 | 1.85/2.15/2.64 |
+| SGD 0.05 wd0 | 0.64/0.64/0.63 | 0.75/0.43/0.69 | -0.52/0.39/0.74 | 1.480-1.488 | 47.8/46.9/48.2 | 0.88/0.92/1.20 | 1.36/1.44/1.89 |
+| Adam 1e-4 | 1.33/1.54/1.61 | 0.47/0.02/0.34 | 0.29/0.19/-0.16 | 1.701-1.715 | 42.0/42.5/42.4 | 0.53/0.68/0.88 | 0.40/0.44/0.55 |
+| SGD 0.005 wd5e-4 | 1.38/1.93/1.99 | 0.45/0.63/1.11 | -1.04/-1.01/-2.80 | 1.620-1.644 | 43.7/42.9/43.8 | 1.87/3.89/4.51 | 1.36/2.01/2.27 |
+| SGD 0.005 wd0 | 1.50/1.87/2.09 | 0.53/0.71/0.93 | -0.00/-1.20/-1.72 | 1.618-1.642 | 43.3/43.1/44.0 | 2.18/3.34/4.29 | 1.46/1.79/2.06 |
+
+**A1, ratio of V3's score lead to gf1's (same setting and seed), s0/s1/s2.** The last two columns give the lead ranges at events 1 / 2 / 3.
+
+| setting | e1 | e2 | e3 | V3 lead | gf1 lead |
+|---|---|---|---|---|---|
+| Adam | 2.52/2.63/2.53 | 5.16/4.13/3.62 | 4.84/4.73/4.08 | 2.83-3.25 / 2.48-3.38 / 2.35-2.64 | 1.12-1.23 / 0.65-0.72 / 0.49-0.65 |
+| AdamW wd0.25 | 2.62/2.31/2.84 | 3.57/4.43/3.23 | 4.29/5.28/3.98 | 1.44-1.91 / 0.86-1.15 / 0.64-0.76 | 0.55-0.69 / 0.26-0.28 / 0.14-0.19 |
+| SGD | 1.59/1.79/1.39 | 1.40/1.94/1.78 | 1.26/1.38/1.07 | 0.16-0.21 / 0.09-0.10 / 0.04 | 0.09-0.13 / 0.05-0.07 / 0.03-0.04 |
+| SGD wd0 | 1.76/2.00/1.62 | 1.63/2.07/2.36 | 1.49/1.26/1.28 | 0.29-0.41 / 0.29 / 0.14-0.19 | 0.15-0.23 / 0.12-0.18 / 0.10-0.15 |
+
+**First install's gain_new in the V3 arms: right after install, then the epoch-4, 6 and 8 records** (min-max over seeds).
+
+| setting | after install | ep4 | ep6 | ep8 | eval_gain ep4 / ep6 | gf1's gain ep4 / ep6 |
+|---|---|---|---|---|---|---|
+| Adam | 0.038-0.074 | 0.130-0.151 | 0.172-0.190 | 0.194-0.218 | 0.087-0.130 / 0.107-0.142 | 0.918-0.932 / 0.939-0.953 |
+| AdamW | 0.035-0.072 | 0.116-0.140 | 0.12-0.16 | 0.134-0.159 | 0.105-0.175 / 0.165-0.201 | 0.754-0.775 / 0.657-0.668 |
+| SGD | 0.074-0.147 | 0.377-0.407 | 0.519-0.569 | 0.612-0.670 | 0.434-0.512 / 0.540-0.598 | 0.775-0.827 / 0.796-0.852 |
+| SGD wd0 | 0.076-0.155 | 0.429-0.476 | 0.624-0.630 | 0.762-0.775 | 0.393-0.403 / 0.360-0.383 | 0.890-0.958 / 0.983-1.050 |
+
+**Pooled points: first-install gain at the record before event k, then the lead ratio to the gf1 of the same seed** (min-max over seeds). A2 arms are compared with Adam's gf1.
+
+| arm | e1 (ep4 record) | e2 (ep6 record) | e3 (ep8 record) |
+|---|---|---|---|
+| Adam V3 | 0.13-0.15 -> 2.52-2.63 | 0.17-0.19 -> 3.62-5.16 | 0.19-0.22 -> 4.08-4.84 |
+| fgf0.2 | 0.23 -> 2.36-2.65 | 0.27 -> 3.52-4.25 | 0.29-0.30 -> 3.45-4.36 |
+| fgf0.3 | 0.30-0.31 -> 2.18-2.53 | 0.33-0.34 -> 3.18-3.34 | 0.35 -> 3.50-4.13 |
+| fgf0.5 | 0.46-0.47 -> 1.77-2.07 | 0.47-0.49 -> 2.37-3.03 | 0.48-0.50 -> 2.72-3.27 |
+| fgf0.7 | 0.63-0.65 -> 1.34-1.68 | 0.64-0.65 -> 1.81-1.90 | 0.65-0.66 -> 1.97-2.41 |
+| fgf1 | 0.92-0.93 -> 1.00 | 0.92 -> 1.21-1.31 | 0.91-0.92 -> 1.32-1.54 |
+| rgf1 | identical to V3 | 0.19-0.22 -> 2.31-3.17 | 0.24-0.27 -> 2.15-2.24 |
+| AdamW V3 | 0.12-0.14 -> 2.31-2.84 | 0.12-0.16 -> 3.23-4.43 | 0.13-0.16 -> 3.98-5.28 |
+| SGD V3 | 0.38-0.41 -> 1.39-1.79 | 0.52-0.57 -> 1.40-1.94 | 0.61-0.67 -> 1.07-1.38 |
+| SGD wd0 V3 | 0.43-0.48 -> 1.62-2.00 | 0.62-0.63 -> 1.63-2.36 | 0.76-0.78 -> 1.26-1.49 |
+
+**Adam's curve per event** (Adam V3 plus fgf0.2-fgf1, n = 18, log ratio against log gain). z is the residual over Adam's residual SD, s0/s1/s2; * marks a point outside the 95% prediction interval.
+
+| event | slope | R2 | residual SD | SGD z | SGD wd0 z | AdamW z |
+|---|---|---|---|---|---|---|
+| 1 | -0.49 | 0.83 | 0.151 | -0.8/-0.3/-1.9 | +0.3/+1.0/-0.5 | -1.6/-2.4*/-0.5 |
+| 2 | -0.77 | 0.91 | 0.137 | -3.0*/-0.3/-1.5 | -1.1/+0.7/+1.6 | -3.8*/-2.8*/-3.9* |
+| 3 | -0.78 | 0.90 | 0.136 | -4.2*/-3.0*/-5.2* | -1.6/-2.8*/-2.8* | -3.4*/-2.4/-3.5* |
+
+With eval_gain as the gain measure, SGD has 0/9 points outside the interval, while SGD wd0 is outside at event 3 in all three seeds (z -3.3/-4.1/-4.5).
+## checks
+[
+ {
+  "claim": "Reference check: the A0 event-0 score leads are Adam 3.18/3.58/3.58 and SGD 0.49/0.48/0.39, and every first_order_improvement equals the round-2 twin's at growth[0]",
+  "agrees": true,
+  "recomputed": "resnet18_adam_baseline_eval_seed{0,1,2}_lsall_stop2, event 0: 3.1834/3.5776/3.5764. resnet18_sgd_baseline_eval_seed{0,1,2}_lsall_stop2, event 0: 0.4921/0.4789/0.3929. All 8 first_order_improvements are equal (==) to followup/results/resnet18_{adam,sgd}_baseline_eval_seed{s}.json growth[0] in 6/6. foi[0]==foi[4] (the 0/4 tie) in all 21 A0 probes.",
+  "note": "The note has only score leads at event 0, so the realised leads have nothing to check against. That is correct."
+ },
+ {
+  "claim": "Adam reference event-0 realised leads: eval 1.06/0.59/0.85, installed train -12.0/-0.67/-6.65. The train sign comes from stage 0 raising the train loss by 0.025-0.33 while the best other layer lowers it by 0.027-0.038",
+  "agrees": true,
+  "recomputed": "Eval 1.058/0.592/0.854. Train (loss_best_train_installed) -12.02/-0.67/-6.65. Stage-0 train drops -0.3278/-0.0254/-0.2134; best other train drops 0.0273/0.0377/0.0321.",
+  "note": "In all 21 A0 probes the denominator (best drop outside stage 0) is positive: eval 0.0197-0.1528, train 0.0226-0.0591. Every negative ratio comes from a negative stage-0 drop, never from a negative or zero denominator."
+ },
+ {
+  "claim": "A0 event-0 score leads for all 7 settings x 3 seeds",
+  "agrees": true,
+  "recomputed": "AdamW 2.34/2.65/2.70; SGD wd0 0.64/0.64/0.63; Adam lr1e-4 1.33/1.54/1.61; SGD lr0.005 1.38/1.93/1.99; SGD lr0.005 wd0 1.50/1.87/2.09. SGD lr0.005 wd0 seed 0 is 1.4957, just below 1.5, but no claim uses 1.5 for the modifiers.",
+  "note": "The realised eval and installed-train leads in the A0 table match all 21 rows to 2 decimals."
+ },
+ {
+  "claim": "Rule (i) at the reference learning rates gives 'Adam's normalised step'; the 'weight decay' label fails",
+  "agrees": true,
+  "recomputed": "Adam 3.18/3.58/3.58 and AdamW 2.34/2.65/2.70 are all above 1.5 (3/3 each). SGD wd5e-4 0.49/0.48/0.39 and SGD wd0 0.64/0.64/0.63 are all below 1 (3/3 each). The weight-decay label needs SGD wd0 above 1.5 (0/3) and AdamW below 1 (0/3), so it fails.",
+  "note": "The label is literally met. The analyst's qualifier is fair: at 10x lower learning rates, Adam 1e-4 gives 1.33-1.61 and SGD 0.005 gives 1.38-2.09; Adam1e-4/SGD0.005 is 0.965/0.796/0.811."
+ },
+ {
+  "claim": "Weight decay only scales the lead; optimiser factor at equal decay",
+  "agrees": true,
+  "recomputed": "AdamW/Adam 0.736/0.741/0.754. SGD wd5e-4/wd0 0.763/0.748/0.619; at lr 0.005, 0.920/1.033/0.953. Adam/SGD wd0 4.94/5.59/5.64. AdamW/SGD 4.76/5.54/6.87.",
+  "note": "The analyst wrote 4.9-5.6 for Adam/SGD wd0; the exact maximum is 5.64 (seed 2). Rounding only."
+ },
+ {
+  "claim": "Epoch-2 training state and first-order magnitudes: train loss and accuracy are similar at the reference lrs; Adam's stage-0 FO is 18.6x/5.0x/10.3x SGD's while its best other FO is only 2.87x/0.66x/1.13x",
+  "agrees": true,
+  "recomputed": "Epoch-2 train loss: Adam 1.4459-1.4620, SGD 1.4850-1.4963. Test accuracy: Adam 47.79/49.41/48.27%, SGD 47.58/46.50/47.00%. Stage-0 FO x1e3: Adam 16.909/5.103/10.645, SGD 0.910/1.029/1.036, ratios 18.6/4.96/10.3. Best other FO: 5.312/1.426/2.976 against 1.849/2.149/2.636, ratios 2.87/0.66/1.13. Lower lr: Adam 1e-4 1.7006-1.7148; SGD 0.005 1.6195-1.6439 (wd0 1.6179-1.6419).",
+  "note": "Every value in the A0 table (train loss, accuracy, FO) matches."
+ },
+ {
+  "claim": "Realised eval lead below 1 in 19/21 A0 probes (exceptions Adam s0 1.06 and SGD lr0.005 s2 1.11). Score top differs from realised eval top in 19/21 and from installed-train top in 18/21",
+  "agrees": true,
+  "recomputed": "19/21 below 1, with exactly those two exceptions. Score top vs eval-drop top, stage 0 counted as one: 19/21 differ. Vs installed-train top: 18/21 differ. Layer 6 is the train-mode best in every Adam-family probe.",
+  "note": ""
+ },
+ {
+  "claim": "B4 trigger, first part: SGD lr0.005 wd5e-4 and SGD lr0.005 wd0 cross 1 in 3/3 seeds; AdamW, Adam lr1e-4 and SGD lr0.05 wd0 cross in 0/3. All six crossing probes chose S0B0 at event 0",
+  "agrees": true,
+  "recomputed": "Adam family (crossing means below 1): Adam lr1e-4 0/3, AdamW 0/3. SGD family (crossing means above 1): SGD wd0 0/3, SGD lr0.005 3/3, SGD lr0.005 wd0 3/3. layer_index at event 0 is 0 in all 6 crossing probes (indices 87-92), because the 0/4 tie resolves to the first index.",
+  "note": "A1 has no lr-0.005 probe (index map 93-116), so the B4 prediction at lr 0.005 is untested, as the analyst says."
+ },
+ {
+  "claim": "A1 V3/gf1 score-lead ratios at events 1/2/3 per setting and seed, and the lead ranges",
+  "agrees": true,
+  "recomputed": "Adam 2.52/2.63/2.53, 5.16/4.13/3.62, 4.84/4.73/4.08. AdamW 2.62/2.31/2.84, 3.57/4.43/3.23, 4.29/5.28/3.98. SGD 1.59/1.79/1.39, 1.40/1.94/1.78, 1.26/1.38/1.07. SGD wd0 1.76/2.00/1.62, 1.63/2.07/2.36, 1.49/1.26/1.28. All lead ranges match. All leads are positive, so there are no zero or negative denominators.",
+  "note": "Every probe is stopped with 4 growths forced to [0,0,0,0] and 8 epoch records."
+ },
+ {
+  "claim": "First-install gain table: after install, epochs 4/6/8 gain_new and eval_gain, and the gf1 gains",
+  "agrees": true,
+  "recomputed": "Adam V3 0.038-0.074 / 0.130-0.151 / 0.172-0.190 / 0.194-0.218. AdamW 0.035-0.072 / 0.116-0.140 / 0.125-0.155 / 0.134-0.159. SGD 0.074-0.147 / 0.377-0.407 / 0.519-0.569 / 0.612-0.670. SGD wd0 0.076-0.155 / 0.429-0.476 / 0.624-0.630 / 0.762-0.775. The eval_gain values and gf1 gains match. The after-install eval_gain is s* (1/2/4) for V3 and 25.4-27.2 for gf1, which confirms the install-artefact caveat.",
+  "note": "gain_new is the MEDIAN |gamma| (harness channel_state uses .median()), not the mean as the task's fact sheet says. No number changes."
+ },
+ {
+  "claim": "Gain increase from install to the epoch-4 record: Adam +0.074 to +0.092, SGD +0.231 to +0.329; 'SGD's gain grows about 3-4x faster'",
+  "agrees": true,
+  "recomputed": "Adam +0.077/+0.092/+0.074. AdamW +0.081/+0.080/+0.068. SGD +0.329/+0.230/+0.312. SGD wd0 +0.321/+0.288/+0.353. The increment ratio SGD/Adam is about 2.5-4.4. Multiplicative factors: Adam x2.0-3.4, SGD x2.6-5.2.",
+  "note": "'3-4x' is about right for absolute increments only. 'The round-3 gap comes from SGD's gain growing faster' is a causal reading; the evidence only shows consistency at event 1."
+ },
+ {
+  "claim": "Adam's per-event curve (V3 + fgf0.2-fgf1, n=18): slopes -0.49/-0.77/-0.78, R2 0.83/0.91/0.90, residual SD 0.151/0.137/0.136, Spearman -0.90/-0.97/-0.95, 3 discordant pairs out of 135",
+  "agrees": true,
+  "recomputed": "Slopes -0.491/-0.767/-0.784. R2 0.825/0.912/0.903. SD 0.151/0.137/0.136. Spearman -0.903/-0.971/-0.950. Discordant pairs 2+0+1 = 3/135.",
+  "note": "rgf1 at event 1 equals V3 and fgf1 at event 1 equals gf1 (FO identical, ratio exactly 1), both confirmed."
+ },
+ {
+  "claim": "SGD and SGD wd0 against Adam's per-event curve (gain_new): event 1 all inside; event 2 SGD -3.0*/-0.3/-1.5; event 3 SGD -4.2*/-3.0*/-5.2*, SGD wd0 -1.6/-2.8*/-2.8*. With eval_gain, SGD is inside everywhere and SGD wd0 is at event 3 -3.3*/-4.1*/-4.5*",
+  "agrees": true,
+  "recomputed": "All z-values, predictions (1.80/1.87/1.85 at event 1; 2.22/2.07/2.15 at event 3) and outside flags reproduce exactly (t(16)=2.120). The conclusion holds for other x choices. With x = epoch-4 gain at every event: event 3 SGD 3/3 and SGD wd0 3/3 outside. With x = epoch-6 gain: 3/3 and 3/3. With x = gain relative to the gf1 comparator: SGD 2/3, SGD wd0 3/3.",
+  "note": "The event-3 departure is robust. The event-2 departure is not: see the new issues (Adam V3 seed 2's own leave-one-out z is -2.6)."
+ },
+ {
+  "claim": "AdamW z on Adam's curve: e1 -1.6/-2.4*/-0.5, e2 -3.8*/-2.8*/-3.9*, e3 -3.4*/-2.4/-3.5*",
+  "agrees": true,
+  "recomputed": "Reproduced exactly with raw gain_new. With eval_gain, AdamW is ABOVE the curve at event 3 (+2.2/+3.3/+2.2, 3/3 outside); the analyst does not report this. With x = gain relative to AdamW's own gf1 comparator, AdamW is on the curve at every event (0/9 outside).",
+  "note": "The numbers are right, but the off-curve reading for AdamW depends on the x definition (see new issues)."
+ },
+ {
+  "claim": "rgf1 vs V3 at events 2-3: at similar first-install gain (0.19-0.27 against 0.17-0.22), rgf1's ratios are 2.15-3.17 against V3's 3.62-5.16",
+  "agrees": true,
+  "recomputed": "rgf1 at events 2-3: gains 0.187-0.267, ratios 2.15-3.17. On the V3+fgf curve its z is -2.5 to -5.6 (6/6 outside). V3 at events 2-3: gains 0.172-0.218, ratios 3.62-5.16. Including rgf1 in the per-event fits gives SDs 0.148/0.226/0.272 and puts 1/18 SGD points outside.",
+  "note": "The analyst's figures of 0.23/0.27 and 1 of 18 are confirmed."
+ },
+ {
+  "claim": "The plan's literal pooled fit (events 1-3, V3 + all A2 arms including rgf1): slope -0.49, R2 0.49, SD 0.30. It accepts all 18 SGD points, but SGD residuals are negative in 9/9 (mean x0.72) and SGD wd0 in 7/9 (x0.88)",
+  "agrees": true,
+  "recomputed": "n=63, slope -0.488, R2 0.489, SD 0.297. 0/18 SGD points outside. SGD negative 9/9, mean x0.723. SGD wd0 7/9, x0.882. Removing the rgf1 event-1 duplicates (n=60) gives slope -0.552, R2 0.546, SD 0.287, with the same SGD counts.",
+  "note": ""
+ },
+ {
+  "claim": "Round-3 figures reproduced at event 1: SGD V3/SGD baseline replay 1.82/1.70/1.60; Adam V3/gf1 2.52/2.63/2.53",
+  "agrees": true,
+  "recomputed": "From round3/results sgd_{V3,baseline}_replay-adam-V3 growth[1]: 1.820/1.695/1.596. Adam V3 (round 2) / gf1_replay-V3 (round 3): 2.519/2.631/2.529. The A1 SGD V3 event-1 lead equals its round-3 twin in all 3 seeds.",
+  "note": "Against the new SGD gf1 comparator, the SGD ratio at event 1 is 1.59/1.79/1.39."
+ },
+ {
+  "claim": "SGD V3's regrowths have gain 0.011-0.034 at epochs 6-8, against 0.001-0.002 for Adam V3 (seed 1: 0.07/0.04)",
+  "agrees": false,
+  "recomputed": "The analyst's measure is the event-0 entry's gain_other, a pooled median over all regrowth channels. By that measure SGD V3 is 0.011-0.024; the 0.034 is SGD wd0 seed 0 at epoch 8. Per regrowth (resnet18_sgd_V3_eval_seed{s}_forced_lsall_stop8): the event-1 regrowth is 0.0113-0.0119 at epoch 6, then 0.0047-0.0063 at epoch 8, with 84-100% of its channels dead from epoch 7. The event-2 regrowth is 0.0347-0.0365 at epoch 8, alive.",
+  "note": "The range is misattributed, and a pooled median over a dead regrowth and a live one hides that SGD's event-1 regrowth dies after event 2."
+ },
+ {
+  "claim": "Rule (ii) verdict 'Partly': 'the optimiser acts through how fast the tiny gain grows' holds at event 1 but is not established at events 2-3",
+  "agrees": true,
+  "recomputed": "Event 1: 6/6 SGD and SGD wd0 points inside the PI, with either gain measure. Event 3: no gain measure puts both SGD settings on the curve. gain_new: SGD 3/3 outside. eval_gain: SGD wd0 3/3 outside. Relative gain: 2/3 and 3/3. Event 2: only SGD seed 0 is outside (z -3.0).",
+  "note": "The substance is supported. However, the plan's rule is binary and 'Partly' is not one of its labels. Under the plan's literal pooled fit the rule is met (0/18 outside), and under per-event fits it is not met at event 3. The headline should state that the verdict depends on the fit. Event 2 should not be counted as a departure (see new issues)."
+ }
+]
+## new_issues
+[
+ "Regrowth-gain range misattributed. 'SGD V3's regrowths have gain 0.011-0.034 at epochs 6-8' mixes settings: by the analyst's own pooled gain_other median, SGD V3 is 0.011-0.024 and the 0.034 is SGD wd0 seed 0 at epoch 8. Per regrowth, SGD V3's event-1 regrowth falls from 0.011-0.012 (epoch 6) to 0.005-0.006 (epoch 8) and is 84-100% dead from epoch 7, the kill pattern of round 3. Only the event-2 regrowth (0.035-0.037 at epoch 8, alive) is larger than Adam's, and it can only affect event 3.",
+ "The regrowth-gain explanation for SGD falling below Adam's curve is weakened by Adam V3 seed 1. Its event-1 regrowth stays alive (dead fraction 0) with gain 0.071 at epoch 6 and 0.077 at epoch 8, larger than any SGD V3 regrowth at epoch 6. Yet its leave-one-out residual on the per-event V3+fgf curve (z -2.1 at event 2, -1.3 at event 3) is no lower than seed 2's (-2.6 / -1.9), whose regrowths are at 0.001-0.002. The analyst labels this an untested candidate but does not note this counter-evidence.",
+ "The event-2 departure is within Adam's own scatter. SGD seed 0 at event 2 is at z -3.0, while Adam V3 seed 2 left out of its own event-2 fit is at z -2.6, outside the PI (ratio 3.62 against a predicted 4.97). The per-event PIs are in-sample and built from 18 strongly dependent points, so they are tight. 'SGD lies below the curve at events 2-3' should be 'at event 3'; event 2 does not separate SGD from Adam.",
+ "The gf1 comparator is not the same gain-1 reference in every setting. Its first-install gain_new at epochs 4-8 is 0.918-0.979 for Adam, 0.764-0.875 for SGD, 0.890-1.152 for SGD wd0 and 0.569-0.775 for AdamW (AdamW decays the BN gain). With x = arm gain / comparator gain at the same record, AdamW falls on Adam's curve at every event (0/9 outside, against 5/6 outside at events 2-3 with raw gain_new). So the analyst's AdamW off-curve z-scores, and its pattern under eval_gain (above the curve at event 3, 3/3 outside, unreported), depend on the x definition. The SGD event-3 conclusion survives this check (SGD 2/3, SGD wd0 3/3 outside).",
+ "Verdict labelling: plan rule (ii) has one label ('the optimiser acts through how fast the tiny gain grows') or none. 'Partly' is the analyst's own category. Under the plan's literal pooled fit over events 1-3 the label is met (0/18 SGD points outside, but residuals negative in 9/9 SGD and 7/9 SGD wd0). Under per-event fits it is met at event 1 only. The headline should say the plan's label is met only under the pooled reading, and the analyst's caveat should be raised into the verdict.",
+ "Minor: gain_new and eval_gain_new are per-channel MEDIANS over the event's channels (cifar_growth.py channel_state uses .median()), not means as the task's fact sheet says. No number changes, but the write-up should not call it mean |gamma|."
+]

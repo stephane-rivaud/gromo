@@ -1,0 +1,117 @@
+====================================================================================================
+(a) B4 baseline vs stage-A probe (SGD lr 0.005, decay 5e-4), through epoch 2 and event 0
+====================================================================================================
+seed 0 initial_parameters: BIT-IDENTICAL (1 leaves compared)
+seed 0 initial_test: BIT-IDENTICAL (2 leaves compared)
+seed 0 epochs 1-2: BIT-IDENTICAL (15 leaves compared)
+seed 0 growth[0] (all keys incl. line_search_all, channels_after_growth): BIT-IDENTICAL (360 leaves compared)
+seed 0 config differences (B4, probe): {'followup_index': (156, 87), 'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'stop_after_epoch': (None, 2)}; commits dd706ffc / 977c112c
+seed 0 event-0 score lead check: F0=0.0018672109581530094, F4=0.0018672109581530094
+seed 0 vs _wd0_ probe (decay 0, not a twin): first difference [0].test_accuracy: 0.3888 != 0.3889
+seed 1 initial_parameters: BIT-IDENTICAL (1 leaves compared)
+seed 1 initial_test: BIT-IDENTICAL (2 leaves compared)
+seed 1 epochs 1-2: BIT-IDENTICAL (15 leaves compared)
+seed 1 growth[0] (all keys incl. line_search_all, channels_after_growth): BIT-IDENTICAL (360 leaves compared)
+seed 1 config differences (B4, probe): {'followup_index': (157, 88), 'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'stop_after_epoch': (None, 2)}; commits dd706ffc / 977c112c
+seed 1 event-0 score lead check: F0=0.0038916992489248514, F4=0.0038916992489248514
+seed 1 vs _wd0_ probe (decay 0, not a twin): first difference [0].test_accuracy: 0.4025 != 0.4029
+seed 2 initial_parameters: BIT-IDENTICAL (1 leaves compared)
+seed 2 initial_test: BIT-IDENTICAL (2 leaves compared)
+seed 2 epochs 1-2: BIT-IDENTICAL (15 leaves compared)
+seed 2 growth[0] (all keys incl. line_search_all, channels_after_growth): BIT-IDENTICAL (360 leaves compared)
+seed 2 config differences (B4, probe): {'followup_index': (158, 89), 'force_source_dir': (None, '/scratch/strivaud/jobs/gromo-bn-proto/89260767-20261217T134140Z/results'), 'stop_after_epoch': (None, 2)}; commits dd706ffc / 977c112c
+seed 2 event-0 score lead check: F0=0.004510069265961647, F4=0.004510069265961647
+seed 2 vs _wd0_ probe (decay 0, not a twin): first difference [0].test_accuracy: 0.3971 != 0.3985
+
+====================================================================================================
+(b) B4 V3 vs B4 baseline, same seed
+====================================================================================================
+
+--- seed 0
+initial_parameters: IDENTICAL
+initial_test: IDENTICAL
+epochs 1-2 (all keys but timings, incl. channels): IDENTICAL (15 leaves)
+first epoch whose train/test numbers differ: 3 (epoch 3 train loss V3 1.509136 baseline 1.434747)
+growth[0] equal keys: ['added_neurons', 'amplitude', 'amplitudes', 'channel_range', 'epoch', 'first_order_improvements', 'forced', 'free_choice_index', 'gain_floor', 'layer_index', 'layer_name', 'loss_before_eval', 'loss_before_train', 'loss_scored_eval', 'new_neuron_improvements', 'parameter_update_decreases', 'parameters', 'rejected', 'test_accuracy_after', 'test_accuracy_before', 'test_loss_before']
+growth[0] different keys: ['channels_after_growth', 'channels_installed', 'gap_eval', 'gap_train', 'identity_init', 'line_search', 'loss_installed_eval', 'loss_installed_train', 'loss_scored_train', 'survival_eval', 'survival_train', 'test_loss_after']
+growth[0].line_search_all equal keys: ['added_neurons', 'amplitudes', 'best_amplitude', 'chosen_installed_minus_search_train', 'layer_names', 'loss_before_eval', 'loss_before_train', 'mode']
+growth[0].line_search_all different keys: ['chosen_installed_minus_search_eval', 'curves', 'loss_best_eval', 'loss_best_train', 'loss_best_train_installed', 'variant']
+   chosen_installed_minus_search_eval: max |V3 - baseline| = 2.2351741790771484e-07
+   curves: max |V3 - baseline| = 0.00390625
+   loss_best_eval: max |V3 - baseline| = 2.9802322387695312e-08
+   loss_best_train: max |V3 - baseline| = 0.029782921075820923
+   loss_best_train_installed: max |V3 - baseline| = 0.03810015320777893
+   variant: max |V3 - baseline| = None
+   curves: max relative |V3 - baseline| / baseline = 4.22e-08 at (layer, amplitude, V3, baseline) (5, 8.0, 11.301047682762146, 11.301048159599304); max abs difference at amplitudes <= 4: 7.45e-08
+   channels_after_growth: V3 [{"event": 0, "width": 32, "start": 0, "end": 32, "gain_new": 0.07288288325071335, "gain_other": null, "fan_ou | baseline [{"event": 0, "width": 32, "start": 0, "end": 32, "gain_new": 1.0, "gain_other": null, "fan_out_new": 0.129731 | max abs diff 1.0000050119399646
+   channels_installed: V3 {"width": 32, "start": 0, "end": 32, "gain_new": 0.07288288325071335, "gain_other": null, "fan_out_new": 0.129 | baseline {"width": 32, "start": 0, "end": 32, "gain_new": 1.0, "gain_other": null, "fan_out_new": 0.12973178328883542,  | max abs diff 1.0000050119399646
+   gap_eval: V3 0.0 | baseline -2.2351741790771484e-07 | max abs diff 2.2351741790771484e-07
+   gap_train: V3 0.0 | baseline 0.03238926827907562 | max abs diff 0.03238926827907562
+   identity_init: V3 true | baseline false | max abs diff None
+   line_search: V3 [1.5463014245033264, 1.546301081776619, 1.5463002026081085, 1.5462964475154877, 1.5462815910577774, 1.54622222 | baseline [1.5463014245033264, 1.546301081776619, 1.5463002026081085, 1.5462964475154877, 1.5462815910577774, 1.54622222 | max abs diff 0.001953125
+   loss_installed_eval: V3 1.5255744010210037 | baseline 1.5255741775035858 | max abs diff 2.2351741790771484e-07
+   loss_installed_train: V3 1.5174898356199265 | baseline 1.5555899888277054 | max abs diff 0.03810015320777893
+   loss_scored_train: V3 1.5174898356199265 | baseline 1.5232007205486298 | max abs diff 0.005710884928703308
+   survival_eval: V3 {"median": 0.9999999988066592, "min": 0.9999998790057066, "max": 1.000000118577677} | baseline {"median": 0.9999949332426726, "min": 0.9999949329454916, "max": 0.9999949335666325} | max abs diff 5.185011044517296e-06
+   survival_train: V3 {"median": 0.26280641038369484, "min": 0.1618474144908246, "max": 0.34124547700317587} | baseline {"median": 3.326787008426077, "min": 1.5412371154884772, "max": 6.013762486410916} | max abs diff 5.6725170094077395
+   test_loss_after: V3 1.567592953491211 | baseline 1.5675926696777345 | max abs diff 2.838134764981959e-07
+event-0 statistics ['first_order_improvements', 'parameter_update_decreases', 'new_neuron_improvements', 'added_neurons', 'loss_before_eval', 'loss_before_train', 'test_loss_before', 'test_accuracy_before', 'layer_index', 'free_choice_index', 'amplitudes', 'epoch']: ALL IDENTICAL
+
+--- seed 1
+initial_parameters: IDENTICAL
+initial_test: IDENTICAL
+epochs 1-2 (all keys but timings, incl. channels): IDENTICAL (15 leaves)
+first epoch whose train/test numbers differ: 3 (epoch 3 train loss V3 1.480479 baseline 1.416832)
+growth[0] equal keys: ['added_neurons', 'amplitude', 'amplitudes', 'channel_range', 'epoch', 'first_order_improvements', 'forced', 'free_choice_index', 'gain_floor', 'layer_index', 'layer_name', 'loss_before_eval', 'loss_before_train', 'loss_scored_eval', 'new_neuron_improvements', 'parameter_update_decreases', 'parameters', 'rejected', 'test_accuracy_after', 'test_accuracy_before', 'test_loss_before']
+growth[0] different keys: ['channels_after_growth', 'channels_installed', 'gap_eval', 'gap_train', 'identity_init', 'line_search', 'loss_installed_eval', 'loss_installed_train', 'loss_scored_train', 'survival_eval', 'survival_train', 'test_loss_after']
+growth[0].line_search_all equal keys: ['added_neurons', 'amplitudes', 'best_amplitude', 'chosen_installed_minus_search_train', 'layer_names', 'loss_before_eval', 'loss_before_train', 'mode']
+growth[0].line_search_all different keys: ['chosen_installed_minus_search_eval', 'curves', 'loss_best_eval', 'loss_best_train', 'loss_best_train_installed', 'variant']
+   chosen_installed_minus_search_eval: max |V3 - baseline| = 1.4901161193847656e-08
+   curves: max |V3 - baseline| = 0.00390625
+   loss_best_eval: max |V3 - baseline| = 2.9802322387695312e-08
+   loss_best_train: max |V3 - baseline| = 0.16613861918449402
+   loss_best_train_installed: max |V3 - baseline| = 0.0772814154624939
+   variant: max |V3 - baseline| = None
+   curves: max relative |V3 - baseline| / baseline = 5.85e-08 at (layer, amplitude, V3, baseline) (3, 16.0, 20.362491130828857, 20.362489938735962); max abs difference at amplitudes <= 4: 2.98e-08
+   channels_after_growth: V3 [{"event": 0, "width": 32, "start": 0, "end": 32, "gain_new": 0.06493110209703445, "gain_other": null, "fan_ou | baseline [{"event": 0, "width": 32, "start": 0, "end": 32, "gain_new": 1.0, "gain_other": null, "fan_out_new": 0.124259 | max abs diff 1.0000050131271536
+   channels_installed: V3 {"width": 32, "start": 0, "end": 32, "gain_new": 0.06493110209703445, "gain_other": null, "fan_out_new": 0.124 | baseline {"width": 32, "start": 0, "end": 32, "gain_new": 1.0, "gain_other": null, "fan_out_new": 0.12425958871980504,  | max abs diff 1.0000050131271536
+   gap_eval: V3 0.0 | baseline 1.4901161193847656e-08 | max abs diff 1.4901161193847656e-08
+   gap_train: V3 0.0 | baseline 0.05648063123226166 | max abs diff 0.05648063123226166
+   identity_init: V3 true | baseline false | max abs diff None
+   line_search: V3 [1.5867425501346588, 1.5867423117160797, 1.5867415964603424, 1.5867386162281036, 1.5867268294095993, 1.5866796 | baseline [1.5867425501346588, 1.5867423117160797, 1.5867415964603424, 1.5867386162281036, 1.5867268294095993, 1.5866796 | max abs diff 0.00341796875
+   loss_installed_eval: V3 1.5518373996019363 | baseline 1.5518374145030975 | max abs diff 1.4901161193847656e-08
+   loss_installed_train: V3 1.5460629165172577 | baseline 1.6082389801740646 | max abs diff 0.062176063656806946
+   loss_scored_train: V3 1.5460629165172577 | baseline 1.551758348941803 | max abs diff 0.005695432424545288
+   survival_eval: V3 {"median": 0.9999999968788839, "min": 0.9999999078987661, "max": 1.0000001106648437} | baseline {"median": 0.9999949332556686, "min": 0.9999949325798676, "max": 0.999994933519958} | max abs diff 5.177144885681884e-06
+   survival_train: V3 {"median": 0.23834727791094606, "min": 0.18133198260201355, "max": 0.36735354211290666} | baseline {"median": 3.496049840405211, "min": 1.4116013179441336, "max": 5.503417492561412} | max abs diff 5.136063950448505
+   test_loss_after: V3 1.5419959686279296 | baseline 1.54199599609375 | max abs diff 2.7465820284788833e-08
+event-0 statistics ['first_order_improvements', 'parameter_update_decreases', 'new_neuron_improvements', 'added_neurons', 'loss_before_eval', 'loss_before_train', 'test_loss_before', 'test_accuracy_before', 'layer_index', 'free_choice_index', 'amplitudes', 'epoch']: ALL IDENTICAL
+
+--- seed 2
+initial_parameters: IDENTICAL
+initial_test: IDENTICAL
+epochs 1-2 (all keys but timings, incl. channels): IDENTICAL (15 leaves)
+first epoch whose train/test numbers differ: 3 (epoch 3 train loss V3 1.499394 baseline 1.425768)
+growth[0] equal keys: ['added_neurons', 'amplitude', 'amplitudes', 'channel_range', 'epoch', 'first_order_improvements', 'forced', 'free_choice_index', 'gain_floor', 'gap_eval', 'layer_index', 'layer_name', 'loss_before_eval', 'loss_before_train', 'new_neuron_improvements', 'parameter_update_decreases', 'parameters', 'rejected', 'test_accuracy_after', 'test_accuracy_before', 'test_loss_before']
+growth[0] different keys: ['channels_after_growth', 'channels_installed', 'gap_train', 'identity_init', 'line_search', 'loss_installed_eval', 'loss_installed_train', 'loss_scored_eval', 'loss_scored_train', 'survival_eval', 'survival_train', 'test_loss_after']
+growth[0].line_search_all equal keys: ['added_neurons', 'amplitudes', 'best_amplitude', 'chosen_installed_minus_search_eval', 'chosen_installed_minus_search_train', 'layer_names', 'loss_before_eval', 'loss_before_train', 'mode']
+growth[0].line_search_all different keys: ['curves', 'loss_best_eval', 'loss_best_train', 'loss_best_train_installed', 'variant']
+   curves: max |V3 - baseline| = 0.015625
+   loss_best_eval: max |V3 - baseline| = 2.9802322387695312e-08
+   loss_best_train: max |V3 - baseline| = 0.04647156596183777
+   loss_best_train_installed: max |V3 - baseline| = 0.07061617076396942
+   variant: max |V3 - baseline| = None
+   curves: max relative |V3 - baseline| / baseline = 5.37e-08 at (layer, amplitude, V3, baseline) (0, 32.0, 71.00142192840576, 71.0014181137085); max abs difference at amplitudes <= 4: 1.19e-07
+   channels_after_growth: V3 [{"event": 0, "width": 32, "start": 0, "end": 32, "gain_new": 0.07031020522117615, "gain_other": null, "fan_ou | baseline [{"event": 0, "width": 32, "start": 0, "end": 32, "gain_new": 1.0, "gain_other": null, "fan_out_new": 0.149008 | max abs diff 1.0000049889242189
+   channels_installed: V3 {"width": 32, "start": 0, "end": 32, "gain_new": 0.07031020522117615, "gain_other": null, "fan_out_new": 0.149 | baseline {"width": 32, "start": 0, "end": 32, "gain_new": 1.0, "gain_other": null, "fan_out_new": 0.1490083920776524, " | max abs diff 1.0000049889242189
+   gap_train: V3 0.0 | baseline 0.0700829029083252 | max abs diff 0.0700829029083252
+   identity_init: V3 true | baseline false | max abs diff None
+   line_search: V3 [1.5639819651842117, 1.563981682062149, 1.5639809519052505, 1.5639780461788177, 1.5639664083719254, 1.56391997 | baseline [1.5639819651842117, 1.563981682062149, 1.5639809519052505, 1.5639780461788177, 1.5639664083719254, 1.56391997 | max abs diff 0.00341796875
+   loss_installed_eval: V3 1.53419791162014 | baseline 1.5341978967189789 | max abs diff 1.4901161193847656e-08
+   loss_installed_train: V3 1.5435857772827148 | baseline 1.6142019480466843 | max abs diff 0.07061617076396942
+   loss_scored_eval: V3 1.53419791162014 | baseline 1.5341978967189789 | max abs diff 1.4901161193847656e-08
+   loss_scored_train: V3 1.5435857772827148 | baseline 1.544119045138359 | max abs diff 0.0005332678556442261
+   survival_eval: V3 {"median": 1.000000010387394, "min": 0.9999999055980292, "max": 1.000000103285361} | baseline {"median": 0.9999949332407025, "min": 0.9999949330665797, "max": 0.9999949335374893} | max abs diff 5.169747871680563e-06
+   survival_train: V3 {"median": 0.2716910545882349, "min": 0.20533240603786185, "max": 0.37452441478447795} | baseline {"median": 3.641079661454034, "min": 1.9137532712940841, "max": 5.74156184856819} | max abs diff 5.367037433783712
+   test_loss_after: V3 1.5289320098876953 | baseline 1.528932012939453 | max abs diff 3.051757735406113e-09
+event-0 statistics ['first_order_improvements', 'parameter_update_decreases', 'new_neuron_improvements', 'added_neurons', 'loss_before_eval', 'loss_before_train', 'test_loss_before', 'test_accuracy_before', 'layer_index', 'free_choice_index', 'amplitudes', 'epoch']: ALL IDENTICAL

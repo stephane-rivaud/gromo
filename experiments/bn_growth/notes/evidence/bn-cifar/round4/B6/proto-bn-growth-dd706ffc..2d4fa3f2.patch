@@ -1,0 +1,1033 @@
+From 4dba1c21a0c3e57af061f5e3003167d37cba9c1b Mon Sep 17 00:00:00 2001
+From: stephane-rivaud <srivaud972@gmail.com>
+Date: Fri, 18 Dec 2026 12:18:42 +0100
+Subject: [PATCH 1/2] feat(prototype): select the layer by its realised loss
+ drop (B6)
+
+--select-by drop-train or drop-eval grows the candidate whose growth,
+at its own best amplitude, lowers the installed train-mode or the
+eval-mode loss on the scoring batches the most, instead of the layer
+with the best first-order score. Only candidates with a positive
+amplitude are eligible, ties go to the lowest index, and with none
+eligible TINY's choice is kept and rejected.
+
+--held-out-search, which drop-* turns on, measures the same losses on
+training images disjoint from the scoring images, drawn from their own
+generator so no other random draw changes.
+
+Indices 159-170 are the B6 runs (Adam, free choice, V3 and the baseline,
+train-mode then eval-mode drop); 171-174 are their GPU precheck. The
+CPU checks in checks/b6_*.py compare against dd706ff.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ experiments/bn_growth/checks/b6_compare.py    | 265 ++++++++++++++++++
+ .../bn_growth/checks/b6_precheck_compare.py   |  87 ++++++
+ experiments/bn_growth/checks/b6_runs.py       | 132 +++++++++
+ .../bn_growth/checks/run_b6_checks.sbatch     |  33 +++
+ experiments/bn_growth/cifar_growth.py         | 189 ++++++++++++-
+ experiments/bn_growth/run_followup.sbatch     |   5 +-
+ 6 files changed, 700 insertions(+), 11 deletions(-)
+ create mode 100644 experiments/bn_growth/checks/b6_compare.py
+ create mode 100644 experiments/bn_growth/checks/b6_precheck_compare.py
+ create mode 100644 experiments/bn_growth/checks/b6_runs.py
+ create mode 100644 experiments/bn_growth/checks/run_b6_checks.sbatch
+
+diff --git a/experiments/bn_growth/checks/b6_compare.py b/experiments/bn_growth/checks/b6_compare.py
+new file mode 100644
+index 0000000..edd4da4
+--- /dev/null
++++ b/experiments/bn_growth/checks/b6_compare.py
+@@ -0,0 +1,265 @@
++"""CPU checks of the B6 harness changes: the comparisons.
++
++Reads the outputs of ``b6_runs.py`` (one folder per check run) and prints PASS
++or FAIL per check, then the count. Exit code 0 only if every check passes.
++
++Usage::
++
++    PYTHONPATH=src python experiments/bn_growth/checks/b6_compare.py <runs dir> <old harness>
++
++``<old harness>`` is ``cifar_growth.py`` of commit dd706ff (for the
++configuration check).
++"""
++
++from __future__ import annotations
++
++import argparse
++import importlib.util
++import json
++import math
++import sys
++from pathlib import Path
++
++HARNESS = Path(__file__).resolve().parent.parent / "cifar_growth.py"
++VOLATILE = {"seconds", "peak_memory_gib", "peak_memory_train_gib", "environment", "config", "run"}
++HELD_OUT_KEYS = ("held_out_loss_before_eval", "held_out_loss_before_train", "held_out_loss_best_eval",
++                 "held_out_loss_best_train_installed", "held_out_images")
++OUT = Path(".")
++OLD = Path(".")
++results: list[tuple[str, bool]] = []
++
++
++def load(name: str) -> dict:
++    """The JSON of one check run."""
++    files = list((OUT / name).glob("*.json"))
++    assert len(files) == 1, (name, files)
++    return json.loads(files[0].read_text())
++
++
++def diffs(old, new, path="", ignore=frozenset()):
++    """Paths where ``new`` does not reproduce ``old`` (keys of old only)."""
++    out = []
++    if isinstance(old, dict):
++        if not isinstance(new, dict):
++            return [path]
++        for key, value in old.items():
++            if key in VOLATILE or key in ignore:
++                continue
++            if key not in new:
++                out.append(f"{path}/{key} missing")
++                continue
++            out += diffs(value, new[key], f"{path}/{key}", ignore)
++        return out
++    if isinstance(old, list):
++        if not isinstance(new, list) or len(old) != len(new):
++            return [f"{path} length"]
++        for i, (a, b) in enumerate(zip(old, new)):
++            out += diffs(a, b, f"{path}[{i}]", ignore)
++        return out
++    return [] if old == new else [f"{path}: {old!r} != {new!r}"]
++
++
++def check(name: str, ok: bool, detail: str = "") -> None:
++    """Record and print one check."""
++    results.append((name, bool(ok)))
++    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail else ""))
++
++
++def module(path: Path, name: str):
++    """Import a harness file as a module."""
++    spec = importlib.util.spec_from_file_location(name, path)
++    loaded = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(loaded)
++    return loaded
++
++
++def expected_choice(search: dict, mode: str) -> tuple[int | None, list]:
++    """Recompute the by-drop choice from the search record (independent of the harness)."""
++    before = search[f"loss_before_{mode}"]
++    after = search["loss_best_train_installed"] if mode == "train" else search["loss_best_eval"]
++    drops = [None if a is None or not math.isfinite(a) else before - a for a in after]
++    best, best_drop = None, None
++    for index, (amplitude, drop) in enumerate(zip(search["best_amplitude"], drops)):
++        if amplitude > 0 and drop is not None and (best_drop is None or drop > best_drop):
++            best, best_drop = index, drop
++    return best, drops
++
++
++def k1_k2() -> None:
++    """Default flags and the search reproduce dd706ff; the held-out search changes nothing else."""
++    for pair in ("v3adam", "basesgd"):
++        old, new = load(f"k1_{pair}_old"), load(f"k1_{pair}_new")
++        d = diffs(old, new)
++        check(f"K1 default flags reproduce dd706ff ({pair})", not d, "; ".join(d[:5]))
++        check(f"K1 no new top-level keys ({pair})", set(new) <= set(old), str(set(new) - set(old)))
++        old_ls, new_ls = load(f"k2_{pair}_old_lsall"), load(f"k2_{pair}_new_lsall")
++        d = diffs(old_ls, new_ls) + diffs(new_ls, old_ls)
++        check(f"K2 --line-search-all reproduces dd706ff, search record included ({pair})", not d, "; ".join(d[:5]))
++        held = load(f"k2_{pair}_new_heldout")
++        d = diffs(old_ls, held)
++        check(f"K2 the held-out search changes nothing else over the whole run ({pair})", not d, "; ".join(d[:5]))
++        problems = []
++        for event, g in enumerate(held["growth"]):
++            s = g["line_search_all"]
++            n = len(s["curves"])
++            if any(k not in s for k in HELD_OUT_KEYS):
++                problems.append(f"e{event} keys missing")
++                continue
++            if s["held_out_images"] != 2 * 32:
++                problems.append(f"e{event} images {s['held_out_images']}")
++            if len(s["held_out_loss_best_eval"]) != n or len(s["held_out_loss_best_train_installed"]) != n:
++                problems.append(f"e{event} lengths")
++            values = [s["held_out_loss_before_eval"], s["held_out_loss_before_train"],
++                      *s["held_out_loss_best_eval"], *s["held_out_loss_best_train_installed"]]
++            if not all(isinstance(v, float) and math.isfinite(v) for v in values):
++                problems.append(f"e{event} non-finite")
++            if s["held_out_loss_before_eval"] == s["loss_before_eval"]:
++                problems.append(f"e{event} held-out loss equals the scoring loss")
++        check(f"K2 held-out values present, finite, on other images ({pair})", not problems,
++              "; ".join(problems[:5]) or f"{len(held['growth'])} events")
++
++
++def k3() -> None:
++    """Selection by drop follows its rule and equals its score twin until the choices differ."""
++    for variant in ("v3", "base"):
++        twin = load(f"k3_{variant}_score")
++        for mode in ("train", "eval"):
++            name = f"k3_{variant}_{mode}"
++            run = load(name)
++            check(f"K3 run finished ({name})", run["status"] == "done", run["status"])
++            wrong, gaps, moved = [], [], 0
++            for event, g in enumerate(run["growth"]):
++                sel = g.get("selection")
++                expected, drops = expected_choice(g["line_search_all"], mode)
++                if sel is None or sel["selected_by"] != f"drop-{mode}" or sel["drops"] != drops:
++                    wrong.append(f"e{event} selection record {sel and sel['selected_by']}")
++                if g["layer_index"] != expected or g["forced"]:
++                    wrong.append(f"e{event} grew {g['layer_index']} expected {expected} forced {g['forced']}")
++                improvements = g["first_order_improvements"]
++                if g["free_choice_index"] != max(range(len(improvements)), key=improvements.__getitem__):
++                    wrong.append(f"e{event} free choice")
++                moved += g["layer_index"] != g["free_choice_index"]
++                if not g["rejected"]:
++                    s = g["line_search_all"]
++                    gaps += [abs(s["chosen_installed_minus_search_eval"]), abs(s["chosen_installed_minus_search_train"])]
++            check(f"K3 the grown layer is the largest drop with s* > 0, lowest index on ties ({name})", not wrong,
++                  "; ".join(wrong[:5]) or f"{len(run['growth'])} events, {moved} differ from TINY's choice")
++            check(f"K3 installed losses match the search within 1e-5 ({name})", gaps and max(gaps) < 1e-5,
++                  f"max {max(gaps):.2e}" if gaps else "no events")
++            regrowths = sum(1 for g in run["growth"] if g.get("channel_range") and g["channel_range"][0] > 0)
++            check(f"K3 at least one regrowth ({name})", regrowths >= 1, f"{regrowths} regrowths")
++            first = next((e for e, (a, b) in enumerate(zip(twin["growth"], run["growth"]))
++                          if a["layer_index"] != b["layer_index"]), None)
++            if first is None:
++                d = diffs(twin, run)
++                detail = "choices never differ; whole run compared"
++            else:
++                epoch_ignore = frozenset({"parameters_after_growth"})
++                d = diffs({"epochs": twin["epochs"][:first], "growth": twin["growth"][:first]},
++                          {"epochs": run["epochs"][:first], "growth": run["growth"][:first]})
++                d += diffs(twin["epochs"][first], run["epochs"][first], f"/epochs[{first}]", epoch_ignore)
++                keys = ("line_search_all", "first_order_improvements", "free_choice_index",
++                        "parameter_update_decreases", "new_neuron_improvements")
++                d += diffs({k: twin["growth"][first][k] for k in keys},
++                           {k: run["growth"][first][k] for k in keys}, f"/growth[{first}]")
++                detail = f"first different choice at event {first}"
++            check(f"K3 equal to the score twin until the choices differ ({name})", not d,
++                  "; ".join(d[:5]) or detail)
++
++
++def k4() -> None:
++    """With no eligible candidate, TINY's choice is kept and rejected."""
++    run = load("k4_fallback")
++    bad = [e for e, g in enumerate(run["growth"])
++           if not (g["rejected"] and not g["forced"] and g["layer_index"] == g["free_choice_index"]
++                   and g.get("selection", {}).get("selected_by") == "score-fallback"
++                   and g["selection"]["eligible"] == [])]
++    check("K4 fallback: every event keeps TINY's choice, is rejected, records the fallback",
++          run["status"] == "done" and run["growth"] and not bad,
++          f"status {run['status']}, {len(run['growth'])} events, bad {bad}")
++
++
++def k5() -> None:
++    """The B6 indices run end to end."""
++    for directory in sorted(OUT.glob("k5_index*")):
++        files = list(directory.glob("*.json"))
++        run = json.loads(files[0].read_text()) if files else {}
++        index = int(directory.name.removeprefix("k5_index"))
++        expected = "stopped" if index >= 171 else "done"
++        selected = {g.get("selection", {}).get("selected_by") for g in run.get("growth", [])}
++        held = all("held_out_loss_best_eval" in g["line_search_all"] for g in run.get("growth", []))
++        ok = run.get("status") == expected and run.get("growth") and len(selected) == 1 and None not in selected and held
++        log = (directory / "log.txt").read_text().strip().splitlines()
++        check(f"K5 index {index} end to end ({files[0].stem if files else '-'})", ok,
++              f"status {run.get('status')}, selected_by {selected}, held-out {held}"
++              + ("" if ok else " | " + (log[-1] if log else "")))
++
++
++def k6() -> None:
++    """Arguments, configurations, names and the choice rule, without running."""
++    new, old = module(HARNESS, "new_harness"), module(OLD, "old_harness")
++    old_cfgs, new_cfgs = old.followup_configurations(), new.followup_configurations()
++    unchanged = all({k: v for k, v in n.items() if k not in ("select_by", "held_out_search")} == o
++                    and n["select_by"] == "score" and n["held_out_search"] is False
++                    for o, n in zip(old_cfgs, new_cfgs))
++    check("K6 indices 0-158 unchanged, new keys at their defaults",
++          len(old_cfgs) == 159 and len(new_cfgs) == 175 and unchanged, f"{len(old_cfgs)} -> {len(new_cfgs)}")
++    names = [new.run_name(new.parse_arguments(["--followup-index", str(i)])) for i in range(len(new_cfgs))]
++    dups = sorted({n for n in names if names.count(n) > 1})
++    check("K6 run names unique (only index 41 repeats 25)", dups == ["resnet18_sgd_baseline_eval_seed0"], str(dups))
++    b6 = [new.parse_arguments(["--followup-index", str(i)]) for i in range(159, 175)]
++    modes = [a.select_by for a in b6]
++    ok = (modes == ["drop-train"] * 6 + ["drop-eval"] * 6 + ["drop-train"] * 2 + ["drop-eval"] * 2
++          and all(a.held_out_search and a.line_search_all and a.optimizer == "adam" and a.scoring == "eval"
++                  and a.force_layers is None and a.force_from_run is None for a in b6)
++          and [a.stop_after_epoch for a in b6] == [None] * 12 + [2] * 4)
++    check("K6 indices 159-174 configured as designed", ok, str(modes))
++    refused = []
++    for argv in (["--select-by", "drop-train"], ["--select-by", "drop-eval", "--line-search-all", "--force-layers", "0"],
++                 ["--select-by", "drop-eval", "--line-search-all", "--force-from-run", "resnet18_adam_V3_eval_seed0"],
++                 ["--select-by", "drop-train", "--line-search-all", "--variant", "V2"], ["--held-out-search"]):
++        try:
++            new.parse_arguments(argv)
++        except SystemExit:
++            refused.append(True)
++        else:
++            refused.append(False)
++    turned_on = new.parse_arguments(["--select-by", "drop-eval", "--line-search-all"]).held_out_search
++    check("K6 invalid combinations refused; drop-* turns on the held-out search", all(refused) and turned_on,
++          str(refused))
++    search = {"loss_before_eval": 1.0, "loss_before_train": 2.0, "best_amplitude": [1, 1, 1, 0, 1],
++              "loss_best_eval": [0.9, 0.8, 0.8, 0.5, float("nan")],
++              "loss_best_train_installed": [2.1, 2.05, None, 1.5, 2.2]}
++    cases = [(new.choose_by_drop(search, "drop-eval")[0], 1),   # tie 1/2: lowest; s*=0 and NaN excluded
++             (new.choose_by_drop(search, "drop-train")[0], 1),  # negative drops allowed; None excluded
++             (new.choose_by_drop({**search, "best_amplitude": [0] * 5}, "drop-train")[0], None)]
++    check("K6 choice rule: ties to the lowest index, negative drops allowed, s* = 0 / None / NaN excluded, fallback",
++          all(a == b for a, b in cases), str(cases))
++
++
++def main() -> int:
++    """Run every comparison on the given runs directory.
++
++    Returns
++    -------
++    int
++        0 if every check passed, else 1
++    """
++    global OUT, OLD
++    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
++    parser.add_argument("runs_dir")
++    parser.add_argument("old_harness")
++    parsed = parser.parse_args()
++    OUT, OLD = Path(parsed.runs_dir), Path(parsed.old_harness)
++    for function in (k1_k2, k3, k4, k5, k6):
++        try:
++            function()
++        except Exception as error:  # report and continue
++            check(function.__name__ + " raised", False, f"{type(error).__name__}: {error}")
++    passed = sum(ok for _name, ok in results)
++    print(f"\n{passed}/{len(results)} checks passed")
++    return 0 if passed == len(results) else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/experiments/bn_growth/checks/b6_precheck_compare.py b/experiments/bn_growth/checks/b6_precheck_compare.py
+new file mode 100644
+index 0000000..dd056f3
+--- /dev/null
++++ b/experiments/bn_growth/checks/b6_precheck_compare.py
+@@ -0,0 +1,87 @@
++"""B6 GPU precheck: the by-drop runs stopped after epoch 2 (indices 171-174)
++against the round-4 probes that share their first two epochs and event 0's
++search (index 93: Adam V3 forced, and index 72: the Adam baseline, seed 0).
++
++Usage::
++
++    python experiments/bn_growth/checks/b6_precheck_compare.py <precheck results dir> <probe results dir>
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++VOLATILE = {"seconds", "peak_memory_gib", "peak_memory_train_gib", "environment", "config", "run"}
++PAIRS = {
++    "resnet18_adam_V3_eval_seed0_lsall_seldrop-train_stop2": "resnet18_adam_V3_eval_seed0_forced_lsall_stop8",
++    "resnet18_adam_baseline_eval_seed0_lsall_seldrop-train_stop2": "resnet18_adam_baseline_eval_seed0_lsall_stop2",
++    "resnet18_adam_V3_eval_seed0_lsall_seldrop-eval_stop2": "resnet18_adam_V3_eval_seed0_forced_lsall_stop8",
++    "resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval_stop2": "resnet18_adam_baseline_eval_seed0_lsall_stop2",
++}
++NAMES = ["S0B0", "S1B0", "S2B0", "S3B0", "S0B1", "S1B1", "S2B1", "S3B1"]
++
++
++def diffs(old, new, path="", ignore=frozenset()):
++    """Paths where ``new`` does not reproduce ``old`` (keys of old only)."""
++    out = []
++    if isinstance(old, dict):
++        for key, value in old.items():
++            if key in VOLATILE or key in ignore:
++                continue
++            if not isinstance(new, dict) or key not in new:
++                out.append(f"{path}/{key} missing")
++                continue
++            out += diffs(value, new[key], f"{path}/{key}", ignore)
++        return out
++    if isinstance(old, list):
++        if not isinstance(new, list) or len(old) != len(new):
++            return [f"{path} length"]
++        for i, (a, b) in enumerate(zip(old, new)):
++            out += diffs(a, b, f"{path}[{i}]", ignore)
++        return out
++    return [] if old == new else [f"{path}: {old!r} != {new!r}"]
++
++
++def main() -> int:
++    """Compare each precheck run with its probe; print the event-0 choices.
++
++    Returns
++    -------
++    int
++        0 if every comparison passed, else 1
++    """
++    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
++    parser.add_argument("precheck_dir")
++    parser.add_argument("probe_dir")
++    arguments = parser.parse_args()
++    failures = 0
++    for name, probe_name in PAIRS.items():
++        path = Path(arguments.precheck_dir) / f"{name}.json"
++        run = json.loads(path.read_text())
++        probe = json.loads((Path(arguments.probe_dir) / f"{probe_name}.json").read_text())
++        g, p = run["growth"][0], probe["growth"][0]
++        d = diffs(probe["epochs"][0], run["epochs"][0], "/epochs[0]")
++        d += diffs(probe["epochs"][1], run["epochs"][1], "/epochs[1]", frozenset({"parameters_after_growth"}))
++        keys = ("line_search_all", "first_order_improvements", "free_choice_index",
++                "parameter_update_decreases", "new_neuron_improvements")
++        d += diffs({k: p[k] for k in keys}, {k: g[k] for k in keys}, "/growth[0]")
++        s = g["line_search_all"]
++        gaps = (s["chosen_installed_minus_search_eval"], s["chosen_installed_minus_search_train"])
++        ok = run["status"] == "stopped" and not d and max(abs(x) for x in gaps) < 1e-5
++        failures += not ok
++        sel = g["selection"]
++        drops = ", ".join(f"{NAMES[i]} {x:.4f}" for i, x in enumerate(sel["drops"]))
++        print(f"{'PASS' if ok else 'FAIL'} {name} vs {probe_name}: status {run['status']}, "
++              f"{len(d)} differences {d[:3]}, installed-search {gaps[0]:.1e}/{gaps[1]:.1e}, "
++              f"gpu {run['environment'].get('gpu')}")
++        print(f"     event 0: TINY {NAMES[g['free_choice_index']]}, grew {NAMES[g['layer_index']]} "
++              f"({sel['selected_by']}); drops: {drops}")
++    print(f"\n{len(PAIRS) - failures}/{len(PAIRS)} prechecks passed")
++    return 0 if failures == 0 else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/experiments/bn_growth/checks/b6_runs.py b/experiments/bn_growth/checks/b6_runs.py
+new file mode 100644
+index 0000000..6d40743
+--- /dev/null
++++ b/experiments/bn_growth/checks/b6_runs.py
+@@ -0,0 +1,132 @@
++"""CPU checks of the B6 harness changes (``--select-by``, ``--held-out-search``): the runs.
++
++Each check runs the harness (and, for the bit-identity checks, the harness of
++commit dd706ff) on a small CPU schedule. Runs that are compared with each other
++form one task, run in parallel in one process tree, so that they share a CPU
++model and a thread count (CPU results are only bit-identical under both).
++``b6_compare.py`` reads the outputs.
++
++On margaret: ``run_b6_checks.sbatch`` (one array task per ``TASKS`` entry).
++Locally::
++
++    PYTHONPATH=src python experiments/bn_growth/checks/b6_runs.py --task-index 0 \\
++        --output-dir /tmp/b6-checks --old-harness /tmp/cifar_growth_dd706ff.py --data-root dataset
++"""
++
++from __future__ import annotations
++
++import argparse
++import os
++import subprocess
++import sys
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++HARNESS = Path(__file__).resolve().parent.parent / "cifar_growth.py"
++SMALL = [
++    "--device", "cpu", "--epochs", "6", "--growth-every", "1", "--last-growth-epoch", "5",
++    "--batch-size", "32", "--limit-train-batches", "6", "--limit-test-batches", "2",
++    "--stats-batches", "2", "--scoring-batches", "2", "--scoring-batch-size", "32",
++    "--max-added-neurons", "4", "--eval-batch-size", "100",
++]
++#: 12 growth events over 8 layers: at least 4 regrowths unless events are rejected.
++LONG = SMALL + ["--epochs", "13", "--last-growth-epoch", "12"]
++V3_ADAM = ["--optimizer", "adam", "--variant", "V3"]
++BASE_ADAM = ["--optimizer", "adam", "--variant", "baseline"]
++BASE_SGD = ["--optimizer", "sgd", "--variant", "baseline"]
++LSALL = ["--line-search-all"]
++HELD_OUT = ["--line-search-all", "--held-out-search"]
++
++#: Check runs: name -> (harness: "old" or "new", arguments).
++RUNS: dict[str, tuple[str, list[str]]] = {
++    # K1: default flags reproduce dd706ff. K2: the all-candidate search reproduces
++    # dd706ff's, and the held-out search changes nothing else.
++    "k1_v3adam_old": ("old", SMALL + V3_ADAM),
++    "k1_v3adam_new": ("new", SMALL + V3_ADAM),
++    "k2_v3adam_old_lsall": ("old", SMALL + V3_ADAM + LSALL),
++    "k2_v3adam_new_lsall": ("new", SMALL + V3_ADAM + LSALL),
++    "k2_v3adam_new_heldout": ("new", SMALL + V3_ADAM + HELD_OUT),
++    "k1_basesgd_old": ("old", SMALL + BASE_SGD),
++    "k1_basesgd_new": ("new", SMALL + BASE_SGD),
++    "k2_basesgd_old_lsall": ("old", SMALL + BASE_SGD + LSALL),
++    "k2_basesgd_new_lsall": ("new", SMALL + BASE_SGD + LSALL),
++    "k2_basesgd_new_heldout": ("new", SMALL + BASE_SGD + HELD_OUT),
++    # K3: selection by drop, against its score twin (same held-out search).
++    "k3_v3_score": ("new", LONG + V3_ADAM + HELD_OUT),
++    "k3_v3_train": ("new", LONG + V3_ADAM + LSALL + ["--select-by", "drop-train"]),
++    "k3_v3_eval": ("new", LONG + V3_ADAM + LSALL + ["--select-by", "drop-eval"]),
++    "k3_base_score": ("new", LONG + BASE_ADAM + HELD_OUT),
++    "k3_base_train": ("new", LONG + BASE_ADAM + LSALL + ["--select-by", "drop-train"]),
++    "k3_base_eval": ("new", LONG + BASE_ADAM + LSALL + ["--select-by", "drop-eval"]),
++    # K4: no candidate with a positive amplitude: TINY's choice is kept and rejected.
++    "k4_fallback": ("new", SMALL + V3_ADAM + LSALL + ["--select-by", "drop-train", "--amplitudes", "0"]),
++}
++#: K5: the B6 follow-up indices end to end with --smoke.
++SMOKE_INDICES = (159, 162, 165, 168, 171, 172, 173, 174)
++for _index in SMOKE_INDICES:
++    RUNS[f"k5_index{_index}"] = ("new", ["--device", "cpu", "--smoke", "--followup-index", str(_index),
++                                         "--eval-batch-size", "100"])
++
++#: Array tasks: runs compared with each other share a task.
++TASKS: list[list[str]] = [
++    ["k1_v3adam_old", "k1_v3adam_new", "k2_v3adam_old_lsall", "k2_v3adam_new_lsall", "k2_v3adam_new_heldout"],
++    ["k1_basesgd_old", "k1_basesgd_new", "k2_basesgd_old_lsall", "k2_basesgd_new_lsall", "k2_basesgd_new_heldout"],
++    ["k3_v3_score", "k3_v3_train", "k3_v3_eval"],
++    ["k3_base_score", "k3_base_train", "k3_base_eval"],
++    ["k4_fallback"],
++    *[[f"k5_index{index}"] for index in SMOKE_INDICES],
++]
++assert sorted(name for task in TASKS for name in task) == sorted(RUNS), "every run in exactly one task"
++
++
++def run_one(name: str, arguments: argparse.Namespace) -> int:
++    """Run one check in a subprocess; its JSON and log go to ``<output-dir>/<name>/``.
++
++    Returns
++    -------
++    int
++        exit code of the harness
++    """
++    harness, run_arguments = RUNS[name]
++    script = str(HARNESS) if harness == "new" else arguments.old_harness
++    output = Path(arguments.output_dir) / name
++    output.mkdir(parents=True, exist_ok=True)
++    environment = dict(os.environ, OMP_NUM_THREADS=str(arguments.threads),
++                       MKL_NUM_THREADS=str(arguments.threads))
++    command = [sys.executable, "-u", script, *run_arguments, "--data-root", arguments.data_root,
++               "--output-dir", str(output)]
++    with open(output / "log.txt", "w") as log:
++        log.write(" ".join(command) + "\n")
++        log.flush()
++        return subprocess.call(command, stdout=log, stderr=subprocess.STDOUT, env=environment)
++
++
++def main() -> int:
++    """Run the checks of one task (or named runs) in parallel.
++
++    Returns
++    -------
++    int
++        0 if every run exited with 0, else 1
++    """
++    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
++    parser.add_argument("--task-index", type=int, default=None, help="index into TASKS")
++    parser.add_argument("--runs", nargs="*", default=None, help="run names instead of a task")
++    parser.add_argument("--output-dir", required=True)
++    parser.add_argument("--old-harness", required=True, help="cifar_growth.py of commit dd706ff")
++    parser.add_argument("--data-root", required=True)
++    parser.add_argument("--threads", type=int, default=2, help="threads per run")
++    parser.add_argument("--workers", type=int, default=None, help="runs at a time (default: all)")
++    arguments = parser.parse_args()
++    names = arguments.runs if arguments.runs else TASKS[arguments.task_index]
++    if any(RUNS[name][0] == "old" for name in names) and not Path(arguments.old_harness).exists():
++        raise FileNotFoundError(arguments.old_harness)
++    with ThreadPoolExecutor(max_workers=arguments.workers or len(names)) as pool:
++        codes = list(pool.map(lambda name: run_one(name, arguments), names))
++    for name, code in zip(names, codes):
++        print(f"{name} exit {code}", flush=True)
++    return 0 if all(code == 0 for code in codes) else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/experiments/bn_growth/checks/run_b6_checks.sbatch b/experiments/bn_growth/checks/run_b6_checks.sbatch
+new file mode 100644
+index 0000000..bc3da56
+--- /dev/null
++++ b/experiments/bn_growth/checks/run_b6_checks.sbatch
+@@ -0,0 +1,33 @@
++#!/bin/bash
++# CPU checks of the B6 harness changes, one array task per entry of
++# b6_runs.TASKS (--array=0-12). Submitted with margaret.sh (which exports
++# UV_PROJECT_ENVIRONMENT, MARGARET_JOB_DIR, PYTHONPATH and CIFAR10_ROOT) on the
++# CPU partition. Outputs go to $MARGARET_JOB_DIR/results/b6-checks/<run>/;
++# compare them with
++#   python experiments/bn_growth/checks/b6_compare.py <that folder> <old harness>
++# where <old harness> is any of $MARGARET_JOB_DIR/old-harness/*.py.
++# Runs compared with each other share a task (same CPU model and thread count).
++#SBATCH --job-name=bn-b6-checks
++#SBATCH --partition=normal
++#SBATCH --output=slurm_logs/bn-b6-checks-%A_%a.out
++#SBATCH --error=slurm_logs/bn-b6-checks-%A_%a.err
++#SBATCH --cpus-per-task=12
++#SBATCH --mem=32G
++#SBATCH --time=02:00:00
++set -euo pipefail
++
++PYTHON="${UV_PROJECT_ENVIRONMENT:?UV_PROJECT_ENVIRONMENT is not set}/bin/python"
++DATA_ROOT="${CIFAR10_ROOT:-/scratch/${USER}/datasets/cifar10}"
++TASK="${SLURM_ARRAY_TASK_ID:-0}"
++OUTPUT="${MARGARET_JOB_DIR:?MARGARET_JOB_DIR is not set}/results/b6-checks"
++OLD_HARNESS="${MARGARET_JOB_DIR}/old-harness/cifar_growth_dd706ff_task${TASK}.py"
++mkdir -p "${OUTPUT}" "$(dirname "${OLD_HARNESS}")"
++git show dd706ff:experiments/bn_growth/cifar_growth.py > "${OLD_HARNESS}"
++
++echo "host=$(hostname) task=${TASK} sha=${MARGARET_SHA:-unknown} cpus=${SLURM_CPUS_PER_TASK:-?}"
++echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2) data=${DATA_ROOT}"
++exec "${PYTHON}" -u experiments/bn_growth/checks/b6_runs.py \
++  --task-index "${TASK}" \
++  --output-dir "${OUTPUT}" \
++  --old-harness "${OLD_HARNESS}" \
++  --data-root "${DATA_ROOT}"
+diff --git a/experiments/bn_growth/cifar_growth.py b/experiments/bn_growth/cifar_growth.py
+index 0d97dca..48c86c2 100644
+--- a/experiments/bn_growth/cifar_growth.py
++++ b/experiments/bn_growth/cifar_growth.py
+@@ -51,6 +51,16 @@ Round-4 options, none of which changes training unless named so:
+ * ``--final-ablation``: after training, the test accuracy with the channels of
+   each growth event, and of groups of events, removed (see ``final_ablation``).
+ 
++Round-4 conditional run B6:
++
++* ``--select-by drop-train`` or ``drop-eval``: grow the layer whose growth, at
++  its own best amplitude, lowers the train-mode (installed) or eval-mode loss on
++  the scoring batches the most, instead of the layer with the best first-order
++  score (changes training; needs ``--line-search-all``; see ``choose_by_drop``);
++* ``--held-out-search``: the all-candidate search also measures every
++  candidate's losses on a second set of training images, disjoint from the
++  scoring images (logging only; ``--select-by drop-*`` turns it on).
++
+ Every growth record also holds the channel state of every tracked event right
+ after the growth (``channels_after_growth``).
+ 
+@@ -213,6 +223,13 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+                         "regrowth channels of the grown block whose gain is below TAU")
+     parser.add_argument("--final-ablation", action="store_true",
+                         help="after training, evaluate with each growth event's channels removed")
++    parser.add_argument("--select-by", choices=("score", "drop-train", "drop-eval"), default="score",
++                        help="grow the layer with the best first-order score (TINY), or the one "
++                        "whose growth lowers the train-mode (installed) or eval-mode loss on the "
++                        "scoring batches the most (needs --line-search-all)")
++    parser.add_argument("--held-out-search", action="store_true",
++                        help="with --line-search-all, also measure every candidate's losses on "
++                        "training images disjoint from the scoring images")
+     parser.add_argument("--ablation-recalibration-batches", type=int, default=50,
+                         help="training batches that re-estimate the BatchNorm statistics "
+                         "in the final ablation")
+@@ -227,6 +244,16 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+         apply_followup_index(arguments)
+     if arguments.force_from_run is not None and arguments.force_layers is not None:
+         parser.error("--force-from-run and --force-layers are exclusive")
++    if arguments.select_by != "score":
++        if not arguments.line_search_all:
++            parser.error("--select-by drop-* needs --line-search-all")
++        if arguments.force_layers is not None or arguments.force_from_run is not None:
++            parser.error("--select-by drop-* excludes --force-layers and --force-from-run")
++        if arguments.select_by == "drop-train" and arguments.variant == "V2":
++            parser.error("--select-by drop-train: V2's installed train-mode loss is not measured")
++        arguments.held_out_search = True
++    if arguments.held_out_search and not arguments.line_search_all:
++        parser.error("--held-out-search needs --line-search-all")
+     if arguments.identity_gain_floor is not None:
+         if arguments.variant not in ("V2", "V3"):
+             parser.error("--identity-gain-floor needs identity init (--variant V2 or V3)")
+@@ -325,7 +352,7 @@ def followup_configurations() -> list[dict[str, Any]]:
+     * 66-71: V3 with a gain floor of 0.2 on regrowths only (installs into a
+       block that already has channels), free choice, then replaying V3's sequence.
+ 
+-    Round 4 (indices 72-158, eval scoring, seeds 0-2 per item; plan in
++    Round 4 (indices 72-174, eval scoring, seeds 0-2 per item; plan in
+     ``docs/plans/2026-12-bn-growth-round4-plan.md`` of the analysis). Every run
+     logs the line search of every candidate layer. Probes (72-143) stop early;
+     "forced" probes grow Stage 0 Block 0 (layer 0) at events 0-3, which is where
+@@ -355,7 +382,14 @@ def followup_configurations() -> list[dict[str, Any]]:
+       gain floored at 1, with the final ablation (partners: indices 42-47);
+     * 153-158 (B4, conditional): V3, then the baseline, with SGD at lr 0.005
+       (decay 5e-4), free choice, 50 epochs. Stage A found a stage-0 score lead
+-      at event 0 under this setting (references at lr 0.05: indices 38-40 and 25-27).
++      at event 0 under this setting (references at lr 0.05: indices 38-40 and 25-27);
++    * 159-170 (B6, conditional): Adam, free choice, 50 epochs, growing the layer
++      with the largest realised loss drop: V3 then the baseline selecting by the
++      train-mode drop (159-164), then by the eval-mode drop (165-170), with the
++      held-out search (partners: indices 1, 7, 13 and 0, 6, 12);
++    * 171-174 (B6 GPU precheck): seed 0, stopped after epoch 2: V3 then the
++      baseline by the train-mode drop, then by the eval-mode drop. Their event-0
++      search must equal that of indices 93 (V3) and 72 (baseline).
+ 
+     Returns
+     -------
+@@ -371,7 +405,7 @@ def followup_configurations() -> list[dict[str, Any]]:
+             "weight_decay": DEFAULT_WEIGHT_DECAY, "adamw_weight_decay": None,
+             "force_layers": None, "stop_after_epoch": None,
+             "protect_regrowth_fanout": None, "line_search_all": False,
+-            "final_ablation": False}
++            "final_ablation": False, "select_by": "score", "held_out_search": False}
+     configurations: list[dict[str, Any]] = []
+     for seed in GRID_SEEDS:
+         for variant, scoring in FOLLOWUP_CELL_ARMS:
+@@ -498,6 +532,16 @@ def followup_configurations() -> list[dict[str, Any]]:
+             configurations.append(
+                 logged | settings["sgd_lr0.005"] | {"seed": seed, "variant": variant}
+             )
++    by_drop = logged | {"optimizer": "adam", "held_out_search": True}
++    for mode in ("drop-train", "drop-eval"):
++        for variant in ("V3", "baseline"):
++            for seed in GRID_SEEDS:
++                configurations.append(by_drop | {"seed": seed, "variant": variant, "select_by": mode})
++    for mode in ("drop-train", "drop-eval"):
++        for variant in ("V3", "baseline"):
++            configurations.append(
++                by_drop | {"seed": 0, "variant": variant, "select_by": mode, "stop_after_epoch": 2}
++            )
+     return configurations
+ 
+ 
+@@ -554,6 +598,10 @@ def run_name(arguments: argparse.Namespace) -> str:
+         name += "_forced"
+     if arguments.line_search_all:
+         name += "_lsall"
++    if arguments.select_by != "score":
++        name += f"_sel{arguments.select_by}"
++    elif arguments.held_out_search:
++        name += "_heldout"
+     if arguments.stop_after_epoch is not None:
+         name += f"_stop{arguments.stop_after_epoch}"
+     return name
+@@ -1083,6 +1131,7 @@ def line_search_all_candidates(
+     arguments: argparse.Namespace,
+     scoring_batches: list[tuple[torch.Tensor, torch.Tensor]],
+     amplitudes: tuple[float, ...],
++    held_out_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
+ ) -> dict[str, Any]:
+     """Line search of every candidate layer, each alone, before selection.
+ 
+@@ -1106,6 +1155,12 @@ def line_search_all_candidates(
+     for the baseline (and equals ``loss_best_train`` for V1 and V3; V2 has no
+     faithful extended forward in train mode and gets None).
+ 
++    With ``held_out_batches`` (``--held-out-search``), the same quantities that
++    ``choose_by_drop`` uses are measured again on those batches, at each
++    candidate's best amplitude (chosen on the scoring batches): the losses
++    before growth in both modes, the eval-mode loss and the installed train-mode
++    loss (``held_out_*`` keys).
++
+     Returns
+     -------
+     dict[str, Any]
+@@ -1135,6 +1190,14 @@ def line_search_all_candidates(
+     for evaluation_mode in ("eval", "train"):
+         with growth_mode(model, evaluation_mode):
+             record[f"loss_before_{evaluation_mode}"] = mean_loss(model, scoring_batches, extended=False)
++    held_out_best_eval: list[float] = []
++    held_out_installed_train: list[float | None] = []
++    if held_out_batches is not None:
++        for evaluation_mode in ("eval", "train"):
++            with growth_mode(model, evaluation_mode):
++                record[f"held_out_loss_before_{evaluation_mode}"] = mean_loss(
++                    model, held_out_batches, extended=False
++                )
+     curves, best, added_neurons, best_losses = [], [], [], {"eval": [], "train": []}
+     installed_train: list[float | None] = []
+     for index, layer in enumerate(model._growing_layers):
+@@ -1174,6 +1237,10 @@ def line_search_all_candidates(
+             installed_train.append(best_losses["train"][-1])
+         else:
+             installed_train.append(None)
++        if held_out_batches is not None:
++            with growth_mode(model, "eval"):
++                held_out_best_eval.append(mean_loss(model, held_out_batches, extended=True))
++            held_out_installed_train.append(installed_train_loss(model, held_out_batches, variant))
+         model.set_scaling_factor(0.0)
+         for tensor, value in saved_tensors:
+             tensor.copy_(value)
+@@ -1191,9 +1258,81 @@ def line_search_all_candidates(
+         loss_best_eval=best_losses["eval"], loss_best_train=best_losses["train"],
+         loss_best_train_installed=installed_train, seconds=time.time() - started,
+     )
++    if held_out_batches is not None:
++        record.update(
++            held_out_images=sum(int(labels.shape[0]) for _inputs, labels in held_out_batches),
++            held_out_loss_best_eval=held_out_best_eval,
++            held_out_loss_best_train_installed=held_out_installed_train,
++        )
+     return record
+ 
+ 
++def installed_train_loss(
++    model: nn.Module, batches: list[tuple[torch.Tensor, torch.Tensor]], variant: str
++) -> float | None:
++    """Train-mode loss of the install at the current scaling factors.
++
++    The baseline's extended forward passes the new channels around the
++    BatchNorm, which its install does not, so its installed loss is measured
++    under V1, whose extended forward normalises them as that install does (as
++    in ``line_search_all_candidates``). V1 and V3 install what their extended
++    forward computes. V2 has no faithful extended forward in train mode.
++
++    Returns
++    -------
++    float | None
++        mean train-mode loss, or None for V2
++    """
++    from gromo.modules.growing_normalisation import BN_GROWTH_ENVIRONMENT_VARIABLE
++
++    if variant == "baseline":
++        os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = "V1"
++        try:
++            with growth_mode(model, "train"):
++                return mean_loss(model, batches, extended=True)
++        finally:
++            os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = variant
++    if variant in ("V1", "V3"):
++        with growth_mode(model, "train"):
++            return mean_loss(model, batches, extended=True)
++    return None
++
++
++def choose_by_drop(search: dict[str, Any], select_by: str) -> tuple[int | None, dict[str, Any]]:
++    """Layer whose growth lowers the loss the most, from the all-candidate search.
++
++    A candidate's drop is its loss before growth minus its loss at its best
++    amplitude, on the scoring batches: in eval mode (``drop-eval``) or, for the
++    install in train mode (``drop-train``), ``loss_best_train_installed``. Only
++    candidates with a best amplitude above 0 are eligible (one at 0 would be
++    rejected). The largest drop wins, even if negative; ties go to the lowest
++    index, as in TINY's own argmax.
++
++    Returns
++    -------
++    tuple[int | None, dict[str, Any]]
++        the chosen index (None if no candidate is eligible: TINY's choice is
++        then kept, and rejected), and the selection record
++    """
++    mode = "train" if select_by == "drop-train" else "eval"
++    after = search["loss_best_train_installed"] if mode == "train" else search["loss_best_eval"]
++    before = search[f"loss_before_{mode}"]
++    drops = [
++        None if loss is None or not math.isfinite(loss) else before - loss for loss in after
++    ]
++    eligible = [
++        index for index, (amplitude, drop) in enumerate(zip(search["best_amplitude"], drops))
++        if amplitude > 0 and drop is not None
++    ]
++    selection: dict[str, Any] = {"mode": mode, "drops": drops, "eligible": eligible}
++    if not eligible:
++        selection["selected_by"] = "score-fallback"
++        return None, selection
++    chosen = max(eligible, key=lambda index: (drops[index], -index))
++    selection["selected_by"] = select_by
++    return chosen, selection
++
++
+ def grow_once(
+     model: nn.Module,
+     arguments: argparse.Namespace,
+@@ -1203,11 +1342,15 @@ def grow_once(
+     amplitudes: tuple[float, ...],
+     forced_index: int | None = None,
+     tracked_channels: list[tuple[int, nn.Module, int, int]] | None = None,
++    held_out_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
+ ) -> tuple[dict[str, Any], nn.Module]:
+     """One TINY growth event, scored and measured.
+ 
+     ``forced_index`` grows that layer instead of the one with the largest
+-    first-order improvement (the free choice is still recorded).
++    first-order improvement (the free choice is still recorded). With
++    ``--select-by drop-*``, the layer is chosen by ``choose_by_drop`` from the
++    all-candidate search instead (``forced`` stays false; the record's
++    ``selection`` holds the drops). ``held_out_batches`` go to the search.
+ 
+     With ``--protect-regrowth-fanout TAU``, right after ``apply_change`` the
+     outgoing weights (conv2 columns) of the channels of earlier regrowth events
+@@ -1266,14 +1409,21 @@ def grow_once(
+     free_choice = max(range(len(improvements)), key=improvements.__getitem__)
+     if arguments.line_search_all:
+         record["line_search_all"] = line_search_all_candidates(
+-            model, arguments, scoring_batches, amplitudes
++            model, arguments, scoring_batches, amplitudes, held_out_batches
+         )
+-    if forced_index is None:
+-        selected = model.select_best_update()
+-    else:
++    chosen_by_drop = None
++    if arguments.select_by != "score" and forced_index is None:
++        chosen_by_drop, record["selection"] = choose_by_drop(
++            record["line_search_all"], arguments.select_by
++        )
++    if forced_index is not None:
+         if not 0 <= forced_index < len(model._growing_layers):
+             raise IndexError(f"forced layer {forced_index} outside 0..{len(model._growing_layers) - 1}")
+         selected = model.select_update(forced_index)
++    elif chosen_by_drop is not None:
++        selected = model.select_update(chosen_by_drop)
++    else:
++        selected = model.select_best_update()
+     layer = model.currently_updated_layer
+     previous_module, second_layer = growth_target(layer)
+     extension = previous_module.extended_output_layer
+@@ -1861,6 +2011,9 @@ def main(argv: list[str] | None = None) -> int:
+         generator.manual_seed(arguments.seed)
+         probe_generator = torch.Generator(device=device)
+         probe_generator.manual_seed(10_000 + arguments.seed)
++        # Its own stream, so the held-out draw changes no other random draw.
++        held_out_generator = torch.Generator(device=device)
++        held_out_generator.manual_seed(30_000 + arguments.seed)
+         base_lr = arguments.sgd_lr if arguments.optimizer == "sgd" else arguments.adam_lr
+         payload["initial_parameters"] = count_parameters(model)
+         test_loss, test_accuracy = evaluate(
+@@ -1925,6 +2078,23 @@ def main(argv: list[str] | None = None) -> int:
+                 probe = torch.randperm(
+                     data["test_x"].shape[0], generator=probe_generator, device=device
+                 )[: arguments.scoring_batch_size]
++                held_out_batches = None
++                if arguments.held_out_search:
++                    # Training images disjoint from the scoring images, sliced
++                    # while the training images are still on the device.
++                    order = torch.randperm(
++                        data["train_x"].shape[0], generator=held_out_generator, device=device
++                    )
++                    held_out = order[~torch.isin(order, selection)][
++                        : arguments.scoring_batches * arguments.scoring_batch_size
++                    ]
++                    if torch.isin(held_out, selection).any():
++                        raise RuntimeError("held-out images overlap the scoring images")
++                    held_out_batches = [
++                        (data["train_x"][chunk], data["train_y"][chunk])
++                        for chunk in held_out.split(arguments.scoring_batch_size)
++                    ]
++                    del order, held_out
+                 reset_peak_memory(device)
+                 saved_state = (
+                     optimizer_state_by_name(model, optimizer)
+@@ -1945,6 +2115,7 @@ def main(argv: list[str] | None = None) -> int:
+                 growth_record, grown_layer = grow_once(
+                     model, arguments, statistics_batches, scoring_batches,
+                     data["test_x"][probe], amplitudes, forced_index, tracked_channels,
++                    held_out_batches,
+                 )
+                 data["train_x"] = data["train_x"].to(training_device)
+                 if "channel_range" in growth_record:
+@@ -1957,7 +2128,7 @@ def main(argv: list[str] | None = None) -> int:
+                 ]
+                 growth_record["epoch"] = epoch + 1
+                 growth_record["peak_memory_gib"] = peak_memory_gib(device)
+-                del statistics_batches, scoring_batches
++                del statistics_batches, scoring_batches, held_out_batches
+                 if device.type == "cuda":
+                     torch.cuda.empty_cache()
+                 test_after, accuracy_after = evaluate(
+diff --git a/experiments/bn_growth/run_followup.sbatch b/experiments/bn_growth/run_followup.sbatch
+index c34c650..ceff83d 100644
+--- a/experiments/bn_growth/run_followup.sbatch
++++ b/experiments/bn_growth/run_followup.sbatch
+@@ -8,8 +8,9 @@
+ # Round 3 is --array=38-71 with --force-source-dir <stage A job dir>/results (its
+ # replays read stage A's finished runs, so it needs no dependency). Round 4 is
+ # --array=72-152 with the same --force-source-dir: 72-143 are probes of 1-8
+-# minutes, 144-152 full runs that replay stage A's V3 runs, and 153-158 (B4,
+-# conditional) free full runs that need no --force-source-dir.
++# minutes, 144-152 full runs that replay stage A's V3 runs, and 153-158 (B4)
++# and 159-170 (B6) conditional free full runs that need no --force-source-dir;
++# 171-174 are B6's GPU precheck (stopped after epoch 2).
+ #
+ # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
+ # until their first different growth decision (initialisation depends on the GPU
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 2d4fa3f27e39e73fd80261afcbcd59ea9dda57cf Mon Sep 17 00:00:00 2001
+From: stephane-rivaud <srivaud972@gmail.com>
+Date: Fri, 18 Dec 2026 12:30:44 +0100
+Subject: [PATCH 2/2] fix(prototype): compare B6 searches without the
+ post-install residuals
+
+The search record also holds the grown layer's installed-minus-search
+residuals, written after the install. Where a B6 run and its twin grow
+different layers these differ by construction, so the GPU precheck and
+check K3 now ignore them there (each run's own residuals stay bounded
+by 1e-5). K5 now checks every expected index, so a task that never ran
+fails, and K2 also checks that the held-out losses at a positive
+amplitude moved.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ experiments/bn_growth/checks/b6_compare.py      | 17 ++++++++++++-----
+ .../bn_growth/checks/b6_precheck_compare.py     |  5 ++++-
+ 2 files changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/experiments/bn_growth/checks/b6_compare.py b/experiments/bn_growth/checks/b6_compare.py
+index edd4da4..67d5ee8 100644
+--- a/experiments/bn_growth/checks/b6_compare.py
++++ b/experiments/bn_growth/checks/b6_compare.py
+@@ -22,6 +22,8 @@ from pathlib import Path
+ 
+ HARNESS = Path(__file__).resolve().parent.parent / "cifar_growth.py"
+ VOLATILE = {"seconds", "peak_memory_gib", "peak_memory_train_gib", "environment", "config", "run"}
++#: Written into the search record after the install, for the layer actually grown.
++POST_INSTALL = frozenset({"chosen_installed_minus_search_eval", "chosen_installed_minus_search_train"})
+ HELD_OUT_KEYS = ("held_out_loss_before_eval", "held_out_loss_before_train", "held_out_loss_best_eval",
+                  "held_out_loss_best_train_installed", "held_out_images")
+ OUT = Path(".")
+@@ -115,6 +117,10 @@ def k1_k2() -> None:
+                 problems.append(f"e{event} non-finite")
+             if s["held_out_loss_before_eval"] == s["loss_before_eval"]:
+                 problems.append(f"e{event} held-out loss equals the scoring loss")
++            moved = [i for i in range(n) if s["best_amplitude"][i] > 0
++                     and s["held_out_loss_best_eval"][i] == s["held_out_loss_before_eval"]]
++            if moved:
++                problems.append(f"e{event} held-out loss at s* > 0 equals the loss before growth for {moved}")
+         check(f"K2 held-out values present, finite, on other images ({pair})", not problems,
+               "; ".join(problems[:5]) or f"{len(held['growth'])} events")
+ 
+@@ -161,7 +167,7 @@ def k3() -> None:
+                 keys = ("line_search_all", "first_order_improvements", "free_choice_index",
+                         "parameter_update_decreases", "new_neuron_improvements")
+                 d += diffs({k: twin["growth"][first][k] for k in keys},
+-                           {k: run["growth"][first][k] for k in keys}, f"/growth[{first}]")
++                           {k: run["growth"][first][k] for k in keys}, f"/growth[{first}]", POST_INSTALL)
+                 detail = f"first different choice at event {first}"
+             check(f"K3 equal to the score twin until the choices differ ({name})", not d,
+                   "; ".join(d[:5]) or detail)
+@@ -181,15 +187,16 @@ def k4() -> None:
+ 
+ def k5() -> None:
+     """The B6 indices run end to end."""
+-    for directory in sorted(OUT.glob("k5_index*")):
+-        files = list(directory.glob("*.json"))
++    for index in (159, 162, 165, 168, 171, 172, 173, 174):
++        directory = OUT / f"k5_index{index}"
++        files = list(directory.glob("*.json")) if directory.exists() else []
+         run = json.loads(files[0].read_text()) if files else {}
+-        index = int(directory.name.removeprefix("k5_index"))
+         expected = "stopped" if index >= 171 else "done"
+         selected = {g.get("selection", {}).get("selected_by") for g in run.get("growth", [])}
+         held = all("held_out_loss_best_eval" in g["line_search_all"] for g in run.get("growth", []))
+         ok = run.get("status") == expected and run.get("growth") and len(selected) == 1 and None not in selected and held
+-        log = (directory / "log.txt").read_text().strip().splitlines()
++        log_path = directory / "log.txt"
++        log = log_path.read_text().strip().splitlines() if log_path.exists() else ["missing"]
+         check(f"K5 index {index} end to end ({files[0].stem if files else '-'})", ok,
+               f"status {run.get('status')}, selected_by {selected}, held-out {held}"
+               + ("" if ok else " | " + (log[-1] if log else "")))
+diff --git a/experiments/bn_growth/checks/b6_precheck_compare.py b/experiments/bn_growth/checks/b6_precheck_compare.py
+index dd056f3..025f178 100644
+--- a/experiments/bn_growth/checks/b6_precheck_compare.py
++++ b/experiments/bn_growth/checks/b6_precheck_compare.py
+@@ -21,6 +21,8 @@ PAIRS = {
+     "resnet18_adam_V3_eval_seed0_lsall_seldrop-eval_stop2": "resnet18_adam_V3_eval_seed0_forced_lsall_stop8",
+     "resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval_stop2": "resnet18_adam_baseline_eval_seed0_lsall_stop2",
+ }
++#: Written into the search record after the install, for the layer actually grown.
++POST_INSTALL = frozenset({"chosen_installed_minus_search_eval", "chosen_installed_minus_search_train"})
+ NAMES = ["S0B0", "S1B0", "S2B0", "S3B0", "S0B1", "S1B1", "S2B1", "S3B1"]
+ 
+ 
+@@ -67,7 +69,8 @@ def main() -> int:
+         d += diffs(probe["epochs"][1], run["epochs"][1], "/epochs[1]", frozenset({"parameters_after_growth"}))
+         keys = ("line_search_all", "first_order_improvements", "free_choice_index",
+                 "parameter_update_decreases", "new_neuron_improvements")
+-        d += diffs({k: p[k] for k in keys}, {k: g[k] for k in keys}, "/growth[0]")
++        ignore = frozenset() if g["layer_index"] == p["layer_index"] else POST_INSTALL
++        d += diffs({k: p[k] for k in keys}, {k: g[k] for k in keys}, "/growth[0]", ignore)
+         s = g["line_search_all"]
+         gaps = (s["chosen_installed_minus_search_eval"], s["chosen_installed_minus_search_train"])
+         ok = run["status"] == "stopped" and not d and max(abs(x) for x in gaps) < 1e-5
+-- 
+2.54.0 (Apple Git-157)
+

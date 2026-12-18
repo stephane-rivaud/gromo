@@ -1,0 +1,214 @@
+== Status
+resnet18_adam_V1_train_seed0                         done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 90.21 train-peak 2.21 GiB 21 min 
+resnet18_adam_V1_train_seed1                         done    margpu021  NVIDIA GeForce RTX 2080 Ti   final 90.46 train-peak 2.16 GiB 20 min 
+resnet18_adam_V1_train_seed2                         done    margpu023  NVIDIA GeForce RTX 2080 Ti   final 90.48 train-peak 2.19 GiB 21 min 
+resnet18_adam_V2_eval_seed0                          done    margpu022  NVIDIA GeForce RTX 2080 Ti   final 86.49 train-peak 2.14 GiB 20 min 
+resnet18_adam_V2_train_seed0                         done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 87.13 train-peak 2.07 GiB 22 min 
+resnet18_adam_V2_train_seed1                         done    margpu022  NVIDIA GeForce RTX 2080 Ti   final 86.41 train-peak 2.10 GiB 23 min 
+resnet18_adam_V2_train_seed2                         done    margpu023  NVIDIA GeForce RTX 2080 Ti   final 87.03 train-peak 2.19 GiB 23 min 
+resnet18_adam_V3_eval_seed0                          done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 86.49 train-peak 2.14 GiB 21 min 
+resnet18_adam_V3_eval_seed0_replay-baseline          done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 89.50 train-peak 2.14 GiB 22 min 
+resnet18_adam_V3_eval_seed0_zwfix                    done    margpu021  NVIDIA GeForce RTX 2080 Ti   final 82.92 train-peak 2.65 GiB 22 min 
+resnet18_adam_V3_eval_seed1                          done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 85.97 train-peak 2.28 GiB 22 min 
+resnet18_adam_V3_eval_seed1_replay-baseline          done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 89.91 train-peak 2.14 GiB 22 min 
+resnet18_adam_V3_eval_seed1_zwfix                    done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 82.76 train-peak 2.73 GiB 25 min 
+resnet18_adam_V3_eval_seed2                          done    margpu023  NVIDIA GeForce RTX 2080 Ti   final 82.19 train-peak 2.65 GiB 23 min 
+resnet18_adam_V3_eval_seed2_replay-baseline          done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 89.39 train-peak 2.11 GiB 23 min 
+resnet18_adam_V3_eval_seed2_zwfix                    done    margpu022  NVIDIA GeForce RTX 2080 Ti   final 85.83 train-peak 2.40 GiB 26 min 
+resnet18_adam_V3_train_seed0                         done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 87.13 train-peak 2.07 GiB 22 min 
+resnet18_adam_V3_train_seed1                         done    margpu022  NVIDIA GeForce RTX 2080 Ti   final 86.41 train-peak 2.10 GiB 20 min 
+resnet18_adam_V3_train_seed2                         done    margpu023  NVIDIA GeForce RTX 2080 Ti   final 87.03 train-peak 2.19 GiB 21 min 
+resnet18_adam_baseline_eval_seed0                    done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 90.54 train-peak 2.14 GiB 22 min 
+resnet18_adam_baseline_eval_seed0_replay-V3          done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 89.24 train-peak 2.07 GiB 21 min 
+resnet18_adam_baseline_eval_seed0_zwfix              done    margpu023  NVIDIA GeForce RTX 2080 Ti   final 90.65 train-peak 2.11 GiB 23 min 
+resnet18_adam_baseline_eval_seed1                    done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 90.95 train-peak 2.13 GiB 23 min 
+resnet18_adam_baseline_eval_seed1_replay-V3          done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 88.02 train-peak 2.16 GiB 21 min 
+resnet18_adam_baseline_eval_seed1_zwfix              done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 90.39 train-peak 2.20 GiB 24 min 
+resnet18_adam_baseline_eval_seed2                    done    margpu022  NVIDIA GeForce RTX 2080 Ti   final 90.95 train-peak 2.11 GiB 22 min 
+resnet18_adam_baseline_eval_seed2_replay-V3          done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 85.76 train-peak 2.05 GiB 20 min 
+resnet18_adam_baseline_eval_seed2_zwfix              done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 91.08 train-peak 2.11 GiB 22 min 
+resnet18_adam_baseline_train_seed0                   done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 90.50 train-peak 2.21 GiB 22 min 
+resnet18_adam_baseline_train_seed0_zwfix             done    margpu023  NVIDIA GeForce RTX 2080 Ti   final 90.50 train-peak 2.21 GiB 23 min 
+resnet18_adam_baseline_train_seed1                   done    margpu021  NVIDIA GeForce RTX 2080 Ti   final 90.74 train-peak 2.23 GiB 23 min 
+resnet18_adam_baseline_train_seed2                   done    margpu023  NVIDIA GeForce RTX 2080 Ti   final 90.19 train-peak 2.10 GiB 20 min 
+resnet18_sgd_baseline_eval_seed0                     done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 91.24 train-peak 1.81 GiB 18 min 
+resnet18_sgd_baseline_eval_seed0_zwfix               done    margpu017  NVIDIA GeForce RTX 2080 Ti   final 91.67 train-peak 1.81 GiB 19 min 
+resnet18_sgd_baseline_eval_seed1                     done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 91.01 train-peak 1.57 GiB 13 min 
+resnet18_sgd_baseline_eval_seed1_zwfix               done    margpu022  NVIDIA GeForce RTX 2080 Ti   final 92.62 train-peak 1.74 GiB 16 min 
+resnet18_sgd_baseline_eval_seed2                     done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 92.66 train-peak 1.75 GiB 17 min 
+resnet18_sgd_baseline_eval_seed2_zwfix               done    margpu019  NVIDIA GeForce RTX 2080 Ti   final 92.39 train-peak 1.75 GiB 18 min 
+
+== Pairing: same optimizer and seed, epoch-1 train loss identical across arms (before any growth)
+adam seed 0: 12 runs, 1 distinct epoch-1 train losses
+adam seed 1: 10 runs, 1 distinct epoch-1 train losses
+adam seed 2: 10 runs, 1 distinct epoch-1 train losses
+sgd seed 0: 2 runs, 1 distinct epoch-1 train losses
+sgd seed 1: 2 runs, 1 distinct epoch-1 train losses
+sgd seed 2: 2 runs, 1 distinct epoch-1 train losses
+
+== Reproduction of the first grid (same name, old run on an RTX 2080 Ti)
+resnet18_adam_V3_eval_seed0                          first differing epoch None  final new 86.49 old 86.49
+resnet18_adam_V3_train_seed1                         first differing epoch None  final new 86.41 old 86.41
+resnet18_adam_V3_train_seed2                         first differing epoch None  final new 87.03 old 87.03
+resnet18_adam_baseline_eval_seed0                    first differing epoch None  final new 90.54 old 90.54
+resnet18_adam_baseline_eval_seed2                    first differing epoch None  final new 90.95 old 90.95
+resnet18_adam_baseline_train_seed0                   first differing epoch None  final new 90.50 old 90.50
+resnet18_adam_baseline_train_seed2                   first differing epoch None  final new 90.19 old 90.19
+resnet18_sgd_baseline_eval_seed0                     first differing epoch None  final new 91.24 old 91.24
+resnet18_sgd_baseline_eval_seed2                     first differing epoch None  final new 92.66 old 92.66
+
+== Adam cell: final / epoch-16 test accuracy (%)
+baseline eval   90.54/ 83.73   90.95/ 85.06   90.95/ 84.52
+V3       eval   86.49/ 70.10   85.97/ 70.26   82.19/ 68.53
+V2       eval   86.49/ 70.10  missing/     -  missing/     -
+baseline train  90.50/ 83.68   90.74/ 83.87   90.19/ 83.77
+V1       train  90.21/ 82.75   90.46/ 83.31   90.48/ 84.25
+V2       train  87.13/ 70.58   86.41/ 69.08   87.03/ 68.59
+V3       train  87.13/ 70.58   86.41/ 69.08   87.03/ 68.59
+
+== Paired differences (pt; per seed, then mean)
+V3 - baseline, eval                                     final    -4.05 -4.98 -8.76        mean -5.93
+V3 - baseline, eval                                     epoch 16 -13.63 -14.80 -15.99     mean -14.81
+V3 - baseline, train                                    final    -3.37 -4.33 -3.16        mean -3.62
+V3 - baseline, train                                    epoch 16 -13.10 -14.79 -15.18     mean -14.36
+V1 - baseline (honest scoring alone), train             final    -0.29 -0.28 +0.29        mean -0.09
+V1 - baseline (honest scoring alone), train             epoch 16 -0.93 -0.56 +0.48        mean -0.34
+V2 - baseline (identity init alone), train              final    -3.37 -4.33 -3.16        mean -3.62
+V2 - baseline (identity init alone), train              epoch 16 -13.10 -14.79 -15.18     mean -14.36
+V3 - V2 (honest scoring given identity init), train     final    +0.00 +0.00 +0.00        mean 0.00
+V3 - V2 (honest scoring given identity init), train     epoch 16 +0.00 +0.00 +0.00        mean 0.00
+V3 - V1 (identity init given honest scoring), train     final    -3.08 -4.05 -3.45        mean -3.53
+V3 - V1 (identity init given honest scoring), train     epoch 16 -12.17 -14.23 -15.66     mean -14.02
+
+== Stage-0 lock-in (events on Stage 0 Block 0 out of 20) and layer sequences
+V1       train seed 0:  2  [0, 0, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5]
+V1       train seed 1:  2  [0, 0, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 2, 5, 5]
+V1       train seed 2:  2  [0, 0, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5]
+V2       eval  seed 0: 10  [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+V2       train seed 0:  9  [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2]
+V2       train seed 1: 10  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 2, 2, 2, 2, 2, 2]
+V2       train seed 2:  9  [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2, 2]
+V3       eval  seed 0: 10  [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+V3       eval  seed 1: 13  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2]
+V3       eval  seed 2: 18  [0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+V3       train seed 0:  9  [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2]
+V3       train seed 1: 10  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 2, 2, 2, 2, 2, 2]
+V3       train seed 2:  9  [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2, 2]
+baseline eval  seed 0:  2  [0, 0, 6, 2, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+baseline eval  seed 1:  2  [0, 0, 6, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+baseline eval  seed 2:  1  [0, 6, 2, 2, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+baseline train seed 0:  2  [0, 0, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5]
+baseline train seed 1:  2  [0, 0, 6, 2, 2, 2, 5, 2, 2, 2, 2, 2, 2, 5, 5, 5, 2, 5, 5, 5]
+baseline train seed 2:  1  [0, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 2, 2, 2, 5, 2]
+
+== Improvement retention after a stage-0 install (next-event value / value when chosen)
+V1       train seed 0: n= 2 median 0.472
+V1       train seed 1: n= 2 median 0.472
+V1       train seed 2: n= 2 median 0.436
+V2       eval  seed 0: n=10 median 0.879
+V2       train seed 0: n= 9 median 0.911
+V2       train seed 1: n=10 median 0.906
+V2       train seed 2: n= 9 median 0.884
+V3       eval  seed 0: n=10 median 0.879
+V3       eval  seed 1: n=13 median 1.027
+V3       eval  seed 2: n=17 median 0.917
+V3       train seed 0: n= 9 median 0.911
+V3       train seed 1: n=10 median 0.906
+V3       train seed 2: n= 9 median 0.884
+baseline eval  seed 0: n= 2 median 0.307
+baseline eval  seed 1: n= 2 median 0.809
+baseline eval  seed 2: n= 1 median 0.426
+baseline train seed 0: n= 2 median 0.455
+baseline train seed 1: n= 2 median 0.432
+baseline train seed 2: n= 1 median 0.304
+
+== Parts of the grown layer's improvement at install and at the next event (first event)
+V1       train seed 0: layer 0 install PUD 0 NNI 0.00243 | next PUD 0.00048 NNI 0.000501
+V1       train seed 1: layer 0 install PUD 0 NNI 0.00329 | next PUD 0.000469 NNI 0.000476
+V1       train seed 2: layer 0 install PUD 0 NNI 0.00272 | next PUD 0.000434 NNI 0.000468
+V2       eval  seed 0: layer 0 install PUD 0 NNI 0.0169 | next PUD 0.00538 NNI 0.00254
+V2       train seed 0: layer 0 install PUD 0 NNI 0.00243 | next PUD 0.00147 NNI 0.00156
+V2       train seed 1: layer 0 install PUD 0 NNI 0.00329 | next PUD 0.00132 NNI 0.00138
+V2       train seed 2: layer 0 install PUD 0 NNI 0.00272 | next PUD 0.00141 NNI 0.00159
+V3       eval  seed 0: layer 0 install PUD 0 NNI 0.0169 | next PUD 0.00538 NNI 0.00254
+V3       eval  seed 1: layer 0 install PUD 0 NNI 0.0051 | next PUD 0.00398 NNI 0.00179
+V3       eval  seed 2: layer 0 install PUD 0 NNI 0.0106 | next PUD 0.00948 NNI 0.00352
+V3       train seed 0: layer 0 install PUD 0 NNI 0.00243 | next PUD 0.00147 NNI 0.00156
+V3       train seed 1: layer 0 install PUD 0 NNI 0.00329 | next PUD 0.00132 NNI 0.00138
+V3       train seed 2: layer 0 install PUD 0 NNI 0.00272 | next PUD 0.00141 NNI 0.00159
+baseline eval  seed 0: layer 0 install PUD 0 NNI 0.0169 | next PUD 0.00108 NNI 0.000412
+baseline eval  seed 1: layer 0 install PUD 0 NNI 0.0051 | next PUD 0.00325 NNI 0.000813
+baseline eval  seed 2: layer 0 install PUD 0 NNI 0.0106 | next PUD 0.00361 NNI 0.000932
+baseline train seed 0: layer 0 install PUD 0 NNI 0.00243 | next PUD 0.000387 NNI 0.000379
+baseline train seed 1: layer 0 install PUD 0 NNI 0.00329 | next PUD 0.000388 NNI 0.000376
+baseline train seed 2: layer 0 install PUD 0 NNI 0.00272 | next PUD 0.000404 NNI 0.000422
+
+== BatchNorm gain of the first event's channels: at install, then end of epochs 4, 8, 16, 50
+V1       train seed 0: s*=0.5       install gain 1.000 eval-gain 1.000 fan-out 0.041 | new/other gain at 4,8,16,50: 0.906/-  0.925/0.750  0.900/0.770  0.879/0.792
+V1       train seed 1: s*=0.5       install gain 1.000 eval-gain 1.000 fan-out 0.042 | new/other gain at 4,8,16,50: 0.927/-  0.966/0.759  0.926/0.799  0.913/0.814
+V1       train seed 2: s*=0.5       install gain 1.000 eval-gain 1.000 fan-out 0.039 | new/other gain at 4,8,16,50: 0.920/-  0.955/0.757  0.953/0.805  0.929/0.803
+V2       eval  seed 0: s*=2         install gain 0.074 eval-gain 2.000 fan-out 0.225 | new/other gain at 4,8,16,50: 0.151/-  0.209/0.001  0.270/0.001  0.308/0.001
+V2       train seed 0: s*=2         install gain 0.082 eval-gain 2.000 fan-out 0.163 | new/other gain at 4,8,16,50: 0.142/-  0.195/0.003  0.243/0.002  0.277/0.002
+V2       train seed 1: s*=2         install gain 0.080 eval-gain 2.000 fan-out 0.168 | new/other gain at 4,8,16,50: 0.150/-  0.217/0.002  0.259/0.001  0.306/0.001
+V2       train seed 2: s*=2         install gain 0.078 eval-gain 2.000 fan-out 0.156 | new/other gain at 4,8,16,50: 0.140/-  0.198/0.004  0.243/0.002  0.266/0.002
+V3       eval  seed 0: s*=2         install gain 0.074 eval-gain 2.000 fan-out 0.225 | new/other gain at 4,8,16,50: 0.151/-  0.209/0.001  0.270/0.001  0.308/0.001
+V3       eval  seed 1: s*=1         install gain 0.038 eval-gain 1.000 fan-out 0.088 | new/other gain at 4,8,16,50: 0.130/-  0.194/0.043  0.224/0.004  0.249/0.002
+V3       eval  seed 2: s*=2         install gain 0.072 eval-gain 2.000 fan-out 0.190 | new/other gain at 4,8,16,50: 0.146/-  0.218/0.002  0.272/0.001  0.278/0.000
+V3       train seed 0: s*=2         install gain 0.082 eval-gain 2.000 fan-out 0.163 | new/other gain at 4,8,16,50: 0.142/-  0.195/0.003  0.243/0.002  0.277/0.002
+V3       train seed 1: s*=2         install gain 0.080 eval-gain 2.000 fan-out 0.168 | new/other gain at 4,8,16,50: 0.150/-  0.217/0.002  0.259/0.001  0.306/0.001
+V3       train seed 2: s*=2         install gain 0.078 eval-gain 2.000 fan-out 0.156 | new/other gain at 4,8,16,50: 0.140/-  0.198/0.004  0.243/0.002  0.266/0.002
+baseline eval  seed 0: s*=2         install gain 1.000 eval-gain 1.000 fan-out 0.225 | new/other gain at 4,8,16,50: 0.937/-  0.965/0.750  0.937/0.784  0.918/0.804
+baseline eval  seed 1: s*=1         install gain 1.000 eval-gain 1.000 fan-out 0.088 | new/other gain at 4,8,16,50: 0.931/-  0.956/0.760  0.939/0.778  0.920/0.805
+baseline eval  seed 2: s*=2         install gain 1.000 eval-gain 1.000 fan-out 0.190 | new/other gain at 4,8,16,50: 0.943/-  0.927/-  0.917/-  0.902/-
+baseline train seed 0: s*=2         install gain 1.000 eval-gain 1.000 fan-out 0.163 | new/other gain at 4,8,16,50: 0.919/-  0.948/0.744  0.917/0.777  0.915/0.790
+baseline train seed 1: s*=2         install gain 1.000 eval-gain 1.000 fan-out 0.168 | new/other gain at 4,8,16,50: 0.932/-  0.955/0.752  0.936/0.783  0.911/0.807
+baseline train seed 2: s*=2         install gain 1.000 eval-gain 1.000 fan-out 0.156 | new/other gain at 4,8,16,50: 0.932/-  0.915/-  0.917/-  0.906/-
+
+== Zero-width BatchNorm fix (eval scoring): fixed vs unfixed, same seed
+adam baseline seed 0: final fixed 90.65 unfixed 90.54 diff 0.11 | first differing event 1 | first layer 0/0 stage-0 events 1/2
+    event-0 improvements fixed   [0.0177, 0.005, 0.0047, 0.0009, 0.0177, 0.0062, 0.0054, 0.0009]
+    event-0 improvements unfixed [0.0169, 0.0048, 0.0042, 0.0009, 0.0169, 0.0053, 0.005, 0.0008]
+adam baseline seed 1: final fixed 90.39 unfixed 90.95 diff -0.56 | first differing event 1 | first layer 0/0 stage-0 events 1/2
+    event-0 improvements fixed   [0.0058, 0.0011, 0.0013, 0.0004, 0.0058, 0.0017, 0.0016, 0.0003]
+    event-0 improvements unfixed [0.0051, 0.001, 0.001, 0.0003, 0.0051, 0.0012, 0.0014, 0.0003]
+adam baseline seed 2: final fixed 91.08 unfixed 90.95 diff 0.13 | first differing event None | first layer 0/0 stage-0 events 1/1
+    event-0 improvements fixed   [0.0117, 0.0028, 0.0029, 0.0006, 0.0117, 0.0036, 0.0033, 0.0005]
+    event-0 improvements unfixed [0.0106, 0.0026, 0.0025, 0.0006, 0.0106, 0.0029, 0.003, 0.0005]
+sgd baseline seed 0: final fixed 91.67 unfixed 91.24 diff 0.43 | first differing event 2 | first layer 6/6 stage-0 events 0/0
+    event-0 improvements fixed   [0.0009, 0.0007, 0.0018, 0.002, 0.0009, 0.001, 0.0022, 0.0018]
+    event-0 improvements unfixed [0.0009, 0.0007, 0.0014, 0.0018, 0.0009, 0.0007, 0.0018, 0.0017]
+sgd baseline seed 1: final fixed 92.62 unfixed 91.01 diff 1.61 | first differing event 0 | first layer 6/7 stage-0 events 0/0
+    event-0 improvements fixed   [0.001, 0.0009, 0.002, 0.0024, 0.001, 0.0012, 0.0025, 0.0023]
+    event-0 improvements unfixed [0.001, 0.0008, 0.0016, 0.0021, 0.001, 0.0009, 0.0021, 0.0021]
+sgd baseline seed 2: final fixed 92.39 unfixed 92.66 diff -0.27 | first differing event 2 | first layer 6/6 stage-0 events 0/0
+    event-0 improvements fixed   [0.001, 0.0011, 0.0026, 0.0025, 0.001, 0.0015, 0.003, 0.0024]
+    event-0 improvements unfixed [0.001, 0.0011, 0.0022, 0.0022, 0.001, 0.0011, 0.0026, 0.0022]
+adam V3 seed 0: final fixed 82.92 unfixed 86.49 diff -3.57 | first differing event 4 | first layer 0/0 stage-0 events 18/10
+    event-0 improvements fixed   [0.0177, 0.005, 0.0047, 0.0009, 0.0177, 0.0062, 0.0054, 0.0009]
+    event-0 improvements unfixed [0.0169, 0.0048, 0.0042, 0.0009, 0.0169, 0.0053, 0.005, 0.0008]
+adam V3 seed 1: final fixed 82.76 unfixed 85.97 diff -3.21 | first differing event 2 | first layer 0/0 stage-0 events 19/13
+    event-0 improvements fixed   [0.0058, 0.0011, 0.0013, 0.0004, 0.0058, 0.0017, 0.0016, 0.0003]
+    event-0 improvements unfixed [0.0051, 0.001, 0.001, 0.0003, 0.0051, 0.0012, 0.0014, 0.0003]
+adam V3 seed 2: final fixed 85.83 unfixed 82.19 diff 3.64 | first differing event 5 | first layer 0/0 stage-0 events 15/18
+    event-0 improvements fixed   [0.0117, 0.0028, 0.0029, 0.0006, 0.0117, 0.0036, 0.0033, 0.0005]
+    event-0 improvements unfixed [0.0106, 0.0026, 0.0025, 0.0006, 0.0106, 0.0029, 0.003, 0.0005]
+
+== Control: fix with train scoring (must train identically)
+first differing train-loss epoch None; first differing train-accuracy epoch None; training-path growth fields that differ: none; other growth fields that differ (allowed): ['gap_eval', 'loss_installed_eval', 'loss_scored_eval', 'seconds', 'survival_eval', 'test_accuracy_after', 'test_loss_after']; final 90.50 vs 90.50
+
+== Placement replay (eval scoring, Adam): accuracy at epoch 16 / final, parameters at epoch 16
+seed 0 baseline (free)               83.73 /  90.54  params@16 921546  stage-0 events 2  status done
+seed 0 V3 on baseline's sequence     82.69 /  89.50  params@16 921546  stage-0 events 2  status done
+seed 0 V3 (free)                     70.10 /  86.49  params@16 479178  stage-0 events 10  status done
+seed 0 baseline on V3's sequence     72.36 /  89.24  params@16 439942  stage-0 events 10  status done
+seed 1 baseline (free)               85.06 /  90.95  params@16 921546  stage-0 events 2  status done
+seed 1 V3 on baseline's sequence     80.28 /  89.91  params@16 921546  stage-0 events 2  status done
+seed 1 V3 (free)                     70.26 /  85.97  params@16 479178  stage-0 events 13  status done
+seed 1 baseline on V3's sequence     71.22 /  88.02  params@16 443404  stage-0 events 13  status done
+seed 2 baseline (free)               84.52 /  90.95  params@16 995274  stage-0 events 1  status done
+seed 2 V3 on baseline's sequence     84.27 /  89.39  params@16 995274  stage-0 events 1  status done
+seed 2 V3 (free)                     68.53 /  82.19  params@16 479178  stage-0 events 18  status done
+seed 2 baseline on V3's sequence     70.51 /  85.76  params@16 450328  stage-0 events 18  status done
+
+== V2 vs V3 with eval scoring, seed 0
+first differing train-loss epoch None; layers equal True; final 86.49 vs 86.49

@@ -1,0 +1,615 @@
+stage-A files: 72
+statuses: {'stopped': 72}
+events: 225
+structural problems: none
+best sets straddling stages: 0
+ties other than layers 0/4: none
+0/4 ties in the best set, by (quantity, event): {('score', 0): 51, ('eval', 0): 12}
+events with a negative first-order score: 0
+eval: events whose realised-lead denominator (best non-stage-0 drop) is <= 0: 0 []
+eval: events whose realised-lead numerator (best stage-0 drop) is < 0: 0
+train: events whose realised-lead denominator (best non-stage-0 drop) is <= 0: 0 []
+train: events whose realised-lead numerator (best stage-0 drop) is < 0: 14
+score-lead denominators <= 0: 0
+
+====================================================================================================
+PER PROBE AND EVENT
+columns: arm | seed | event | chosen(free) | score lead | eval lead | train lead | best score / best eval / best train layer(s) | layer agree e/t | stage agree e/t | rank of score-best in drop order e/t | spearman e/t
+A0 adam lr1e-3 (ref)       s0 e0 | 0(0) |   3.183 |    1.057 |  -12.019 | 0/4 / 0/4 /   6 | YN | YN | 1.5/7.5 | +0.28/-0.61
+A0 adam lr1e-3 (ref)       s1 e0 | 0(0) |   3.578 |    0.592 |   -0.672 | 0/4 /   5 /   6 | NN | NN | 5.5/7.5 | +0.18/-0.23
+A0 adam lr1e-3 (ref)       s2 e0 | 0(0) |   3.576 |    0.854 |   -6.651 | 0/4 /   3 /   6 | NN | NN | 3.5/7.5 | -0.18/-0.54
+A0 adam lr1e-4             s0 e0 | 0(0) |   1.328 |    0.466 |    0.294 | 0/4 /   7 /   6 | NN | NN | 6.5/7.5 | -0.57/-0.42
+A0 adam lr1e-4             s1 e0 | 0(0) |   1.537 |    0.020 |    0.186 | 0/4 /   6 /   6 | NN | NN | 7.5/7.5 | -0.40/-0.20
+A0 adam lr1e-4             s2 e0 | 0(0) |   1.612 |    0.338 |   -0.162 | 0/4 /   6 /   6 | NN | NN | 5.5/7.5 | -0.30/-0.25
+A0 adamw wd0.25            s0 e0 | 0(0) |   2.343 |    0.741 |   -6.303 | 0/4 /   3 /   6 | NN | NN | 2.5/6.5 | +0.49/-0.69
+A0 adamw wd0.25            s1 e0 | 0(0) |   2.653 |    0.631 |   -0.771 | 0/4 /   2 /   6 | NN | NN | 6.5/7.5 | -0.13/-0.35
+A0 adamw wd0.25            s2 e0 | 0(0) |   2.698 |    0.724 |   -8.972 | 0/4 /   3 /   6 | NN | NN | 4.5/7.5 | -0.40/-0.61
+A0 sgd lr0.005 wd0         s0 e0 | 0(0) |   1.496 |    0.527 |   -0.004 | 0/4 /   3 /   6 | NN | NN | 7.5/7.5 | -0.47/-0.33
+A0 sgd lr0.005 wd0         s1 e0 | 0(0) |   1.871 |    0.712 |   -1.199 | 0/4 /   6 /   6 | NN | NN | 7.5/7.5 | -0.47/-0.54
+A0 sgd lr0.005 wd0         s2 e0 | 0(0) |   2.086 |    0.928 |   -1.717 | 0/4 /   6 /   6 | NN | NN | 2.5/7.5 | +0.35/-0.64
+A0 sgd lr0.005 wd5e-4      s0 e0 | 0(0) |   1.377 |    0.451 |   -1.039 | 0/4 /   3 /   6 | NN | NN | 6.5/7.5 | -0.11/-0.23
+A0 sgd lr0.005 wd5e-4      s1 e0 | 0(0) |   1.932 |    0.631 |   -1.013 | 0/4 /   1 /   6 | NN | NN | 5.5/6.5 | -0.13/-0.45
+A0 sgd lr0.005 wd5e-4      s2 e0 | 0(0) |   1.989 |    1.107 |   -2.798 | 0/4 / 0/4 /   6 | YN | YN | 1.5/7.5 | +0.71/-0.69
+A0 sgd lr0.05 wd0          s0 e0 | 7(7) |   0.645 |    0.746 |   -0.522 |   7 /   6 /   6 | NN | YY | 4.0/4.0 | +0.16/+0.61
+A0 sgd lr0.05 wd0          s1 e0 | 7(7) |   0.640 |    0.432 |    0.391 |   7 /   3 /   2 | NN | YY | 8.0/6.0 | -0.04/-0.04
+A0 sgd lr0.05 wd0          s2 e0 | 6(6) |   0.635 |    0.694 |    0.742 |   6 /   1 /   6 | NY | YY | 8.0/1.0 | -0.64/-0.25
+A0 sgd lr0.05 wd5e-4 (ref) s0 e0 | 6(6) |   0.492 |    0.523 |    0.190 |   6 /   7 /   6 | NY | YY | 5.0/1.0 | -0.06/+0.54
+A0 sgd lr0.05 wd5e-4 (ref) s1 e0 | 7(7) |   0.479 |    0.848 |    0.768 |   7 /   3 /   2 | NN | YY | 4.0/8.0 | +0.06/-0.57
+A0 sgd lr0.05 wd5e-4 (ref) s2 e0 | 6(6) |   0.393 |    0.614 |    0.642 |   6 /   3 /   6 | NY | YY | 5.0/1.0 | +0.61/+0.57
+A1 adam V3                 s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A1 adam V3                 s0 e1 | 0(0) |   2.825 |    1.023 |    0.367 |   0 /   4 /   3 | NN | YN | 6.0/8.0 | -0.17/-0.69
+A1 adam V3                 s0 e2 | 0(0) |   3.376 |    0.781 |    0.343 |   0 /   7 /   6 | NN | NN | 7.0/7.0 | -0.52/-0.40
+A1 adam V3                 s0 e3 | 0(0) |   2.355 |    0.917 |    0.578 |   0 /   6 /   6 | NN | NN | 4.0/2.0 | +0.81/+0.64
+A1 adam V3                 s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A1 adam V3                 s1 e1 | 0(0) |   3.245 |    0.877 |    0.773 |   0 /   6 /   7 | NN | NN | 2.0/4.0 | +0.19/-0.43
+A1 adam V3                 s1 e2 | 0(0) |   2.956 |    0.990 |    0.678 |   0 /   1 /   5 | NN | NN | 3.0/7.0 | +0.19/+0.00
+A1 adam V3                 s1 e3 | 0(0) |   2.363 |    0.927 |    0.523 |   0 /   6 /   3 | NN | NN | 2.0/4.0 | +0.69/-0.14
+A1 adam V3                 s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A1 adam V3                 s2 e1 | 0(0) |   2.973 |    0.860 |    0.461 |   0 /   3 /   6 | NN | NN | 8.0/8.0 | -0.98/-0.40
+A1 adam V3                 s2 e2 | 0(0) |   2.479 |    1.036 |    0.759 |   0 /   4 /   2 | NN | YN | 3.0/7.0 | +0.55/+0.10
+A1 adam V3                 s2 e3 | 0(0) |   2.644 |    0.881 |    0.738 |   0 /   6 /   6 | NN | NN | 7.0/6.0 | +0.14/+0.05
+A1 adam gf1                s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A1 adam gf1                s0 e1 | 0(0) |   1.122 |    0.911 |    1.057 |   0 /   7 /   0 | NY | NY | 2.0/1.0 | -0.38/+0.19
+A1 adam gf1                s0 e2 | 0(6) |   0.654 |    1.099 |    0.724 |   6 /   0 /   5 | NN | NY | 5.0/2.0 | +0.10/+0.60
+A1 adam gf1                s0 e3 | 0(6) |   0.487 |    0.851 |    0.488 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.69/+0.71
+A1 adam gf1                s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A1 adam gf1                s1 e1 | 0(0) |   1.234 |    1.131 |    0.322 |   0 /   0 /   6 | YN | YN | 1.0/7.0 | +0.88/-0.38
+A1 adam gf1                s1 e2 | 0(6) |   0.715 |    1.071 |    0.778 |   6 /   0 /   3 | NN | NY | 3.0/3.0 | +0.69/+0.29
+A1 adam gf1                s1 e3 | 0(6) |   0.499 |    0.941 |    0.768 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.50/+0.14
+A1 adam gf1                s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A1 adam gf1                s2 e1 | 0(0) |   1.176 |    0.834 |    0.250 |   0 /   7 /   6 | NN | NN | 8.0/8.0 | -0.69/-0.29
+A1 adam gf1                s2 e2 | 0(6) |   0.684 |    0.991 |    0.783 |   6 /   5 /   6 | NY | YY | 5.0/1.0 | +0.45/+0.29
+A1 adam gf1                s2 e3 | 0(6) |   0.648 |    1.590 |    0.822 |   6 /   0 /   6 | NY | NY | 8.0/1.0 | -0.21/+0.05
+A1 adamw wd0.25 V3         s0 e0 | 0(0) |   2.343 |    0.741 |    0.514 | 0/4 /   3 /   3 | NN | NN | 2.5/3.5 | +0.49/-0.11
+A1 adamw wd0.25 V3         s0 e1 | 0(0) |   1.437 |    0.872 |    0.495 |   0 /   6 /   6 | NN | NN | 4.0/8.0 | +0.33/-0.60
+A1 adamw wd0.25 V3         s0 e2 | 0(0) |   1.006 |    0.762 |    0.216 |   0 /   3 /   6 | NN | NN | 6.0/8.0 | -0.38/-0.38
+A1 adamw wd0.25 V3         s0 e3 | 0(6) |   0.639 |    0.792 |    0.369 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.60/+0.40
+A1 adamw wd0.25 V3         s1 e0 | 0(0) |   2.653 |    0.631 |    0.095 | 0/4 /   2 /   3 | NN | NN | 6.5/7.5 | -0.13/-0.54
+A1 adamw wd0.25 V3         s1 e1 | 0(0) |   1.589 |    0.778 |    0.412 |   0 /   3 /   6 | NN | NN | 4.0/8.0 | -0.55/-0.60
+A1 adamw wd0.25 V3         s1 e2 | 0(4) |   1.151 |    1.052 |    0.413 |   4 /   0 /   1 | NN | YN | 6.0/8.0 | +0.52/-0.83
+A1 adamw wd0.25 V3         s1 e3 | 0(6) |   0.764 |    0.799 |    1.495 |   6 /   1 /   4 | NN | YN | 3.0/6.0 | +0.57/-0.19
+A1 adamw wd0.25 V3         s2 e0 | 0(0) |   2.698 |    0.724 |    0.457 | 0/4 /   3 /   3 | NN | NN | 4.5/5.5 | -0.40/-0.61
+A1 adamw wd0.25 V3         s2 e1 | 0(0) |   1.908 |    0.702 |    0.524 |   0 /   3 /   3 | NN | NN | 7.0/7.0 | -0.79/-0.69
+A1 adamw wd0.25 V3         s2 e2 | 0(6) |   0.856 |    0.822 |    0.548 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.31/+0.02
+A1 adamw wd0.25 V3         s2 e3 | 0(6) |   0.740 |    0.675 |    0.464 |   6 /   5 /   6 | NY | YY | 5.0/1.0 | +0.67/+0.14
+A1 adamw wd0.25 gf1        s0 e0 | 0(0) |   2.343 |    0.741 |    0.514 | 0/4 /   3 /   3 | NN | NN | 2.5/3.5 | +0.49/-0.11
+A1 adamw wd0.25 gf1        s0 e1 | 0(6) |   0.549 |    1.119 |    0.723 |   6 /   0 /   5 | NN | NY | 5.0/5.0 | -0.26/-0.19
+A1 adamw wd0.25 gf1        s0 e2 | 0(6) |   0.282 |    0.833 |    0.433 |   6 /   1 /   7 | NN | YY | 6.0/4.0 | -0.38/-0.33
+A1 adamw wd0.25 gf1        s0 e3 | 0(6) |   0.149 |    0.972 |    0.751 |   6 /   5 /   3 | NN | YY | 7.0/2.0 | -0.07/+0.19
+A1 adamw wd0.25 gf1        s1 e0 | 0(0) |   2.653 |    0.631 |    0.095 | 0/4 /   2 /   3 | NN | NN | 6.5/7.5 | -0.13/-0.54
+A1 adamw wd0.25 gf1        s1 e1 | 0(6) |   0.689 |    1.104 |    0.384 |   6 /   0 /   7 | NN | NY | 4.0/5.0 | -0.19/-0.55
+A1 adamw wd0.25 gf1        s1 e2 | 0(5) |   0.259 |    0.885 |    0.877 |   5 /   3 /   1 | NN | YY | 8.0/5.0 | -0.83/-0.10
+A1 adamw wd0.25 gf1        s1 e3 | 0(5) |   0.145 |    0.870 |    0.547 |   5 /   6 /   3 | NN | YY | 4.0/4.0 | +0.02/+0.10
+A1 adamw wd0.25 gf1        s2 e0 | 0(0) |   2.698 |    0.724 |    0.457 | 0/4 /   3 /   3 | NN | NN | 4.5/5.5 | -0.40/-0.61
+A1 adamw wd0.25 gf1        s2 e1 | 0(6) |   0.673 |    0.798 |    0.459 |   6 /   3 /   7 | NN | YY | 3.0/3.0 | +0.05/-0.31
+A1 adamw wd0.25 gf1        s2 e2 | 0(6) |   0.265 |    0.982 |    0.769 |   6 /   6 /   3 | YN | YY | 1.0/2.0 | +0.81/-0.26
+A1 adamw wd0.25 gf1        s2 e3 | 0(6) |   0.186 |    1.190 |    0.720 |   6 /   4 /   3 | NN | NY | 4.0/2.0 | -0.36/-0.38
+A1 sgd V3                  s0 e0 | 0(6) |   0.492 |    0.523 |    0.209 |   6 /   7 /   6 | NY | YY | 5.0/1.0 | -0.06/+0.30
+A1 sgd V3                  s0 e1 | 0(6) |   0.207 |    0.642 |    0.492 |   6 /   1 /   1 | NN | YY | 3.0/2.0 | +0.60/+0.64
+A1 sgd V3                  s0 e2 | 0(6) |   0.096 |    0.928 |    0.487 |   6 /   5 /   6 | NY | YY | 3.0/1.0 | +0.10/+0.21
+A1 sgd V3                  s0 e3 | 0(6) |   0.039 |    0.853 |    0.656 |   6 /   2 /   3 | NN | YY | 2.0/2.0 | +0.29/+0.86
+A1 sgd V3                  s1 e0 | 0(7) |   0.479 |    0.848 |    0.683 |   7 /   3 /   2 | NN | YY | 4.0/6.0 | +0.06/-0.30
+A1 sgd V3                  s1 e1 | 0(6) |   0.158 |    1.049 |    0.434 |   6 /   4 /   6 | NY | NY | 7.0/1.0 | -0.24/+0.64
+A1 sgd V3                  s1 e2 | 0(6) |   0.090 |    0.867 |    0.668 |   6 /   7 /   1 | NN | YY | 7.0/3.0 | -0.36/+0.12
+A1 sgd V3                  s1 e3 | 0(6) |   0.043 |    0.935 |    0.501 |   6 /   3 /   5 | NN | YY | 7.0/7.0 | -0.40/+0.02
+A1 sgd V3                  s2 e0 | 0(6) |   0.393 |    0.614 |    0.209 |   6 /   3 /   3 | NN | YY | 5.0/3.0 | +0.61/+0.64
+A1 sgd V3                  s2 e1 | 0(6) |   0.169 |    0.932 |    0.400 |   6 /   3 /   3 | NN | YY | 5.0/6.0 | -0.05/+0.52
+A1 sgd V3                  s2 e2 | 0(6) |   0.094 |    0.915 |    0.520 |   6 /   7 /   5 | NN | YY | 6.0/4.0 | -0.05/+0.45
+A1 sgd V3                  s2 e3 | 0(6) |   0.038 |    0.891 |    0.508 |   6 /   5 /   3 | NN | YY | 7.0/3.0 | -0.60/+0.74
+A1 sgd gf1                 s0 e0 | 0(6) |   0.492 |    0.523 |    0.209 |   6 /   7 /   6 | NY | YY | 5.0/1.0 | -0.06/+0.30
+A1 sgd gf1                 s0 e1 | 0(6) |   0.130 |    0.560 |    0.487 |   6 /   7 /   7 | NN | YY | 3.0/3.0 | +0.76/+0.52
+A1 sgd gf1                 s0 e2 | 0(6) |   0.069 |    0.981 |    0.369 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.14/+0.86
+A1 sgd gf1                 s0 e3 | 0(6) |   0.031 |    0.955 |    0.632 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.10/+0.45
+A1 sgd gf1                 s1 e0 | 0(7) |   0.479 |    0.848 |    0.683 |   7 /   3 /   2 | NN | YY | 4.0/6.0 | +0.06/-0.30
+A1 sgd gf1                 s1 e1 | 0(6) |   0.088 |    0.855 |    0.493 |   6 /   7 /   7 | NN | YY | 3.0/3.0 | +0.55/+0.88
+A1 sgd gf1                 s1 e2 | 0(6) |   0.046 |    1.156 |    1.117 |   6 /   0 /   0 | NN | NN | 4.0/3.0 | -0.48/-0.29
+A1 sgd gf1                 s1 e3 | 0(6) |   0.031 |    0.960 |    1.042 |   6 /   6 /   4 | YN | YN | 1.0/3.0 | +0.24/+0.14
+A1 sgd gf1                 s2 e0 | 0(6) |   0.393 |    0.614 |    0.209 |   6 /   3 /   3 | NN | YY | 5.0/3.0 | +0.61/+0.64
+A1 sgd gf1                 s2 e1 | 0(6) |   0.122 |    1.031 |    0.258 |   6 /   0 /   3 | NN | NY | 6.0/2.0 | -0.93/+0.81
+A1 sgd gf1                 s2 e2 | 0(6) |   0.053 |    0.865 |    0.336 |   6 /   2 /   6 | NY | YY | 8.0/1.0 | -0.52/+0.90
+A1 sgd gf1                 s2 e3 | 0(6) |   0.035 |    0.977 |    0.679 |   6 /   5 /   6 | NY | YY | 5.0/1.0 | -0.31/+0.60
+A1 sgd wd0 V3              s0 e0 | 0(7) |   0.645 |    0.746 |    0.427 |   7 /   6 /   3 | NN | YY | 4.0/3.0 | +0.16/+0.54
+A1 sgd wd0 V3              s0 e1 | 0(7) |   0.411 |    0.619 |    0.365 |   7 /   3 /   7 | NY | YY | 3.0/1.0 | +0.64/+0.60
+A1 sgd wd0 V3              s0 e2 | 0(7) |   0.287 |    0.903 |    0.310 |   7 /   3 /   3 | NN | YY | 2.0/3.0 | +0.02/+0.76
+A1 sgd wd0 V3              s0 e3 | 0(7) |   0.144 |    0.939 |    0.976 |   7 /   1 /   3 | NN | YY | 8.0/4.0 | -0.83/+0.24
+A1 sgd wd0 V3              s1 e0 | 0(7) |   0.640 |    0.432 |    0.361 |   7 /   3 /   2 | NN | YY | 8.0/4.0 | -0.04/+0.57
+A1 sgd wd0 V3              s1 e1 | 0(7) |   0.294 |    0.778 |    0.387 |   7 /   1 /   7 | NY | YY | 7.0/1.0 | -0.33/+0.86
+A1 sgd wd0 V3              s1 e2 | 0(7) |   0.289 |    1.225 |    0.657 |   7 /   0 /   3 | NN | NY | 6.0/4.0 | -0.74/+0.14
+A1 sgd wd0 V3              s1 e3 | 0(6) |   0.180 |    0.931 |    0.662 |   6 /   3 /   6 | NY | YY | 3.0/1.0 | +0.12/+0.24
+A1 sgd wd0 V3              s2 e0 | 0(6) |   0.635 |    0.694 |    0.299 |   6 /   1 /   2 | NN | YY | 8.0/6.0 | -0.64/+0.08
+A1 sgd wd0 V3              s2 e1 | 0(6) |   0.361 |    0.889 |    0.264 |   6 /   2 /   6 | NY | YY | 5.0/1.0 | +0.43/+0.95
+A1 sgd wd0 V3              s2 e2 | 0(7) |   0.288 |    0.756 |    0.313 |   7 /   3 /   7 | NY | YY | 2.0/1.0 | +0.67/+0.74
+A1 sgd wd0 V3              s2 e3 | 0(6) |   0.190 |    0.702 |    0.494 |   6 /   6 /   3 | YN | YY | 1.0/3.0 | +0.74/+0.90
+A1 sgd wd0 gf1             s0 e0 | 0(7) |   0.645 |    0.746 |    0.427 |   7 /   6 /   3 | NN | YY | 4.0/3.0 | +0.16/+0.54
+A1 sgd wd0 gf1             s0 e1 | 0(7) |   0.234 |    1.058 |    0.775 |   7 /   4 /   7 | NY | NY | 7.0/1.0 | -0.76/+0.19
+A1 sgd wd0 gf1             s0 e2 | 0(7) |   0.177 |    0.915 |    0.405 |   7 /   7 /   7 | YY | YY | 1.0/1.0 | -0.14/+0.50
+A1 sgd wd0 gf1             s0 e3 | 0(7) |   0.097 |    0.916 |    0.685 |   7 /   6 /   7 | NY | YY | 4.0/1.0 | -0.05/+0.76
+A1 sgd wd0 gf1             s1 e0 | 0(7) |   0.640 |    0.432 |    0.361 |   7 /   3 /   2 | NN | YY | 8.0/4.0 | -0.04/+0.57
+A1 sgd wd0 gf1             s1 e1 | 0(7) |   0.147 |    0.657 |    0.473 |   7 /   3 /   6 | NN | YY | 2.0/3.0 | +0.64/+0.64
+A1 sgd wd0 gf1             s1 e2 | 0(7) |   0.139 |    0.924 |    1.048 |   7 /   2 /   0 | NN | YN | 6.0/2.0 | -0.55/-0.02
+A1 sgd wd0 gf1             s1 e3 | 0(6) |   0.143 |    0.999 |    0.995 |   6 /   6 /   7 | YN | YY | 1.0/4.0 | +0.02/+0.43
+A1 sgd wd0 gf1             s2 e0 | 0(6) |   0.635 |    0.694 |    0.299 |   6 /   1 /   2 | NN | YY | 8.0/6.0 | -0.64/+0.08
+A1 sgd wd0 gf1             s2 e1 | 0(6) |   0.223 |    0.894 |    0.439 |   6 /   2 /   7 | NN | YY | 2.0/3.0 | -0.14/+0.88
+A1 sgd wd0 gf1             s2 e2 | 0(7) |   0.122 |    0.898 |    0.695 |   7 /   1 /   7 | NY | YY | 7.0/1.0 | -0.48/+0.52
+A1 sgd wd0 gf1             s2 e3 | 0(6) |   0.149 |    1.134 |    0.465 |   6 /   0 /   2 | NN | NY | 4.0/3.0 | -0.12/+0.48
+A2 fgf0.2                  s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A2 fgf0.2                  s0 e1 | 0(0) |   2.739 |    0.931 |    0.434 |   0 /   1 /   7 | NN | NN | 3.0/6.0 | -0.10/-0.36
+A2 fgf0.2                  s0 e2 | 0(0) |   2.776 |    0.739 |    0.857 |   0 /   6 /   7 | NN | NN | 4.0/2.0 | -0.10/+0.07
+A2 fgf0.2                  s0 e3 | 0(0) |   2.124 |    1.103 |    0.991 |   0 /   0 /   3 | YN | YN | 1.0/2.0 | +0.26/+0.24
+A2 fgf0.2                  s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A2 fgf0.2                  s1 e1 | 0(0) |   2.916 |    0.983 |    0.457 |   0 /   6 /   2 | NN | NN | 2.0/6.0 | +0.38/-0.45
+A2 fgf0.2                  s1 e2 | 0(0) |   2.616 |    0.960 |    0.637 |   0 /   1 /   3 | NN | NN | 3.0/5.0 | +0.55/-0.45
+A2 fgf0.2                  s1 e3 | 0(0) |   2.094 |    0.850 |    0.320 |   0 /   6 /   3 | NN | NN | 8.0/6.0 | +0.21/-0.69
+A2 fgf0.2                  s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A2 fgf0.2                  s2 e1 | 0(0) |   3.120 |    0.893 |    0.638 |   0 /   7 /   7 | NN | NN | 5.0/5.0 | -0.67/-0.50
+A2 fgf0.2                  s2 e2 | 0(0) |   2.408 |    1.153 |    1.247 |   0 /   4 /   4 | NN | YY | 8.0/8.0 | -0.14/+0.29
+A2 fgf0.2                  s2 e3 | 0(0) |   2.238 |    1.124 |    1.359 |   0 /   4 /   4 | NN | YY | 3.0/4.0 | +0.26/-0.12
+A2 fgf0.3                  s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A2 fgf0.3                  s0 e1 | 0(0) |   2.809 |    0.932 |    0.472 |   0 /   5 /   3 | NN | NN | 4.0/3.0 | +0.00/-0.26
+A2 fgf0.3                  s0 e2 | 0(0) |   2.183 |    1.065 |    0.461 |   0 /   4 /   5 | NN | YN | 6.0/8.0 | +0.52/-0.38
+A2 fgf0.3                  s0 e3 | 0(0) |   1.951 |    0.814 |    0.484 |   0 /   3 /   6 | NN | NN | 5.0/6.0 | -0.71/-0.21
+A2 fgf0.3                  s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A2 fgf0.3                  s1 e1 | 0(0) |   2.688 |    1.012 |    0.434 |   0 /   0 /   3 | YN | YN | 1.0/6.0 | +0.17/-0.50
+A2 fgf0.3                  s1 e2 | 0(0) |   2.308 |    0.972 |    0.751 |   0 /   6 /   2 | NN | NN | 2.0/6.0 | +0.21/-0.19
+A2 fgf0.3                  s1 e3 | 0(0) |   2.064 |    0.733 |    0.686 |   0 /   6 /   3 | NN | NN | 7.0/3.0 | -0.17/-0.10
+A2 fgf0.3                  s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A2 fgf0.3                  s2 e1 | 0(0) |   2.971 |    0.906 |    0.518 |   0 /   1 /   7 | NN | NN | 4.0/6.0 | -0.50/-0.74
+A2 fgf0.3                  s2 e2 | 0(0) |   2.179 |    1.083 |    0.930 |   0 /   4 /   6 | NN | YN | 8.0/2.0 | +0.29/+0.40
+A2 fgf0.3                  s2 e3 | 0(0) |   2.265 |    0.463 |    0.381 |   0 /   5 /   6 | NN | NN | 6.0/8.0 | -0.64/-0.24
+A2 fgf0.5                  s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A2 fgf0.5                  s0 e1 | 0(0) |   2.079 |    0.884 |    0.683 |   0 /   2 /   7 | NN | NN | 3.0/2.0 | +0.26/-0.17
+A2 fgf0.5                  s0 e2 | 0(0) |   1.981 |    0.621 |    0.283 |   0 /   6 /   5 | NN | NN | 4.0/6.0 | -0.05/-0.31
+A2 fgf0.5                  s0 e3 | 0(0) |   1.400 |    0.753 |    0.406 |   0 /   6 /   6 | NN | NN | 6.0/7.0 | +0.55/-0.14
+A2 fgf0.5                  s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A2 fgf0.5                  s1 e1 | 0(0) |   2.188 |    0.994 |    0.482 |   0 /   2 /   3 | NN | NN | 2.0/4.0 | +0.50/-0.24
+A2 fgf0.5                  s1 e2 | 0(0) |   1.781 |    0.881 |    0.853 |   0 /   6 /   6 | NN | NN | 3.0/2.0 | +0.36/+0.36
+A2 fgf0.5                  s1 e3 | 0(0) |   1.633 |    0.920 |    0.211 |   0 /   2 /   6 | NN | NN | 6.0/5.0 | +0.21/-0.26
+A2 fgf0.5                  s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A2 fgf0.5                  s2 e1 | 0(0) |   2.439 |    0.790 |    0.516 |   0 /   1 /   1 | NN | NN | 5.0/7.0 | -0.67/-0.52
+A2 fgf0.5                  s2 e2 | 0(0) |   1.623 |    1.108 |    0.583 |   0 /   4 /   7 | NN | YN | 8.0/8.0 | -0.10/-0.45
+A2 fgf0.5                  s2 e3 | 0(0) |   1.762 |    0.715 |    0.427 |   0 /   5 /   6 | NN | NN | 6.0/8.0 | -0.14/-0.45
+A2 fgf0.7                  s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A2 fgf0.7                  s0 e1 | 0(0) |   1.757 |    1.016 |    1.245 |   0 /   0 /   0 | YY | YY | 1.0/1.0 | +0.36/+0.40
+A2 fgf0.7                  s0 e2 | 0(0) |   1.235 |    0.861 |    0.328 |   0 /   3 /   6 | NN | NN | 5.0/6.0 | -0.05/-0.12
+A2 fgf0.7                  s0 e3 | 0(0) |   1.175 |    0.710 |    0.264 |   0 /   6 /   6 | NN | NN | 4.0/7.0 | +0.33/-0.31
+A2 fgf0.7                  s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A2 fgf0.7                  s1 e1 | 0(0) |   1.656 |    0.964 |    0.522 |   0 /   6 /   2 | NN | NN | 2.0/5.0 | +0.74/+0.33
+A2 fgf0.7                  s1 e2 | 0(0) |   1.359 |    0.719 |    0.710 |   0 /   6 /   6 | NN | NN | 7.0/4.0 | -0.24/+0.19
+A2 fgf0.7                  s1 e3 | 0(0) |   1.107 |    0.726 |    0.384 |   0 /   6 /   3 | NN | NN | 5.0/5.0 | +0.31/-0.19
+A2 fgf0.7                  s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A2 fgf0.7                  s2 e1 | 0(0) |   1.972 |    0.900 |    0.225 |   0 /   7 /   6 | NN | NN | 5.0/8.0 | -0.67/-0.52
+A2 fgf0.7                  s2 e2 | 0(0) |   1.240 |    0.852 |    0.408 |   0 /   2 /   6 | NN | NN | 6.0/8.0 | +0.40/-0.43
+A2 fgf0.7                  s2 e3 | 0(0) |   1.276 |    0.850 |    0.318 |   0 /   6 /   6 | NN | NN | 3.0/7.0 | +0.83/-0.31
+A2 fgf1                    s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A2 fgf1                    s0 e1 | 0(0) |   1.122 |    0.911 |    1.057 |   0 /   7 /   0 | NY | NY | 2.0/1.0 | -0.38/+0.19
+A2 fgf1                    s0 e2 | 0(6) |   0.791 |    0.853 |    0.262 |   6 /   5 /   7 | NN | YY | 7.0/3.0 | -0.17/-0.36
+A2 fgf1                    s0 e3 | 0(6) |   0.680 |    0.796 |    0.461 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.57/+0.36
+A2 fgf1                    s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A2 fgf1                    s1 e1 | 0(0) |   1.234 |    1.131 |    0.322 |   0 /   0 /   6 | YN | YN | 1.0/7.0 | +0.88/-0.38
+A2 fgf1                    s1 e2 | 0(6) |   0.939 |    0.788 |    0.831 |   6 /   2 /   5 | NN | YY | 4.0/6.0 | +0.05/-0.50
+A2 fgf1                    s1 e3 | 0(6) |   0.770 |    0.905 |    0.490 |   6 /   6 /   6 | YY | YY | 1.0/1.0 | +0.90/+0.69
+A2 fgf1                    s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A2 fgf1                    s2 e1 | 0(0) |   1.176 |    0.834 |    0.250 |   0 /   7 /   6 | NN | NN | 8.0/8.0 | -0.69/-0.29
+A2 fgf1                    s2 e2 | 0(6) |   0.837 |    0.762 |    0.263 |   6 /   5 /   7 | NN | YY | 6.0/5.0 | +0.24/-0.62
+A2 fgf1                    s2 e3 | 0(6) |   0.852 |    0.897 |    1.846 |   6 /   3 /   4 | NN | YN | 5.0/7.0 | -0.36/-0.62
+A2 rgf1                    s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A2 rgf1                    s0 e1 | 0(0) |   2.825 |    1.023 |    0.367 |   0 /   4 /   3 | NN | YN | 6.0/8.0 | -0.17/-0.69
+A2 rgf1                    s0 e2 | 0(0) |   2.072 |    0.988 |    0.681 |   0 /   2 /   3 | NN | NN | 2.0/3.0 | +0.52/-0.17
+A2 rgf1                    s0 e3 | 0(0) |   1.067 |    0.958 |    0.737 |   0 /   6 /   6 | NN | NN | 3.0/3.0 | +0.88/+0.36
+A2 rgf1                    s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A2 rgf1                    s1 e1 | 0(0) |   3.245 |    0.877 |    0.773 |   0 /   6 /   7 | NN | NN | 2.0/4.0 | +0.19/-0.43
+A2 rgf1                    s1 e2 | 0(0) |   1.654 |    1.029 |    0.741 |   0 /   0 /   1 | YN | YN | 1.0/4.0 | +0.76/+0.12
+A2 rgf1                    s1 e3 | 0(0) |   1.072 |    1.121 |    0.561 |   0 /   0 /   6 | YN | YN | 1.0/3.0 | +0.43/+0.50
+A2 rgf1                    s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A2 rgf1                    s2 e1 | 0(0) |   2.973 |    0.860 |    0.461 |   0 /   3 /   6 | NN | NN | 8.0/8.0 | -0.98/-0.40
+A2 rgf1                    s2 e2 | 0(0) |   1.667 |    1.038 |    1.117 |   0 /   0 /   0 | YY | YY | 1.0/1.0 | +0.21/+0.60
+A2 rgf1                    s2 e3 | 0(0) |   1.452 |    1.188 |    0.924 |   0 /   0 /   1 | YN | YN | 1.0/2.0 | -0.10/+0.29
+A3 adam keep control       s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A3 adam keep control       s0 e1 | 0(0) |   2.849 |    0.867 |    0.365 |   0 /   1 /   7 | NN | NN | 3.0/7.0 | +0.05/-0.62
+A3 adam keep control       s0 e2 | 0(0) |   3.372 |    1.018 |    0.598 |   0 /   4 /   7 | NN | YN | 2.0/4.0 | +0.52/-0.29
+A3 adam keep control       s0 e3 | 0(0) |   2.244 |    0.837 |    0.324 |   0 /   2 /   5 | NN | NN | 6.0/7.0 | +0.55/-0.21
+A3 adam keep control       s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A3 adam keep control       s1 e1 | 0(0) |   3.241 |    1.106 |    0.621 |   0 /   4 /   7 | NN | YN | 6.0/5.0 | +0.21/-0.45
+A3 adam keep control       s1 e2 | 0(0) |   3.126 |    0.935 |    0.740 |   0 /   6 /   6 | NN | NN | 7.0/8.0 | +0.00/-0.26
+A3 adam keep control       s1 e3 | 0(0) |   2.287 |    0.694 |    0.428 |   0 /   6 /   7 | NN | NN | 6.0/4.0 | -0.31/-0.38
+A3 adam keep control       s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A3 adam keep control       s2 e1 | 0(0) |   2.732 |    0.826 |    0.500 |   0 /   2 /   6 | NN | NN | 5.0/5.0 | -0.43/-0.14
+A3 adam keep control       s2 e2 | 0(0) |   2.825 |    1.133 |    0.684 |   0 /   4 /   6 | NN | YN | 6.0/7.0 | -0.19/-0.14
+A3 adam keep control       s2 e3 | 0(0) |   2.361 |    1.128 |    1.202 |   0 /   4 /   4 | NN | YY | 5.0/5.0 | +0.19/+0.02
+A3 adam keep prot0.05      s0 e0 | 0(0) |   3.183 |    1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 1.5/6.5 | +0.28/-0.69
+A3 adam keep prot0.05      s0 e1 | 0(0) |   2.849 |    0.867 |    0.365 |   0 /   1 /   7 | NN | NN | 3.0/7.0 | +0.05/-0.62
+A3 adam keep prot0.05      s0 e2 | 0(0) |   3.372 |    1.018 |    0.598 |   0 /   4 /   7 | NN | YN | 2.0/4.0 | +0.52/-0.29
+A3 adam keep prot0.05      s0 e3 | 0(0) |   2.825 |    0.883 |    0.533 |   0 /   2 /   6 | NN | NN | 5.0/6.0 | +0.50/+0.05
+A3 adam keep prot0.05      s1 e0 | 0(0) |   3.578 |    0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 5.5/7.5 | +0.18/-0.54
+A3 adam keep prot0.05      s1 e1 | 0(0) |   3.241 |    1.106 |    0.621 |   0 /   4 /   7 | NN | YN | 6.0/5.0 | +0.21/-0.45
+A3 adam keep prot0.05      s1 e2 | 0(0) |   3.126 |    0.935 |    0.740 |   0 /   6 /   6 | NN | NN | 7.0/8.0 | +0.00/-0.26
+A3 adam keep prot0.05      s1 e3 | 0(0) |   2.882 |    0.809 |    0.499 |   0 /   6 /   6 | NN | NN | 8.0/3.0 | +0.05/+0.76
+A3 adam keep prot0.05      s2 e0 | 0(0) |   3.576 |    0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 3.5/6.5 | -0.18/-0.42
+A3 adam keep prot0.05      s2 e1 | 0(0) |   2.732 |    0.826 |    0.500 |   0 /   2 /   6 | NN | NN | 5.0/5.0 | -0.43/-0.14
+A3 adam keep prot0.05      s2 e2 | 0(0) |   2.825 |    1.133 |    0.684 |   0 /   4 /   6 | NN | YN | 6.0/7.0 | -0.19/-0.14
+A3 adam keep prot0.05      s2 e3 | 0(0) |   3.711 |    0.774 |    0.879 |   0 /   2 /   6 | NN | NN | 4.0/3.0 | +0.31/+0.24
+A3 sgd prot0.05            s0 e0 | 0(6) |   0.492 |    0.523 |    0.209 |   6 /   7 /   6 | NY | YY | 5.0/1.0 | -0.06/+0.30
+A3 sgd prot0.05            s0 e1 | 0(6) |   0.207 |    0.642 |    0.492 |   6 /   1 /   1 | NN | YY | 3.0/2.0 | +0.60/+0.64
+A3 sgd prot0.05            s0 e2 | 0(6) |   0.096 |    0.928 |    0.487 |   6 /   5 /   6 | NY | YY | 3.0/1.0 | +0.10/+0.21
+A3 sgd prot0.05            s0 e3 | 0(6) |   0.053 |    0.828 |    0.517 |   6 /   6 /   3 | YN | YY | 1.0/2.0 | +0.69/+0.79
+A3 sgd prot0.05            s1 e0 | 0(7) |   0.479 |    0.848 |    0.683 |   7 /   3 /   2 | NN | YY | 4.0/6.0 | +0.06/-0.30
+A3 sgd prot0.05            s1 e1 | 0(6) |   0.158 |    1.049 |    0.434 |   6 /   4 /   6 | NY | NY | 7.0/1.0 | -0.24/+0.64
+A3 sgd prot0.05            s1 e2 | 0(6) |   0.090 |    0.867 |    0.668 |   6 /   7 /   1 | NN | YY | 7.0/3.0 | -0.36/+0.12
+A3 sgd prot0.05            s1 e3 | 0(6) |   0.047 |    0.971 |    2.075 |   6 /   6 /   4 | YN | YN | 1.0/5.0 | +0.36/-0.55
+A3 sgd prot0.05            s2 e0 | 0(6) |   0.393 |    0.614 |    0.209 |   6 /   3 /   3 | NN | YY | 5.0/3.0 | +0.61/+0.64
+A3 sgd prot0.05            s2 e1 | 0(6) |   0.169 |    0.932 |    0.400 |   6 /   3 /   3 | NN | YY | 5.0/6.0 | -0.05/+0.52
+A3 sgd prot0.05            s2 e2 | 0(6) |   0.094 |    0.915 |    0.520 |   6 /   7 /   5 | NN | YY | 6.0/4.0 | -0.05/+0.45
+A3 sgd prot0.05            s2 e3 | 0(6) |   0.053 |    0.864 |    0.377 |   6 /   3 /   3 | NN | YY | 8.0/3.0 | -0.17/+0.88
+
+====================================================================================================
+RULE: 'The lock-in is a selection artefact' -- A1 Adam V3 probes, events 1-3
+holds if, in >= 2 of 3 seeds, the realised lead is below 1 at half or more of the events with score lead > 1.5
+  eval seed 0 event 1: score lead 2.825, realised eval lead 1.023 (stage0 drop 0.06814, best other 0.06659 at layer 1)
+  eval seed 0 event 2: score lead 3.376, realised eval lead 0.781 (stage0 drop 0.02943, best other 0.03768 at layer 7)
+  eval seed 0 event 3: score lead 2.355, realised eval lead 0.917 (stage0 drop 0.10210, best other 0.11138 at layer 6)
+  eval seed 0: qualifying events [1, 2, 3], realised lead < 1 at [2, 3] -> holds
+  eval seed 1 event 1: score lead 3.245, realised eval lead 0.877 (stage0 drop 0.07150, best other 0.08151 at layer 6)
+  eval seed 1 event 2: score lead 2.956, realised eval lead 0.990 (stage0 drop 0.14942, best other 0.15089 at layer 1)
+  eval seed 1 event 3: score lead 2.363, realised eval lead 0.927 (stage0 drop 0.14565, best other 0.15705 at layer 6)
+  eval seed 1: qualifying events [1, 2, 3], realised lead < 1 at [1, 2, 3] -> holds
+  eval seed 2 event 1: score lead 2.973, realised eval lead 0.860 (stage0 drop 0.09670, best other 0.11238 at layer 3)
+  eval seed 2 event 2: score lead 2.479, realised eval lead 1.036 (stage0 drop 0.07868, best other 0.07592 at layer 2)
+  eval seed 2 event 3: score lead 2.644, realised eval lead 0.881 (stage0 drop 0.03489, best other 0.03960 at layer 6)
+  eval seed 2: qualifying events [1, 2, 3], realised lead < 1 at [1, 3] -> holds
+  eval: seeds where it holds = 3 of 3 -> rule HOLDS
+  train seed 0 event 1: score lead 2.825, realised train lead 0.367 (stage0 drop 0.00855, best other 0.02328 at layer 3)
+  train seed 0 event 2: score lead 3.376, realised train lead 0.343 (stage0 drop 0.00214, best other 0.00624 at layer 6)
+  train seed 0 event 3: score lead 2.355, realised train lead 0.578 (stage0 drop 0.01043, best other 0.01806 at layer 6)
+  train seed 0: qualifying events [1, 2, 3], realised lead < 1 at [1, 2, 3] -> holds
+  train seed 1 event 1: score lead 3.245, realised train lead 0.773 (stage0 drop 0.01093, best other 0.01414 at layer 7)
+  train seed 1 event 2: score lead 2.956, realised train lead 0.678 (stage0 drop 0.01303, best other 0.01923 at layer 5)
+  train seed 1 event 3: score lead 2.363, realised train lead 0.523 (stage0 drop 0.00847, best other 0.01620 at layer 3)
+  train seed 1: qualifying events [1, 2, 3], realised lead < 1 at [1, 2, 3] -> holds
+  train seed 2 event 1: score lead 2.973, realised train lead 0.461 (stage0 drop 0.01376, best other 0.02988 at layer 6)
+  train seed 2 event 2: score lead 2.479, realised train lead 0.759 (stage0 drop 0.00959, best other 0.01264 at layer 2)
+  train seed 2 event 3: score lead 2.644, realised train lead 0.738 (stage0 drop 0.01233, best other 0.01670 at layer 6)
+  train seed 2: qualifying events [1, 2, 3], realised lead < 1 at [1, 2, 3] -> holds
+  train: seeds where it holds = 3 of 3 -> rule HOLDS
+
+====================================================================================================
+RULE: 'Adam's first-growth lead is real' -- A0 Adam reference, event 0 (holds if realised lead > 1 in 3 of 3 seeds)
+  eval seed 0: score lead 3.183, realised lead 1.057 (stage0 drop 0.10087, best other 0.09540 at layer 7); best-drop layer(s) 0/4
+  eval seed 1: score lead 3.578, realised lead 0.592 (stage0 drop 0.02923, best other 0.04935 at layer 5); best-drop layer(s) 5
+  eval seed 2: score lead 3.576, realised lead 0.854 (stage0 drop 0.05307, best other 0.06216 at layer 3); best-drop layer(s) 3
+  eval: realised lead > 1 in 1 of 3 seeds -> rule DOES NOT HOLD
+    same event under V3's install (A1 adam V3 seed 0 event 0): eval lead 1.057, best-drop layer(s) 0/4
+    same event under V3's install (A1 adam V3 seed 1 event 0): eval lead 0.592, best-drop layer(s) 5
+    same event under V3's install (A1 adam V3 seed 2 event 0): eval lead 0.854, best-drop layer(s) 3
+    under V3's install: realised lead > 1 in 1 of 3 seeds
+  train seed 0: score lead 3.183, realised lead -12.019 (stage0 drop -0.32779, best other 0.02727 at layer 6); best-drop layer(s) 6
+  train seed 1: score lead 3.578, realised lead -0.672 (stage0 drop -0.02536, best other 0.03773 at layer 6); best-drop layer(s) 6
+  train seed 2: score lead 3.576, realised lead -6.651 (stage0 drop -0.21340, best other 0.03208 at layer 6); best-drop layer(s) 6
+  train: realised lead > 1 in 0 of 3 seeds -> rule DOES NOT HOLD
+    same event under V3's install (A1 adam V3 seed 0 event 0): train lead 0.262, best-drop layer(s) 3
+    same event under V3's install (A1 adam V3 seed 1 event 0): train lead 0.106, best-drop layer(s) 3
+    same event under V3's install (A1 adam V3 seed 2 event 0): train lead 0.521, best-drop layer(s) 6
+    under V3's install: realised lead > 1 in 0 of 3 seeds
+
+Event 0 across the Adam-reference probes of each seed (Adam lr 1e-3, no decay: A0 ref, A1 adam V3/gf1, A2 all, A3 adam keep control/prot)
+ seed 0: 11 probes
+   resnet18_adam_V3_eval_seed0_fgf0.2_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_fgf0.3_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_fgf0.5_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_fgf0.7_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8            vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_forced_lsall_stop8                 vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8             vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8         vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8            vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_baseline_eval_seed0_lsall_stop2                  vs A0: identical | vs A1-V3: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed
+   A0 baseline vs A1 V3: eval curves max |diff| 1.953e-03 (max relative 6.6e-08); loss_best_eval max |diff| 1.490e-08; best amplitudes equal: True; loss_before equal: True/True
+   stage-0 installed train loss at its best amplitude: baseline (V1 forward) 1.6609, V3 1.3270, before 1.3331
+   distinct event-0 train leads over these probes: ['-12.019', '0.262']; eval leads: ['1.057']; score leads: ['3.183']
+ seed 1: 11 probes
+   resnet18_adam_V3_eval_seed1_fgf0.2_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_fgf0.3_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_fgf0.5_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_fgf0.7_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8            vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_forced_lsall_stop8                 vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8             vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8         vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8            vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_baseline_eval_seed1_lsall_stop2                  vs A0: identical | vs A1-V3: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed
+   A0 baseline vs A1 V3: eval curves max |diff| 1.953e-03 (max relative 4.1e-08); loss_best_eval max |diff| 1.490e-08; best amplitudes equal: True; loss_before equal: True/True
+   stage-0 installed train loss at its best amplitude: baseline (V1 forward) 1.4107, V3 1.3821, before 1.3853
+   distinct event-0 train leads over these probes: ['-0.672', '0.106']; eval leads: ['0.592']; score leads: ['3.578']
+ seed 2: 11 probes
+   resnet18_adam_V3_eval_seed2_fgf0.2_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_fgf0.3_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_fgf0.5_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_fgf0.7_forced_lsall_stop8          vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8            vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_forced_lsall_stop8                 vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8             vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8         vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8            vs A0: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed | vs A1-V3: identical
+   resnet18_adam_baseline_eval_seed2_lsall_stop2                  vs A0: identical | vs A1-V3: differs in lsall.curves,lsall.loss_best_eval,lsall.loss_best_train,lsall.loss_best_train_installed
+   A0 baseline vs A1 V3: eval curves max |diff| 5.859e-03 (max relative 5.2e-08); loss_best_eval max |diff| 2.980e-08; best amplitudes equal: True; loss_before equal: True/True
+   stage-0 installed train loss at its best amplitude: baseline (V1 forward) 1.6023, V3 1.3807, before 1.3889
+   distinct event-0 train leads over these probes: ['-6.651', '0.521']; eval leads: ['0.854']; score leads: ['3.576']
+
+Event 0 per A0 setting (stage-A baseline probes)
+  A0 adam lr1e-3 (ref)           s0: score  3.183 eval   1.057 train -12.019 | best score 0/4, eval 0/4, train 6 | stage0 drop e/t 0.1009/-0.3278
+  A0 adam lr1e-3 (ref)           s1: score  3.578 eval   0.592 train  -0.672 | best score 0/4, eval 5, train 6 | stage0 drop e/t 0.0292/-0.0254
+  A0 adam lr1e-3 (ref)           s2: score  3.576 eval   0.854 train  -6.651 | best score 0/4, eval 3, train 6 | stage0 drop e/t 0.0531/-0.2134
+  A0 adam lr1e-4                 s0: score  1.328 eval   0.466 train   0.294 | best score 0/4, eval 7, train 6 | stage0 drop e/t 0.0123/0.0088
+  A0 adam lr1e-4                 s1: score  1.537 eval   0.020 train   0.186 | best score 0/4, eval 6, train 6 | stage0 drop e/t 0.0004/0.0051
+  A0 adam lr1e-4                 s2: score  1.612 eval   0.338 train  -0.162 | best score 0/4, eval 6, train 6 | stage0 drop e/t 0.0097/-0.0060
+  A0 adamw wd0.25                s0: score  2.343 eval   0.741 train  -6.303 | best score 0/4, eval 3, train 6 | stage0 drop e/t 0.1132/-0.1670
+  A0 adamw wd0.25                s1: score  2.653 eval   0.631 train  -0.771 | best score 0/4, eval 2, train 6 | stage0 drop e/t 0.0341/-0.0336
+  A0 adamw wd0.25                s2: score  2.698 eval   0.724 train  -8.972 | best score 0/4, eval 3, train 6 | stage0 drop e/t 0.0352/-0.2430
+  A0 sgd lr0.005 wd0             s0: score  1.496 eval   0.527 train  -0.004 | best score 0/4, eval 3, train 6 | stage0 drop e/t 0.0192/-0.0002
+  A0 sgd lr0.005 wd0             s1: score  1.871 eval   0.712 train  -1.199 | best score 0/4, eval 6, train 6 | stage0 drop e/t 0.0313/-0.0627
+  A0 sgd lr0.005 wd0             s2: score  2.086 eval   0.928 train  -1.717 | best score 0/4, eval 6, train 6 | stage0 drop e/t 0.0237/-0.0415
+  A0 sgd lr0.005 wd5e-4          s0: score  1.377 eval   0.451 train  -1.039 | best score 0/4, eval 3, train 6 | stage0 drop e/t 0.0207/-0.0303
+  A0 sgd lr0.005 wd5e-4          s1: score  1.932 eval   0.631 train  -1.013 | best score 0/4, eval 1, train 6 | stage0 drop e/t 0.0349/-0.0554
+  A0 sgd lr0.005 wd5e-4          s2: score  1.989 eval   1.107 train  -2.798 | best score 0/4, eval 0/4, train 6 | stage0 drop e/t 0.0298/-0.0632
+  A0 sgd lr0.05 wd0              s0: score  0.645 eval   0.746 train  -0.522 | best score 7, eval 6, train 6 | stage0 drop e/t 0.0461/-0.0198
+  A0 sgd lr0.05 wd0              s1: score  0.640 eval   0.432 train   0.391 | best score 7, eval 3, train 2 | stage0 drop e/t 0.0621/0.0231
+  A0 sgd lr0.05 wd0              s2: score  0.635 eval   0.694 train   0.742 | best score 6, eval 1, train 6 | stage0 drop e/t 0.0363/0.0216
+  A0 sgd lr0.05 wd5e-4 (ref)     s0: score  0.492 eval   0.523 train   0.190 | best score 6, eval 7, train 6 | stage0 drop e/t 0.0283/0.0087
+  A0 sgd lr0.05 wd5e-4 (ref)     s1: score  0.479 eval   0.848 train   0.768 | best score 7, eval 3, train 2 | stage0 drop e/t 0.0953/0.0416
+  A0 sgd lr0.05 wd5e-4 (ref)     s2: score  0.393 eval   0.614 train   0.642 | best score 6, eval 3, train 6 | stage0 drop e/t 0.0286/0.0147
+
+====================================================================================================
+B6 TRIGGER: fraction of events where score and realised rankings disagree
+  ALL stage-A events (raw)           layer_eval 189/225 = 84%; stage_eval 110/225 = 49%; layer_train 189/225 = 84%; stage_train 133/225 = 59%; median spearman e/t +0.06/-0.19
+  ALL, events 1-3 only               layer_eval 129/153 = 84%; stage_eval 71/153 = 46%; layer_train 123/153 = 80%; stage_train 82/153 = 54%; median spearman e/t +0.05/+0.02
+  ALL, event 0 only                  layer_eval 60/72 = 83%; stage_eval 39/72 = 54%; layer_train 66/72 = 92%; stage_train 51/72 = 71%; median spearman e/t +0.06/-0.42
+  unique decisions (an event whose scores and drops in that mode are bit-identical to another probe's is counted once):
+    eval: 168 unique decisions; layer disagree 142/168 = 85%; stage disagree 81/168 = 48%
+      of which event 0: 33 (layer 30, stage 18); events 1-3: 135 (layer 112, stage 63)
+    train: 168 unique decisions; layer disagree 137/168 = 82%; stage disagree 92/168 = 55%
+      of which event 0: 33 (layer 29, stage 21); events 1-3: 135 (layer 108, stage 71)
+
+  per arm (all events of the arm):
+  A0 adam lr1e-3 (ref)               layer_eval 2/3 = 67%; stage_eval 2/3 = 67%; layer_train 3/3 = 100%; stage_train 3/3 = 100%; median spearman e/t +0.18/-0.54
+  A0 adam lr1e-4                     layer_eval 3/3 = 100%; stage_eval 3/3 = 100%; layer_train 3/3 = 100%; stage_train 3/3 = 100%; median spearman e/t -0.40/-0.25
+  A0 adamw wd0.25                    layer_eval 3/3 = 100%; stage_eval 3/3 = 100%; layer_train 3/3 = 100%; stage_train 3/3 = 100%; median spearman e/t -0.13/-0.61
+  A0 sgd lr0.005 wd0                 layer_eval 3/3 = 100%; stage_eval 3/3 = 100%; layer_train 3/3 = 100%; stage_train 3/3 = 100%; median spearman e/t -0.47/-0.54
+  A0 sgd lr0.005 wd5e-4              layer_eval 2/3 = 67%; stage_eval 2/3 = 67%; layer_train 3/3 = 100%; stage_train 3/3 = 100%; median spearman e/t -0.11/-0.45
+  A0 sgd lr0.05 wd0                  layer_eval 3/3 = 100%; stage_eval 0/3 = 0%; layer_train 2/3 = 67%; stage_train 0/3 = 0%; median spearman e/t -0.04/-0.04
+  A0 sgd lr0.05 wd5e-4 (ref)         layer_eval 3/3 = 100%; stage_eval 0/3 = 0%; layer_train 1/3 = 33%; stage_train 0/3 = 0%; median spearman e/t +0.06/+0.54
+  A1 adam V3                         layer_eval 11/12 = 92%; stage_eval 9/12 = 75%; layer_train 12/12 = 100%; stage_train 12/12 = 100%; median spearman e/t +0.19/-0.40
+  A1 adam gf1                        layer_eval 8/12 = 67%; stage_eval 7/12 = 58%; layer_train 7/12 = 58%; stage_train 5/12 = 42%; median spearman e/t +0.23/+0.10
+  A1 adamw wd0.25 V3                 layer_eval 10/12 = 83%; stage_eval 7/12 = 58%; layer_train 9/12 = 75%; stage_train 9/12 = 75%; median spearman e/t +0.32/-0.46
+  A1 adamw wd0.25 gf1                layer_eval 11/12 = 92%; stage_eval 6/12 = 50%; layer_train 12/12 = 100%; stage_train 3/12 = 25%; median spearman e/t -0.16/-0.29
+  A1 sgd V3                          layer_eval 12/12 = 100%; stage_eval 1/12 = 8%; layer_train 9/12 = 75%; stage_train 0/12 = 0%; median spearman e/t -0.05/+0.49
+  A1 sgd gf1                         layer_eval 9/12 = 75%; stage_eval 2/12 = 17%; layer_train 7/12 = 58%; stage_train 2/12 = 17%; median spearman e/t +0.08/+0.56
+  A1 sgd wd0 V3                      layer_eval 11/12 = 92%; stage_eval 1/12 = 8%; layer_train 7/12 = 58%; stage_train 0/12 = 0%; median spearman e/t +0.07/+0.58
+  A1 sgd wd0 gf1                     layer_eval 10/12 = 83%; stage_eval 2/12 = 17%; layer_train 8/12 = 67%; stage_train 1/12 = 8%; median spearman e/t -0.13/+0.51
+  A2 fgf0.2                          layer_eval 10/12 = 83%; stage_eval 8/12 = 67%; layer_train 12/12 = 100%; stage_train 10/12 = 83%; median spearman e/t +0.20/-0.44
+  A2 fgf0.3                          layer_eval 10/12 = 83%; stage_eval 8/12 = 67%; layer_train 12/12 = 100%; stage_train 12/12 = 100%; median spearman e/t +0.08/-0.32
+  A2 fgf0.5                          layer_eval 11/12 = 92%; stage_eval 10/12 = 83%; layer_train 12/12 = 100%; stage_train 12/12 = 100%; median spearman e/t +0.20/-0.37
+  A2 fgf0.7                          layer_eval 10/12 = 83%; stage_eval 10/12 = 83%; layer_train 11/12 = 92%; stage_train 11/12 = 92%; median spearman e/t +0.29/-0.31
+  A2 fgf1                            layer_eval 8/12 = 67%; stage_eval 4/12 = 33%; layer_train 9/12 = 75%; stage_train 6/12 = 50%; median spearman e/t +0.11/-0.40
+  A2 rgf1                            layer_eval 7/12 = 58%; stage_eval 6/12 = 50%; layer_train 11/12 = 92%; stage_train 11/12 = 92%; median spearman e/t +0.20/-0.29
+  A3 adam keep control               layer_eval 11/12 = 92%; stage_eval 7/12 = 58%; layer_train 12/12 = 100%; stage_train 11/12 = 92%; median spearman e/t +0.11/-0.33
+  A3 adam keep prot0.05              layer_eval 11/12 = 92%; stage_eval 8/12 = 67%; layer_train 12/12 = 100%; stage_train 12/12 = 100%; median spearman e/t +0.11/-0.27
+  A3 sgd prot0.05                    layer_eval 10/12 = 83%; stage_eval 1/12 = 8%; layer_train 9/12 = 75%; stage_train 1/12 = 8%; median spearman e/t +0.01/+0.49
+
+  per stage:
+  A0                                 layer_eval 19/21 = 90%; stage_eval 13/21 = 62%; layer_train 18/21 = 86%; stage_train 15/21 = 71%; median spearman e/t -0.11/-0.35
+  A1                                 layer_eval 82/96 = 85%; stage_eval 35/96 = 36%; layer_train 71/96 = 74%; stage_train 32/96 = 33%; median spearman e/t +0.02/+0.14
+  A2                                 layer_eval 56/72 = 78%; stage_eval 46/72 = 64%; layer_train 67/72 = 93%; stage_train 62/72 = 86%; median spearman e/t +0.18/-0.38
+  A3                                 layer_eval 32/36 = 89%; stage_eval 16/36 = 44%; layer_train 33/36 = 92%; stage_train 24/36 = 67%; median spearman e/t +0.05/-0.18
+
+  per arm, events 1-3 only (A1-A3):
+  A1 adam V3 e1-3                    layer_eval 9/9 = 100%; stage_eval 7/9 = 78%; layer_train 9/9 = 100%; stage_train 9/9 = 100%; median spearman e/t +0.19/-0.14
+  A1 adam gf1 e1-3                   layer_eval 6/9 = 67%; stage_eval 5/9 = 56%; layer_train 4/9 = 44%; stage_train 2/9 = 22%; median spearman e/t +0.45/+0.19
+  A1 adamw wd0.25 V3 e1-3            layer_eval 7/9 = 78%; stage_eval 4/9 = 44%; layer_train 6/9 = 67%; stage_train 6/9 = 67%; median spearman e/t +0.33/-0.38
+  A1 adamw wd0.25 gf1 e1-3           layer_eval 8/9 = 89%; stage_eval 3/9 = 33%; layer_train 9/9 = 100%; stage_train 0/9 = 0%; median spearman e/t -0.19/-0.26
+  A1 sgd V3 e1-3                     layer_eval 9/9 = 100%; stage_eval 1/9 = 11%; layer_train 7/9 = 78%; stage_train 0/9 = 0%; median spearman e/t -0.05/+0.52
+  A1 sgd gf1 e1-3                    layer_eval 6/9 = 67%; stage_eval 2/9 = 22%; layer_train 5/9 = 56%; stage_train 2/9 = 22%; median spearman e/t +0.10/+0.60
+  A1 sgd wd0 V3 e1-3                 layer_eval 8/9 = 89%; stage_eval 1/9 = 11%; layer_train 4/9 = 44%; stage_train 0/9 = 0%; median spearman e/t +0.12/+0.74
+  A1 sgd wd0 gf1 e1-3                layer_eval 7/9 = 78%; stage_eval 2/9 = 22%; layer_train 5/9 = 56%; stage_train 1/9 = 11%; median spearman e/t -0.14/+0.50
+  A2 fgf0.2 e1-3                     layer_eval 8/9 = 89%; stage_eval 6/9 = 67%; layer_train 9/9 = 100%; stage_train 7/9 = 78%; median spearman e/t +0.21/-0.36
+  A2 fgf0.3 e1-3                     layer_eval 8/9 = 89%; stage_eval 6/9 = 67%; layer_train 9/9 = 100%; stage_train 9/9 = 100%; median spearman e/t +0.00/-0.24
+  A2 fgf0.5 e1-3                     layer_eval 9/9 = 100%; stage_eval 8/9 = 89%; layer_train 9/9 = 100%; stage_train 9/9 = 100%; median spearman e/t +0.21/-0.26
+  A2 fgf0.7 e1-3                     layer_eval 8/9 = 89%; stage_eval 8/9 = 89%; layer_train 8/9 = 89%; stage_train 8/9 = 89%; median spearman e/t +0.33/-0.19
+  A2 fgf1 e1-3                       layer_eval 6/9 = 67%; stage_eval 2/9 = 22%; layer_train 6/9 = 67%; stage_train 3/9 = 33%; median spearman e/t +0.05/-0.36
+  A2 rgf1 e1-3                       layer_eval 5/9 = 56%; stage_eval 4/9 = 44%; layer_train 8/9 = 89%; stage_train 8/9 = 89%; median spearman e/t +0.21/+0.12
+  A3 adam keep control e1-3          layer_eval 9/9 = 100%; stage_eval 5/9 = 56%; layer_train 9/9 = 100%; stage_train 8/9 = 89%; median spearman e/t +0.05/-0.26
+  A3 adam keep prot0.05 e1-3         layer_eval 9/9 = 100%; stage_eval 6/9 = 67%; layer_train 9/9 = 100%; stage_train 9/9 = 100%; median spearman e/t +0.05/-0.14
+  A3 sgd prot0.05 e1-3               layer_eval 7/9 = 78%; stage_eval 1/9 = 11%; layer_train 7/9 = 78%; stage_train 1/9 = 11%; median spearman e/t -0.05/+0.52
+
+  Adam-family subsets:
+  Adam lr1e-3 (A0 ref, A1 adam, A2, A3 adam) layer_eval 99/123 = 80%; stage_eval 79/123 = 64%; layer_train 113/123 = 92%; stage_train 105/123 = 85%; median spearman e/t +0.18/-0.36
+  SGD lr0.05 wd5e-4 (A0 ref, A1 sgd, A3 sgd) layer_eval 34/39 = 87%; stage_eval 4/39 = 10%; layer_train 26/39 = 67%; stage_train 3/39 = 8%; median spearman e/t +0.06/+0.52
+
+====================================================================================================
+MARGINS: drop the score-best layer gives up against the best-drop layer (relative to the best drop)
+  ALL stage-A events (raw)           eval: median 21%, <=5% 45/225, <=10% 63/225, layer disagreement beyond 5% 180/225 = 80% | train: median 47%, <=5% 43/225, <=10% 47/225, layer disagreement beyond 5% 182/225 = 81%
+  A0 adam lr1e-3 (ref)               eval: median 15%, <=5% 1/3, <=10% 1/3, layer disagreement beyond 5% 2/3 = 67% | train: median 765%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100%
+  A0 adam lr1e-4                     eval: median 66%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100% | train: median 81%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100%
+  A0 adamw wd0.25                    eval: median 28%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100% | train: median 730%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100%
+  A0 sgd lr0.005 wd0                 eval: median 29%, <=5% 0/3, <=10% 1/3, layer disagreement beyond 5% 3/3 = 100% | train: median 220%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100%
+  A0 sgd lr0.005 wd5e-4              eval: median 37%, <=5% 1/3, <=10% 1/3, layer disagreement beyond 5% 2/3 = 67% | train: median 204%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100%
+  A0 sgd lr0.05 wd0                  eval: median 32%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100% | train: median 47%, <=5% 1/3, <=10% 1/3, layer disagreement beyond 5% 2/3 = 67%
+  A0 sgd lr0.05 wd5e-4 (ref)         eval: median 28%, <=5% 0/3, <=10% 0/3, layer disagreement beyond 5% 3/3 = 100% | train: median 0%, <=5% 2/3, <=10% 2/3, layer disagreement beyond 5% 1/3 = 33%
+  A1 adam V3                         eval: median 15%, <=5% 1/12, <=10% 3/12, layer disagreement beyond 5% 11/12 = 92% | train: median 55%, <=5% 0/12, <=10% 0/12, layer disagreement beyond 5% 12/12 = 100%
+  A1 adam gf1                        eval: median 10%, <=5% 4/12, <=10% 6/12, layer disagreement beyond 5% 8/12 = 67% | train: median 13%, <=5% 5/12, <=10% 6/12, layer disagreement beyond 5% 7/12 = 58%
+  A1 adamw wd0.25 V3                 eval: median 26%, <=5% 2/12, <=10% 2/12, layer disagreement beyond 5% 10/12 = 83% | train: median 55%, <=5% 3/12, <=10% 3/12, layer disagreement beyond 5% 9/12 = 75%
+  A1 adamw wd0.25 gf1                eval: median 26%, <=5% 1/12, <=10% 1/12, layer disagreement beyond 5% 11/12 = 92% | train: median 35%, <=5% 0/12, <=10% 0/12, layer disagreement beyond 5% 12/12 = 100%
+  A1 sgd V3                          eval: median 20%, <=5% 0/12, <=10% 3/12, layer disagreement beyond 5% 12/12 = 100% | train: median 21%, <=5% 5/12, <=10% 5/12, layer disagreement beyond 5% 7/12 = 58%
+  A1 sgd gf1                         eval: median 16%, <=5% 3/12, <=10% 3/12, layer disagreement beyond 5% 9/12 = 75% | train: median 9%, <=5% 6/12, <=10% 6/12, layer disagreement beyond 5% 6/12 = 50%
+  A1 sgd wd0 V3                      eval: median 21%, <=5% 1/12, <=10% 4/12, layer disagreement beyond 5% 11/12 = 92% | train: median 17%, <=5% 5/12, <=10% 5/12, layer disagreement beyond 5% 7/12 = 58%
+  A1 sgd wd0 gf1                     eval: median 22%, <=5% 3/12, <=10% 3/12, layer disagreement beyond 5% 9/12 = 75% | train: median 18%, <=5% 5/12, <=10% 6/12, layer disagreement beyond 5% 7/12 = 58%
+  A2 fgf0.2                          eval: median 13%, <=5% 3/12, <=10% 5/12, layer disagreement beyond 5% 9/12 = 75% | train: median 51%, <=5% 1/12, <=10% 1/12, layer disagreement beyond 5% 11/12 = 92%
+  A2 fgf0.3                          eval: median 17%, <=5% 3/12, <=10% 5/12, layer disagreement beyond 5% 9/12 = 75% | train: median 53%, <=5% 0/12, <=10% 1/12, layer disagreement beyond 5% 12/12 = 100%
+  A2 fgf0.5                          eval: median 20%, <=5% 2/12, <=10% 2/12, layer disagreement beyond 5% 10/12 = 83% | train: median 60%, <=5% 0/12, <=10% 0/12, layer disagreement beyond 5% 12/12 = 100%
+  A2 fgf0.7                          eval: median 19%, <=5% 3/12, <=10% 3/12, layer disagreement beyond 5% 9/12 = 75% | train: median 68%, <=5% 1/12, <=10% 1/12, layer disagreement beyond 5% 11/12 = 92%
+  A2 fgf1                            eval: median 13%, <=5% 4/12, <=10% 5/12, layer disagreement beyond 5% 8/12 = 67% | train: median 58%, <=5% 3/12, <=10% 3/12, layer disagreement beyond 5% 9/12 = 75%
+  A2 rgf1                            eval: median 3%, <=5% 7/12, <=10% 7/12, layer disagreement beyond 5% 5/12 = 42% | train: median 38%, <=5% 1/12, <=10% 2/12, layer disagreement beyond 5% 11/12 = 92%
+  A3 adam keep control               eval: median 24%, <=5% 2/12, <=10% 2/12, layer disagreement beyond 5% 10/12 = 83% | train: median 54%, <=5% 0/12, <=10% 0/12, layer disagreement beyond 5% 12/12 = 100%
+  A3 adam keep prot0.05              eval: median 22%, <=5% 2/12, <=10% 2/12, layer disagreement beyond 5% 10/12 = 83% | train: median 49%, <=5% 0/12, <=10% 0/12, layer disagreement beyond 5% 12/12 = 100%
+  A3 sgd prot0.05                    eval: median 19%, <=5% 2/12, <=10% 4/12, layer disagreement beyond 5% 10/12 = 83% | train: median 23%, <=5% 5/12, <=10% 5/12, layer disagreement beyond 5% 7/12 = 58%
+
+  stage-level: realised lead at events where the score puts stage 0 first and the drop does not (stage disagreements with score lead > 1):
+    eval: 97 events; realised lead median 0.834, range 0.020..0.994; above 0.9: 19
+    eval: 13 events where the score puts stage 0 behind but the drop puts it first; realised lead median 1.104, range 1.031..1.590
+    train: 127 events; realised lead median 0.434, range -12.019..0.991; above 0.9: 3
+    train: 6 events where the score puts stage 0 behind but the drop puts it first; realised lead median 1.306, range 1.042..2.075
+
+  A1 Adam V3 events 1-3: layer-0-only realised lead (d[0] / best non-stage-0 drop) next to the stage-level one (max(d[0], d[4]) / same):
+    s0 e1: eval layer0 0.885 stage 1.023 (d0 0.0589, d4 0.0681) | train layer0 0.299 stage 0.367 (d0 0.0070, d4 0.0086) | scores F0 0.00792 F4 0.00743
+    s0 e2: eval layer0 0.696 stage 0.781 (d0 0.0262, d4 0.0294) | train layer0 0.212 stage 0.343 (d0 0.0013, d4 0.0021) | scores F0 0.00430 F4 0.00371
+    s0 e3: eval layer0 0.802 stage 0.917 (d0 0.0893, d4 0.1021) | train layer0 0.578 stage 0.578 (d0 0.0104, d4 0.0094) | scores F0 0.00656 F4 0.00624
+    s1 e1: eval layer0 0.877 stage 0.877 (d0 0.0715, d4 0.0543) | train layer0 0.773 stage 0.773 (d0 0.0109, d4 0.0057) | scores F0 0.00576 F4 0.00484
+    s1 e2: eval layer0 0.929 stage 0.990 (d0 0.1402, d4 0.1494) | train layer0 0.632 stage 0.678 (d0 0.0122, d4 0.0130) | scores F0 0.01416 F4 0.01318
+    s1 e3: eval layer0 0.927 stage 0.927 (d0 0.1457, d4 0.1186) | train layer0 0.523 stage 0.523 (d0 0.0085, d4 0.0048) | scores F0 0.00933 F4 0.00836
+    s2 e1: eval layer0 0.760 stage 0.860 (d0 0.0854, d4 0.0967) | train layer0 0.347 stage 0.461 (d0 0.0104, d4 0.0138) | scores F0 0.01301 F4 0.01257
+    s2 e2: eval layer0 0.885 stage 1.036 (d0 0.0672, d4 0.0787) | train layer0 0.583 stage 0.759 (d0 0.0074, d4 0.0096) | scores F0 0.00546 F4 0.00492
+    s2 e3: eval layer0 0.630 stage 0.881 (d0 0.0249, d4 0.0349) | train layer0 0.387 stage 0.738 (d0 0.0065, d4 0.0123) | scores F0 0.00387 F4 0.00345
+
+====================================================================================================
+SANITY
+  max |chosen_installed_minus_search_eval| over all 225 events (None: 0): 1.055e-01 (resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 event 3)
+    top 8: [('1.055e-01', 'resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8', 3), ('4.174e-02', 'resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8', 2), ('3.590e-02', 'resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8', 3), ('2.656e-02', 'resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8', 3), ('2.240e-02', 'resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8', 2), ('2.055e-02', 'resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8', 3), ('1.893e-02', 'resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8', 2), ('1.650e-02', 'resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8', 3)]
+    excluding events with protected channels > 0 (12 events): max 5.960e-07 (resnet18_sgd_baseline_eval_seed1_lsall_stop2 event 0)
+    also excluding events where a gain floor raised channels: max 5.960e-07 (resnet18_sgd_baseline_eval_seed1_lsall_stop2 event 0); exact zeros 47/141
+  max |chosen_installed_minus_search_train| over all 225 events (None: 0): 8.522e-03 (resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 event 3)
+    top 8: [('8.522e-03', 'resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8', 3), ('6.552e-03', 'resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8', 3), ('6.412e-03', 'resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8', 2), ('4.254e-03', 'resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8', 3), ('3.074e-03', 'resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8', 3), ('2.951e-03', 'resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8', 3), ('2.183e-03', 'resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8', 2), ('2.180e-03', 'resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8', 2)]
+    excluding events with protected channels > 0 (12 events): max 5.960e-08 (resnet18_adam_V3_eval_seed0_forced_lsall_stop8 event 1)
+    also excluding events where a gain floor raised channels: max 5.960e-08 (resnet18_adam_V3_eval_seed0_forced_lsall_stop8 event 1); exact zeros 70/141
+  protected events: installed-minus-search (the protection's change, by design) against the chosen layer's search drop
+    resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 event 2: 32 channels; eval +0.0025 of drop 0.0232 (0.11); train +0.0022 of drop 0.0062 (0.35)
+    resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 event 3: 64 channels; eval +0.0266 of drop 0.0919 (0.29); train +0.0031 of drop 0.0067 (0.46)
+    resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 event 2: 32 channels; eval +0.0113 of drop 0.1322 (0.09); train +0.0022 of drop 0.0102 (0.21)
+    resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 event 3: 64 channels; eval +0.0165 of drop 0.0894 (0.18); train +0.0030 of drop 0.0072 (0.41)
+    resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 event 2: 32 channels; eval +0.0114 of drop 0.0524 (0.22); train +0.0015 of drop 0.0063 (0.24)
+    resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 event 3: 64 channels; eval +0.0206 of drop 0.0267 (0.77); train +0.0085 of drop 0.0160 (0.53)
+    resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 event 2: 30 channels; eval +0.0224 of drop 0.2174 (0.10); train -0.0008 of drop 0.0019 (-0.41)
+    resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 event 3: 56 channels; eval +0.0138 of drop 0.0564 (0.24); train +0.0043 of drop 0.0088 (0.48)
+    resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 event 2: 32 channels; eval +0.0417 of drop 0.1073 (0.39); train +0.0064 of drop 0.0120 (0.54)
+    resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 event 3: 53 channels; eval +0.1055 of drop 0.2786 (0.38); train +0.0066 of drop 0.0062 (1.06)
+    resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 event 2: 32 channels; eval +0.0189 of drop 0.0753 (0.25); train +0.0016 of drop 0.0057 (0.29)
+    resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 event 3: 51 channels; eval +0.0359 of drop 0.0752 (0.48); train +0.0005 of drop 0.0072 (0.08)
+  chosen layer's line_search == line_search_all.curves[chosen] (20 amplitudes, exact): 225/225; max |diff| 0.000e+00 
+  s* == line_search_all.best_amplitude[chosen]: 225/225
+  baseline events where pass-around train loss != installed (V1) train loss: 21/21
+    resnet18_adam_baseline_eval_seed0_lsall_stop2: train lead with pass-around (NOT installed) losses -3.145 vs installed -12.019
+    resnet18_adam_baseline_eval_seed1_lsall_stop2: train lead with pass-around (NOT installed) losses 0.022 vs installed -0.672
+    resnet18_adam_baseline_eval_seed2_lsall_stop2: train lead with pass-around (NOT installed) losses -1.365 vs installed -6.651
+
+====================================================================================================
+PLAN 'WHAT CHANGED' NUMBERS: V3 lock-in decisions, S0B0 (0) against S2B1 (6)
+round-2 pairs: resnet18_adam_V3_eval_seed{s} (free) vs ..._replay-baseline, first event where they split with bit-identical scores
+  seed 0: split at event 2 (scores identical: True); free grows 0, replay grows 6; round-2 pair: score 3.376, installed-drop ratio eval 0.860, train 0.212
+  seed 1: split at event 2 (scores identical: True); free grows 0, replay grows 6; round-2 pair: score 2.956, installed-drop ratio eval 1.606, train 0.663
+  seed 2: split at event 1 (scores identical: True); free grows 0, replay grows 6; round-2 pair: score 2.973, installed-drop ratio eval 0.859, train 0.347
+
+  the same decisions from the A1 Adam V3 probes' line_search_all:
+  seed 0 event 2: layer 0 vs 6: score 3.376, eval 0.860, train 0.212
+    all 8 layers: score lead 3.376, eval lead 0.781, train lead 0.343
+    eval drops, best first: 7:0.0377, 3:0.0353, 6:0.0305, 5:0.0302, 4:0.0294, 1:0.0264, 0:0.0262, 2:0.0232
+    train drops, best first: 6:0.0062, 1:0.0041, 7:0.0037, 2:0.0036, 3:0.0029, 4:0.0021, 0:0.0013, 5:0.0012
+    scores, best first: 0:0.00430, 4:0.00371, 6:0.00127, 5:0.00100, 2:0.00099, 1:0.00091, 3:0.00029, 7:0.00024
+  seed 1 event 2: layer 0 vs 6: score 2.956, eval 1.606, train 0.663
+    all 8 layers: score lead 2.956, eval lead 0.990, train lead 0.678
+    eval drops, best first: 1:0.1509, 4:0.1494, 0:0.1402, 2:0.1362, 3:0.1298, 7:0.1210, 5:0.1079, 6:0.0873
+    train drops, best first: 5:0.0192, 6:0.0183, 2:0.0176, 1:0.0173, 3:0.0156, 4:0.0130, 0:0.0122, 7:0.0107
+    scores, best first: 0:0.01416, 4:0.01318, 6:0.00479, 2:0.00412, 5:0.00367, 1:0.00348, 7:0.00105, 3:0.00101
+  seed 2 event 1: layer 0 vs 6: score 2.973, eval 0.859, train 0.347
+    all 8 layers: score lead 2.973, eval lead 0.860, train lead 0.461
+    eval drops, best first: 3:0.1124, 7:0.1119, 1:0.1087, 5:0.1087, 2:0.1066, 6:0.0994, 4:0.0967, 0:0.0854
+    train drops, best first: 6:0.0299, 7:0.0184, 3:0.0163, 2:0.0161, 4:0.0138, 1:0.0129, 5:0.0125, 0:0.0104
+    scores, best first: 0:0.01301, 4:0.01257, 6:0.00437, 2:0.00362, 5:0.00324, 1:0.00318, 3:0.00086, 7:0.00085
+
+  A1 Adam V3, events 1-3, all 8 layers, and layer 0 vs 6 for reference:
+  s0 e1: all-8 score 2.825 (vs 6), eval 1.023 (vs 1), train 0.367 (vs 3) | 0 vs 6: score 2.825, eval 1.130, train 0.827 | stage-0 best: score 0, eval 4, train 4
+  s0 e2: all-8 score 3.376 (vs 6), eval 0.781 (vs 7), train 0.343 (vs 6) | 0 vs 6: score 3.376, eval 0.860, train 0.212 | stage-0 best: score 0, eval 4, train 4
+  s0 e3: all-8 score 2.355 (vs 6), eval 0.917 (vs 6), train 0.578 (vs 6) | 0 vs 6: score 2.355, eval 0.802, train 0.578 | stage-0 best: score 0, eval 4, train 0
+  s1 e1: all-8 score 3.245 (vs 6), eval 0.877 (vs 6), train 0.773 (vs 7) | 0 vs 6: score 3.245, eval 0.877, train 0.847 | stage-0 best: score 0, eval 0, train 0
+  s1 e2: all-8 score 2.956 (vs 6), eval 0.990 (vs 1), train 0.678 (vs 5) | 0 vs 6: score 2.956, eval 1.606, train 0.663 | stage-0 best: score 0, eval 4, train 4
+  s1 e3: all-8 score 2.363 (vs 6), eval 0.927 (vs 6), train 0.523 (vs 3) | 0 vs 6: score 2.363, eval 0.927, train 0.926 | stage-0 best: score 0, eval 0, train 0
+  s2 e1: all-8 score 2.973 (vs 6), eval 0.860 (vs 3), train 0.461 (vs 6) | 0 vs 6: score 2.973, eval 0.859, train 0.347 | stage-0 best: score 0, eval 4, train 4
+  s2 e2: all-8 score 2.479 (vs 6), eval 1.036 (vs 2), train 0.759 (vs 2) | 0 vs 6: score 2.479, eval 1.631, train 0.708 | stage-0 best: score 0, eval 4, train 4
+  s2 e3: all-8 score 2.644 (vs 6), eval 0.881 (vs 6), train 0.738 (vs 6) | 0 vs 6: score 2.644, eval 0.630, train 0.387 | stage-0 best: score 0, eval 4, train 4
+
+====================================================================================================
+LEAD SUMMARY per arm and event: min-max over seeds of score / eval / train leads (values from the printed texts; +inf and n/a listed as such)
+  A0 adam lr1e-3 (ref)           e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train -12.019/-0.672/-6.651 | best eval layer 0/4/5/3 | best train layer 6/6/6
+  A0 adam lr1e-4                 e0: score 1.328/1.537/1.612 | eval 0.466/0.020/0.338 | train 0.294/0.186/-0.162 | best eval layer 7/6/6 | best train layer 6/6/6
+  A0 adamw wd0.25                e0: score 2.343/2.653/2.698 | eval 0.741/0.631/0.724 | train -6.303/-0.771/-8.972 | best eval layer 3/2/3 | best train layer 6/6/6
+  A0 sgd lr0.005 wd0             e0: score 1.496/1.871/2.086 | eval 0.527/0.712/0.928 | train -0.004/-1.199/-1.717 | best eval layer 3/6/6 | best train layer 6/6/6
+  A0 sgd lr0.005 wd5e-4          e0: score 1.377/1.932/1.989 | eval 0.451/0.631/1.107 | train -1.039/-1.013/-2.798 | best eval layer 3/1/0/4 | best train layer 6/6/6
+  A0 sgd lr0.05 wd0              e0: score 0.645/0.640/0.635 | eval 0.746/0.432/0.694 | train -0.522/0.391/0.742 | best eval layer 6/3/1 | best train layer 6/2/6
+  A0 sgd lr0.05 wd5e-4 (ref)     e0: score 0.492/0.479/0.393 | eval 0.523/0.848/0.614 | train 0.190/0.768/0.642 | best eval layer 7/3/3 | best train layer 6/2/6
+  A1 adam V3                     e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A1 adam V3                     e1: score 2.825/3.245/2.973 | eval 1.023/0.877/0.860 | train 0.367/0.773/0.461 | best eval layer 4/6/3 | best train layer 3/7/6
+  A1 adam V3                     e2: score 3.376/2.956/2.479 | eval 0.781/0.990/1.036 | train 0.343/0.678/0.759 | best eval layer 7/1/4 | best train layer 6/5/2
+  A1 adam V3                     e3: score 2.355/2.363/2.644 | eval 0.917/0.927/0.881 | train 0.578/0.523/0.738 | best eval layer 6/6/6 | best train layer 6/3/6
+  A1 adam gf1                    e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A1 adam gf1                    e1: score 1.122/1.234/1.176 | eval 0.911/1.131/0.834 | train 1.057/0.322/0.250 | best eval layer 7/0/7 | best train layer 0/6/6
+  A1 adam gf1                    e2: score 0.654/0.715/0.684 | eval 1.099/1.071/0.991 | train 0.724/0.778/0.783 | best eval layer 0/0/5 | best train layer 5/3/6
+  A1 adam gf1                    e3: score 0.487/0.499/0.648 | eval 0.851/0.941/1.590 | train 0.488/0.768/0.822 | best eval layer 6/6/0 | best train layer 6/6/6
+  A1 adamw wd0.25 V3             e0: score 2.343/2.653/2.698 | eval 0.741/0.631/0.724 | train 0.514/0.095/0.457 | best eval layer 3/2/3 | best train layer 3/3/3
+  A1 adamw wd0.25 V3             e1: score 1.437/1.589/1.908 | eval 0.872/0.778/0.702 | train 0.495/0.412/0.524 | best eval layer 6/3/3 | best train layer 6/6/3
+  A1 adamw wd0.25 V3             e2: score 1.006/1.151/0.856 | eval 0.762/1.052/0.822 | train 0.216/0.413/0.548 | best eval layer 3/0/6 | best train layer 6/1/6
+  A1 adamw wd0.25 V3             e3: score 0.639/0.764/0.740 | eval 0.792/0.799/0.675 | train 0.369/1.495/0.464 | best eval layer 6/1/5 | best train layer 6/4/6
+  A1 adamw wd0.25 gf1            e0: score 2.343/2.653/2.698 | eval 0.741/0.631/0.724 | train 0.514/0.095/0.457 | best eval layer 3/2/3 | best train layer 3/3/3
+  A1 adamw wd0.25 gf1            e1: score 0.549/0.689/0.673 | eval 1.119/1.104/0.798 | train 0.723/0.384/0.459 | best eval layer 0/0/3 | best train layer 5/7/7
+  A1 adamw wd0.25 gf1            e2: score 0.282/0.259/0.265 | eval 0.833/0.885/0.982 | train 0.433/0.877/0.769 | best eval layer 1/3/6 | best train layer 7/1/3
+  A1 adamw wd0.25 gf1            e3: score 0.149/0.145/0.186 | eval 0.972/0.870/1.190 | train 0.751/0.547/0.720 | best eval layer 5/6/4 | best train layer 3/3/3
+  A1 sgd V3                      e0: score 0.492/0.479/0.393 | eval 0.523/0.848/0.614 | train 0.209/0.683/0.209 | best eval layer 7/3/3 | best train layer 6/2/3
+  A1 sgd V3                      e1: score 0.207/0.158/0.169 | eval 0.642/1.049/0.932 | train 0.492/0.434/0.400 | best eval layer 1/4/3 | best train layer 1/6/3
+  A1 sgd V3                      e2: score 0.096/0.090/0.094 | eval 0.928/0.867/0.915 | train 0.487/0.668/0.520 | best eval layer 5/7/7 | best train layer 6/1/5
+  A1 sgd V3                      e3: score 0.039/0.043/0.038 | eval 0.853/0.935/0.891 | train 0.656/0.501/0.508 | best eval layer 2/3/5 | best train layer 3/5/3
+  A1 sgd gf1                     e0: score 0.492/0.479/0.393 | eval 0.523/0.848/0.614 | train 0.209/0.683/0.209 | best eval layer 7/3/3 | best train layer 6/2/3
+  A1 sgd gf1                     e1: score 0.130/0.088/0.122 | eval 0.560/0.855/1.031 | train 0.487/0.493/0.258 | best eval layer 7/7/0 | best train layer 7/7/3
+  A1 sgd gf1                     e2: score 0.069/0.046/0.053 | eval 0.981/1.156/0.865 | train 0.369/1.117/0.336 | best eval layer 6/0/2 | best train layer 6/0/6
+  A1 sgd gf1                     e3: score 0.031/0.031/0.035 | eval 0.955/0.960/0.977 | train 0.632/1.042/0.679 | best eval layer 6/6/5 | best train layer 6/4/6
+  A1 sgd wd0 V3                  e0: score 0.645/0.640/0.635 | eval 0.746/0.432/0.694 | train 0.427/0.361/0.299 | best eval layer 6/3/1 | best train layer 3/2/2
+  A1 sgd wd0 V3                  e1: score 0.411/0.294/0.361 | eval 0.619/0.778/0.889 | train 0.365/0.387/0.264 | best eval layer 3/1/2 | best train layer 7/7/6
+  A1 sgd wd0 V3                  e2: score 0.287/0.289/0.288 | eval 0.903/1.225/0.756 | train 0.310/0.657/0.313 | best eval layer 3/0/3 | best train layer 3/3/7
+  A1 sgd wd0 V3                  e3: score 0.144/0.180/0.190 | eval 0.939/0.931/0.702 | train 0.976/0.662/0.494 | best eval layer 1/3/6 | best train layer 3/6/3
+  A1 sgd wd0 gf1                 e0: score 0.645/0.640/0.635 | eval 0.746/0.432/0.694 | train 0.427/0.361/0.299 | best eval layer 6/3/1 | best train layer 3/2/2
+  A1 sgd wd0 gf1                 e1: score 0.234/0.147/0.223 | eval 1.058/0.657/0.894 | train 0.775/0.473/0.439 | best eval layer 4/3/2 | best train layer 7/6/7
+  A1 sgd wd0 gf1                 e2: score 0.177/0.139/0.122 | eval 0.915/0.924/0.898 | train 0.405/1.048/0.695 | best eval layer 7/2/1 | best train layer 7/0/7
+  A1 sgd wd0 gf1                 e3: score 0.097/0.143/0.149 | eval 0.916/0.999/1.134 | train 0.685/0.995/0.465 | best eval layer 6/6/0 | best train layer 7/7/2
+  A2 fgf0.2                      e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A2 fgf0.2                      e1: score 2.739/2.916/3.120 | eval 0.931/0.983/0.893 | train 0.434/0.457/0.638 | best eval layer 1/6/7 | best train layer 7/2/7
+  A2 fgf0.2                      e2: score 2.776/2.616/2.408 | eval 0.739/0.960/1.153 | train 0.857/0.637/1.247 | best eval layer 6/1/4 | best train layer 7/3/4
+  A2 fgf0.2                      e3: score 2.124/2.094/2.238 | eval 1.103/0.850/1.124 | train 0.991/0.320/1.359 | best eval layer 0/6/4 | best train layer 3/3/4
+  A2 fgf0.3                      e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A2 fgf0.3                      e1: score 2.809/2.688/2.971 | eval 0.932/1.012/0.906 | train 0.472/0.434/0.518 | best eval layer 5/0/1 | best train layer 3/3/7
+  A2 fgf0.3                      e2: score 2.183/2.308/2.179 | eval 1.065/0.972/1.083 | train 0.461/0.751/0.930 | best eval layer 4/6/4 | best train layer 5/2/6
+  A2 fgf0.3                      e3: score 1.951/2.064/2.265 | eval 0.814/0.733/0.463 | train 0.484/0.686/0.381 | best eval layer 3/6/5 | best train layer 6/3/6
+  A2 fgf0.5                      e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A2 fgf0.5                      e1: score 2.079/2.188/2.439 | eval 0.884/0.994/0.790 | train 0.683/0.482/0.516 | best eval layer 2/2/1 | best train layer 7/3/1
+  A2 fgf0.5                      e2: score 1.981/1.781/1.623 | eval 0.621/0.881/1.108 | train 0.283/0.853/0.583 | best eval layer 6/6/4 | best train layer 5/6/7
+  A2 fgf0.5                      e3: score 1.400/1.633/1.762 | eval 0.753/0.920/0.715 | train 0.406/0.211/0.427 | best eval layer 6/2/5 | best train layer 6/6/6
+  A2 fgf0.7                      e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A2 fgf0.7                      e1: score 1.757/1.656/1.972 | eval 1.016/0.964/0.900 | train 1.245/0.522/0.225 | best eval layer 0/6/7 | best train layer 0/2/6
+  A2 fgf0.7                      e2: score 1.235/1.359/1.240 | eval 0.861/0.719/0.852 | train 0.328/0.710/0.408 | best eval layer 3/6/2 | best train layer 6/6/6
+  A2 fgf0.7                      e3: score 1.175/1.107/1.276 | eval 0.710/0.726/0.850 | train 0.264/0.384/0.318 | best eval layer 6/6/6 | best train layer 6/3/6
+  A2 fgf1                        e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A2 fgf1                        e1: score 1.122/1.234/1.176 | eval 0.911/1.131/0.834 | train 1.057/0.322/0.250 | best eval layer 7/0/7 | best train layer 0/6/6
+  A2 fgf1                        e2: score 0.791/0.939/0.837 | eval 0.853/0.788/0.762 | train 0.262/0.831/0.263 | best eval layer 5/2/5 | best train layer 7/5/7
+  A2 fgf1                        e3: score 0.680/0.770/0.852 | eval 0.796/0.905/0.897 | train 0.461/0.490/1.846 | best eval layer 6/6/3 | best train layer 6/6/4
+  A2 rgf1                        e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A2 rgf1                        e1: score 2.825/3.245/2.973 | eval 1.023/0.877/0.860 | train 0.367/0.773/0.461 | best eval layer 4/6/3 | best train layer 3/7/6
+  A2 rgf1                        e2: score 2.072/1.654/1.667 | eval 0.988/1.029/1.038 | train 0.681/0.741/1.117 | best eval layer 2/0/0 | best train layer 3/1/0
+  A2 rgf1                        e3: score 1.067/1.072/1.452 | eval 0.958/1.121/1.188 | train 0.737/0.561/0.924 | best eval layer 6/0/0 | best train layer 6/6/1
+  A3 adam keep control           e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A3 adam keep control           e1: score 2.849/3.241/2.732 | eval 0.867/1.106/0.826 | train 0.365/0.621/0.500 | best eval layer 1/4/2 | best train layer 7/7/6
+  A3 adam keep control           e2: score 3.372/3.126/2.825 | eval 1.018/0.935/1.133 | train 0.598/0.740/0.684 | best eval layer 4/6/4 | best train layer 7/6/6
+  A3 adam keep control           e3: score 2.244/2.287/2.361 | eval 0.837/0.694/1.128 | train 0.324/0.428/1.202 | best eval layer 2/6/4 | best train layer 5/7/4
+  A3 adam keep prot0.05          e0: score 3.183/3.578/3.576 | eval 1.057/0.592/0.854 | train 0.262/0.106/0.521 | best eval layer 0/4/5/3 | best train layer 3/3/6
+  A3 adam keep prot0.05          e1: score 2.849/3.241/2.732 | eval 0.867/1.106/0.826 | train 0.365/0.621/0.500 | best eval layer 1/4/2 | best train layer 7/7/6
+  A3 adam keep prot0.05          e2: score 3.372/3.126/2.825 | eval 1.018/0.935/1.133 | train 0.598/0.740/0.684 | best eval layer 4/6/4 | best train layer 7/6/6
+  A3 adam keep prot0.05          e3: score 2.825/2.882/3.711 | eval 0.883/0.809/0.774 | train 0.533/0.499/0.879 | best eval layer 2/6/2 | best train layer 6/6/6
+  A3 sgd prot0.05                e0: score 0.492/0.479/0.393 | eval 0.523/0.848/0.614 | train 0.209/0.683/0.209 | best eval layer 7/3/3 | best train layer 6/2/3
+  A3 sgd prot0.05                e1: score 0.207/0.158/0.169 | eval 0.642/1.049/0.932 | train 0.492/0.434/0.400 | best eval layer 1/4/3 | best train layer 1/6/3
+  A3 sgd prot0.05                e2: score 0.096/0.090/0.094 | eval 0.928/0.867/0.915 | train 0.487/0.668/0.520 | best eval layer 5/7/7 | best train layer 6/1/5
+  A3 sgd prot0.05                e3: score 0.053/0.047/0.053 | eval 0.828/0.971/0.864 | train 0.517/2.075/0.377 | best eval layer 6/6/3 | best train layer 3/4/3

@@ -1,0 +1,472 @@
+Round 4, question 3: first install against regrowths, early look from A2 (events 0-3)
+========================================================================================
+stage-A directory: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/stageA
+runs found: 24 of 24; missing: none
+
+0. Data checks
+  status stopped after epoch 8, growth at epochs 2/4/6/8 into layer 0 (forced), none rejected,
+  epoch records 1-8, floors applied exactly where the arm specifies (raised > 0) and nowhere else:
+  all pass
+  seed 0: event-0 improvements bit-equal to V3 in 8 of 8 arms; event 1 rgf1 == V3: True; event 1 fgf1 == gf1: True
+  seed 1: event-0 improvements bit-equal to V3 in 8 of 8 arms; event 1 rgf1 == V3: True; event 1 fgf1 == gf1: True
+  seed 2: event-0 improvements bit-equal to V3 in 8 of 8 arms; event 1 rgf1 == V3: True; event 1 fgf1 == gf1: True
+  V3 probe seed 0 vs resnet18_adam_V3_eval_seed0: events 0-3 improvements bit-equal: True
+  V3 probe seed 1 vs resnet18_adam_V3_eval_seed1: events 0-3 improvements bit-equal: True
+  V3 probe seed 2 vs resnet18_adam_V3_eval_seed2: events 0-3 improvements bit-equal: True
+  gf1 probe seed 0 vs resnet18_adam_V3_eval_seed0_gf1_replay-V3: events 0-3 improvements bit-equal: True
+  gf1 probe seed 1 vs resnet18_adam_V3_eval_seed1_gf1_replay-V3: events 0-3 improvements bit-equal: True
+  gf1 probe seed 2 vs resnet18_adam_V3_eval_seed2_gf1_replay-V3: events 0-3 improvements bit-equal: True
+
+1. Event-0 install (first install of Stage 0 Block 0, 32 channels, epoch 2)
+   pre-floor median gain = V3's channels_installed.gain_new of the same seed (all arms are
+   identical up to the floor); factor = F/|gamma| per channel, clamped at 1 (median, min-max).
+   arm  seed    s*  pre-floor gain  raised  factor med (min-max)  installed gain  installed fan-out
+------  ----  ----  --------------  ------  --------------------  --------------  -----------------
+    V3     0  2.00          0.0739       -                     -          0.0739             0.2252
+    V3     1  1.00          0.0381       -                     -          0.0381             0.0880
+    V3     2  2.00          0.0717       -                     -          0.0717             0.1902
+fgf0.2     0  2.00          0.0739   32/32      2.64 (1.41-4.00)          0.2000             0.0832
+fgf0.2     1  1.00          0.0381   32/32      5.09 (2.92-7.60)          0.2000             0.0168
+fgf0.2     2  2.00          0.0717   32/32      2.72 (1.41-4.14)          0.2000             0.0682
+fgf0.3     0  2.00          0.0739   32/32      3.96 (2.12-5.99)          0.3000             0.0555
+fgf0.3     1  1.00          0.0381   32/32     7.63 (4.38-11.40)          0.3000             0.0112
+fgf0.3     2  2.00          0.0717   32/32      4.08 (2.12-6.20)          0.3000             0.0454
+fgf0.5     0  2.00          0.0739   32/32      6.60 (3.53-9.99)          0.5000             0.0333
+fgf0.5     1  1.00          0.0381   32/32    12.72 (7.29-19.00)          0.5000           6.70e-03
+fgf0.5     2  2.00          0.0717   32/32     6.80 (3.54-10.34)          0.5000             0.0273
+fgf0.7     0  2.00          0.0739   32/32     9.24 (4.95-13.99)          0.7000             0.0238
+fgf0.7     1  1.00          0.0381   32/32   17.80 (10.21-26.60)          0.7000           4.79e-03
+fgf0.7     2  2.00          0.0717   32/32     9.52 (4.95-14.47)          0.7000             0.0195
+  fgf1     0  2.00          0.0739   32/32    13.20 (7.07-19.98)          1.0000             0.0166
+  fgf1     1  1.00          0.0381   32/32   25.44 (14.59-38.00)          1.0000           3.35e-03
+  fgf1     2  2.00          0.0717   32/32    13.60 (7.07-20.68)          1.0000             0.0136
+  rgf1     0  2.00          0.0739    0/32                     -          0.0739             0.2252
+  rgf1     1  1.00          0.0381    0/32                     -          0.0381             0.0880
+  rgf1     2  2.00          0.0717    0/32                     -          0.0717             0.1902
+   gf1     0  2.00          0.0739   32/32    13.20 (7.07-19.98)          1.0000             0.0166
+   gf1     1  1.00          0.0381   32/32   25.44 (14.59-38.00)          1.0000           3.35e-03
+   gf1     2  2.00          0.0717   32/32    13.60 (7.07-20.68)          1.0000             0.0136
+
+2. Score lead (stage 0 / best outside) at events 0-3, and events 1-3 with lead > 1
+   arm  seed     L0     L1     L2     L3  #L>1 (1-3)  best-outside layer (1-3)
+------  ----  -----  -----  -----  -----  ----------  ------------------------
+    V3     0  3.183  2.825  3.376  2.355         3/3                     6,6,6
+    V3     1  3.578  3.245  2.956  2.363         3/3                     6,6,6
+    V3     2  3.576  2.973  2.479  2.644         3/3                     6,6,6
+fgf0.2     0  3.183  2.739  2.776  2.124         3/3                     6,6,6
+fgf0.2     1  3.578  2.916  2.616  2.094         3/3                     6,6,6
+fgf0.2     2  3.576  3.120  2.408  2.238         3/3                     6,6,6
+fgf0.3     0  3.183  2.809  2.183  1.951         3/3                     6,6,6
+fgf0.3     1  3.578  2.688  2.308  2.064         3/3                     6,6,6
+fgf0.3     2  3.576  2.971  2.179  2.265         3/3                     6,6,6
+fgf0.5     0  3.183  2.079  1.981  1.400         3/3                     6,6,6
+fgf0.5     1  3.578  2.188  1.781  1.633         3/3                     6,6,6
+fgf0.5     2  3.576  2.439  1.623  1.762         3/3                     6,6,6
+fgf0.7     0  3.183  1.757  1.235  1.175         3/3                     6,6,6
+fgf0.7     1  3.578  1.656  1.359  1.107         3/3                     6,6,6
+fgf0.7     2  3.576  1.972  1.240  1.276         3/3                     6,6,6
+  fgf1     0  3.183  1.122  0.791  0.680         1/3                     6,6,6
+  fgf1     1  3.578  1.234  0.939  0.770         1/3                     6,6,6
+  fgf1     2  3.576  1.176  0.837  0.852         1/3                     6,6,6
+  rgf1     0  3.183  2.825  2.072  1.067         3/3                     6,6,6
+  rgf1     1  3.578  3.245  1.654  1.072         3/3                     6,6,6
+  rgf1     2  3.576  2.973  1.667  1.452         3/3                     6,6,6
+   gf1     0  3.183  1.122  0.654  0.487         1/3                     6,6,6
+   gf1     1  3.578  1.234  0.715  0.499         1/3                     6,6,6
+   gf1     2  3.576  1.176  0.684  0.648         1/3                     6,6,6
+
+3. First-install (event 0) channels: median |gamma| at install and in the epoch records
+   (epoch e's record is taken before that epoch's growth; epoch 4/6/8 = just before events 1/2/3)
+   arm  seed  install     ep3     ep4     ep5     ep6     ep7     ep8  after ev3  dead@8
+------  ----  -------  ------  ------  ------  ------  ------  ------  ---------  ------
+    V3     0   0.0739  0.1209  0.1509  0.1666  0.1896  0.1988  0.2094     0.2094    0.00
+    V3     1   0.0381  0.0936  0.1298  0.1548  0.1718  0.1817  0.1941     0.1941    0.03
+    V3     2   0.0717  0.1210  0.1461  0.1730  0.1902  0.2034  0.2180     0.2180    0.00
+fgf0.2     0   0.2000  0.1995  0.2303  0.2488  0.2720  0.2799  0.2913     0.2913    0.00
+fgf0.2     1   0.2000  0.2039  0.2277  0.2484  0.2673  0.2752  0.2857     0.2857    0.00
+fgf0.2     2   0.2000  0.2058  0.2305  0.2475  0.2729  0.2888  0.3017     0.3017    0.00
+fgf0.3     0   0.3000  0.2754  0.2975  0.3203  0.3292  0.3337  0.3546     0.3546    0.00
+fgf0.3     1   0.3000  0.2817  0.3055  0.3220  0.3321  0.3424  0.3494     0.3494    0.00
+fgf0.3     2   0.3000  0.2843  0.3082  0.3233  0.3381  0.3554  0.3544     0.3544    0.00
+fgf0.5     0   0.5000  0.4558  0.4670  0.4757  0.4924  0.4939  0.4989     0.4989    0.00
+fgf0.5     1   0.5000  0.4554  0.4569  0.4590  0.4729  0.4827  0.4842     0.4842    0.00
+fgf0.5     2   0.5000  0.4599  0.4636  0.4662  0.4823  0.4871  0.4849     0.4849    0.00
+fgf0.7     0   0.7000  0.6386  0.6380  0.6495  0.6546  0.6559  0.6615     0.6615    0.00
+fgf0.7     1   0.7000  0.6355  0.6319  0.6339  0.6400  0.6420  0.6521     0.6521    0.00
+fgf0.7     2   0.7000  0.6427  0.6511  0.6492  0.6488  0.6480  0.6502     0.6502    0.00
+  fgf1     0   1.0000  0.9243  0.9180  0.9200  0.9158  0.9122  0.9134     0.9134    0.00
+  fgf1     1   1.0000  0.9345  0.9190  0.9116  0.9155  0.9234  0.9221     0.9221    0.00
+  fgf1     2   1.0000  0.9392  0.9317  0.9280  0.9181  0.9176  0.9171     0.9171    0.00
+  rgf1     0   0.0739  0.1209  0.1509  0.1886  0.2055  0.2388  0.2537     0.2537    0.00
+  rgf1     1   0.0381  0.0936  0.1298  0.1699  0.1870  0.2247  0.2410     0.2410    0.03
+  rgf1     2   0.0717  0.1210  0.1461  0.1924  0.2184  0.2501  0.2670     0.2670    0.00
+   gf1     0   1.0000  0.9243  0.9180  0.9410  0.9489  0.9613  0.9635     0.9635    0.00
+   gf1     1   1.0000  0.9345  0.9190  0.9334  0.9389  0.9559  0.9646     0.9646    0.00
+   gf1     2   1.0000  0.9392  0.9317  0.9484  0.9528  0.9741  0.9791     0.9791    0.00
+
+4. Regrowths (events 1-3, 32 channels each into Stage 0 Block 0): median |gamma|
+   install = growth[k].channels_installed (after any floor); +1 = next epoch record;
+   +2 = record before the next growth; after next = growth[k+1].channels_after_growth;
+   dead = fraction of the regrowth's channels with beta/|gamma| < -3
+   arm  seed  ev     s*  floor factor  gain@install  fan-out@install    gain+1  dead+1    gain+2  dead+2  gain after next  fan-out after next  dead after next
+------  ----  --  -----  ------------  ------------  ---------------  --------  ------  --------  ------  ---------------  ------------------  ---------------
+    V3     0   1  0.500             -        0.0143           0.0421  1.23e-03    1.00  1.23e-03    1.00         1.23e-03              0.1412             1.00
+    V3     0   2  0.250             -      7.15e-03           0.0186  1.45e-03    0.97  1.45e-03    0.97         1.45e-03              0.1340             0.97
+    V3     0   3  0.500             -        0.0133           0.0394         -       -         -       -                -                   -                -
+    V3     1   1  4.000             -        0.1199           0.3020    0.0663    0.00    0.0713    0.00           0.0713              0.5378             0.00
+    V3     1   2  0.125             -        0.0424           0.0104  9.07e-03    0.50  8.61e-03    0.56         8.61e-03              0.1771             0.56
+    V3     1   3  0.125             -        0.0347         9.51e-03         -       -         -       -                -                   -                -
+    V3     2   1  0.500             -        0.0145           0.0445  1.41e-03    0.84  1.41e-03    0.88         1.41e-03              0.1393             0.88
+    V3     2   2  0.500             -        0.0142           0.0377  2.58e-03    0.94  2.39e-03    0.94         2.39e-03              0.1413             0.94
+    V3     2   3  0.250             -      6.92e-03           0.0179         -       -         -       -                -                   -                -
+fgf0.2     0   1  0.500             -        0.0114           0.0402  1.33e-03    1.00  1.24e-03    1.00         1.24e-03              0.1405             1.00
+fgf0.2     0   2  0.500             -        0.0122           0.0358  1.25e-03    1.00  1.25e-03    1.00         1.25e-03              0.1329             1.00
+fgf0.2     0   3  0.500             -        0.0121           0.0372         -       -         -       -                -                   -                -
+fgf0.2     1   1  0.500             -        0.0117           0.0407  2.05e-03    0.84  1.82e-03    0.91         1.82e-03              0.1400             0.91
+fgf0.2     1   2  0.500             -        0.0116           0.0432  1.23e-03    1.00  1.20e-03    1.00         1.20e-03              0.1346             1.00
+fgf0.2     1   3  0.250             -      6.08e-03           0.0190         -       -         -       -                -                   -                -
+fgf0.2     2   1  0.500             -        0.0117           0.0440  1.41e-03    1.00  1.39e-03    1.00         1.39e-03              0.1386             1.00
+fgf0.2     2   2  0.250             -      6.03e-03           0.0187  2.42e-03    0.78  2.01e-03    0.88         2.01e-03              0.1495             0.88
+fgf0.2     2   3  0.250             -      6.07e-03           0.0174         -       -         -       -                -                   -                -
+fgf0.3     0   1  0.500             -        0.0106           0.0403  1.34e-03    1.00  1.43e-03    0.97         1.43e-03              0.1427             0.97
+fgf0.3     0   2  0.250             -      5.59e-03           0.0178  1.08e-03    1.00  1.08e-03    1.00         1.08e-03              0.1457             1.00
+fgf0.3     0   3  0.250             -      5.61e-03           0.0178         -       -         -       -                -                   -                -
+fgf0.3     1   1  0.500             -        0.0106           0.0384  1.46e-03    0.91  1.26e-03    0.91         1.26e-03              0.1362             0.91
+fgf0.3     1   2  0.500             -        0.0109           0.0422  9.49e-04    1.00  9.04e-04    1.00         9.04e-04              0.1354             1.00
+fgf0.3     1   3  0.250             -      5.68e-03           0.0178         -       -         -       -                -                   -                -
+fgf0.3     2   1  0.500             -        0.0105           0.0445  1.02e-03    0.97  1.02e-03    0.97         1.02e-03              0.1380             0.97
+fgf0.3     2   2  0.500             -        0.0114           0.0352  2.02e-03    0.97  2.09e-03    1.00         2.09e-03              0.1442             1.00
+fgf0.3     2   3  0.250             -      5.79e-03           0.0173         -       -         -       -                -                   -                -
+fgf0.5     0   1  0.500             -      9.30e-03           0.0372  1.38e-03    0.97  1.26e-03    0.97         1.26e-03              0.1409             0.97
+fgf0.5     0   2  0.250             -      5.12e-03           0.0159  1.39e-03    0.94  1.43e-03    1.00         1.43e-03              0.1513             1.00
+fgf0.5     0   3  0.500             -        0.0102           0.0336         -       -         -       -                -                   -                -
+fgf0.5     1   1  0.500             -      9.23e-03           0.0367  1.68e-03    1.00  1.53e-03    1.00         1.53e-03              0.1384             1.00
+fgf0.5     1   2  0.500             -      9.76e-03           0.0391  1.33e-03    1.00  1.28e-03    1.00         1.28e-03              0.1386             1.00
+fgf0.5     1   3  0.250             -      5.25e-03           0.0170         -       -         -       -                -                   -                -
+fgf0.5     2   1  0.500             -      9.28e-03           0.0396  1.32e-03    1.00  1.10e-03    1.00         1.10e-03              0.1363             1.00
+fgf0.5     2   2  0.250             -      5.12e-03           0.0163  9.70e-04    0.91  9.70e-04    0.91         9.70e-04              0.1522             0.91
+fgf0.5     2   3  0.250             -      5.22e-03           0.0158         -       -         -       -                -                   -                -
+fgf0.7     0   1  0.500             -      8.43e-03           0.0332  1.33e-03    1.00  1.33e-03    1.00         1.33e-03              0.1396             1.00
+fgf0.7     0   2  0.250             -      4.87e-03           0.0161  1.10e-03    1.00  1.04e-03    1.00         1.04e-03              0.1378             1.00
+fgf0.7     0   3  0.250             -      4.90e-03           0.0159         -       -         -       -                -                   -                -
+fgf0.7     1   1  0.500             -      8.45e-03           0.0334  1.05e-03    0.97  1.05e-03    0.97         1.05e-03              0.1376             0.97
+fgf0.7     1   2  0.500             -      9.28e-03           0.0355  1.36e-03    0.97  1.24e-03    1.00         1.24e-03              0.1375             1.00
+fgf0.7     1   3  0.250             -      4.96e-03           0.0161         -       -         -       -                -                   -                -
+fgf0.7     2   1  0.500             -      8.35e-03           0.0406  9.29e-04    0.97  9.29e-04    1.00         9.29e-04              0.1365             1.00
+fgf0.7     2   2  0.250             -      4.80e-03           0.0157  1.59e-03    0.94  1.58e-03    0.97         1.58e-03              0.1494             0.97
+fgf0.7     2   3  0.250             -      5.02e-03           0.0145         -       -         -       -                -                   -                -
+  fgf1     0   1  0.500             -      7.97e-03           0.0300  1.15e-03    0.97  1.01e-03    1.00         1.01e-03              0.1396             1.00
+  fgf1     0   2  0.250             -      4.47e-03           0.0139  1.64e-03    0.91  1.36e-03    0.91         1.36e-03              0.1393             0.91
+  fgf1     0   3  0.250             -      4.56e-03           0.0131         -       -         -       -                -                   -                -
+  fgf1     1   1  0.500             -      7.71e-03           0.0315  1.27e-03    0.97  1.17e-03    1.00         1.17e-03              0.1389             1.00
+  fgf1     1   2  0.250             -      4.22e-03           0.0155  1.45e-03    0.88  1.43e-03    0.94         1.43e-03              0.1590             0.94
+  fgf1     1   3  0.250             -      4.70e-03           0.0135         -       -         -       -                -                   -                -
+  fgf1     2   1  0.250             -      3.92e-03           0.0162  7.76e-04    1.00  7.44e-04    1.00         7.44e-04              0.1512             1.00
+  fgf1     2   2  0.250             -      4.43e-03           0.0133  1.75e-03    0.84  1.87e-03    0.88         1.87e-03              0.1438             0.88
+  fgf1     2   3  0.250             -      4.66e-03           0.0129         -       -         -       -                -                   -                -
+  rgf1     0   1  0.500          67.6        1.0000         6.04e-04    0.8557    0.00    0.7894    0.00           0.7894              0.3693             0.00
+  rgf1     0   2  0.500          66.3        1.0000         4.41e-04    0.8388    0.00    0.7516    0.00           0.7516              0.3631             0.00
+  rgf1     0   3  0.500          62.5        1.0000         4.24e-04         -       -         -       -                -                   -                -
+  rgf1     1   1  4.000           8.2        1.0000           0.0362    0.8601    0.00    0.8078    0.00           0.8078              0.3764             0.00
+  rgf1     1   2  0.125          23.5        1.0000         3.71e-04    0.8507    0.00    0.7640    0.00           0.7640              0.3469             0.00
+  rgf1     1   3  0.125          28.2        1.0000         2.26e-04         -       -         -       -                -                   -                -
+  rgf1     2   1  0.500          68.0        1.0000         6.46e-04    0.8549    0.00    0.7940    0.00           0.7940              0.3540             0.00
+  rgf1     2   2  0.500          67.1        1.0000         4.41e-04    0.8440    0.00    0.7515    0.00           0.7515              0.3454             0.00
+  rgf1     2   3  0.500          63.7        1.0000         3.87e-04         -       -         -       -                -                   -                -
+   gf1     0   1  0.500         123.6        1.0000         2.39e-04    0.8565    0.00    0.7959    0.00           0.7959              0.4089             0.00
+   gf1     0   2  0.500          98.4        1.0000         2.29e-04    0.8430    0.00    0.7591    0.00           0.7591              0.3868             0.00
+   gf1     0   3  0.500          86.2        1.0000         2.23e-04         -       -         -       -                -                   -                -
+   gf1     1   1  0.500         127.0        1.0000         2.43e-04    0.8627    0.00    0.7932    0.00           0.7932              0.3817             0.00
+   gf1     1   2  0.500         104.6        1.0000         2.41e-04    0.8411    0.00    0.7385    0.00           0.7385              0.3676             0.00
+   gf1     1   3  0.500          85.7        1.0000         2.37e-04         -       -         -       -                -                   -                -
+   gf1     2   1  0.250         249.3        1.0000         6.36e-05    0.8588    0.00    0.7973    0.00           0.7973              0.3902             0.00
+   gf1     2   2  0.500         100.2        1.0000         2.27e-04    0.8450    0.00    0.7572    0.00           0.7572              0.3791             0.00
+   gf1     2   3  0.500          86.0        1.0000         2.29e-04         -       -         -       -                -                   -                -
+
+   Summary per arm: ranges over the 9 regrowths (gain at install) and over the 6 regrowths
+   of events 1-2 (gain and dead fraction at the next epoch record); dead = half or more of the
+   regrowth's channels with beta/|gamma| < -3
+     V3      install 6.92e-03-0.1199; next record 1.23e-03-0.0663, dead fraction 0.00-1.00, dead regrowths 5/6
+     fgf0.2  install 6.03e-03-0.0122; next record 1.23e-03-2.42e-03, dead fraction 0.78-1.00, dead regrowths 6/6
+     fgf0.3  install 5.59e-03-0.0114; next record 9.49e-04-2.02e-03, dead fraction 0.91-1.00, dead regrowths 6/6
+     fgf0.5  install 5.12e-03-0.0102; next record 9.70e-04-1.68e-03, dead fraction 0.91-1.00, dead regrowths 6/6
+     fgf0.7  install 4.80e-03-9.28e-03; next record 9.29e-04-1.59e-03, dead fraction 0.94-1.00, dead regrowths 6/6
+     fgf1    install 3.92e-03-7.97e-03; next record 7.76e-04-1.75e-03, dead fraction 0.84-1.00, dead regrowths 6/6
+     rgf1    install 1.0000-1.0000; next record 0.8388-0.8601, dead fraction 0.00-0.00, dead regrowths 0/6
+     gf1     install 1.0000-1.0000; next record 0.8411-0.8627, dead fraction 0.00-0.00, dead regrowths 0/6
+
+5. Epoch 8 (record before event 3's growth) and the test after event 3 (final_test)
+   arm  seed  train loss ep8  train acc ep8 %  test acc ep8 %  test loss ep8  test acc after ev3 %
+------  ----  --------------  ---------------  --------------  -------------  --------------------
+    V3     0          0.9895            65.10           62.47         1.0554                 66.32
+    V3     1          0.9800            65.46           62.71         1.0970                 66.03
+    V3     2          0.9895            64.98           65.78         0.9850                 66.63
+fgf0.2     0          0.9822            65.44           62.70         1.0435                 66.26
+fgf0.2     1          0.9742            65.49           62.42         1.0911                 65.12
+fgf0.2     2          0.9743            65.53           65.90         0.9702                 66.52
+fgf0.3     0          0.9793            65.32           64.11         1.0111                 66.18
+fgf0.3     1          0.9713            65.66           64.04         1.0443                 66.54
+fgf0.3     2          0.9715            65.78           66.10         0.9633                 66.95
+fgf0.5     0          0.9714            65.66           62.78         1.0418                 65.97
+fgf0.5     1          0.9613            65.99           62.81         1.0758                 66.32
+fgf0.5     2          0.9718            65.85           66.13         0.9590                 66.75
+fgf0.7     0          0.9613            66.10           62.75         1.0530                 66.21
+fgf0.7     1          0.9594            66.05           61.50         1.1352                 65.64
+fgf0.7     2          0.9718            65.68           66.61         0.9601                 67.47
+  fgf1     0          0.9617            66.04           65.73         0.9797                 67.55
+  fgf1     1          0.9543            66.16           64.37         1.0382                 66.96
+  fgf1     2          0.9660            65.91           66.39         0.9572                 67.19
+  rgf1     0          0.9690            65.94           63.09         1.0411                 67.28
+  rgf1     1          0.9629            66.12           64.15         1.0306                 67.86
+  rgf1     2          0.9707            65.80           66.77         0.9587                 67.77
+   gf1     0          0.9491            66.55           66.56         0.9531                 69.13
+   gf1     1          0.9443            66.56           62.68         1.1035                 67.19
+   gf1     2          0.9569            66.33           67.52         0.9442                 67.86
+   arm means over seeds (train loss ep8, test acc ep8 %):
+     V3      0.9863  63.65   vs V3: +0.0000, +0.00 pt
+     fgf0.2  0.9769  63.67   vs V3: -0.0094, +0.02 pt
+     fgf0.3  0.9740  64.75   vs V3: -0.0123, +1.10 pt
+     fgf0.5  0.9681  63.91   vs V3: -0.0182, +0.25 pt
+     fgf0.7  0.9642  63.62   vs V3: -0.0221, -0.03 pt
+     fgf1    0.9606  65.50   vs V3: -0.0257, +1.84 pt
+     rgf1    0.9676  64.67   vs V3: -0.0188, +1.02 pt
+     gf1     0.9501  65.59   vs V3: -0.0362, +1.93 pt
+
+6. Lead against the first-install floor F (regrowths tiny in all these arms)
+   V3 = no floor (its first install's median gain is given in section 1).
+
+   event 1 (epoch 4): score lead
+seed     V3  fgf0.2  fgf0.3  fgf0.5  fgf0.7   fgf1
+----  -----  ------  ------  ------  ------  -----
+   0  2.825   2.739   2.809   2.079   1.757  1.122
+   1  3.245   2.916   2.688   2.188   1.656  1.234
+   2  2.973   3.120   2.971   2.439   1.972  1.176
+mean  3.014   2.925   2.823   2.235   1.795  1.177
+
+   event 2 (epoch 6): score lead
+seed     V3  fgf0.2  fgf0.3  fgf0.5  fgf0.7   fgf1
+----  -----  ------  ------  ------  ------  -----
+   0  3.376   2.776   2.183   1.981   1.235  0.791
+   1  2.956   2.616   2.308   1.781   1.359  0.939
+   2  2.479   2.408   2.179   1.623   1.240  0.837
+mean  2.937   2.600   2.223   1.795   1.278  0.856
+
+   event 3 (epoch 8): score lead
+seed     V3  fgf0.2  fgf0.3  fgf0.5  fgf0.7   fgf1
+----  -----  ------  ------  ------  ------  -----
+   0  2.355   2.124   1.951   1.400   1.175  0.680
+   1  2.363   2.094   2.064   1.633   1.107  0.770
+   2  2.644   2.238   2.265   1.762   1.276  0.852
+mean  2.454   2.152   2.093   1.598   1.186  0.767
+
+   Monotonicity in F (V3 < 0.2 < 0.3 < 0.5 < 0.7 < 1): count of adjacent pairs where the lead falls
+   event 1: seed 0: 4/5; seed 1: 5/5; seed 2: 4/5
+   event 2: seed 0: 5/5; seed 1: 5/5; seed 2: 5/5
+   event 3: seed 0: 5/5; seed 1: 5/5; seed 2: 4/5
+
+   Smallest tested F with lead <= 1, and F where lead crosses 1 by linear interpolation in F
+   event 1: seed 0: smallest F none (all > 1), crossing F* -; seed 1: smallest F none (all > 1), crossing F* -; seed 2: smallest F none (all > 1), crossing F* -
+   event 2: seed 0: smallest F 1.0, crossing F* 0.86; seed 1: smallest F 1.0, crossing F* 0.96; seed 2: smallest F 1.0, crossing F* 0.88
+   event 3: seed 0: smallest F 1.0, crossing F* 0.81; seed 1: smallest F 1.0, crossing F* 0.80; seed 2: smallest F 1.0, crossing F* 0.90
+
+   Lead against the measured first-install median gain just before the event
+   (epoch 4 / 6 / 8 record), pooled over seeds; local slope d log(lead) / d log(gain)
+   between adjacent arms of the series, per seed
+
+   event 1 (first-install gain at epoch 4):
+seed                    gain (V3 .. fgf1)              lead (V3 .. fgf1)           local log-log slopes
+----  -----------------------------------  -----------------------------  -----------------------------
+   0  0.151 0.230 0.298 0.467 0.638 0.918  2.83 2.74 2.81 2.08 1.76 1.12  -0.07 +0.10 -0.67 -0.54 -1.23
+   1  0.130 0.228 0.306 0.457 0.632 0.919  3.25 2.92 2.69 2.19 1.66 1.23  -0.19 -0.28 -0.51 -0.86 -0.79
+   2  0.146 0.230 0.308 0.464 0.651 0.932  2.97 3.12 2.97 2.44 1.97 1.18  +0.11 -0.17 -0.48 -0.63 -1.44
+   pooled log-log fit: log(lead) = 0.307 -0.493 log(gain), rms residual 0.140 (log units)
+   pooled linear fit:  lead = 3.454 -2.500 gain, rms residual 0.154
+   piecewise linear slope, gain <= 0.35: -1.279 (9 points); gain > 0.35: -2.277 (9 points), crossing lead = 1 at gain 0.998
+
+   event 2 (first-install gain at epoch 6):
+seed                    gain (V3 .. fgf1)              lead (V3 .. fgf1)           local log-log slopes
+----  -----------------------------------  -----------------------------  -----------------------------
+   0  0.190 0.272 0.329 0.492 0.655 0.916  3.38 2.78 2.18 1.98 1.24 0.79  -0.54 -1.26 -0.24 -1.66 -1.33
+   1  0.172 0.267 0.332 0.473 0.640 0.915  2.96 2.62 2.31 1.78 1.36 0.94  -0.28 -0.58 -0.73 -0.89 -1.03
+   2  0.190 0.273 0.338 0.482 0.649 0.918  2.48 2.41 2.18 1.62 1.24 0.84  -0.08 -0.47 -0.83 -0.91 -1.13
+   pooled log-log fit: log(lead) = -0.104 -0.768 log(gain), rms residual 0.121 (log units)
+   pooled linear fit:  lead = 3.295 -2.851 gain, rms residual 0.229
+   piecewise linear slope, gain <= 0.35: -4.716 (9 points); gain > 0.35: -2.101 (9 points), crossing lead = 1 at gain 0.830
+
+   event 3 (first-install gain at epoch 8):
+seed                    gain (V3 .. fgf1)              lead (V3 .. fgf1)           local log-log slopes
+----  -----------------------------------  -----------------------------  -----------------------------
+   0  0.209 0.291 0.355 0.499 0.661 0.913  2.35 2.12 1.95 1.40 1.18 0.68  -0.31 -0.43 -0.97 -0.62 -1.70
+   1  0.194 0.286 0.349 0.484 0.652 0.922  2.36 2.09 2.06 1.63 1.11 0.77  -0.31 -0.07 -0.72 -1.31 -1.05
+   2  0.218 0.302 0.354 0.485 0.650 0.917  2.64 2.24 2.26 1.76 1.28 0.85  -0.51 +0.08 -0.80 -1.10 -1.17
+   pooled log-log fit: log(lead) = -0.199 -0.780 log(gain), rms residual 0.127 (log units)
+   pooled linear fit:  lead = 2.880 -2.413 gain, rms residual 0.141
+   piecewise linear slope, gain <= 0.35: -2.760 (7 points); gain > 0.35: -2.255 (11 points), crossing lead = 1 at gain 0.783
+
+7. 2x2 at floor 1 on events 1-3: first install tiny/1 x regrowths tiny/1 (score lead)
+   cells: V3 (tiny, tiny), rgf1 (tiny first, regrowths 1), fgf1 (first 1, regrowths tiny), gf1 (1, 1)
+seed  ev     V3   rgf1   fgf1    gf1  FI: V3/fgf1  FI: rgf1/gf1  RG: V3/rgf1  RG: fgf1/gf1
+----  --  -----  -----  -----  -----  -----------  ------------  -----------  ------------
+   0   1  2.825  2.825  1.122  1.122         2.52          2.52         1.00          1.00
+   0   2  3.376  2.072  0.791  0.654         4.27          3.17         1.63          1.21
+   0   3  2.355  1.067  0.680  0.487         3.46          2.19         2.21          1.40
+   1   1  3.245  3.245  1.234  1.234         2.63          2.63         1.00          1.00
+   1   2  2.956  1.654  0.939  0.715         3.15          2.31         1.79          1.31
+   1   3  2.363  1.072  0.770  0.499         3.07          2.15         2.20          1.54
+   2   1  2.973  2.973  1.176  1.176         2.53          2.53         1.00          1.00
+   2   2  2.479  1.667  0.837  0.684         2.96          2.44         1.49          1.22
+   2   3  2.644  1.452  0.852  0.648         3.10          2.24         1.82          1.32
+   FI = fold change of the lead from a tiny to a gain-1 first install (regrowths held);
+   RG = fold change from tiny to gain-1 regrowths (first install held). Event 1 RG = 1 by construction.
+
+   Mean over seeds of log2 fold changes (main effects and interaction, log2 units):
+   event 1: first-install effect 1.36 (per seed 1.33, 1.40, 1.34); regrowth effect 0.00 (per seed 0.00, 0.00, 0.00); interaction +0.00
+   event 2: first-install effect 1.58 (per seed 1.88, 1.43, 1.43); regrowth effect 0.51 (per seed 0.49, 0.62, 0.43); interaction +0.39
+   event 3: first-install effect 1.41 (per seed 1.46, 1.36, 1.40); regrowth effect 0.77 (per seed 0.81, 0.88, 0.63); interaction +0.55
+
+   Leads above 1 at events 1-3 per cell (seeds 0/1/2):
+     V3    3 / 3 / 3
+     rgf1  3 / 3 / 3
+     fgf1  1 / 1 / 1
+     gf1   1 / 1 / 1
+
+   Where the fold change sits: log2 change of the stage-0 maximum (numerator) and of the
+   outside maximum (denominator); lead change = numerator change - denominator change
+   event 2: FI V3->fgf1: num -1.50, -1.55, -2.05 / den +0.59, +0.11, -0.49; FI rgf1->gf1: num -1.14, -1.28, -1.76 / den +0.52, -0.07, -0.47; RG V3->rgf1: num -0.94, -0.58, -0.82 / den -0.24, +0.26, -0.25; RG fgf1->gf1: num -0.58, -0.32, -0.53 / den -0.31, +0.08, -0.24
+   event 3: FI V3->fgf1: num -2.19, -2.26, -2.19 / den -0.40, -0.64, -0.56; FI rgf1->gf1: num -1.84, -0.80, -1.35 / den -0.71, +0.30, -0.19; RG V3->rgf1: num -1.05, -1.72, -1.15 / den +0.09, -0.58, -0.29; RG fgf1->gf1: num -0.70, -0.26, -0.31 / den -0.22, +0.37, +0.08
+
+   Does rgf1 lower the lead through the first install's gain? rgf1's first-install channels
+   gain faster than V3's after event 1. Lead change that gain difference alone would give,
+   from the pooled log-log slope of section 6 (V3/fgf series), against the observed rgf1/V3:
+   event 2 (slope -0.77): seed 0: gain 0.190 -> 0.205, implied x0.94, observed x0.61; seed 1: gain 0.172 -> 0.187, implied x0.94, observed x0.56; seed 2: gain 0.190 -> 0.218, implied x0.90, observed x0.67
+   event 3 (slope -0.78): seed 0: gain 0.209 -> 0.254, implied x0.86, observed x0.45; seed 1: gain 0.194 -> 0.241, implied x0.84, observed x0.45; seed 2: gain 0.218 -> 0.267, implied x0.85, observed x0.55
+
+   Epoch-8 train loss in the 2x2 (per seed; effects as differences, positive = the floor lowers it)
+seed      V3    rgf1    fgf1     gf1  first-install effect  regrowth effect
+----  ------  ------  ------  ------  --------------------  ---------------
+   0  0.9895  0.9690  0.9617  0.9491                0.0239           0.0165
+   1  0.9800  0.9629  0.9543  0.9443                0.0221           0.0135
+   2  0.9895  0.9707  0.9660  0.9569                0.0187           0.0139
+
+8. Context: score leads over the full runs on V3's sequence (rounds 2 and 3)
+   These are the existing B2 cells (V3, gf1) and two neighbours; count = events with lead > 1.
+                         run  seed  #>1 ev1-3  #>1 ev1-19  first ev <= 1  stage-0 events 1-19                                           leads ev1..11
+----------------------------  ----  ---------  ----------  -------------  -------------------  ------------------------------------------------------
+                V3 (round 2)     0          3           9              9                    9  2.83 3.38 2.35 2.15 2.08 1.89 1.27 1.23 0.97 1.00 0.99
+                V3 (round 2)     1          3          12             13                   12  3.25 2.96 2.36 1.97 2.48 1.88 1.66 1.62 1.46 1.29 1.07
+                V3 (round 2)     2          3          19           none                   19  2.97 2.48 2.64 2.24 1.64 1.42 1.39 1.48 1.38 1.21 1.24
+     gf1_replay-V3 (round 3)     0          1           1              2                    9  1.12 0.65 0.49 0.36 0.33 0.46 0.29 0.33 0.20 0.19 0.18
+     gf1_replay-V3 (round 3)     1          1           1              2                   12  1.23 0.72 0.50 0.35 0.47 0.38 0.32 0.50 0.37 0.41 0.28
+     gf1_replay-V3 (round 3)     2          1           1              2                   19  1.18 0.68 0.65 0.45 0.32 0.34 0.26 0.32 0.30 0.29 0.35
+  rgf0.2_replay-V3 (round 3)     0          3          11             12                    9  2.83 4.01 2.78 2.23 2.18 2.11 1.63 1.54 1.15 1.34 1.23
+  rgf0.2_replay-V3 (round 3)     1          3          14             14                   12  3.25 2.87 2.43 1.87 2.64 1.91 1.46 1.68 1.47 1.29 1.22
+  rgf0.2_replay-V3 (round 3)     2          3          19           none                   19  2.97 2.91 3.46 2.22 1.74 1.65 1.40 1.37 1.42 1.49 1.70
+baseline_replay-V3 (round 2)     0          1           1              2                    9  1.02 0.60 0.43 0.39 0.29 0.39 0.32 0.40 0.25 0.27 0.29
+baseline_replay-V3 (round 2)     1          1           1              2                   12  1.12 0.60 0.49 0.34 0.51 0.38 0.31 0.49 0.38 0.41 0.39
+baseline_replay-V3 (round 2)     2          0           0              1                   19  0.85 0.52 0.46 0.43 0.32 0.37 0.25 0.22 0.28 0.27 0.33
+
+9. The plan's question-3 rule (B2, events 1-19) as far as events 1-3 can say
+   'The first install decides': first1 (fgf1) <= 2 in every seed and rgf1 >= 9 in every seed.
+   'Regrowths decide': rgf1 <= 2.  'Tiny regrowths re-create the lead': both >= 5.
+   seed 0: fgf1 1/3 (events 1-3: 1.122, 0.791, 0.680); rgf1 3/3 (events 1-3: 2.825, 2.072, 1.067)
+     fgf1 <= 2 still possible: True (needs at most 1 more of 16); fgf1 >= 5 needs 4 of events 4-19
+     rgf1 >= 9 needs 6 of events 4-19; rgf1 <= 2 already excluded: True
+   seed 1: fgf1 1/3 (events 1-3: 1.234, 0.939, 0.770); rgf1 3/3 (events 1-3: 3.245, 1.654, 1.072)
+     fgf1 <= 2 still possible: True (needs at most 1 more of 16); fgf1 >= 5 needs 4 of events 4-19
+     rgf1 >= 9 needs 6 of events 4-19; rgf1 <= 2 already excluded: True
+   seed 2: fgf1 1/3 (events 1-3: 1.176, 0.837, 0.852); rgf1 3/3 (events 1-3: 2.973, 1.667, 1.452)
+     fgf1 <= 2 still possible: True (needs at most 1 more of 16); fgf1 >= 5 needs 4 of events 4-19
+     rgf1 >= 9 needs 6 of events 4-19; rgf1 <= 2 already excluded: True
+
+S. Supplementary: realised leads at events 1-3 (eval mode / train mode, installed network)
+   '-' = no positive drop outside stage 0, ratio undefined
+   arm  seed  ev1 score|eval|train  ev2 score|eval|train  ev3 score|eval|train
+------  ----  --------------------  --------------------  --------------------
+    V3     0    2.83 | 1.02 | 0.37    3.38 | 0.78 | 0.34    2.35 | 0.92 | 0.58
+    V3     1    3.25 | 0.88 | 0.77    2.96 | 0.99 | 0.68    2.36 | 0.93 | 0.52
+    V3     2    2.97 | 0.86 | 0.46    2.48 | 1.04 | 0.76    2.64 | 0.88 | 0.74
+fgf0.2     0    2.74 | 0.93 | 0.43    2.78 | 0.74 | 0.86    2.12 | 1.10 | 0.99
+fgf0.2     1    2.92 | 0.98 | 0.46    2.62 | 0.96 | 0.64    2.09 | 0.85 | 0.32
+fgf0.2     2    3.12 | 0.89 | 0.64    2.41 | 1.15 | 1.25    2.24 | 1.12 | 1.36
+fgf0.3     0    2.81 | 0.93 | 0.47    2.18 | 1.06 | 0.46    1.95 | 0.81 | 0.48
+fgf0.3     1    2.69 | 1.01 | 0.43    2.31 | 0.97 | 0.75    2.06 | 0.73 | 0.69
+fgf0.3     2    2.97 | 0.91 | 0.52    2.18 | 1.08 | 0.93    2.26 | 0.46 | 0.38
+fgf0.5     0    2.08 | 0.88 | 0.68    1.98 | 0.62 | 0.28    1.40 | 0.75 | 0.41
+fgf0.5     1    2.19 | 0.99 | 0.48    1.78 | 0.88 | 0.85    1.63 | 0.92 | 0.21
+fgf0.5     2    2.44 | 0.79 | 0.52    1.62 | 1.11 | 0.58    1.76 | 0.72 | 0.43
+fgf0.7     0    1.76 | 1.02 | 1.25    1.24 | 0.86 | 0.33    1.18 | 0.71 | 0.26
+fgf0.7     1    1.66 | 0.96 | 0.52    1.36 | 0.72 | 0.71    1.11 | 0.73 | 0.38
+fgf0.7     2    1.97 | 0.90 | 0.23    1.24 | 0.85 | 0.41    1.28 | 0.85 | 0.32
+  fgf1     0    1.12 | 0.91 | 1.06    0.79 | 0.85 | 0.26    0.68 | 0.80 | 0.46
+  fgf1     1    1.23 | 1.13 | 0.32    0.94 | 0.79 | 0.83    0.77 | 0.90 | 0.49
+  fgf1     2    1.18 | 0.83 | 0.25    0.84 | 0.76 | 0.26    0.85 | 0.90 | 1.85
+  rgf1     0    2.83 | 1.02 | 0.37    2.07 | 0.99 | 0.68    1.07 | 0.96 | 0.74
+  rgf1     1    3.25 | 0.88 | 0.77    1.65 | 1.03 | 0.74    1.07 | 1.12 | 0.56
+  rgf1     2    2.97 | 0.86 | 0.46    1.67 | 1.04 | 1.12    1.45 | 1.19 | 0.92
+   gf1     0    1.12 | 0.91 | 1.06    0.65 | 1.10 | 0.72    0.49 | 0.85 | 0.49
+   gf1     1    1.23 | 1.13 | 0.32    0.72 | 1.07 | 0.78    0.50 | 0.94 | 0.77
+   gf1     2    1.18 | 0.83 | 0.25    0.68 | 0.99 | 0.78    0.65 | 1.59 | 0.82
+
+   Per arm over the 9 (seed, event 1-3) values: mean score lead, mean realised lead (eval, train),
+   and how many of the 9 have a realised lead above 1
+     V3      score 2.80 (9/9 > 1); eval 0.92 (2/9 > 1); train 0.58 (0/9 > 1)
+     fgf0.2  score 2.56 (9/9 > 1); eval 0.97 (3/9 > 1); train 0.77 (2/9 > 1)
+     fgf0.3  score 2.38 (9/9 > 1); eval 0.89 (3/9 > 1); train 0.57 (0/9 > 1)
+     fgf0.5  score 1.88 (9/9 > 1); eval 0.85 (1/9 > 1); train 0.49 (0/9 > 1)
+     fgf0.7  score 1.42 (9/9 > 1); eval 0.84 (1/9 > 1); train 0.49 (1/9 > 1)
+     fgf1    score 0.93 (3/9 > 1); eval 0.88 (1/9 > 1); train 0.64 (2/9 > 1)
+     rgf1    score 2.00 (9/9 > 1); eval 1.01 (5/9 > 1); train 0.71 (1/9 > 1)
+     gf1     score 0.80 (3/9 > 1); eval 1.05 (4/9 > 1); train 0.67 (1/9 > 1)
+
+   Indication for B6 only (question 1 owns the trigger): at events 1-3 of these 24 probes,
+   how often the top layer by score differs from the top layer by realised drop, and how often
+   the stage-level call (lead > 1) differs
+   top layer differs: eval 59/72, train 62/72; stage call differs: eval 46/72, train 55/72
+
+M. Markdown summary
+
+Event-0 install (pre-floor median gain, from V3 growth[0].channels_installed: 0.0739/0.0381/0.0717)
+
+| arm | raised | factor median s0/s1/s2 | installed median gain |
+|---|---|---|---|
+| V3 | 0/0/0 | - | 0.074/0.038/0.072 |
+| fgf0.2 | 32/32/32 | 2.64/5.09/2.72 | 0.200/0.200/0.200 |
+| fgf0.3 | 32/32/32 | 3.96/7.63/4.08 | 0.300/0.300/0.300 |
+| fgf0.5 | 32/32/32 | 6.60/12.72/6.80 | 0.500/0.500/0.500 |
+| fgf0.7 | 32/32/32 | 9.24/17.80/9.52 | 0.700/0.700/0.700 |
+| fgf1 | 32/32/32 | 13.20/25.44/13.60 | 1.000/1.000/1.000 |
+| rgf1 | 0/0/0 | - | 0.074/0.038/0.072 |
+| gf1 | 32/32/32 | 13.20/25.44/13.60 | 1.000/1.000/1.000 |
+
+| arm | lead ev1 | lead ev2 | lead ev3 | #>1 ev1-3 |
+|---|---|---|---|---|
+| V3 | 2.83/3.25/2.97 | 3.38/2.96/2.48 | 2.35/2.36/2.64 | 3/3/3 |
+| fgf0.2 | 2.74/2.92/3.12 | 2.78/2.62/2.41 | 2.12/2.09/2.24 | 3/3/3 |
+| fgf0.3 | 2.81/2.69/2.97 | 2.18/2.31/2.18 | 1.95/2.06/2.26 | 3/3/3 |
+| fgf0.5 | 2.08/2.19/2.44 | 1.98/1.78/1.62 | 1.40/1.63/1.76 | 3/3/3 |
+| fgf0.7 | 1.76/1.66/1.97 | 1.24/1.36/1.24 | 1.18/1.11/1.28 | 3/3/3 |
+| fgf1 | 1.12/1.23/1.18 | 0.79/0.94/0.84 | 0.68/0.77/0.85 | 1/1/1 |
+| rgf1 | 2.83/3.25/2.97 | 2.07/1.65/1.67 | 1.07/1.07/1.45 | 3/3/3 |
+| gf1 | 1.12/1.23/1.18 | 0.65/0.72/0.68 | 0.49/0.50/0.65 | 1/1/1 |
+
+| arm | first-install gain ep4 | ep6 | ep8 |
+|---|---|---|---|
+| V3 | 0.151/0.130/0.146 | 0.190/0.172/0.190 | 0.209/0.194/0.218 |
+| fgf0.2 | 0.230/0.228/0.230 | 0.272/0.267/0.273 | 0.291/0.286/0.302 |
+| fgf0.3 | 0.298/0.306/0.308 | 0.329/0.332/0.338 | 0.355/0.349/0.354 |
+| fgf0.5 | 0.467/0.457/0.464 | 0.492/0.473/0.482 | 0.499/0.484/0.485 |
+| fgf0.7 | 0.638/0.632/0.651 | 0.655/0.640/0.649 | 0.661/0.652/0.650 |
+| fgf1 | 0.918/0.919/0.932 | 0.916/0.915/0.918 | 0.913/0.922/0.917 |
+| rgf1 | 0.151/0.130/0.146 | 0.205/0.187/0.218 | 0.254/0.241/0.267 |
+| gf1 | 0.918/0.919/0.932 | 0.949/0.939/0.953 | 0.964/0.965/0.979 |
+
+| arm | train loss ep8 | test acc ep8 % |
+|---|---|---|
+| V3 | 0.9895/0.9800/0.9895 | 62.47/62.71/65.78 |
+| fgf0.2 | 0.9822/0.9742/0.9743 | 62.70/62.42/65.90 |
+| fgf0.3 | 0.9793/0.9713/0.9715 | 64.11/64.04/66.10 |
+| fgf0.5 | 0.9714/0.9613/0.9718 | 62.78/62.81/66.13 |
+| fgf0.7 | 0.9613/0.9594/0.9718 | 62.75/61.50/66.61 |
+| fgf1 | 0.9617/0.9543/0.9660 | 65.73/64.37/66.39 |
+| rgf1 | 0.9690/0.9629/0.9707 | 63.09/64.15/66.77 |
+| gf1 | 0.9491/0.9443/0.9569 | 66.56/62.68/67.52 |

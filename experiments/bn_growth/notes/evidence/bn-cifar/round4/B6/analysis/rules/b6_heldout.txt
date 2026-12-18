@@ -1,0 +1,35 @@
+B6 held-out reliability (own selection mode first; other mode as a cross-check)
+==============================================================================================================
+
+select-by drop-train
+run                    agree mean adv h(c)-h(f)    +/0/- mean adv d(c)-d(f) med adv h   kept top1 c top1 f mean rank c  med d(c)  med h(c) med shrink med h/d adv other mode
+V3 seed 0                  1           +0.00395   18/1/1           +0.00544  +0.00215   0.73  13/20   0/20        1.70   0.00696   0.00595   +0.00092    0.79       +0.00427
+V3 seed 1                  0           +0.00621   17/0/3           +0.00729  +0.00431   0.85   8/20   1/20        2.60   0.00847   0.00732   +0.00019    0.94       +0.00607
+V3 seed 2                  0           +0.00375   18/0/2           +0.00542  +0.00225   0.69   5/20   1/20        2.10   0.00576   0.00441   +0.00103    0.77       +0.00528
+baseline seed 0            0           +0.11230   20/0/0           +0.11226  +0.05763   1.00  11/20   0/20        1.80   0.00609   0.00600   +0.00111    0.84       +0.00657
+baseline seed 1            0           +0.13579   20/0/0           +0.14404  +0.08534   0.94  14/20   0/20        1.50   0.00533   0.00814   +0.00033    0.93       +0.00804
+baseline seed 2            0           +0.09958   20/0/0           +0.09760  +0.07632   1.02  13/20   0/20        2.10   0.00733   0.00486   +0.00044    0.88       +0.00309
+  -> mean held-out advantage > 0 in 6 of 6 runs: RELIABLE
+     V3: 3 of 3
+     baseline: 3 of 3
+  pooled over 120 events: median h(c)/d(c) 0.85 (IQR 0.65-1.12), median shrink d(c)-h(c) +0.00069, mean in-sample advantage +0.06201 vs held-out +0.06026 (0.97 kept); held-out advantage > 0 at 113, = 0 at 1, < 0 at 6 of 120 events
+
+select-by drop-eval
+run                    agree mean adv h(c)-h(f)    +/0/- mean adv d(c)-d(f) med adv h   kept top1 c top1 f mean rank c  med d(c)  med h(c) med shrink med h/d adv other mode
+V3 seed 0                  5           +0.00679   10/5/5           +0.00757  +0.00067   0.90   8/20   6/20        2.30   0.03848   0.03164   -0.00295    1.09       +0.00053
+V3 seed 1                  0           +0.01516   19/0/1           +0.01496  +0.00698   1.01  11/20   0/20        2.00   0.03404   0.03250   +0.00159    0.91       +0.00365
+V3 seed 2                  0           +0.01339   20/0/0           +0.01304  +0.00719   1.03  11/20   0/20        1.65   0.02814   0.02690   +0.00061    0.98       +0.00536
+baseline seed 0            2           +0.01065   16/2/2           +0.01015  +0.00757   1.05  14/20   3/20        1.55   0.04080   0.04435   +0.00027    0.99       -0.00095
+baseline seed 1            2           +0.01591   15/2/3           +0.01574  +0.00356   1.01  10/20   3/20        2.15   0.02754   0.02709   +0.00087    0.93       +0.15479
+baseline seed 2            2           +0.01048   17/2/1           +0.01284  +0.00789   0.82  12/20   1/20        2.25   0.04951   0.03945   +0.00102    0.94       +0.06934
+  -> mean held-out advantage > 0 in 6 of 6 runs: RELIABLE
+     V3: 3 of 3
+     baseline: 3 of 3
+  pooled over 120 events: median h(c)/d(c) 0.97 (IQR 0.83-1.15), median shrink d(c)-h(c) +0.00043, mean in-sample advantage +0.01238 vs held-out +0.01206 (0.97 kept); held-out advantage > 0 at 97, = 0 at 11, < 0 at 12 of 120 events
+
+held_out_images values: [2048]; events with a non-finite drop: 0
+Columns: agree = events where chosen == TINY's choice; +/0/- = events with held-out advantage >0, =0, <0;
+med adv h = median over the 20 events of h(c)-h(f);
+kept = mean held-out advantage / mean in-sample advantage; top1 c / f = chosen / TINY's layer is the held-out best;
+mean rank c = mean held-out rank of the chosen layer among the eligible (1 = best, ties share the better rank);
+adv other mode = mean held-out advantage measured in the other mode's loss.

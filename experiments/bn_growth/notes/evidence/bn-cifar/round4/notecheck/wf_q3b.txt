@@ -1,0 +1,213 @@
+## verdicts
+[
+ {
+  "rule": "Q3: 'The first install decides' (first1 has at most 2 events of 1-19 with a score lead above 1 in every seed, AND rgf1 has at least 9 in every seed)",
+  "verdict": "Does not hold. The first1 half is met, the rgf1 half fails.",
+  "evidence": "Counts of events 1-19 with a score lead above 1, seeds 0/1/2. first1 (resnet18_adam_V3_eval_seed{s}_fgf1_replay-V3_lsall): 1/1/1, only event 1 (1.12/1.23/1.18). rgf1 (resnet18_adam_V3_eval_seed{s}_rgf1_replay-V3_lsall): 3/3/3, only events 1-3. TINY's free_choice_index lands in stage 0 at exactly the same events (1/1/1 and 3/3/3)."
+ },
+ {
+  "rule": "Q3: 'Regrowths decide' (rgf1 has at most 2)",
+  "verdict": "Does not hold.",
+  "evidence": "rgf1 has 3/3/3, above 2 in every seed. Its leads at events 1-3: seed 0 2.83, 2.07, 1.07; seed 1 3.25, 1.65, 1.07; seed 2 2.97, 1.67, 1.45. Event 1 is bit-identical to V3, because rgf1 and V3 are the same run up to event 1's install."
+ },
+ {
+  "rule": "Q3: 'Tiny regrowths re-create the lead' (first1 and rgf1 both have 5 or more)",
+  "verdict": "Does not hold.",
+  "evidence": "first1 has 1/1/1 and rgf1 3/3/3, both below 5 in every seed. After a gain-1 first install, tiny regrowths never bring the lead back: first1's largest lead over events 4-19 is 0.60 (e4) / 0.64 (e5) / 0.68 (e4)."
+ },
+ {
+  "rule": "Q3: pattern when no label applies (described, not labelled)",
+  "verdict": "Either floor alone ends the stage-0 lead. Only V3, where both the first install and the regrowths are tiny, keeps it. The tiny first install creates the lead at event 1; with gain-1 regrowths it decays over events 2-3 and is gone from event 4 in every seed.",
+  "evidence": "Lead counts at events 1-19: V3 (round 2 resnet18_adam_V3_eval_seed{s}) 9/12/19; rgf1 3/3/3; first1 1/1/1; gf1 (round 3 _gf1_replay-V3) 1/1/1; baseline (round 2 _baseline_eval_seed{s}_replay-V3) 1/1/0. Event-0 lead is 3.18/3.58/3.58 in every arm. Event-4 lead: V3 2.15/1.97/2.24, rgf1 0.87/0.67/0.82, first1 0.60/0.54/0.68, gf1 0.36/0.35/0.45. rgf1's largest lead over events 4-19 is 0.96 (e6) / 0.67 (e4) / 0.82 (e4). Over events 4-19 the geometric-mean lead is: rgf1 0.47/0.27/0.48, first1 0.29/0.32/0.39, gf1 0.21/0.29/0.40, V3 0.79/1.14/1.36. On log2(lead) over events 4-19 the 2x2 interaction is strongly positive: +0.28/+1.97/+1.54."
+ },
+ {
+  "rule": "Q3 accuracy: first1 - gf1 (cost of tiny regrowths) and rgf1 - gf1 (cost of a tiny first install), against gf1 - baseline = -0.14 +- 0.02",
+  "verdict": "Tiny regrowths carry most of the cost, and that cost is resolved. A tiny first install with gain-1 regrowths costs no more than gf1 - baseline and is not resolved (mixed sign).",
+  "evidence": "Final test accuracy, %. V3 86.49/85.97/82.19; rgf1 88.63/87.86/85.68; first1 87.69/86.41/83.15; gf1 89.11/87.89/85.60; baseline 89.24/88.02/85.76. Differences in pt: first1 - gf1 = -1.42/-1.48/-2.45 (-1.78 +- 0.58, sample SD); rgf1 - gf1 = -0.48/-0.03/+0.08 (-0.14 +- 0.30); gf1 - baseline = -0.13/-0.13/-0.16 (-0.14 +- 0.02, which matches the plan); V3 - gf1 = -2.62/-1.92/-3.41 (-2.65 +- 0.75)."
+ },
+ {
+  "rule": "Q3 accuracy: is the 2x2 additive (V3 - gf1 against the sum of the two single costs)?",
+  "verdict": "No. The two costs compound: the interaction has the same sign in 3 of 3 seeds. A tiny first install costs accuracy only when the regrowths are also tiny.",
+  "evidence": "Sum (first1-gf1)+(rgf1-gf1) = -1.90/-1.51/-2.37 (-1.93 +- 0.43), which is 0.73/0.79/0.70 of V3 - gf1. Interaction V3 - first1 - rgf1 + gf1 = -0.72/-0.41/-1.04 (-0.72 +- 0.32). A tiny first install costs -0.14 +- 0.30 with gain-1 regrowths (rgf1 - gf1) but -1.20/-0.44/-0.96 (-0.87 +- 0.39) with tiny regrowths (V3 - first1). Tiny regrowths cost -1.78 +- 0.58 with a gain-1 first install and -2.14/-1.89/-3.49 (-2.51 +- 0.86) with a tiny one."
+ },
+ {
+  "rule": "Q3 mechanism (no rule in the plan): first-install gain, and whether regrowths die",
+  "verdict": "In first1 the tiny regrowths die as in V3, or more completely, and contribute nothing at the end. In rgf1 the gain-1 regrowths stay alive. rgf1's tiny first install grows faster than V3's but stays about 3x below gain 1.",
+  "evidence": "Event-0 channels, median |gamma| at epochs 8 / 50. V3: install 0.074/0.038/0.072; 0.209/0.194/0.218 at epoch 8; 0.308/0.249/0.278 at epoch 50. rgf1: same install; 0.254/0.241/0.267; 0.343/0.335/0.345. first1: install 1; 0.913/0.922/0.917; 0.951/0.921/0.910. first1 regrowths: median install gain 4.8e-3/4.8e-3/4.5e-3 (V3 7.2e-3/2.0e-2/6.1e-3); 8.6e-4/9.2e-4/5.8e-4 two epochs after install. Per-channel dead: 16/17, 15/17, 18/18 at +2 and 17/17, 17/17, 18/18 at epoch 50. On the round-2 proxy, first1 52/52 against V3 50/52 at epoch 50, and 49/52 against 39/52 at +2. Zeroing all first1 regrowths costs +0.00/+0.01/+0.00 pt raw and +0.00/-0.04/+0.01 pt recalibrated (final_ablation). rgf1 regrowths: 0/52 dead at any record; median gain 0.83/0.81/0.85 at +2 and 0.74/0.66/0.70 at epoch 50 (gf1: 0.72/0.68/0.76). Zeroing them costs 76.58/73.63/66.64 pt raw and 23.72/28.48/29.22 pt recalibrated."
+ },
+ {
+  "rule": "Q3: A2 (events 1-3) as an early look",
+  "verdict": "Events 1-3 predicted first1 exactly and gave the right direction for rgf1, but they could not decide the rule. The epoch-8 train loss ranked the two factors the wrong way round relative to final accuracy.",
+  "evidence": "The B2 runs equal their A2 probes bit for bit through epoch 8, including events 0-3 scores and s*. At events 1-3: first1 1/1/1 and rgf1 3/3/3, the same as the full counts, because events 4-19 add 0 above 1 in both arms. rgf1's event-3 lead was already falling (1.07/1.07/1.45), but reaching 9 needed 6 more events above 1 and it got none. The early 2x2 on epoch-8 train loss put the first-install effect (+0.0239/+0.0221/+0.0187) above the regrowth effect (+0.0165/+0.0135/+0.0139). Final accuracy reverses this: tiny first install -0.84/-0.23/-0.44 (-0.51 +- 0.31) against tiny regrowths -1.78/-1.69/-2.97 (-2.15 +- 0.72)."
+ }
+]
+## triggers
+"- **B6 (question 1 owns the trigger).** As an indication only: the B2 runs log line_search_all at all 20 events. There, the top layer by score differs from the top layer by realised drop at 15-19 of 20 events in eval mode and 13-16 of 20 in train mode (rgf1 17/16/16 and 16/16/13; first1 15/15/19 and 15/16/16). The stage-level call (stage 0 on top or not) differs at 5-8 of 20 in eval mode and 2-8 of 20 in train mode. Realised eval leads sit near 1 whatever the arm: above 1 at 4/8/8 (rgf1) and 4/7/6 (first1) of events 1-19, against score leads above 1 at 3/3/3 and 1/1/1. On top-layer agreement the 30% level is exceeded in all 6 runs; at stage level it is 25-40% (eval). Whether this counts as \"rankings disagree\" is for Q1 to rule.\n- **B4.** Q3 does not touch its trigger, which is the event-0 lead from A0; the event-0 lead is the same 3.18/3.58/3.58 in every Adam arm here. Q3 does add that, under Adam, a lasting stage-0 lock-in needs both a tiny first install and tiny regrowths. B4 compares V3 with the baseline, which are the two corners of this 2x2, so its prediction targets the right contrast. Nothing here argues for or against running it.\n- **B1 (decided by A3's ambiguity).** Q3 speaks only to Adam with the reset:\n  - In first1, the tiny regrowths are already dead before the block's next growth: 13/14, 13/14 and 15/15 of those followed by a same-block growth. That next growth has s* \u2264 0.5 and leaves their fan-out at exactly x1.000.\n  - In rgf1, no gain-1 regrowth dies (0/52). That includes the 5 followed by a same-block growth at s* \u2265 1, whose fan-out grows only x1.02-1.95.\n  - So under Adam with the reset, tiny regrowths die without needing the next growth's update, and that update does not kill gain-1 regrowths. Kept-state Adam and SGD are not tested here, so B1 stays A3's call."
+## caveats
+[
+ "Three seeds per arm; SD is the sample SD. rgf1 - gf1 (-0.48/-0.03/+0.08) changes sign across seeds and is not resolved. The interaction (-0.72 +- 0.32) has the same sign in 3 of 3 seeds but rests on one final-accuracy endpoint per run.",
+ "Every lead count is measured on Adam V3's forced layer sequence. A lead above 1 means TINY would have chosen stage 0 at that event (free_choice_index agrees 1:1), but the network keeps following V3's placement. first1 and rgf1 were not run free, so these counts are not what a free run would do.",
+ "first1's floor (scope 'first') raises every block-opening install, not only Stage 0 Block 0's: events 0, 9 and 11 in seed 0; 0, 13 and 16 in seed 1; 0 and 7 (S0B1) in seed 2. rgf1 and V3 leave all of these tiny. So the 'first install' factor covers all block openings.",
+ "V3 and the baseline come from round 2 and have no per-channel beta/abs(gamma). Their dead counts use the proxy (median beta / median abs(gamma) < -3), which can miss deaths. On that same proxy, first1 has 52/52 dead at epoch 50 against V3's 50/52.",
+ "Replays force only the layer; s* and neuron counts are each arm's own. Final parameters: V3 and first1 1.696/1.549/0.922 M, rgf1 1.679/1.514/0.812 M, gf1 1.603/1.409/0.600 M. Size does not track accuracy: first1 has V3's size and is +0.87 pt better.",
+ "The comparators come from rounds 2, 3 and 4, all on an RTX 2080 Ti, and every replay's force source is the round-2 V3 run of the same seed. B2, V3 and gf1 equal their stage-A probes bit for bit through epoch 8. At event 1, rgf1's scores equal V3's and first1's equal gf1's.",
+ "Possible reading, not tested: the lead may track how much live gain-1 capacity stage 0 holds. rgf1's lead falls as gain-1 regrowths accumulate in S0B0 (events 1-3), while its own first install is still small (gain 0.25-0.27 at epoch 8). Likewise, the reading that V3 - first1 costs more because dead regrowths leave the first install as the block's only working capacity is an interpretation.",
+ "Realised leads and the score/drop disagreement counts belong to question 1 and are only a supplement here. The zero ablation cost of first1's tiny regrowths is also question-6 material; that question's rule was not applied here.",
+ "The time-course accuracy snapshots (epochs 8-40) are single-epoch values and move by several pt from epoch to epoch; only final_test is used for the contrasts."
+]
+## tables
+Score lead = max stage-0 first-order score / max outside stage 0, on Adam V3's sequence. Event-0 lead is 3.18/3.58/3.58 in every arm. Per-seed values are s0/s1/s2.
+
+| arm (first install, regrowths) | #lead>1 ev 1-19 | lead e1 | e2 | e3 | e4 | max e4-19 | final acc % | mean +- sd |
+|---|---|---|---|---|---|---|---|---|
+| V3 (tiny, tiny) | 9/12/19 | 2.83/3.25/2.97 | 3.38/2.96/2.48 | 2.35/2.36/2.64 | 2.15/1.97/2.24 | 2.15/2.48/2.24 | 86.49/85.97/82.19 | 84.88 +- 2.35 |
+| rgf1 (tiny, 1) | 3/3/3 | 2.83/3.25/2.97 | 2.07/1.65/1.67 | 1.07/1.07/1.45 | 0.87/0.67/0.82 | 0.96/0.67/0.82 | 88.63/87.86/85.68 | 87.39 +- 1.53 |
+| first1 (1, tiny) | 1/1/1 | 1.12/1.23/1.18 | 0.79/0.94/0.84 | 0.68/0.77/0.85 | 0.60/0.54/0.68 | 0.60/0.64/0.68 | 87.69/86.41/83.15 | 85.75 +- 2.34 |
+| gf1 (1, 1) | 1/1/1 | 1.12/1.23/1.18 | 0.65/0.72/0.68 | 0.49/0.50/0.65 | 0.36/0.35/0.45 | 0.46/0.50/0.66 | 89.11/87.89/85.60 | 87.53 +- 1.78 |
+| baseline | 1/1/0 | 1.02/1.12/0.85 | 0.60/0.60/0.52 | 0.43/0.49/0.46 | 0.39/0.34/0.43 | 0.40/0.51/0.61 | 89.24/88.02/85.76 | 87.67 +- 1.77 |
+
+The plan's rule on the table above: first1 is at most 2 in every seed, rgf1 is 3/3/3. None of the three labels applies.
+
+| contrast (pt) | s0 / s1 / s2 | mean +- sd |
+|---|---|---|
+| first1 - gf1 (tiny regrowths, first install at 1) | -1.42 / -1.48 / -2.45 | -1.78 +- 0.58 |
+| rgf1 - gf1 (tiny first install, regrowths at 1) | -0.48 / -0.03 / +0.08 | -0.14 +- 0.30 |
+| V3 - first1 (tiny first install, regrowths tiny) | -1.20 / -0.44 / -0.96 | -0.87 +- 0.39 |
+| V3 - rgf1 (tiny regrowths, first install tiny) | -2.14 / -1.89 / -3.49 | -2.51 +- 0.86 |
+| gf1 - baseline | -0.13 / -0.13 / -0.16 | -0.14 +- 0.02 |
+| V3 - gf1 | -2.62 / -1.92 / -3.41 | -2.65 +- 0.75 |
+| sum of the two single costs | -1.90 / -1.51 / -2.37 | -1.93 +- 0.43 |
+| interaction V3 - first1 - rgf1 + gf1 | -0.72 / -0.41 / -1.04 | -0.72 +- 0.32 |
+| V3 - baseline | -2.75 / -2.05 / -3.57 | -2.79 +- 0.76 |
+
+Event-0 (Stage 0 Block 0 first install) channels, median abs(gamma):
+
+| arm | install | ep4 | ep8 | ep20 | ep50 |
+|---|---|---|---|---|---|
+| V3 | 0.074/0.038/0.072 | 0.151/0.130/0.146 | 0.209/0.194/0.218 | 0.290/0.236/0.273 | 0.308/0.249/0.278 |
+| rgf1 | 0.074/0.038/0.072 | 0.151/0.130/0.146 | 0.254/0.241/0.267 | 0.358/0.337/0.368 | 0.343/0.335/0.345 |
+| first1 | 1/1/1 | 0.918/0.919/0.932 | 0.913/0.922/0.917 | 0.916/0.909/0.939 | 0.951/0.921/0.910 |
+| gf1 | 1/1/1 | 0.918/0.919/0.932 | 0.964/0.965/0.979 | 0.976/0.976/0.977 | 0.945/0.971/0.917 |
+
+Regrowths: 17/17/18 per seed. Medians over the run's regrowths. "Dead" means at least half the channels have beta/abs(gamma) < -3; V3 uses the round-2 proxy.
+
+| arm | gain at install | gain +2 ep | gain ep50 | dead +2 | dead ep50 | cost of zeroing all regrowths, pt raw ; recal |
+|---|---|---|---|---|---|---|
+| V3 | 7.2e-3/2.0e-2/6.1e-3 | 1.2e-3/4.0e-3/6.2e-4 | 9.2e-4/1.8e-3/5.0e-4 | 11/10/18 (proxy) | 17/15/18 (proxy) | not logged |
+| first1 | 4.8e-3/4.8e-3/4.5e-3 | 8.6e-4/9.2e-4/5.8e-4 | 6.9e-4/7.4e-4/5.8e-4 | 16/15/18 | 17/17/18 | +0.00/+0.01/+0.00 ; +0.00/-0.04/+0.01 |
+| rgf1 | 1 | 0.83/0.81/0.85 | 0.74/0.66/0.70 | 0/0/0 | 0/0/0 | 76.58/73.63/66.64 ; 23.72/28.48/29.22 |
+| gf1 | 1 | 0.85/0.82/0.85 | 0.72/0.68/0.76 | 0/0/0 | 0/0/0 | not logged |
+
+Cost of zeroing event 0 alone, pt raw ; recalibrated:
+- first1: 78.47/76.41/73.13 ; 59.86/62.74/61.11
+- rgf1: 56.69/55.75/65.09 ; 14.95/14.01/17.66
+
+A2 early look against the full runs. Counts of lead > 1, events 1-3 / events 4-19:
+
+| arm | events 1-3 | events 4-19 |
+|---|---|---|
+| V3 | 3/3/3 | 6/9/16 |
+| rgf1 | 3/3/3 | 0/0/0 |
+| first1 | 1/1/1 | 0/0/0 |
+| gf1 | 1/1/1 | 0/0/0 |
+
+Epoch-8 train-loss 2x2 effects: first install +0.024/+0.022/+0.019, regrowths +0.017/+0.014/+0.014. Final-accuracy main effects: first install -0.51 +- 0.31 pt, regrowths -2.15 +- 0.72 pt.
+## checks
+[
+ {
+  "claim": "Verdict: 'The first install decides' does not hold. first1 meets its half (1/1/1, event 1 only, leads 1.12/1.23/1.18); rgf1 fails its half (3/3/3).",
+  "agrees": true,
+  "recomputed": "Counts of events 1-19 with a score lead above 1. first1 (resnet18_adam_V3_eval_seed{s}_fgf1_replay-V3_lsall): 1/1/1, only e1 (1.12/1.23/1.18). rgf1 (\u2026_rgf1_replay-V3_lsall): 3/3/3, only e1-e3. free_choice_index is in stage 0 at exactly the same events in all 15 runs. Rule flags: first-install-decides False, regrowths-decide False, recreate False.",
+  "note": "Lead = max(fo[0], fo[4]) / max(fo[1,2,3,5,6,7]). Every denominator is positive (smallest 5.76e-4, baseline s2), so there are no NaNs or sign flips. At event 0, fo[0] == fo[4] exactly in every run. That tie does not affect the lead, and free_choice picks layer 0. No first1 or rgf1 lead lies within 0.02 of 1."
+ },
+ {
+  "claim": "Verdict: 'Regrowths decide' does not hold. rgf1 has 3/3/3; its leads at e1-3 are s0 2.83/2.07/1.07, s1 3.25/1.65/1.07, s2 2.97/1.67/1.45. Event-1 scores are bit-identical to V3's.",
+  "agrees": true,
+  "recomputed": "rgf1 e1/e2/e3: s0 2.83/2.07/1.07, s1 3.25/1.65/1.07, s2 2.97/1.67/1.45. Event-1 first_order_improvements: rgf1 == V3 in all seeds, first1 == gf1 in all seeds. At event 2, rgf1 != V3.",
+  "note": "Matches exactly."
+ },
+ {
+  "claim": "Verdict: 'Tiny regrowths re-create the lead' does not hold. first1 1/1/1 and rgf1 3/3/3 are both below 5. first1's largest lead over e4-19 is 0.60 (e4) / 0.64 (e5) / 0.68 (e4).",
+  "agrees": true,
+  "recomputed": "first1 max over e4-19: 0.60 (e4) / 0.64 (e5) / 0.68 (e4). Counts over e4-19 are 0/0/0 for both first1 and rgf1.",
+  "note": "Matches."
+ },
+ {
+  "claim": "Pattern verdict, with lead counts V3 9/12/19, rgf1 3/3/3, first1 1/1/1, gf1 1/1/1, baseline 1/1/0; event-0 lead 3.18/3.58/3.58 in every arm; e4 leads; rgf1 max e4-19 0.96 (e6) / 0.67 (e4) / 0.82 (e4); geometric means over e4-19; log2 interaction +0.28/+1.97/+1.54.",
+  "agrees": true,
+  "recomputed": "Counts 9/12/19, 3/3/3, 1/1/1, 1/1/1, 1/1/0. e0 3.18/3.58/3.58 in all 15 runs. e4: V3 2.15/1.97/2.24, rgf1 0.87/0.67/0.82, first1 0.60/0.54/0.68, gf1 0.36/0.35/0.45. Geometric means over e4-19: rgf1 0.47/0.27/0.48, first1 0.29/0.32/0.39, gf1 0.21/0.29/0.40, V3 0.79/1.14/1.36. Interaction on mean log2(lead): +0.28/+1.97/+1.54.",
+  "note": "All numbers match. Two wording issues. (1) 'The tiny first install creates the lead at event 1' is wrong: the lead exists at event 0, before any install, in every arm (3.18/3.58/3.58, bit-identical scores). The tiny first install keeps it (e1: 2.83/3.25/2.97 against 1.12/1.23/1.18 after a gain-1 install). The plan explicitly separates creating the lead from keeping it. (2) 'Strongly positive' does not fit seed 0's +0.28 (a factor of 1.2); only seeds 1 and 2 are large. V3's count of 9 in seed 0 includes e10 at a lead of 1.0017 (free choice agrees)."
+ },
+ {
+  "claim": "Accuracy verdict: tiny regrowths carry most of the cost, which is resolved; a tiny first install with gain-1 regrowths is not resolved. Accuracies and contrasts as listed.",
+  "agrees": true,
+  "recomputed": "Final test %: V3 86.49/85.97/82.19, rgf1 88.63/87.86/85.68, first1 87.69/86.41/83.15, gf1 89.11/87.89/85.60, baseline 89.24/88.02/85.76. first1-gf1 -1.42/-1.48/-2.45 (-1.78 +- 0.58, t = -5.34, df 2). rgf1-gf1 -0.48/-0.03/+0.08 (-0.14 +- 0.30, t = -0.84). gf1-baseline -0.13/-0.13/-0.16 (-0.14 +- 0.02). V3-gf1 -2.62/-1.92/-3.41 (-2.65 +- 0.75). V3-first1 -1.20/-0.44/-0.96 (-0.87 +- 0.39). V3-rgf1 -2.14/-1.89/-3.49 (-2.51 +- 0.86). V3-baseline -2.75/-2.05/-3.57 (-2.79 +- 0.76).",
+  "note": "Matches, using the sample SD. Run-to-seed mapping is checked: every config seed matches, every replay is forced from resnet18_adam_V3_eval_seed{s}, all runs are on an RTX 2080 Ti, the layer sequences equal V3's, and no event was rejected."
+ },
+ {
+  "claim": "Additivity verdict: not additive; the costs compound. Sum of the single costs -1.90/-1.51/-2.37 (-1.93 +- 0.43) = 0.73/0.79/0.70 of V3-gf1. Interaction -0.72/-0.41/-1.04 (-0.72 +- 0.32).",
+  "agrees": true,
+  "recomputed": "Sum -1.90/-1.51/-2.37 (-1.93 +- 0.43); ratio to V3-gf1 0.73/0.79/0.70; interaction -0.72/-0.41/-1.04 (-0.72 +- 0.32). On a log-error scale the interaction persists: +0.050/+0.029/+0.061, with the sum of single effects 0.77/0.80/0.71 of the total.",
+  "note": "The numbers match and the sign is the same in 3/3 seeds. But t = -3.98 with df 2 (two-sided p about 0.06), and the interaction's paired SD (0.32) is 16x the 0.02 that the plan relied on to say 3 seeds resolve the contrasts. The flat 'No' should read as suggestive at n = 3, not established."
+ },
+ {
+  "claim": "Mechanism: event-0 median |gamma|. V3 install 0.074/0.038/0.072, ep8 0.209/0.194/0.218, ep50 0.308/0.249/0.278. rgf1 ep8 0.254/0.241/0.267, ep50 0.343/0.335/0.345. first1 ep8 0.913/0.922/0.917, ep50 0.951/0.921/0.910. Plus the ep4/ep20 table and gf1 rows.",
+  "agrees": true,
+  "recomputed": "Identical, from channels_installed.gain_new and the epochs[epoch==N].channels entry for event 0. ep4: V3/rgf1 0.151/0.130/0.146; first1/gf1 0.918/0.919/0.932. ep20: V3 0.290/0.236/0.273, rgf1 0.358/0.337/0.368, first1 0.916/0.909/0.939, gf1 0.976/0.976/0.977. ep50 gf1 0.945/0.971/0.917.",
+  "note": "The field is gain_new (|gamma|), not eval_gain_new, as stated. Epoch records are the state before that epoch's growth. 'About 3x below gain 1' holds: 1/0.34 = 2.9."
+ },
+ {
+  "claim": "Mechanism: first1 regrowths' median gain 4.8e-3/4.8e-3/4.5e-3 at install, 8.6e-4/9.2e-4/5.8e-4 at +2, 6.9e-4/7.4e-4/5.8e-4 at ep50. Dead (channelwise) 16/15/18 at +2 and 17/17/18 at ep50. Proxy: first1 49/52 and 52/52 against V3 39/52 and 50/52. V3 install 7.2e-3/2.0e-2/6.1e-3.",
+  "agrees": true,
+  "recomputed": "first1: 4.80e-3/4.76e-3/4.50e-3; 8.60e-4/9.15e-4/5.78e-4; 6.94e-4/7.43e-4/5.81e-4. Dead at +2: 16/15/18; at ep50: 17/17/18 (channelwise and proxy agree). V3 proxy: 11/10/18 at +2 (39), 17/15/18 at ep50 (50). V3 install 7.15e-3/2.03e-2/6.08e-3; +2 1.23e-3/4.04e-3/6.21e-4; ep50 9.20e-4/1.77e-3/5.03e-4. Regrowths per seed: 17/17/18.",
+  "note": "Dead = dead_fraction_new >= 0.5. V3 (round 2) has no per-channel bias_over_gain, so the proxy is the only option for it, as stated."
+ },
+ {
+  "claim": "Mechanism: rgf1 regrowths 0/52 dead at any record; median gain 0.83/0.81/0.85 at +2 and 0.74/0.66/0.70 at ep50 (gf1 0.72/0.68/0.76).",
+  "agrees": true,
+  "recomputed": "rgf1: 0 dead at +2, at ep50 and at any record after install; +2 0.834/0.809/0.851; ep50 0.739/0.664/0.703. gf1: +2 0.851/0.821/0.849; ep50 0.719/0.682/0.756; 0 dead.",
+  "note": "Matches. Every rgf1 regrowth was raised by the floor (raised > 0), so regrowths_floored equals regrowths."
+ },
+ {
+  "claim": "Final ablation: zeroing all first1 regrowths costs +0.00/+0.01/+0.00 pt raw and +0.00/-0.04/+0.01 recalibrated; rgf1 regrowths 76.58/73.63/66.64 raw and 23.72/28.48/29.22 recalibrated; event 0 alone: first1 78.47/76.41/73.13 and 59.86/62.74/61.11, rgf1 56.69/55.75/65.09 and 14.95/14.01/17.66.",
+  "agrees": true,
+  "recomputed": "Identical. Cost = reference - ablated accuracy, raw against reference.accuracy, recalibrated against reference.recalibrated_accuracy. The final_ablation check equals final_test in all 6 B2 runs. first1's regrowths_tiny is the same group as regrowths; rgf1's regrowths_floored is the same as regrowths.",
+  "note": "Both raw and recalibrated costs are reported correctly. The groups exclude all first installs (first1 s0: events 0, 9, 11)."
+ },
+ {
+  "claim": "A2 verdict: the B2 runs equal their A2 probes bit for bit through epoch 8; counts at e1-3 are first1 1/1/1 and rgf1 3/3/3, unchanged in the full runs; epoch-8 train-loss main effects are +0.0239/+0.0221/+0.0187 (first install) and +0.0165/+0.0135/+0.0139 (regrowths), reversed against the final-accuracy main effects -0.51 +- 0.31 and -2.15 +- 0.72.",
+  "agrees": true,
+  "recomputed": "Probes (status stopped, 4 events) equal the full runs in epochs 1-8 train_loss, test_loss and test_accuracy, and in growth 0-3 scores, s* and layer, and in the line_search_all curves (B2). The V3 and gf1 probes also equal the round-2/3 runs. Counts at e1-3: V3 3/3/3, rgf1 3/3/3, first1 1/1/1, gf1 1/1/1; at e4-19: 6/9/16, 0/0/0, 0/0/0, 0/0/0. Epoch-8 train loss: V3 0.9895/0.9800/0.9895, rgf1 0.9690/0.9629/0.9707, first1 0.9617/0.9543/0.9660, gf1 0.9491/0.9443/0.9569. Main effects +0.0239/+0.0221/+0.0187 and +0.0165/+0.0135/+0.0139. Accuracy main effects -0.84/-0.23/-0.44 (-0.51 +- 0.31) and -1.78/-1.69/-2.97 (-2.15 +- 0.72).",
+  "note": "Numbers match. 'Could not decide the rule' undersells A2: rgf1 already had 3 events above 1 among e1-3 in every seed, and the count over 1-19 cannot fall, so A2 had already ruled out 'regrowths decide' at epoch 8."
+ },
+ {
+  "claim": "Caveat numbers: final parameters V3 and first1 1.696/1.549/0.922 M, rgf1 1.679/1.514/0.812 M, gf1 1.603/1.409/0.600 M. first1's floor raises events 0, 9, 11 / 0, 13, 16 / 0, 7.",
+  "agrees": true,
+  "recomputed": "Final parameters: V3 = first1 1696458/1549002/922314; rgf1 1679148/1514382/811530; gf1 1602984/1409368/600348; baseline 1615678/1409368/606118. Events raised by the floor: first1 [0,9,11], [0,13,16], [0,7]; rgf1 all regrowths; gf1 all 20.",
+  "note": "Matches."
+ },
+ {
+  "claim": "B6 supplement: the top layer by score differs from the top layer by realised drop in rgf1 at 17/16/16 (eval) and 16/16/13 (train), and in first1 at 15/15/19 and 15/16/16. The stage-level call differs at 5-8 (eval) and 2-8 (train). Realised eval lead above 1 at 4/8/8 (rgf1) and 4/7/6 (first1).",
+  "agrees": false,
+  "recomputed": "rgf1 eval 17/17/16 (not 17/16/16), train 16/16/13. first1 eval 15/15/19, train 15/16/16. Stage-level: rgf1 eval 5/8/8, train 7/8/6; first1 eval 5/7/8, train 2/2/3. Realised eval >1 at events 1-19: 4/8/8 and 4/7/6.",
+  "note": "Transcription slip: the analyst's own q3b.txt (line 183) gives rgf1 seed 1 eval 17/20. The 15-19 range and the conclusion are unchanged. In seed 1, rgf1 agrees only at events 2, 3 and 4."
+ },
+ {
+  "claim": "B1 supplement: in first1 the tiny regrowths are already dead before the block's next growth (13/14, 13/14, 15/15 of those followed by a same-block growth); that growth has s* <= 0.5 and fan-out x1.000. In rgf1, 0/52 die, including the 5 followed at s* >= 1, with fan-out x1.02-1.95.",
+  "agrees": true,
+  "recomputed": "If the very next event grows the same block: first1 13/14, 13/14, 15/15, next s* <= 0.5, fan-out ratio 1.0000. Counting any later same-block growth: 14/15, 13/14, 16/16 (adds s0 e8->e10 and s2 e6->e9, both dead, s* 0.25, x1.000). rgf1: 0 dead before the next growth; at s* >= 1 there are 2+1+2 = 5, with fan-out x1.019, 1.046 / 1.949 / 1.478, 1.555.",
+  "note": "The counts reproduce only under the 'next event' definition, which the analyst does not state. The conclusion holds under either definition."
+ }
+]
+## new_issues
+[
+ "Transcription error in the B6 trigger text: rgf1's eval top-layer disagreement is 17/17/16 of 20, not 17/16/16. The analyst's own q3b.txt line 183 says 17/20 for seed 1.",
+ "Wrong word in the pattern verdict: 'the tiny first install creates the lead at event 1'. The stage-0 lead already exists at event 0, before any install: 3.18/3.58/3.58 in every arm, with bit-identical scores. The tiny first install keeps it (e1 lead 2.83/3.25/2.97 against 1.12/1.23/1.18 after a gain-1 first install). The plan explicitly separates creating the lead (Q4 i) from keeping it (Q4 ii).",
+ "'Strongly positive' overstates the log2-lead interaction: seed 0 is only +0.28 (a factor of 1.2); seeds 1 and 2 are +1.97 and +1.54.",
+ "The non-additivity verdict is stated too firmly for n = 3. The accuracy interaction -0.72 +- 0.32 has t = -3.98 with df 2 (two-sided p about 0.06), and its paired SD is 16x the 0.02 behind the plan's claim that '3 seeds resolve them'. It does survive a change of scale: on log error rate the sum of the single effects is 0.77/0.80/0.71 of V3 - gf1, interaction +0.050/+0.029/+0.061.",
+ "A2 already settled one label at epoch 8, which the answer does not say. rgf1 had lead > 1 at all of events 1-3 in every seed, so its count over 1-19 was at least 3 > 2 and 'regrowths decide' was already excluded. Only the other two labels needed the full runs.",
+ "The B1 counts (13/14, 13/14, 15/15) depend on an unstated definition: the very next event grows the same block. Counting any later same-block growth gives 14/15, 13/14, 16/16. The conclusion does not change.",
+ "Unflagged confound in the 2x2: first1's tiny regrowths install about 1.3-4x smaller than V3's (median 4.8e-3/4.8e-3/4.5e-3 against 7.2e-3/2.0e-2/6.1e-3). So 'tiny regrowths' is not the same treatment in the two rows, and the interaction may partly reflect this.",
+ "The mechanism section follows only event 0. The other block-opening installs, which first1 also floors, are not reported. In V3 and rgf1 they stay small, 0.11-0.49 median |gamma| at epoch 50 (rgf1 s0 e11 even shrinks from 0.15 to 0.11). In first1 and gf1 they stay at 0.86-1.08.",
+ "Minor borderline in a comparator: V3 seed 0's count of 9 includes event 10 at a lead of 1.0017 (free choice agrees). This does not affect the Q3 rule, which reads only first1 and rgf1."
+]

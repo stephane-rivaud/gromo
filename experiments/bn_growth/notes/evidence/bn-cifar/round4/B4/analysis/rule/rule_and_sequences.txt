@@ -1,0 +1,102 @@
+====================================================================================================
+0. RUN IDENTITY
+====================================================================================================
+[B4 SGD lr0.005 wd5e-4 | V3 | seed 0] resnet18_sgd_V3_eval_seed0_lr0.005_lsall: status=done variant=V3 opt=sgd lr=0.005 wd=0.0005 epochs=50 scoring=eval lsall=True force_from_run=None force_layers=None sha=dd706ffc idx=153 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/B4/resnet18_sgd_V3_eval_seed0_lr0.005_lsall.json
+[B4 SGD lr0.005 wd5e-4 | V3 | seed 1] resnet18_sgd_V3_eval_seed1_lr0.005_lsall: status=done variant=V3 opt=sgd lr=0.005 wd=0.0005 epochs=50 scoring=eval lsall=True force_from_run=None force_layers=None sha=dd706ffc idx=154 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/B4/resnet18_sgd_V3_eval_seed1_lr0.005_lsall.json
+[B4 SGD lr0.005 wd5e-4 | V3 | seed 2] resnet18_sgd_V3_eval_seed2_lr0.005_lsall: status=done variant=V3 opt=sgd lr=0.005 wd=0.0005 epochs=50 scoring=eval lsall=True force_from_run=None force_layers=None sha=dd706ffc idx=155 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/B4/resnet18_sgd_V3_eval_seed2_lr0.005_lsall.json
+[B4 SGD lr0.005 wd5e-4 | baseline | seed 0] resnet18_sgd_baseline_eval_seed0_lr0.005_lsall: status=done variant=baseline opt=sgd lr=0.005 wd=0.0005 epochs=50 scoring=eval lsall=True force_from_run=None force_layers=None sha=dd706ffc idx=156 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/B4/resnet18_sgd_baseline_eval_seed0_lr0.005_lsall.json
+[B4 SGD lr0.005 wd5e-4 | baseline | seed 1] resnet18_sgd_baseline_eval_seed1_lr0.005_lsall: status=done variant=baseline opt=sgd lr=0.005 wd=0.0005 epochs=50 scoring=eval lsall=True force_from_run=None force_layers=None sha=dd706ffc idx=157 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/B4/resnet18_sgd_baseline_eval_seed1_lr0.005_lsall.json
+[B4 SGD lr0.005 wd5e-4 | baseline | seed 2] resnet18_sgd_baseline_eval_seed2_lr0.005_lsall: status=done variant=baseline opt=sgd lr=0.005 wd=0.0005 epochs=50 scoring=eval lsall=True force_from_run=None force_layers=None sha=dd706ffc idx=158 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/B4/resnet18_sgd_baseline_eval_seed2_lr0.005_lsall.json
+[SGD lr0.05 wd5e-4 (ref) | V3 | seed 0] resnet18_sgd_V3_eval_seed0: status=done variant=V3 opt=sgd lr=0.05 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=7fec4ea9 idx=38 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round3/results/resnet18_sgd_V3_eval_seed0.json
+[SGD lr0.05 wd5e-4 (ref) | V3 | seed 1] resnet18_sgd_V3_eval_seed1: status=done variant=V3 opt=sgd lr=0.05 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=7fec4ea9 idx=39 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round3/results/resnet18_sgd_V3_eval_seed1.json
+[SGD lr0.05 wd5e-4 (ref) | V3 | seed 2] resnet18_sgd_V3_eval_seed2: status=done variant=V3 opt=sgd lr=0.05 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=7fec4ea9 idx=40 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round3/results/resnet18_sgd_V3_eval_seed2.json
+[SGD lr0.05 wd5e-4 (ref) | baseline | seed 0] resnet18_sgd_baseline_eval_seed0: status=done variant=baseline opt=sgd lr=0.05 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=25 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_sgd_baseline_eval_seed0.json
+[SGD lr0.05 wd5e-4 (ref) | baseline | seed 1] resnet18_sgd_baseline_eval_seed1: status=done variant=baseline opt=sgd lr=0.05 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=26 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_sgd_baseline_eval_seed1.json
+[SGD lr0.05 wd5e-4 (ref) | baseline | seed 2] resnet18_sgd_baseline_eval_seed2: status=done variant=baseline opt=sgd lr=0.05 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=27 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_sgd_baseline_eval_seed2.json
+[Adam lr1e-3 (ref) | V3 | seed 0] resnet18_adam_V3_eval_seed0: status=done variant=V3 opt=adam lr=0.001 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=1 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_V3_eval_seed0.json
+[Adam lr1e-3 (ref) | V3 | seed 1] resnet18_adam_V3_eval_seed1: status=done variant=V3 opt=adam lr=0.001 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=7 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_V3_eval_seed1.json
+[Adam lr1e-3 (ref) | V3 | seed 2] resnet18_adam_V3_eval_seed2: status=done variant=V3 opt=adam lr=0.001 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=13 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_V3_eval_seed2.json
+[Adam lr1e-3 (ref) | baseline | seed 0] resnet18_adam_baseline_eval_seed0: status=done variant=baseline opt=adam lr=0.001 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=0 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_baseline_eval_seed0.json
+[Adam lr1e-3 (ref) | baseline | seed 1] resnet18_adam_baseline_eval_seed1: status=done variant=baseline opt=adam lr=0.001 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=6 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_baseline_eval_seed1.json
+[Adam lr1e-3 (ref) | baseline | seed 2] resnet18_adam_baseline_eval_seed2: status=done variant=baseline opt=adam lr=0.001 wd=0.0005 epochs=50 scoring=eval lsall=None force_from_run=None force_layers=None sha=89260767 idx=12 gpu=NVIDIA GeForce RTX 2080 Ti events=20 rejected=0 forced=0 layer!=free_choice=0
+    path /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_baseline_eval_seed2.json
+
+====================================================================================================
+1. B4 RULE: 'V3 free grows stage 0 at 6 or more events while the baseline grows it at 3 or fewer,
+   and V3 - baseline <= -1.5 pt in 3 of 3 seeds.'
+====================================================================================================
+seed 0: stage-0 events V3 5 (>=6? False) at [0, 1, 2, 3, 4], baseline 1 (<=3? True) at [0] -> placement half False; final acc V3 86.04 baseline 89.84, V3 - baseline -3.80 pt (<= -1.5? True) -> seed passes both False
+seed 1: stage-0 events V3 3 (>=6? False) at [0, 1, 2], baseline 1 (<=3? True) at [0] -> placement half False; final acc V3 86.42 baseline 89.87, V3 - baseline -3.45 pt (<= -1.5? True) -> seed passes both False
+seed 2: stage-0 events V3 4 (>=6? False) at [0, 1, 2, 3], baseline 1 (<=3? True) at [0] -> placement half False; final acc V3 86.56 baseline 89.77, V3 - baseline -3.21 pt (<= -1.5? True) -> seed passes both False
+V3 >= 6 stage-0 events in 0/3 seeds; baseline <= 3 in 3/3 seeds
+placement half holds in 0/3 seeds -> FAILS (3 of 3 needed)
+accuracy half holds in 3/3 seeds -> HOLDS (3 of 3 needed)
+whole rule (both halves in the same seed) in 0/3 seeds -> FAILS
+V3 - baseline mean -3.49 +- 0.30 pt (sample SD), range -3.80 .. -3.21
+
+====================================================================================================
+2. LAYER SEQUENCES (events 0-19), STAGE COUNTS, FINAL ACCURACY
+====================================================================================================
+
+--- B4 SGD lr0.005 wd5e-4
+seed 0 V3       seq 00004622222222222222 | per layer [4, 0, 14, 0, 1, 0, 1, 0] | per stage [5, 0, 15, 0] | stage-0 events 5 (last 4) | final 86.04 | params 2065098
+seed 0 baseline seq 06222222222222222222 | per layer [1, 0, 18, 0, 0, 0, 1, 0] | per stage [1, 0, 19, 0] | stage-0 events 1 (last 0) | final 89.84 | params 2360010
+seed 0: first event where V3 and baseline choose differently: 1; same layer at 15/20 events; V3 - baseline -3.80 pt
+seed 1 V3       seq 00062222222222222222 | per layer [3, 0, 16, 0, 0, 0, 1, 0] | per stage [3, 0, 17, 0] | stage-0 events 3 (last 2) | final 86.42 | params 2212554
+seed 1 baseline seq 06222222222222222222 | per layer [1, 0, 18, 0, 0, 0, 1, 0] | per stage [1, 0, 19, 0] | stage-0 events 1 (last 0) | final 89.87 | params 2360010
+seed 1: first event where V3 and baseline choose differently: 1; same layer at 17/20 events; V3 - baseline -3.45 pt
+seed 2 V3       seq 00006222222222222222 | per layer [4, 0, 15, 0, 0, 0, 1, 0] | per stage [4, 0, 16, 0] | stage-0 events 4 (last 3) | final 86.56 | params 2138826
+seed 2 baseline seq 06222222222222222222 | per layer [1, 0, 18, 0, 0, 0, 1, 0] | per stage [1, 0, 19, 0] | stage-0 events 1 (last 0) | final 89.77 | params 2360010
+seed 2: first event where V3 and baseline choose differently: 1; same layer at 16/20 events; V3 - baseline -3.21 pt
+stage-0 events V3 [5, 3, 4] baseline [1, 1, 1]; final V3 ['86.04', '86.42', '86.56'] mean 86.34 +- 0.27; baseline ['89.84', '89.87', '89.77'] mean 89.83 +- 0.05; V3 - baseline ['-3.80', '-3.45', '-3.21'] mean -3.49 +- 0.30
+
+--- SGD lr0.05 wd5e-4 (ref)
+seed 0 V3       seq 62223333333333223222 | per layer [0, 0, 8, 11, 0, 0, 1, 0] | per stage [0, 0, 9, 11] | stage-0 events 0 (last None) | final 91.30 | params 3650250
+seed 0 baseline seq 62232323232232223222 | per layer [0, 0, 13, 6, 0, 0, 1, 0] | per stage [0, 0, 14, 6] | stage-0 events 0 (last None) | final 91.24 | params 3097290
+seed 0: first event where V3 and baseline choose differently: 3; same layer at 13/20 events; V3 - baseline +0.06 pt
+seed 1 V3       seq 73333333333333333333 | per layer [0, 0, 0, 19, 0, 0, 0, 1] | per stage [0, 0, 0, 20] | stage-0 events 0 (last None) | final 90.91 | params 4682442
+seed 1 baseline seq 73333333333333333333 | per layer [0, 0, 0, 19, 0, 0, 0, 1] | per stage [0, 0, 0, 20] | stage-0 events 0 (last None) | final 91.01 | params 4682442
+seed 1: first event where V3 and baseline choose differently: None; same layer at 20/20 events; V3 - baseline -0.10 pt
+seed 2 V3       seq 62223333333333332222 | per layer [0, 0, 7, 12, 0, 0, 1, 0] | per stage [0, 0, 8, 12] | stage-0 events 0 (last None) | final 90.95 | params 3760842
+seed 2 baseline seq 62273333333333333333 | per layer [0, 0, 2, 16, 0, 0, 1, 1] | per stage [0, 0, 3, 17] | stage-0 events 0 (last None) | final 92.66 | params 4387530
+seed 2: first event where V3 and baseline choose differently: 3; same layer at 15/20 events; V3 - baseline -1.71 pt
+stage-0 events V3 [0, 0, 0] baseline [0, 0, 0]; final V3 ['91.30', '90.91', '90.95'] mean 91.05 +- 0.21; baseline ['91.24', '91.01', '92.66'] mean 91.64 +- 0.89; V3 - baseline ['+0.06', '-0.10', '-1.71'] mean -0.58 +- 0.98
+
+--- Adam lr1e-3 (ref)
+seed 0 V3       seq 00000000060222222222 | per layer [10, 0, 9, 0, 0, 0, 1, 0] | per stage [10, 0, 10, 0] | stage-0 events 10 (last 10) | final 86.49 | params 1696458
+seed 0 baseline seq 00625222222222222222 | per layer [2, 0, 16, 0, 0, 1, 1, 0] | per stage [2, 1, 17, 0] | stage-0 events 2 (last 1) | final 90.54 | params 2079976
+seed 0: first event where V3 and baseline choose differently: 2; same layer at 11/20 events; V3 - baseline -4.05 pt
+seed 1 V3       seq 00000000000006662222 | per layer [13, 0, 4, 0, 0, 0, 3, 0] | per stage [13, 0, 7, 0] | stage-0 events 13 (last 12) | final 85.97 | params 1549002
+seed 1 baseline seq 00652222222222222222 | per layer [2, 0, 16, 0, 0, 1, 1, 0] | per stage [2, 1, 17, 0] | stage-0 events 2 (last 1) | final 90.95 | params 2059228
+seed 1: first event where V3 and baseline choose differently: 2; same layer at 6/20 events; V3 - baseline -4.98 pt
+seed 2 V3       seq 00000004400000000000 | per layer [18, 0, 0, 0, 2, 0, 0, 0] | per stage [20, 0, 0, 0] | stage-0 events 20 (last 19) | final 82.19 | params 922314
+seed 2 baseline seq 06225222222222222222 | per layer [1, 0, 17, 0, 0, 1, 1, 0] | per stage [1, 1, 18, 0] | stage-0 events 1 (last 0) | final 90.95 | params 2198658
+seed 2: first event where V3 and baseline choose differently: 1; same layer at 1/20 events; V3 - baseline -8.76 pt
+stage-0 events V3 [10, 13, 20] baseline [2, 2, 1]; final V3 ['86.49', '85.97', '82.19'] mean 84.88 +- 2.35; baseline ['90.54', '90.95', '90.95'] mean 90.81 +- 0.24; V3 - baseline ['-4.05', '-4.98', '-8.76'] mean -5.93 +- 2.49
+
+SUMMARY TABLE (seeds 0/1/2)
+setting | V3 stage-0 events | baseline stage-0 events | V3 final | baseline final | V3 - baseline (pt) | mean +- SD
+B4 SGD lr0.005 wd5e-4 | 5/3/4 | 1/1/1 | 86.04/86.42/86.56 | 89.84/89.87/89.77 | -3.80/-3.45/-3.21 | -3.49 +- 0.30
+SGD lr0.05 wd5e-4 (ref) | 0/0/0 | 0/0/0 | 91.30/90.91/90.95 | 91.24/91.01/92.66 | +0.06/-0.10/-1.71 | -0.58 +- 0.98
+Adam lr1e-3 (ref) | 10/13/20 | 2/2/1 | 86.49/85.97/82.19 | 90.54/90.95/90.95 | -4.05/-4.98/-8.76 | -5.93 +- 2.49
+
+B4 against the SGD lr 0.05 reference, same seed, same arm (pt):
+  V3: B4 - lr0.05 = ['-5.26', '-4.49', '-4.39'] mean -4.71
+  baseline: B4 - lr0.05 = ['-1.40', '-1.14', '-2.89'] mean -1.81

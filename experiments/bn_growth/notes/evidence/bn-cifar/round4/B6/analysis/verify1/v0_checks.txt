@@ -1,0 +1,74 @@
+== Prechecks (stop2) vs seed-0 full runs ==
+V3-train precheck epochs 2 growth 1 status stopped
+   epochs1-2 diffs (no seconds): [] | raw diffs: ['[0]/seconds', '[1]/seconds']
+   growth0 diffs (no seconds): [] | raw diffs: ['/line_search_all/seconds', '/seconds']
+   config diffs: ['/followup_index', '/stop_after_epoch']
+   other top-level keys differing: ['run', 'environment', 'status', 'seconds', 'stopped_after_epoch', 'final_test', 'final_parameters']
+V3-eval precheck epochs 2 growth 1 status stopped
+   epochs1-2 diffs (no seconds): [] | raw diffs: ['[0]/seconds', '[1]/seconds']
+   growth0 diffs (no seconds): [] | raw diffs: ['/line_search_all/seconds', '/seconds']
+   config diffs: ['/followup_index', '/stop_after_epoch']
+   other top-level keys differing: ['run', 'environment', 'status', 'seconds', 'stopped_after_epoch', 'final_test', 'final_parameters']
+base-train precheck epochs 2 growth 1 status stopped
+   epochs1-2 diffs (no seconds): [] | raw diffs: ['[0]/seconds', '[1]/seconds']
+   growth0 diffs (no seconds): [] | raw diffs: ['/line_search_all/seconds', '/seconds']
+   config diffs: ['/followup_index', '/stop_after_epoch']
+   other top-level keys differing: ['run', 'environment', 'status', 'seconds', 'stopped_after_epoch', 'final_test', 'final_parameters']
+base-eval precheck epochs 2 growth 1 status stopped
+   epochs1-2 diffs (no seconds): [] | raw diffs: ['[0]/seconds', '[1]/seconds']
+   growth0 diffs (no seconds): [] | raw diffs: ['/line_search_all/seconds', '/seconds']
+   config diffs: ['/followup_index', '/stop_after_epoch']
+   other top-level keys differing: ['run', 'environment', 'status', 'seconds', 'stopped_after_epoch', 'final_test', 'final_parameters']
+
+== Status / rejected / selection rule ==
+V3-train   s0: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+V3-train   s1: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+V3-train   s2: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+V3-eval    s0: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+V3-eval    s1: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+V3-eval    s2: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+base-train s0: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+base-train s1: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+base-train s2: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+base-eval  s0: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+base-eval  s1: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+base-eval  s2: status done rejected_events 0 rejected flags 0 n_events 20 rule 20/20 drops exact 20/20 (max dev 0.00e+00) mode/selected_by 20/20 epochs 50
+rule pooled 240/240
+
+== First differing epoch vs score partner (core metrics) ==
+V3-train   s0 vs V3: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S3B0', 'S0B0', 4.0, 2.0)
+V3-train   s1 vs V3: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S3B0', 'S0B0', 4.0, 1.0)
+V3-train   s2 vs V3: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S2B1', 'S0B0', 2.0, 2.0)
+V3-eval    s0 vs V3: first differing epoch 5; epochs 1-2 common-key diffs []; event0 ('S0B0', 'S0B0', 2.0, 2.0)
+V3-eval    s1 vs V3: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S1B1', 'S0B0', 2.0, 1.0)
+V3-eval    s2 vs V3: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S3B0', 'S0B0', 2.0, 2.0)
+base-train s0 vs base: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S2B1', 'S0B0', 2.0, 2.0)
+base-train s1 vs base: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S2B1', 'S0B0', 2.0, 1.0)
+base-train s2 vs base: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S2B1', 'S0B0', 2.0, 2.0)
+base-eval  s0 vs base: first differing epoch 5; epochs 1-2 common-key diffs []; event0 ('S0B0', 'S0B0', 2.0, 2.0)
+base-eval  s1 vs base: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S1B1', 'S0B0', 2.0, 1.0)
+base-eval  s2 vs base: first differing epoch 3; epochs 1-2 common-key diffs ['/parameters_after_growth']; event0 ('S3B0', 'S0B0', 2.0, 2.0)
+
+== C23: parameter reconstruction ==
+V3-train   s0: recon - final = 0 (rejected 0; final 2877048; last epoch params 2877048)
+V3-train   s1: recon - final = 0 (rejected 0; final 1871010; last epoch params 1871010)
+V3-train   s2: recon - final = 0 (rejected 0; final 2500318; last epoch params 2500318)
+V3-eval    s0: recon - final = 0 (rejected 0; final 1530570; last epoch params 1530570)
+V3-eval    s1: recon - final = 0 (rejected 0; final 2396842; last epoch params 2396842)
+V3-eval    s2: recon - final = 0 (rejected 0; final 3138364; last epoch params 3138364)
+base-train s0: recon - final = 0 (rejected 0; final 2414008; last epoch params 2414008)
+base-train s1: recon - final = 0 (rejected 0; final 2456324; last epoch params 2456324)
+base-train s2: recon - final = 0 (rejected 0; final 2384540; last epoch params 2384540)
+base-eval  s0: recon - final = 0 (rejected 0; final 1565894; last epoch params 1565894)
+base-eval  s1: recon - final = 0 (rejected 0; final 1891988; last epoch params 1891988)
+base-eval  s2: recon - final = 0 (rejected 0; final 1870010; last epoch params 1870010)
+V3         s0: recon - final = 0 (rejected 0; final 1696458; last epoch params 1696458)
+V3         s1: recon - final = 0 (rejected 0; final 1549002; last epoch params 1549002)
+V3         s2: recon - final = 0 (rejected 0; final 922314; last epoch params 922314)
+base       s0: recon - final = 0 (rejected 0; final 2079976; last epoch params 2079976)
+base       s1: recon - final = 0 (rejected 0; final 2059228; last epoch params 2059228)
+base       s2: recon - final = 0 (rejected 0; final 2198658; last epoch params 2198658)
+gf1        s0: recon - final = 0 (rejected 0; final 2069602; last epoch params 2069602)
+gf1        s1: recon - final = 0 (rejected 0; final 2055770; last epoch params 2055770)
+gf1        s2: recon - final = 0 (rejected 0; final 2124930; last epoch params 2124930)
+C23: 21/21

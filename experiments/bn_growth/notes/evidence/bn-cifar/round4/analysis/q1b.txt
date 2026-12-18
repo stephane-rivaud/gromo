@@ -1,0 +1,631 @@
+stage-B files: 9
+expected runs present: 9/9; missing: none; unexpected: none
+
+====================================================================================================
+STRUCTURAL CHECKS
+  resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall: status done, events 20, optimizer adam, variant V3, scoring eval, floor 1.0 scope first, line_search_all True
+  resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall: status done, events 20, optimizer adam, variant V3, scoring eval, floor 1.0 scope first, line_search_all True
+  resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall: status done, events 20, optimizer adam, variant V3, scoring eval, floor 1.0 scope first, line_search_all True
+  resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall: status done, events 20, optimizer adam, variant V3, scoring eval, floor 1.0 scope regrowth, line_search_all True
+  resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall: status done, events 20, optimizer adam, variant V3, scoring eval, floor 1.0 scope regrowth, line_search_all True
+  resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall: status done, events 20, optimizer adam, variant V3, scoring eval, floor 1.0 scope regrowth, line_search_all True
+  resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall: status done, events 20, optimizer sgd, variant V3, scoring eval, floor 1.0 scope all, line_search_all True
+  resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall: status done, events 20, optimizer sgd, variant V3, scoring eval, floor 1.0 scope all, line_search_all True
+  resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall: status done, events 20, optimizer sgd, variant V3, scoring eval, floor 1.0 scope all, line_search_all True
+  events: 180
+  problems: none (status done, 20 events, none rejected, all forced, grown sequence = round-2 V3 sequence, search mode eval, loss_before equal, curve(s=0) = loss_before_eval, grown layer's curve and s* equal the search's, V3 train = installed train)
+  best sets straddling stages: none
+  ties other than layers 0/4: none
+  0/4 ties in the best set, by (quantity, event): {('score', 0): 6, ('eval', 0): 2}
+  events with a score <= 0 at any layer: 0 (min score 8.014e-05); score-lead denominators <= 0: 0
+  eval: realised-lead denominators (best non-stage-0 drop) <= 0: 0 []
+  eval: realised-lead numerators (best stage-0 drop) < 0: 0 []
+  eval: events whose best drop over all 8 layers is <= 0: 0 []
+  eval: realised leads exactly at parity (num == den): none
+  train: realised-lead denominators (best non-stage-0 drop) <= 0: 1 [('sgd_gf1', 2, 10, 'n/a(<=0)')]
+  train: realised-lead numerators (best stage-0 drop) < 0: 1 [('sgd_gf1', 2, 10)]
+  train: events whose best drop over all 8 layers is <= 0: 1 [('sgd_gf1', 2, 10)]
+  train: realised leads exactly at parity (num == den): none
+  train drops < 0, count by (arm, layer) over all events: {('first1', 'S2B0'): 1, ('first1', 'S3B1'): 1, ('first1', 'S0B0'): 1, ('rgf1', 'S3B1'): 4, ('rgf1', 'S2B0'): 4, ('rgf1', 'S0B1'): 1, ('rgf1', 'S1B1'): 3, ('rgf1', 'S2B1'): 2, ('rgf1', 'S1B0'): 1, ('sgd_gf1', 'S3B0'): 6, ('sgd_gf1', 'S3B1'): 7, ('sgd_gf1', 'S1B0'): 2, ('sgd_gf1', 'S1B1'): 2, ('sgd_gf1', 'S0B0'): 1, ('sgd_gf1', 'S2B0'): 1, ('sgd_gf1', 'S0B1'): 1, ('sgd_gf1', 'S2B1'): 1}
+
+  duplicate decisions (bit-identical scores and line_search_all between two events):
+    177 unique decisions among 180 events; groups with duplicates: [[('first1', 0, 0), ('rgf1', 0, 0)], [('first1', 1, 0), ('rgf1', 1, 0)], [('first1', 2, 0), ('rgf1', 2, 0)]]
+
+====================================================================================================
+PER RUN AND EVENT
+columns: arm seed event | grown(free) | score lead | eval lead | train lead | best score / best eval / best train layer(s) | layer agree e/t | stage agree e/t | rel. drop lost by the score-best layer e/t
+  first1  s0 e0  | 0(0) |  3.183 |   1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 0%/74%
+  first1  s0 e1  | 0(0) |  1.122 |   0.911 |    1.057 |   0 /   7 /   0 | NY | NY | 9%/0%
+  first1  s0 e2  | 0(6) |  0.791 |   0.853 |    0.262 |   6 /   5 /   7 | NN | YY | 30%/42%
+  first1  s0 e3  | 0(6) |  0.680 |   0.796 |    0.461 |   6 /   6 /   6 | YY | YY | 0%/0%
+  first1  s0 e4  | 0(6) |  0.598 |   1.059 |    0.588 |   6 /   4 /   3 | NN | NY | 31%/31%
+  first1  s0 e5  | 0(6) |  0.493 |   0.965 |    0.537 |   6 /   1 /   3 | NN | YY | 34%/40%
+  first1  s0 e6  | 0(6) |  0.496 |   0.447 |    0.456 |   6 /   6 /   6 | YY | YY | 0%/0%
+  first1  s0 e7  | 0(6) |  0.383 |   0.958 |    0.483 |   6 /   7 /   6 | NY | YY | 7%/0%
+  first1  s0 e8  | 0(6) |  0.342 |   0.933 |    0.340 |   6 /   6 /   3 | YN | YY | 0%/23%
+  first1  s0 e9  | 6(6) |  0.309 |   0.909 |    0.525 |   6 /   6 /   3 | YN | YY | 0%/50%
+  first1  s0 e10 | 0(2) |  0.415 |   0.871 |    0.533 |   2 /   1 /   5 | NN | YY | 30%/85%
+  first1  s0 e11 | 2(2) |  0.323 |   1.194 |    0.588 |   2 /   0 /   7 | NN | NY | 24%/51%
+  first1  s0 e12 | 2(2) |  0.265 |   0.902 |    0.902 |   2 /   3 /   1 | NN | YY | 4%/21%
+  first1  s0 e13 | 2(2) |  0.215 |   0.978 |    0.937 |   2 /   6 /   7 | NN | YY | 3%/12%
+  first1  s0 e14 | 2(2) |  0.223 |   1.040 |    0.871 |   2 /   0 /   6 | NN | NY | 27%/47%
+  first1  s0 e15 | 2(2) |  0.199 |   0.856 |    0.646 |   2 /   1 /   5 | NN | YY | 10%/55%
+  first1  s0 e16 | 2(2) |  0.182 |   0.615 |    1.101 |   2 /   3 /   0 | NN | YN | 29%/70%
+  first1  s0 e17 | 2(2) |  0.187 |   1.007 |    0.678 |   2 /   4 /   7 | NN | NY | 16%/40%
+  first1  s0 e18 | 2(2) |  0.175 |   0.863 |    0.971 |   2 /   3 /   6 | NN | YY | 54%/73%
+  first1  s0 e19 | 2(2) |  0.170 |   0.361 |    0.585 |   2 /   5 /   2 | NY | YY | 55%/0%
+
+  first1  s1 e0  | 0(0) |  3.578 |   0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 41%/89%
+  first1  s1 e1  | 0(0) |  1.234 |   1.131 |    0.322 |   0 /   0 /   6 | YN | YN | 0%/68%
+  first1  s1 e2  | 0(6) |  0.939 |   0.788 |    0.831 |   6 /   2 /   5 | NN | YY | 12%/21%
+  first1  s1 e3  | 0(6) |  0.770 |   0.905 |    0.490 |   6 /   6 /   6 | YY | YY | 0%/0%
+  first1  s1 e4  | 0(6) |  0.543 |   0.888 |    0.740 |   6 /   5 /   1 | NN | YY | 28%/14%
+  first1  s1 e5  | 0(6) |  0.644 |   1.212 |    0.439 |   6 /   4 /   6 | NY | NY | 54%/0%
+  first1  s1 e6  | 0(6) |  0.496 |   0.927 |    0.458 |   6 /   3 /   7 | NN | YY | 6%/18%
+  first1  s1 e7  | 0(6) |  0.421 |   1.063 |    0.500 |   6 /   0 /   7 | NN | NY | 36%/28%
+  first1  s1 e8  | 0(6) |  0.423 |   1.030 |    0.677 |   6 /   0 /   5 | NN | NY | 22%/26%
+  first1  s1 e9  | 0(6) |  0.405 |   1.055 |    0.463 |   6 /   4 /   5 | NN | NY | 23%/7%
+  first1  s1 e10 | 0(6) |  0.370 |   1.264 |    0.651 |   6 /   0 /   3 | NN | NY | 27%/34%
+  first1  s1 e11 | 0(6) |  0.253 |   1.048 |    0.446 |   6 /   4 /   3 | NN | NY | 5%/25%
+  first1  s1 e12 | 0(6) |  0.300 |   0.707 |    0.371 |   6 /   6 /   6 | YY | YY | 0%/0%
+  first1  s1 e13 | 6(6) |  0.274 |   0.747 |    0.628 |   6 /   1 /   3 | NN | YY | 33%/51%
+  first1  s1 e14 | 6(6) |  0.290 |   0.770 |    0.284 |   6 /   5 /   3 | NN | YY | 25%/50%
+  first1  s1 e15 | 6(6) |  0.291 |   0.776 |    0.720 |   6 /   5 /   5 | NN | YY | 32%/50%
+  first1  s1 e16 | 2(2) |  0.226 |   0.689 |    0.460 |   2 /   2 /   3 | YN | YY | 0%/25%
+  first1  s1 e17 | 2(2) |  0.193 |   0.771 |    0.373 |   2 /   6 /   3 | NN | YY | 4%/29%
+  first1  s1 e18 | 2(2) |  0.184 |   0.612 |    0.581 |   2 /   2 /   2 | YY | YY | 0%/0%
+  first1  s1 e19 | 2(2) |  0.159 |   0.745 |    0.650 |   2 /   6 /   7 | NN | YY | 28%/70%
+
+  first1  s2 e0  | 0(0) |  3.576 |   0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 15%/48%
+  first1  s2 e1  | 0(0) |  1.176 |   0.834 |    0.250 |   0 /   7 /   6 | NN | NN | 31%/82%
+  first1  s2 e2  | 0(6) |  0.837 |   0.762 |    0.263 |   6 /   5 /   7 | NN | YY | 32%/73%
+  first1  s2 e3  | 0(6) |  0.852 |   0.897 |    1.846 |   6 /   3 /   4 | NN | YN | 74%/70%
+  first1  s2 e4  | 0(6) |  0.681 |   0.665 |    0.631 |   6 /   2 /   1 | NN | YY | 65%/15%
+  first1  s2 e5  | 0(6) |  0.482 |   1.070 |    0.755 |   6 /   0 /   3 | NN | NY | 32%/52%
+  first1  s2 e6  | 0(6) |  0.454 |   1.019 |    0.452 |   6 /   0 /   7 | NN | NY | 27%/44%
+  first1  s2 e7  | 4(6) |  0.402 |   1.059 |    0.697 |   6 /   0 /   7 | NN | NY | 40%/2%
+  first1  s2 e8  | 4(6) |  0.380 |   1.086 |    0.573 |   6 /   0 /   6 | NY | NY | 24%/0%
+  first1  s2 e9  | 0(6) |  0.395 |   0.794 |    0.325 |   6 /   1 /   5 | NN | YY | 33%/20%
+  first1  s2 e10 | 0(6) |  0.324 |   1.160 |    0.530 |   6 /   0 /   1 | NN | NY | 28%/78%
+  first1  s2 e11 | 0(6) |  0.366 |   0.968 |    0.477 |   6 /   3 /   3 | NN | YY | 25%/11%
+  first1  s2 e12 | 0(6) |  0.320 |   0.560 |    0.301 |   6 /   3 /   3 | NN | YY | 5%/31%
+  first1  s2 e13 | 0(6) |  0.340 |   0.957 |    0.873 |   6 /   2 /   6 | NY | YY | 52%/0%
+  first1  s2 e14 | 0(6) |  0.308 |   0.979 |    0.476 |   6 /   2 /   3 | NN | YY | 20%/20%
+  first1  s2 e15 | 0(6) |  0.402 |   0.982 |    0.432 |   6 /   5 /   5 | NN | YY | 24%/55%
+  first1  s2 e16 | 0(6) |  0.361 |   0.571 |    0.495 |   6 /   6 /   3 | YN | YY | 0%/61%
+  first1  s2 e17 | 0(6) |  0.349 |   0.993 |    0.266 |   6 /   7 /   6 | NY | YY | 50%/0%
+  first1  s2 e18 | 0(6) |  0.384 |   0.136 |    0.156 |   6 /   7 /   7 | NN | YY | 85%/61%
+  first1  s2 e19 | 0(6) |  0.366 |   1.123 |    0.389 |   6 /   4 /   6 | NY | NY | 50%/0%
+
+  rgf1    s0 e0  | 0(0) |  3.183 |   1.057 |    0.262 | 0/4 / 0/4 /   3 | YN | YN | 0%/74%
+  rgf1    s0 e1  | 0(0) |  2.825 |   1.023 |    0.367 |   0 /   4 /   3 | NN | YN | 14%/70%
+  rgf1    s0 e2  | 0(0) |  2.072 |   0.988 |    0.681 |   0 /   2 /   3 | NN | NN | 1%/32%
+  rgf1    s0 e3  | 0(0) |  1.067 |   0.958 |    0.737 |   0 /   6 /   6 | NN | NN | 4%/26%
+  rgf1    s0 e4  | 0(6) |  0.869 |   1.160 |    0.951 |   6 /   0 /   6 | NY | NY | 15%/0%
+  rgf1    s0 e5  | 0(6) |  0.854 |   0.842 |    0.690 |   6 /   2 /   3 | NN | YY | 2%/12%
+  rgf1    s0 e6  | 0(6) |  0.963 |   0.552 |    0.731 |   6 /   3 /   1 | NN | YY | 58%/69%
+  rgf1    s0 e7  | 0(6) |  0.655 |   0.795 |    0.585 |   6 /   5 /   5 | NN | YY | 36%/29%
+  rgf1    s0 e8  | 0(6) |  0.561 |   0.901 |    0.525 |   6 /   1 /   6 | NY | YY | 29%/0%
+  rgf1    s0 e9  | 6(6) |  0.499 |   0.863 |    0.881 |   6 /   7 /   7 | NN | YY | 35%/53%
+  rgf1    s0 e10 | 0(6) |  0.517 |   0.906 |    0.860 |   6 /   1 /   5 | NN | YY | 35%/82%
+  rgf1    s0 e11 | 2(2) |  0.485 |   0.992 |    0.542 |   2 /   6 /   3 | NN | YY | 32%/79%
+  rgf1    s0 e12 | 2(2) |  0.310 |   0.951 |    1.152 |   2 /   6 /   0 | NN | YN | 12%/65%
+  rgf1    s0 e13 | 2(2) |  0.306 |   1.061 |    0.616 |   2 /   0 /   3 | NN | NY | 17%/54%
+  rgf1    s0 e14 | 2(2) |  0.301 |   1.059 |    0.479 |   2 /   0 /   6 | NN | NY | 32%/10%
+  rgf1    s0 e15 | 2(2) |  0.351 |   0.775 |    1.677 |   2 /   2 /   0 | YN | YN | 0%/40%
+  rgf1    s0 e16 | 2(2) |  0.326 |   0.738 |    1.082 |   2 /   3 /   0 | NN | YN | 11%/296%
+  rgf1    s0 e17 | 2(2) |  0.375 |   0.886 |    0.851 |   2 /   3 /   7 | NN | YY | 25%/58%
+  rgf1    s0 e18 | 2(2) |  0.365 |   0.737 |    0.476 |   2 /   2 /   2 | YY | YY | 0%/0%
+  rgf1    s0 e19 | 2(2) |  0.367 |   0.773 |    0.900 |   2 /   1 /   2 | NY | YY | 15%/0%
+
+  rgf1    s1 e0  | 0(0) |  3.578 |   0.592 |    0.106 | 0/4 /   5 /   3 | NN | NN | 41%/89%
+  rgf1    s1 e1  | 0(0) |  3.245 |   0.877 |    0.773 |   0 /   6 /   7 | NN | NN | 12%/23%
+  rgf1    s1 e2  | 0(0) |  1.654 |   1.029 |    0.741 |   0 /   0 /   1 | YN | YN | 0%/26%
+  rgf1    s1 e3  | 0(0) |  1.072 |   1.121 |    0.561 |   0 /   0 /   6 | YN | YN | 0%/44%
+  rgf1    s1 e4  | 0(6) |  0.674 |   0.923 |    1.011 |   6 /   6 /   0 | YN | YN | 0%/1%
+  rgf1    s1 e5  | 0(6) |  0.603 |   1.051 |    0.514 |   6 /   0 /   5 | NN | NY | 37%/2%
+  rgf1    s1 e6  | 0(6) |  0.469 |   0.908 |    0.805 |   6 /   3 /   6 | NY | YY | 15%/0%
+  rgf1    s1 e7  | 0(6) |  0.374 |   1.138 |    0.986 |   6 /   0 /   3 | NN | NY | 39%/19%
+  rgf1    s1 e8  | 0(6) |  0.384 |   1.201 |    1.068 |   6 /   4 /   4 | NN | NN | 45%/13%
+  rgf1    s1 e9  | 0(6) |  0.301 |   1.117 |    0.540 |   6 /   0 /   6 | NY | NY | 42%/0%
+  rgf1    s1 e10 | 0(6) |  0.303 |   1.038 |    0.821 |   6 /   0 /   6 | NY | NY | 23%/0%
+  rgf1    s1 e11 | 0(6) |  0.283 |   1.031 |    1.448 |   6 /   4 /   0 | NN | NN | 35%/49%
+  rgf1    s1 e12 | 0(6) |  0.221 |   0.957 |    0.472 |   6 /   5 /   1 | NN | YY | 39%/72%
+  rgf1    s1 e13 | 6(6) |  0.224 |   0.516 |    0.500 |   6 /   3 /   3 | NN | YY | 45%/44%
+  rgf1    s1 e14 | 6(6) |  0.174 |   0.942 |    0.610 |   6 /   3 /   6 | NY | YY | 30%/0%
+  rgf1    s1 e15 | 6(6) |  0.199 |   0.944 |    0.700 |   6 /   1 /   1 | NN | YY | 37%/64%
+  rgf1    s1 e16 | 2(2) |  0.180 |   0.739 |    0.688 |   2 /   6 /   6 | NN | YY | 15%/31%
+  rgf1    s1 e17 | 2(2) |  0.177 |   0.878 |    1.061 |   2 /   5 /   0 | NN | YN | 14%/59%
+  rgf1    s1 e18 | 2(2) |  0.168 |   0.738 |    0.836 |   2 /   6 /   6 | NN | YY | 28%/18%
+  rgf1    s1 e19 | 2(2) |  0.133 |   0.746 |    0.291 |   2 /   6 /   6 | NN | YY | 4%/35%
+
+  rgf1    s2 e0  | 0(0) |  3.576 |   0.854 |    0.521 | 0/4 /   3 /   6 | NN | NN | 15%/48%
+  rgf1    s2 e1  | 0(0) |  2.973 |   0.860 |    0.461 |   0 /   3 /   6 | NN | NN | 24%/65%
+  rgf1    s2 e2  | 0(0) |  1.667 |   1.038 |    1.117 |   0 /   0 /   0 | YY | YY | 0%/0%
+  rgf1    s2 e3  | 0(0) |  1.452 |   1.188 |    0.924 |   0 /   0 /   1 | YN | YN | 0%/8%
+  rgf1    s2 e4  | 0(6) |  0.822 |   0.959 |    1.084 |   6 /   5 /   0 | NN | YN | 11%/29%
+  rgf1    s2 e5  | 0(6) |  0.689 |   0.992 |    0.736 |   6 /   7 /   6 | NY | YY | 20%/0%
+  rgf1    s2 e6  | 0(6) |  0.711 |   1.048 |    0.514 |   6 /   0 /   5 | NN | NY | 13%/27%
+  rgf1    s2 e7  | 4(6) |  0.526 |   0.955 |    0.703 |   6 /   5 /   3 | NN | YY | 32%/0%
+  rgf1    s2 e8  | 4(6) |  0.530 |   0.962 |    0.343 |   6 /   7 /   6 | NY | YY | 20%/0%
+  rgf1    s2 e9  | 0(6) |  0.558 |   0.823 |    0.438 |   6 /   6 /   1 | YN | YY | 0%/7%
+  rgf1    s2 e10 | 0(6) |  0.636 |   1.012 |    4.818 |   6 /   0 /   0 | NN | NN | 17%/319%
+  rgf1    s2 e11 | 0(6) |  0.759 |   1.420 |    1.184 |   6 /   0 /   0 | NN | NN | 39%/16%
+  rgf1    s2 e12 | 0(6) |  0.713 |   0.846 |    0.818 |   6 /   7 /   3 | NN | YY | 25%/50%
+  rgf1    s2 e13 | 0(6) |  0.321 |   0.927 |    0.807 |   6 /   3 /   6 | NY | YY | 43%/0%
+  rgf1    s2 e14 | 0(6) |  0.321 |   1.005 |    0.504 |   6 /   0 /   6 | NY | NY | 0%/0%
+  rgf1    s2 e15 | 0(6) |  0.305 |   0.965 |    0.931 |   6 /   5 /   1 | NN | YY | 26%/13%
+  rgf1    s2 e16 | 0(6) |  0.365 |   0.759 |    0.755 |   6 /   6 /   2 | YN | YY | 0%/36%
+  rgf1    s2 e17 | 0(6) |  0.363 |   1.140 |    0.489 |   6 /   4 /   3 | NN | NY | 26%/28%
+  rgf1    s2 e18 | 0(6) |  0.310 |   0.725 |    0.402 |   6 /   2 /   6 | NY | YY | 47%/0%
+  rgf1    s2 e19 | 0(6) |  0.304 |   1.058 |    0.480 |   6 /   4 /   6 | NY | NY | 16%/0%
+
+  sgd_gf1 s0 e0  | 0(6) |  0.492 |   0.523 |    0.209 |   6 /   7 /   6 | NY | YY | 29%/0%
+  sgd_gf1 s0 e1  | 0(6) |  0.130 |   0.560 |    0.487 |   6 /   7 /   7 | NN | YY | 28%/22%
+  sgd_gf1 s0 e2  | 0(6) |  0.069 |   0.981 |    0.369 |   6 /   6 /   6 | YY | YY | 0%/0%
+  sgd_gf1 s0 e3  | 0(6) |  0.031 |   0.955 |    0.632 |   6 /   6 /   6 | YY | YY | 0%/0%
+  sgd_gf1 s0 e4  | 0(6) |  0.021 |   1.136 |    0.305 |   6 /   0 /   3 | NN | NY | 16%/52%
+  sgd_gf1 s0 e5  | 0(3) |  0.016 |   0.921 |    0.457 |   3 /   5 /   3 | NY | YY | 38%/0%
+  sgd_gf1 s0 e6  | 0(3) |  0.009 |   0.897 |    0.703 |   3 /   1 /   1 | NN | YY | 52%/11%
+  sgd_gf1 s0 e7  | 0(3) |  0.008 |   0.866 |    0.805 |   3 /   5 /   3 | NY | YY | 52%/0%
+  sgd_gf1 s0 e8  | 0(3) |  0.009 |   1.025 |    1.195 |   3 /   4 /   4 | NN | NN | 8%/46%
+  sgd_gf1 s0 e9  | 6(3) |  0.006 |   0.652 |    0.534 |   3 /   6 /   6 | NN | YY | 37%/44%
+  sgd_gf1 s0 e10 | 0(3) |  0.009 |   0.947 |    0.868 |   3 /   1 /   3 | NY | YY | 45%/0%
+  sgd_gf1 s0 e11 | 2(3) |  0.007 |   0.998 |    0.879 |   3 /   5 /   5 | NN | YY | 39%/57%
+  sgd_gf1 s0 e12 | 2(3) |  0.006 |   0.977 |    2.014 |   3 /   1 /   4 | NN | YN | 34%/77%
+  sgd_gf1 s0 e13 | 2(3) |  0.004 |   1.048 |    0.565 |   3 /   0 /   2 | NN | NY | 38%/146%
+  sgd_gf1 s0 e14 | 2(3) |  0.005 |   0.941 |    0.469 |   3 /   2 /   2 | NN | YY | 20%/68%
+  sgd_gf1 s0 e15 | 2(3) |  0.004 |   1.033 |    0.845 |   3 /   0 /   2 | NN | NY | 62%/58%
+  sgd_gf1 s0 e16 | 2(3) |  0.004 |   1.066 |    0.939 |   3 /   0 /   2 | NN | NY | 58%/57%
+  sgd_gf1 s0 e17 | 2(3) |  0.004 |   1.085 |    0.915 |   3 /   0 /   2 | NN | NY | 46%/65%
+  sgd_gf1 s0 e18 | 2(3) |  0.004 |   0.988 |    1.138 |   3 /   2 /   0 | NN | YN | 1%/68%
+  sgd_gf1 s0 e19 | 2(3) |  0.005 |   0.681 |    0.411 |   3 /   5 /   3 | NY | YY | 26%/0%
+
+  sgd_gf1 s1 e0  | 0(7) |  0.479 |   0.848 |    0.683 |   7 /   3 /   2 | NN | YY | 11%/39%
+  sgd_gf1 s1 e1  | 0(6) |  0.088 |   0.855 |    0.493 |   6 /   7 /   7 | NN | YY | 13%/24%
+  sgd_gf1 s1 e2  | 0(6) |  0.046 |   1.156 |    1.117 |   6 /   0 /   0 | NN | NN | 19%/14%
+  sgd_gf1 s1 e3  | 0(6) |  0.031 |   0.960 |    1.042 |   6 /   6 /   4 | YN | YN | 0%/5%
+  sgd_gf1 s1 e4  | 0(3) |  0.018 |   0.851 |    0.691 |   3 /   3 /   3 | YY | YY | 0%/0%
+  sgd_gf1 s1 e5  | 0(3) |  0.015 |   0.845 |    0.677 |   3 /   6 /   3 | NY | YY | 18%/0%
+  sgd_gf1 s1 e6  | 0(3) |  0.009 |   1.029 |    0.576 |   3 /   0 /   6 | NN | NY | 48%/42%
+  sgd_gf1 s1 e7  | 0(3) |  0.008 |   0.904 |    0.475 |   3 /   6 /   6 | NN | YY | 42%/15%
+  sgd_gf1 s1 e8  | 0(3) |  0.009 |   0.771 |    0.542 |   3 /   6 /   3 | NY | YY | 34%/0%
+  sgd_gf1 s1 e9  | 0(3) |  0.007 |   0.741 |    0.460 |   3 /   5 /   3 | NY | YY | 56%/0%
+  sgd_gf1 s1 e10 | 0(3) |  0.008 |   0.874 |    0.469 |   3 /   3 /   3 | YY | YY | 0%/0%
+  sgd_gf1 s1 e11 | 0(3) |  0.008 |   0.897 |    0.849 |   3 /   1 /   6 | NN | YY | 27%/25%
+  sgd_gf1 s1 e12 | 0(3) |  0.007 |   0.839 |    0.476 |   3 /   2 /   6 | NN | YY | 44%/37%
+  sgd_gf1 s1 e13 | 6(3) |  0.007 |   0.782 |    0.424 |   3 /   1 /   6 | NN | YY | 29%/33%
+  sgd_gf1 s1 e14 | 6(3) |  0.007 |   1.055 |    1.210 |   3 /   4 /   0 | NN | NN | 22%/77%
+  sgd_gf1 s1 e15 | 6(3) |  0.008 |   0.962 |    1.346 |   3 /   1 /   0 | NN | YN | 42%/54%
+  sgd_gf1 s1 e16 | 2(3) |  0.006 |   1.002 |    1.295 |   3 /   0 /   0 | NN | NN | 20%/238%
+  sgd_gf1 s1 e17 | 2(3) |  0.005 |   1.209 |    1.127 |   3 /   0 /   0 | NN | NN | 72%/56%
+  sgd_gf1 s1 e18 | 2(3) |  0.004 |   0.964 |    0.841 |   3 /   2 /   5 | NN | YY | 18%/51%
+  sgd_gf1 s1 e19 | 2(3) |  0.005 |   1.074 |    1.051 |   3 /   0 /   0 | NN | NN | 61%/13%
+
+  sgd_gf1 s2 e0  | 0(6) |  0.393 |   0.614 |    0.209 |   6 /   3 /   3 | NN | YY | 28%/68%
+  sgd_gf1 s2 e1  | 0(6) |  0.122 |   1.031 |    0.258 |   6 /   0 /   3 | NN | NY | 21%/18%
+  sgd_gf1 s2 e2  | 0(6) |  0.053 |   0.865 |    0.336 |   6 /   2 /   6 | NY | YY | 53%/0%
+  sgd_gf1 s2 e3  | 0(6) |  0.035 |   0.977 |    0.679 |   6 /   5 /   6 | NY | YY | 14%/0%
+  sgd_gf1 s2 e4  | 0(3) |  0.026 |   1.213 |    0.557 |   3 /   4 /   6 | NN | NY | 50%/14%
+  sgd_gf1 s2 e5  | 0(3) |  0.013 |   1.047 |    0.807 |   3 /   0 /   6 | NN | NY | 34%/65%
+  sgd_gf1 s2 e6  | 0(3) |  0.009 |   0.900 |    0.534 |   3 /   3 /   3 | YY | YY | 0%/0%
+  sgd_gf1 s2 e7  | 4(3) |  0.010 |   1.161 |    0.760 |   3 /   0 /   2 | NN | NY | 36%/167%
+  sgd_gf1 s2 e8  | 4(3) |  0.009 |   0.926 |    0.631 |   3 /   3 /   3 | YY | YY | 0%/0%
+  sgd_gf1 s2 e9  | 0(3) |  0.008 |   0.941 |    0.824 |   3 /   6 /   6 | NN | YY | 46%/6%
+  sgd_gf1 s2 e10 | 0(3) |  0.014 |   1.034 | n/a(<=0) |   3 /   0 /   2 | NN | NY | 4%/n/a
+  sgd_gf1 s2 e11 | 0(3) |  0.011 |   0.956 |    0.700 |   3 /   6 /   6 | NN | YY | 55%/27%
+  sgd_gf1 s2 e12 | 0(3) |  0.009 |   1.302 |    5.445 |   3 /   0 /   0 | NN | NN | 34%/103%
+  sgd_gf1 s2 e13 | 0(3) |  0.007 |   1.358 |    1.363 |   3 /   0 /   0 | NN | NN | 32%/56%
+  sgd_gf1 s2 e14 | 0(3) |  0.008 |   1.041 |    0.542 |   3 /   0 /   6 | NN | NY | 25%/35%
+  sgd_gf1 s2 e15 | 0(3) |  0.009 |   1.367 |    2.459 |   3 /   0 /   0 | NN | NN | 65%/62%
+  sgd_gf1 s2 e16 | 0(3) |  0.009 |   1.270 |    0.949 |   3 /   0 /   1 | NN | NY | 21%/30%
+  sgd_gf1 s2 e17 | 0(3) |  0.009 |   1.010 |    0.914 |   3 /   0 /   6 | NN | NY | 1%/11%
+  sgd_gf1 s2 e18 | 0(3) |  0.011 |   1.406 |    1.706 |   3 /   0 /   0 | NN | NN | 88%/62%
+  sgd_gf1 s2 e19 | 0(3) |  0.010 |   1.406 |    0.879 |   3 /   0 /   3 | NY | NY | 29%/0%
+
+====================================================================================================
+1. DISAGREEMENT FRACTIONS (score-best layer vs best-drop layer); B6 trigger at >= 30%
+
+  events 0-19
+                                  layer eval       layer train        stage eval       stage train
+    first1 s0                    15/20 = 75%       15/20 = 75%        5/20 = 25%        2/20 = 10%
+    first1 s1                    15/20 = 75%       16/20 = 80%        7/20 = 35%        2/20 = 10%
+    first1 s2                    19/20 = 95%       16/20 = 80%        8/20 = 40%        3/20 = 15%
+    first1 (pooled)              49/60 = 82%       47/60 = 78%       20/60 = 33%        7/60 = 12%
+    first1 seed mean+-sd      0.817 +- 0.115    0.783 +- 0.029    0.333 +- 0.076    0.117 +- 0.029
+    rgf1 s0                      17/20 = 85%       16/20 = 80%        5/20 = 25%        7/20 = 35%
+    rgf1 s1                      17/20 = 85%       16/20 = 80%        8/20 = 40%        8/20 = 40%
+    rgf1 s2                      16/20 = 80%       13/20 = 65%        8/20 = 40%        6/20 = 30%
+    rgf1 (pooled)                50/60 = 83%       45/60 = 75%       21/60 = 35%       21/60 = 35%
+    rgf1 seed mean+-sd        0.833 +- 0.029    0.750 +- 0.087    0.350 +- 0.087    0.350 +- 0.050
+    sgd_gf1 s0                   18/20 = 90%       13/20 = 65%        6/20 = 30%        3/20 = 15%
+    sgd_gf1 s1                   17/20 = 85%       15/20 = 75%        6/20 = 30%        7/20 = 35%
+    sgd_gf1 s2                   18/20 = 90%       15/20 = 75%       13/20 = 65%        4/20 = 20%
+    sgd_gf1 (pooled)             53/60 = 88%       43/60 = 72%       25/60 = 42%       14/60 = 23%
+    sgd_gf1 seed mean+-sd     0.883 +- 0.029    0.717 +- 0.058    0.417 +- 0.202    0.233 +- 0.104
+    ALL 9 runs                 152/180 = 84%     135/180 = 75%      66/180 = 37%      42/180 = 23%
+    ALL, unique decisions      150/177 = 85%     132/177 = 75%      64/177 = 36%      39/177 = 22%
+    B6 trigger (>= 30%), pooled over the 9 runs: layer eval TRIGGERS; layer train TRIGGERS; stage eval TRIGGERS; stage train no
+    runs at >= 30% per reading: layer eval 9/9; layer train 9/9; stage eval 7/9; stage train 4/9
+
+  events 1-19
+                                  layer eval       layer train        stage eval       stage train
+    first1 s0                    15/19 = 79%       14/19 = 74%        5/19 = 26%         1/19 = 5%
+    first1 s1                    14/19 = 74%       15/19 = 79%        6/19 = 32%         1/19 = 5%
+    first1 s2                    18/19 = 95%       15/19 = 79%        7/19 = 37%        2/19 = 11%
+    first1 (pooled)              47/57 = 82%       44/57 = 77%       18/57 = 32%         4/57 = 7%
+    first1 seed mean+-sd      0.825 +- 0.110    0.772 +- 0.030    0.316 +- 0.053    0.070 +- 0.030
+    rgf1 s0                      17/19 = 89%       15/19 = 79%        5/19 = 26%        6/19 = 32%
+    rgf1 s1                      16/19 = 84%       15/19 = 79%        7/19 = 37%        7/19 = 37%
+    rgf1 s2                      15/19 = 79%       12/19 = 63%        7/19 = 37%        5/19 = 26%
+    rgf1 (pooled)                48/57 = 84%       42/57 = 74%       19/57 = 33%       18/57 = 32%
+    rgf1 seed mean+-sd        0.842 +- 0.053    0.737 +- 0.091    0.333 +- 0.061    0.316 +- 0.053
+    sgd_gf1 s0                   17/19 = 89%       13/19 = 68%        6/19 = 32%        3/19 = 16%
+    sgd_gf1 s1                   16/19 = 84%       14/19 = 74%        6/19 = 32%        7/19 = 37%
+    sgd_gf1 s2                   17/19 = 89%       14/19 = 74%       13/19 = 68%        4/19 = 21%
+    sgd_gf1 (pooled)             50/57 = 88%       41/57 = 72%       25/57 = 44%       14/57 = 25%
+    sgd_gf1 seed mean+-sd     0.877 +- 0.030    0.719 +- 0.030    0.439 +- 0.213    0.246 +- 0.110
+    ALL 9 runs                 145/171 = 85%     127/171 = 74%      62/171 = 36%      36/171 = 21%
+    ALL, unique decisions      145/171 = 85%     127/171 = 74%      62/171 = 36%      36/171 = 21%
+    B6 trigger (>= 30%), pooled over the 9 runs: layer eval TRIGGERS; layer train TRIGGERS; stage eval TRIGGERS; stage train no
+    runs at >= 30% per reading: layer eval 9/9; layer train 9/9; stage eval 7/9; stage train 3/9
+
+  robustness: layer-level disagreement where the score-best layer loses more than 5% / 10% / 25% of the best drop (events 0-19 | events 1-19)
+    > 5%: eval 139/180 = 77% | eval 132/171 = 77% | train 129/180 = 72% | train 121/171 = 71%
+      first1 events 1-19: eval 42/57 = 74% | train 43/57 = 75%
+      rgf1 events 1-19: eval 43/57 = 75% | train 39/57 = 68%
+      sgd_gf1 events 1-19: eval 47/57 = 82% | train 39/57 = 68%
+    > 10%: eval 134/180 = 74% | eval 127/171 = 74% | train 124/180 = 69% | train 116/171 = 68%
+      first1 events 1-19: eval 38/57 = 67% | train 42/57 = 74%
+      rgf1 events 1-19: eval 43/57 = 75% | train 36/57 = 63%
+      sgd_gf1 events 1-19: eval 46/57 = 81% | train 38/57 = 67%
+    > 25%: eval 93/180 = 52% | eval 89/171 = 52% | train 96/180 = 53% | train 88/171 = 51%
+      first1 events 1-19: eval 30/57 = 53% | train 31/57 = 54%
+      rgf1 events 1-19: eval 25/57 = 44% | train 29/57 = 51%
+      sgd_gf1 events 1-19: eval 34/57 = 60% | train 28/57 = 49%
+
+  by event bin, pooled over the 9 runs (layer e / layer t / stage e / stage t disagreement):
+    e0      layer eval 7/9 = 78% | layer train 8/9 = 89% | stage eval 4/9 = 44% | stage train 6/9 = 67%
+    e1-4    layer eval 24/36 = 67% | layer train 26/36 = 72% | stage eval 12/36 = 33% | stage train 15/36 = 42%
+    e5-9    layer eval 39/45 = 87% | layer train 29/45 = 64% | stage eval 17/45 = 38% | stage train 2/45 = 4%
+    e10-14  layer eval 43/45 = 96% | layer train 37/45 = 82% | stage eval 18/45 = 40% | stage train 8/45 = 18%
+    e15-19  layer eval 39/45 = 87% | layer train 35/45 = 78% | stage eval 15/45 = 33% | stage train 11/45 = 24%
+    first1:
+      e0      layer eval 2/3 = 67% | layer train 3/3 = 100% | stage eval 2/3 = 67% | stage train 3/3 = 100%
+      e1-4    layer eval 9/12 = 75% | layer train 9/12 = 75% | stage eval 3/12 = 25% | stage train 3/12 = 25%
+      e5-9    layer eval 12/15 = 80% | layer train 11/15 = 73% | stage eval 8/15 = 53% | stage train 0/15 = 0%
+      e10-14  layer eval 14/15 = 93% | layer train 13/15 = 87% | stage eval 5/15 = 33% | stage train 0/15 = 0%
+      e15-19  layer eval 12/15 = 80% | layer train 11/15 = 73% | stage eval 2/15 = 13% | stage train 1/15 = 7%
+    rgf1:
+      e0      layer eval 2/3 = 67% | layer train 3/3 = 100% | stage eval 2/3 = 67% | stage train 3/3 = 100%
+      e1-4    layer eval 7/12 = 58% | layer train 10/12 = 83% | stage eval 5/12 = 42% | stage train 10/12 = 83%
+      e5-9    layer eval 14/15 = 93% | layer train 10/15 = 67% | stage eval 5/15 = 33% | stage train 1/15 = 7%
+      e10-14  layer eval 15/15 = 100% | layer train 11/15 = 73% | stage eval 7/15 = 47% | stage train 4/15 = 27%
+      e15-19  layer eval 12/15 = 80% | layer train 11/15 = 73% | stage eval 2/15 = 13% | stage train 3/15 = 20%
+    sgd_gf1:
+      e0      layer eval 3/3 = 100% | layer train 2/3 = 67% | stage eval 0/3 = 0% | stage train 0/3 = 0%
+      e1-4    layer eval 8/12 = 67% | layer train 7/12 = 58% | stage eval 4/12 = 33% | stage train 2/12 = 17%
+      e5-9    layer eval 13/15 = 87% | layer train 8/15 = 53% | stage eval 4/15 = 27% | stage train 1/15 = 7%
+      e10-14  layer eval 14/15 = 93% | layer train 13/15 = 87% | stage eval 6/15 = 40% | stage train 4/15 = 27%
+      e15-19  layer eval 15/15 = 100% | layer train 13/15 = 87% | stage eval 11/15 = 73% | stage train 7/15 = 47%
+
+====================================================================================================
+2. WHERE THEY DISAGREE: the best-drop layer at layer-level disagreements
+
+  mode eval
+    first1   49 disagreements; score-best layer {'S0B0': 4, 'S2B0': 12, 'S2B1': 33}; best-drop layer {'S0B0': 10, 'S0B1': 6, 'S1B0': 5, 'S1B1': 8, 'S2B0': 4, 'S2B1': 3, 'S3B0': 8, 'S3B1': 5}; best-drop stage {0: 16, 1: 13, 2: 7, 3: 13}; block {0: 27, 1: 22}
+             depth(best drop) - depth(score best): deeper 17, shallower 32, same 0; median -2.0; stage difference: deeper stage 14, shallower stage 28, same stage 7
+    rgf1     50 disagreements; score-best layer {'S0B0': 7, 'S2B0': 11, 'S2B1': 32}; best-drop layer {'S0B0': 11, 'S0B1': 5, 'S1B0': 4, 'S1B1': 7, 'S2B0': 3, 'S2B1': 7, 'S3B0': 9, 'S3B1': 4}; best-drop stage {0: 16, 1: 11, 2: 10, 3: 13}; block {0: 27, 1: 23}
+             depth(best drop) - depth(score best): deeper 23, shallower 27, same 0; median -1.0; stage difference: deeper stage 17, shallower stage 25, same stage 8
+    sgd_gf1  53 disagreements; score-best layer {'S2B1': 9, 'S3B0': 43, 'S3B1': 1}; best-drop layer {'S0B0': 22, 'S0B1': 3, 'S1B0': 6, 'S1B1': 6, 'S2B0': 5, 'S2B1': 6, 'S3B0': 2, 'S3B1': 3}; best-drop stage {0: 25, 1: 12, 2: 11, 3: 5}; block {0: 35, 1: 18}
+             depth(best drop) - depth(score best): deeper 4, shallower 49, same 0; median -4.0; stage difference: deeper stage 4, shallower stage 47, same stage 2
+    ALL      152 disagreements; score-best layer {'S0B0': 11, 'S2B0': 23, 'S2B1': 74, 'S3B0': 43, 'S3B1': 1}; best-drop layer {'S0B0': 43, 'S0B1': 14, 'S1B0': 15, 'S1B1': 21, 'S2B0': 12, 'S2B1': 16, 'S3B0': 19, 'S3B1': 12}; best-drop stage {0: 57, 1: 36, 2: 28, 3: 31}; block {0: 89, 1: 63}
+             depth(best drop) - depth(score best): deeper 44, shallower 108, same 0; median -2.0; stage difference: deeper stage 35, shallower stage 100, same stage 17
+
+    stage-level direction (eval): score puts stage 0 first and the drop does not / the drop puts stage 0 first and the score does not
+      first1   e0-19: score-only stage 0 4, drop-only stage 0 16 (of 60 events; score stage 0 at 6, drop stage 0 at 18)
+      first1   e1-19: score-only stage 0 2, drop-only stage 0 16 (of 57 events; score stage 0 at 3, drop stage 0 at 17)
+      rgf1     e0-19: score-only stage 0 6, drop-only stage 0 15 (of 60 events; score stage 0 at 12, drop stage 0 at 21)
+      rgf1     e1-19: score-only stage 0 4, drop-only stage 0 15 (of 57 events; score stage 0 at 9, drop stage 0 at 20)
+      sgd_gf1  e0-19: score-only stage 0 0, drop-only stage 0 25 (of 60 events; score stage 0 at 0, drop stage 0 at 25)
+      sgd_gf1  e1-19: score-only stage 0 0, drop-only stage 0 25 (of 57 events; score stage 0 at 0, drop stage 0 at 25)
+      ALL      e0-19: score-only stage 0 10, drop-only stage 0 56 (of 180 events; score stage 0 at 18, drop stage 0 at 64)
+      ALL      e1-19: score-only stage 0 6, drop-only stage 0 56 (of 171 events; score stage 0 at 12, drop stage 0 at 62)
+
+    by event bin (eval): best-drop layer at layer disagreements, and the score-best layer
+      first1  e0      2/3 disagree; score-best {'S0B0': 2} -> best drop {'S1B1': 1, 'S3B0': 1}; drop deeper 2, shallower 0
+      first1  e1-4    9/12 disagree; score-best {'S0B0': 2, 'S2B1': 7} -> best drop {'S0B1': 1, 'S1B1': 3, 'S2B0': 2, 'S3B0': 1, 'S3B1': 2}; drop deeper 3, shallower 6
+      first1  e5-9    12/15 disagree; score-best {'S2B1': 12} -> best drop {'S0B0': 6, 'S0B1': 2, 'S1B0': 2, 'S3B0': 1, 'S3B1': 1}; drop deeper 2, shallower 10
+      first1  e10-14  14/15 disagree; score-best {'S2B0': 5, 'S2B1': 9} -> best drop {'S0B0': 4, 'S0B1': 1, 'S1B0': 2, 'S1B1': 1, 'S2B0': 2, 'S2B1': 1, 'S3B0': 3}; drop deeper 4, shallower 10
+      first1  e15-19  12/15 disagree; score-best {'S2B0': 7, 'S2B1': 5} -> best drop {'S0B1': 2, 'S1B0': 1, 'S1B1': 3, 'S2B1': 2, 'S3B0': 2, 'S3B1': 2}; drop deeper 6, shallower 6
+      rgf1    e0      2/3 disagree; score-best {'S0B0': 2} -> best drop {'S1B1': 1, 'S3B0': 1}; drop deeper 2, shallower 0
+      rgf1    e1-4    7/12 disagree; score-best {'S0B0': 5, 'S2B1': 2} -> best drop {'S0B0': 1, 'S0B1': 1, 'S1B1': 1, 'S2B0': 1, 'S2B1': 2, 'S3B0': 1}; drop deeper 5, shallower 2
+      rgf1    e5-9    14/15 disagree; score-best {'S2B1': 14} -> best drop {'S0B0': 4, 'S0B1': 1, 'S1B0': 1, 'S1B1': 2, 'S2B0': 1, 'S3B0': 2, 'S3B1': 3}; drop deeper 5, shallower 9
+      rgf1    e10-14  15/15 disagree; score-best {'S2B0': 4, 'S2B1': 11} -> best drop {'S0B0': 6, 'S0B1': 1, 'S1B0': 1, 'S1B1': 1, 'S2B1': 2, 'S3B0': 3, 'S3B1': 1}; drop deeper 6, shallower 9
+      rgf1    e15-19  12/15 disagree; score-best {'S2B0': 7, 'S2B1': 5} -> best drop {'S0B1': 2, 'S1B0': 2, 'S1B1': 2, 'S2B0': 1, 'S2B1': 3, 'S3B0': 2}; drop deeper 5, shallower 7
+      sgd_gf1 e0      3/3 disagree; score-best {'S2B1': 2, 'S3B1': 1} -> best drop {'S3B0': 2, 'S3B1': 1}; drop deeper 2, shallower 1
+      sgd_gf1 e1-4    8/12 disagree; score-best {'S2B1': 7, 'S3B0': 1} -> best drop {'S0B0': 3, 'S0B1': 1, 'S1B1': 1, 'S2B0': 1, 'S3B1': 2}; drop deeper 2, shallower 6
+      sgd_gf1 e5-9    13/15 disagree; score-best {'S3B0': 13} -> best drop {'S0B0': 3, 'S0B1': 1, 'S1B0': 1, 'S1B1': 3, 'S2B1': 5}; drop deeper 0, shallower 13
+      sgd_gf1 e10-14  14/15 disagree; score-best {'S3B0': 14} -> best drop {'S0B0': 5, 'S0B1': 1, 'S1B0': 4, 'S1B1': 1, 'S2B0': 2, 'S2B1': 1}; drop deeper 0, shallower 14
+      sgd_gf1 e15-19  15/15 disagree; score-best {'S3B0': 15} -> best drop {'S0B0': 11, 'S1B0': 1, 'S1B1': 1, 'S2B0': 2}; drop deeper 0, shallower 15
+
+  mode train
+    first1   47 disagreements; score-best layer {'S0B0': 5, 'S2B0': 12, 'S2B1': 30}; best-drop layer {'S0B0': 1, 'S0B1': 1, 'S1B0': 4, 'S1B1': 8, 'S2B1': 5, 'S3B0': 17, 'S3B1': 11}; best-drop stage {0: 2, 1: 12, 2: 5, 3: 28}; block {0: 22, 1: 25}
+             depth(best drop) - depth(score best): deeper 33, shallower 14, same 0; median +1.0; stage difference: deeper stage 31, shallower stage 14, same stage 2
+    rgf1     45 disagreements; score-best layer {'S0B0': 11, 'S2B0': 11, 'S2B1': 23}; best-drop layer {'S0B0': 9, 'S0B1': 1, 'S1B0': 7, 'S1B1': 4, 'S2B0': 1, 'S2B1': 8, 'S3B0': 12, 'S3B1': 3}; best-drop stage {0: 10, 1: 11, 2: 9, 3: 15}; block {0: 29, 1: 16}
+             depth(best drop) - depth(score best): deeper 25, shallower 20, same 0; median +1.0; stage difference: deeper stage 21, shallower stage 19, same stage 5
+    sgd_gf1  43 disagreements; score-best layer {'S2B1': 7, 'S3B0': 35, 'S3B1': 1}; best-drop layer {'S0B0': 11, 'S0B1': 3, 'S1B0': 2, 'S1B1': 2, 'S2B0': 8, 'S2B1': 12, 'S3B0': 3, 'S3B1': 2}; best-drop stage {0: 14, 1: 4, 2: 20, 3: 5}; block {0: 24, 1: 19}
+             depth(best drop) - depth(score best): deeper 5, shallower 38, same 0; median -2.0; stage difference: deeper stage 5, shallower stage 38, same stage 0
+    ALL      135 disagreements; score-best layer {'S0B0': 16, 'S2B0': 23, 'S2B1': 60, 'S3B0': 35, 'S3B1': 1}; best-drop layer {'S0B0': 21, 'S0B1': 5, 'S1B0': 13, 'S1B1': 14, 'S2B0': 9, 'S2B1': 25, 'S3B0': 32, 'S3B1': 16}; best-drop stage {0: 26, 1: 27, 2: 34, 3: 48}; block {0: 75, 1: 60}
+             depth(best drop) - depth(score best): deeper 63, shallower 72, same 0; median -1.0; stage difference: deeper stage 57, shallower stage 71, same stage 7
+
+    stage-level direction (train): score puts stage 0 first and the drop does not / the drop puts stage 0 first and the score does not
+      first1   e0-19: score-only stage 0 5, drop-only stage 0 2 (of 60 events; score stage 0 at 6, drop stage 0 at 3)
+      first1   e1-19: score-only stage 0 2, drop-only stage 0 2 (of 57 events; score stage 0 at 3, drop stage 0 at 3)
+      rgf1     e0-19: score-only stage 0 11, drop-only stage 0 10 (of 60 events; score stage 0 at 12, drop stage 0 at 11)
+      rgf1     e1-19: score-only stage 0 8, drop-only stage 0 10 (of 57 events; score stage 0 at 9, drop stage 0 at 11)
+      sgd_gf1  e0-19: score-only stage 0 0, drop-only stage 0 14 (of 60 events; score stage 0 at 0, drop stage 0 at 14)
+      sgd_gf1  e1-19: score-only stage 0 0, drop-only stage 0 14 (of 57 events; score stage 0 at 0, drop stage 0 at 14)
+      ALL      e0-19: score-only stage 0 16, drop-only stage 0 26 (of 180 events; score stage 0 at 18, drop stage 0 at 28)
+      ALL      e1-19: score-only stage 0 10, drop-only stage 0 26 (of 171 events; score stage 0 at 12, drop stage 0 at 28)
+
+    by event bin (train): best-drop layer at layer disagreements, and the score-best layer
+      first1  e0      3/3 disagree; score-best {'S0B0': 3} -> best drop {'S2B1': 1, 'S3B0': 2}; drop deeper 3, shallower 0
+      first1  e1-4    9/12 disagree; score-best {'S0B0': 2, 'S2B1': 7} -> best drop {'S0B1': 1, 'S1B0': 2, 'S1B1': 1, 'S2B1': 2, 'S3B0': 1, 'S3B1': 2}; drop deeper 5, shallower 4
+      first1  e5-9    11/15 disagree; score-best {'S2B1': 11} -> best drop {'S1B1': 3, 'S3B0': 4, 'S3B1': 4}; drop deeper 8, shallower 3
+      first1  e10-14  13/15 disagree; score-best {'S2B0': 5, 'S2B1': 8} -> best drop {'S1B0': 2, 'S1B1': 1, 'S2B1': 1, 'S3B0': 7, 'S3B1': 2}; drop deeper 10, shallower 3
+      first1  e15-19  11/15 disagree; score-best {'S2B0': 7, 'S2B1': 4} -> best drop {'S0B0': 1, 'S1B1': 3, 'S2B1': 1, 'S3B0': 3, 'S3B1': 3}; drop deeper 7, shallower 4
+      rgf1    e0      3/3 disagree; score-best {'S0B0': 3} -> best drop {'S2B1': 1, 'S3B0': 2}; drop deeper 3, shallower 0
+      rgf1    e1-4    10/12 disagree; score-best {'S0B0': 8, 'S2B1': 2} -> best drop {'S0B0': 2, 'S1B0': 2, 'S2B1': 3, 'S3B0': 2, 'S3B1': 1}; drop deeper 8, shallower 2
+      rgf1    e5-9    10/15 disagree; score-best {'S2B1': 10} -> best drop {'S0B1': 1, 'S1B0': 2, 'S1B1': 3, 'S3B0': 3, 'S3B1': 1}; drop deeper 4, shallower 6
+      rgf1    e10-14  11/15 disagree; score-best {'S2B0': 4, 'S2B1': 7} -> best drop {'S0B0': 4, 'S1B0': 1, 'S1B1': 1, 'S2B1': 1, 'S3B0': 4}; drop deeper 5, shallower 6
+      rgf1    e15-19  11/15 disagree; score-best {'S2B0': 7, 'S2B1': 4} -> best drop {'S0B0': 3, 'S1B0': 2, 'S2B0': 1, 'S2B1': 3, 'S3B0': 1, 'S3B1': 1}; drop deeper 5, shallower 6
+      sgd_gf1 e0      2/3 disagree; score-best {'S2B1': 1, 'S3B1': 1} -> best drop {'S2B0': 1, 'S3B0': 1}; drop deeper 1, shallower 1
+      sgd_gf1 e1-4    7/12 disagree; score-best {'S2B1': 6, 'S3B0': 1} -> best drop {'S0B0': 1, 'S0B1': 1, 'S2B1': 1, 'S3B0': 2, 'S3B1': 2}; drop deeper 4, shallower 3
+      sgd_gf1 e5-9    8/15 disagree; score-best {'S3B0': 8} -> best drop {'S0B1': 1, 'S1B0': 1, 'S2B0': 1, 'S2B1': 5}; drop deeper 0, shallower 8
+      sgd_gf1 e10-14  13/15 disagree; score-best {'S3B0': 13} -> best drop {'S0B0': 3, 'S0B1': 1, 'S1B1': 1, 'S2B0': 3, 'S2B1': 5}; drop deeper 0, shallower 13
+      sgd_gf1 e15-19  13/15 disagree; score-best {'S3B0': 13} -> best drop {'S0B0': 7, 'S1B0': 1, 'S1B1': 1, 'S2B0': 3, 'S2B1': 1}; drop deeper 0, shallower 13
+
+  where the best drop lies at ALL events (not only disagreements), by arm and event bin:
+    eval  first1  e0      score-best {'S0B0': 3}; best drop {'S0B0': 1, 'S1B1': 1, 'S3B0': 1}
+    eval  first1  e1-4    score-best {'S0B0': 3, 'S2B1': 9}; best drop {'S0B0': 1, 'S0B1': 1, 'S1B1': 3, 'S2B0': 2, 'S2B1': 2, 'S3B0': 1, 'S3B1': 2}
+    eval  first1  e5-9    score-best {'S2B1': 15}; best drop {'S0B0': 6, 'S0B1': 2, 'S1B0': 2, 'S2B1': 3, 'S3B0': 1, 'S3B1': 1}
+    eval  first1  e10-14  score-best {'S2B0': 5, 'S2B1': 10}; best drop {'S0B0': 4, 'S0B1': 1, 'S1B0': 2, 'S1B1': 1, 'S2B0': 2, 'S2B1': 2, 'S3B0': 3}
+    eval  first1  e15-19  score-best {'S2B0': 9, 'S2B1': 6}; best drop {'S0B1': 2, 'S1B0': 1, 'S1B1': 3, 'S2B0': 2, 'S2B1': 3, 'S3B0': 2, 'S3B1': 2}
+    eval  rgf1    e0      score-best {'S0B0': 3}; best drop {'S0B0': 1, 'S1B1': 1, 'S3B0': 1}
+    eval  rgf1    e1-4    score-best {'S0B0': 9, 'S2B1': 3}; best drop {'S0B0': 5, 'S0B1': 1, 'S1B1': 1, 'S2B0': 1, 'S2B1': 3, 'S3B0': 1}
+    eval  rgf1    e5-9    score-best {'S2B1': 15}; best drop {'S0B0': 4, 'S0B1': 1, 'S1B0': 1, 'S1B1': 2, 'S2B0': 1, 'S2B1': 1, 'S3B0': 2, 'S3B1': 3}
+    eval  rgf1    e10-14  score-best {'S2B0': 4, 'S2B1': 11}; best drop {'S0B0': 6, 'S0B1': 1, 'S1B0': 1, 'S1B1': 1, 'S2B1': 2, 'S3B0': 3, 'S3B1': 1}
+    eval  rgf1    e15-19  score-best {'S2B0': 9, 'S2B1': 6}; best drop {'S0B1': 2, 'S1B0': 2, 'S1B1': 2, 'S2B0': 3, 'S2B1': 4, 'S3B0': 2}
+    eval  sgd_gf1 e0      score-best {'S2B1': 2, 'S3B1': 1}; best drop {'S3B0': 2, 'S3B1': 1}
+    eval  sgd_gf1 e1-4    score-best {'S2B1': 10, 'S3B0': 2}; best drop {'S0B0': 3, 'S0B1': 1, 'S1B1': 1, 'S2B0': 1, 'S2B1': 3, 'S3B0': 1, 'S3B1': 2}
+    eval  sgd_gf1 e5-9    score-best {'S3B0': 15}; best drop {'S0B0': 3, 'S0B1': 1, 'S1B0': 1, 'S1B1': 3, 'S2B1': 5, 'S3B0': 2}
+    eval  sgd_gf1 e10-14  score-best {'S3B0': 15}; best drop {'S0B0': 5, 'S0B1': 1, 'S1B0': 4, 'S1B1': 1, 'S2B0': 2, 'S2B1': 1, 'S3B0': 1}
+    eval  sgd_gf1 e15-19  score-best {'S3B0': 15}; best drop {'S0B0': 11, 'S1B0': 1, 'S1B1': 1, 'S2B0': 2}
+    train first1  e0      score-best {'S0B0': 3}; best drop {'S2B1': 1, 'S3B0': 2}
+    train first1  e1-4    score-best {'S0B0': 3, 'S2B1': 9}; best drop {'S0B0': 1, 'S0B1': 1, 'S1B0': 2, 'S1B1': 1, 'S2B1': 4, 'S3B0': 1, 'S3B1': 2}
+    train first1  e5-9    score-best {'S2B1': 15}; best drop {'S1B1': 3, 'S2B1': 4, 'S3B0': 4, 'S3B1': 4}
+    train first1  e10-14  score-best {'S2B0': 5, 'S2B1': 10}; best drop {'S1B0': 2, 'S1B1': 1, 'S2B1': 3, 'S3B0': 7, 'S3B1': 2}
+    train first1  e15-19  score-best {'S2B0': 9, 'S2B1': 6}; best drop {'S0B0': 1, 'S1B1': 3, 'S2B0': 2, 'S2B1': 3, 'S3B0': 3, 'S3B1': 3}
+    train rgf1    e0      score-best {'S0B0': 3}; best drop {'S2B1': 1, 'S3B0': 2}
+    train rgf1    e1-4    score-best {'S0B0': 9, 'S2B1': 3}; best drop {'S0B0': 3, 'S1B0': 2, 'S2B1': 4, 'S3B0': 2, 'S3B1': 1}
+    train rgf1    e5-9    score-best {'S2B1': 15}; best drop {'S0B1': 1, 'S1B0': 2, 'S1B1': 3, 'S2B1': 5, 'S3B0': 3, 'S3B1': 1}
+    train rgf1    e10-14  score-best {'S2B0': 4, 'S2B1': 11}; best drop {'S0B0': 4, 'S1B0': 1, 'S1B1': 1, 'S2B1': 5, 'S3B0': 4}
+    train rgf1    e15-19  score-best {'S2B0': 9, 'S2B1': 6}; best drop {'S0B0': 3, 'S1B0': 2, 'S2B0': 3, 'S2B1': 5, 'S3B0': 1, 'S3B1': 1}
+    train sgd_gf1 e0      score-best {'S2B1': 2, 'S3B1': 1}; best drop {'S2B0': 1, 'S2B1': 1, 'S3B0': 1}
+    train sgd_gf1 e1-4    score-best {'S2B1': 10, 'S3B0': 2}; best drop {'S0B0': 1, 'S0B1': 1, 'S2B1': 5, 'S3B0': 3, 'S3B1': 2}
+    train sgd_gf1 e5-9    score-best {'S3B0': 15}; best drop {'S0B1': 1, 'S1B0': 1, 'S2B0': 1, 'S2B1': 5, 'S3B0': 7}
+    train sgd_gf1 e10-14  score-best {'S3B0': 15}; best drop {'S0B0': 3, 'S0B1': 1, 'S1B1': 1, 'S2B0': 3, 'S2B1': 5, 'S3B0': 2}
+    train sgd_gf1 e15-19  score-best {'S3B0': 15}; best drop {'S0B0': 7, 'S1B0': 1, 'S1B1': 1, 'S2B0': 3, 'S2B1': 1, 'S3B0': 2}
+
+  the grown (forced) layer against the best drop: rank of the grown layer in the drop order (1 = best), events where it is the best-drop layer
+    eval  first1  grown layer is best-drop at 11/60; median rank 3.0; ranks e0-19 seed-concatenated: [1, 2, 3, 5, 6, 2, 6, 3, 5, 1, 5, 5, 2, 3, 8, 2, 4, 7, 7, 3, 5, 1, 7, 5, 5, 2, 3, 1, 1, 2, 1, 2, 5, 7, 6, 3, 1, 2, 1, 6, 3, 8, 3, 3, 3, 1, 1, 6, 3, 3, 1, 7, 7, 2, 4, 3, 4, 5, 7, 5]
+    eval  rgf1    grown layer is best-drop at 16/60; median rank 3.0; ranks e0-19 seed-concatenated: [1, 6, 2, 3, 1, 3, 4, 2, 4, 8, 3, 8, 6, 4, 7, 1, 4, 6, 1, 4, 5, 2, 1, 1, 3, 1, 3, 1, 2, 1, 1, 4, 2, 3, 7, 6, 3, 4, 3, 2, 3, 8, 1, 1, 3, 2, 1, 7, 3, 7, 1, 1, 3, 2, 1, 3, 6, 3, 5, 4]
+    eval  sgd_gf1 grown layer is best-drop at 18/60; median rank 3.0; ranks e0-19 seed-concatenated: [7, 5, 2, 2, 1, 5, 4, 3, 4, 1, 2, 3, 5, 2, 1, 2, 3, 4, 1, 3, 5, 4, 1, 2, 3, 5, 1, 2, 6, 4, 3, 3, 4, 4, 7, 5, 3, 5, 1, 3, 7, 1, 4, 3, 5, 1, 3, 2, 2, 2, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1]
+    train first1  grown layer is best-drop at 3/60; median rank 5.5; ranks e0-19 seed-concatenated: [6, 1, 7, 8, 8, 5, 7, 4, 8, 3, 3, 4, 4, 3, 8, 6, 8, 5, 6, 1, 7, 7, 8, 5, 7, 5, 7, 7, 4, 7, 4, 5, 5, 5, 5, 4, 3, 5, 1, 8, 6, 8, 7, 4, 3, 7, 7, 5, 5, 6, 4, 5, 7, 5, 4, 8, 6, 8, 8, 8]
+    train rgf1    grown layer is best-drop at 9/60; median rank 4.0; ranks e0-19 seed-concatenated: [6, 8, 3, 3, 2, 4, 2, 3, 7, 8, 2, 8, 8, 4, 2, 2, 7, 8, 1, 1, 7, 4, 4, 3, 1, 6, 4, 6, 5, 6, 2, 1, 4, 3, 1, 5, 4, 8, 4, 2, 6, 8, 1, 2, 1, 3, 5, 6, 3, 6, 1, 1, 2, 2, 7, 2, 7, 5, 5, 5]
+    train sgd_gf1 grown layer is best-drop at 12/60; median rank 4.0; ranks e0-19 seed-concatenated: [7, 4, 5, 4, 7, 6, 3, 4, 3, 1, 5, 8, 6, 1, 1, 1, 1, 1, 2, 2, 4, 7, 1, 6, 6, 8, 5, 6, 7, 6, 5, 2, 5, 1, 6, 3, 2, 8, 4, 4, 6, 8, 7, 5, 5, 2, 3, 4, 4, 4, 5, 3, 1, 1, 6, 1, 3, 2, 1, 2]
+
+====================================================================================================
+3. SCORE LEAD > 1 AGAINST REALISED LEAD > 1 (events 1-19); extension of the 'selection artefact' rule
+
+  first1 eval
+    seed 0: S>1 1/19, R>1 4/19; S>1&R>1 0, S>1&R<=1 1, S<=1&R>1 4, S<=1&R<=1 14; P(R>1|S>1) 0/1 = 0%; P(S>1|R>1) 0/4 = 0%
+    seed 1: S>1 1/19, R>1 7/19; S>1&R>1 1, S>1&R<=1 0, S<=1&R>1 6, S<=1&R<=1 12; P(R>1|S>1) 1/1 = 100%; P(S>1|R>1) 1/7 = 14%
+    seed 2: S>1 1/19, R>1 6/19; S>1&R>1 0, S>1&R<=1 1, S<=1&R>1 6, S<=1&R<=1 12; P(R>1|S>1) 0/1 = 0%; P(S>1|R>1) 0/6 = 0%
+    pooled: S>1 3/57, R>1 17/57; S>1&R>1 1, S>1&R<=1 2, S<=1&R>1 16, S<=1&R<=1 38; P(R>1|S>1) 1/3 = 33%; P(S>1|R>1) 1/17 = 6%; agreement on the side of 1: 39/57 = 68%
+    rule extension seed 0: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 1: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 2: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension: holds in 0/3 seeds
+
+  first1 train
+    seed 0: S>1 1/19, R>1 2/19; S>1&R>1 1, S>1&R<=1 0, S<=1&R>1 1, S<=1&R<=1 17; P(R>1|S>1) 1/1 = 100%; P(S>1|R>1) 1/2 = 50%
+    seed 1: S>1 1/19, R>1 0/19; S>1&R>1 0, S>1&R<=1 1, S<=1&R>1 0, S<=1&R<=1 18; P(R>1|S>1) 0/1 = 0%; P(S>1|R>1) 0/0
+    seed 2: S>1 1/19, R>1 1/19; S>1&R>1 0, S>1&R<=1 1, S<=1&R>1 1, S<=1&R<=1 17; P(R>1|S>1) 0/1 = 0%; P(S>1|R>1) 0/1 = 0%
+    pooled: S>1 3/57, R>1 3/57; S>1&R>1 1, S>1&R<=1 2, S<=1&R>1 2, S<=1&R<=1 52; P(R>1|S>1) 1/3 = 33%; P(S>1|R>1) 1/3 = 33%; agreement on the side of 1: 53/57 = 93%
+    rule extension seed 0: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 1: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 2: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension: holds in 0/3 seeds
+  first1 s0 e1-19 leads (score | eval | train): e1:1.122|0.911|1.057 e2:0.791|0.853|0.262 e3:0.680|0.796|0.461 e4:0.598|1.059|0.588 e5:0.493|0.965|0.537 e6:0.496|0.447|0.456 e7:0.383|0.958|0.483 e8:0.342|0.933|0.340 e9:0.309|0.909|0.525 e10:0.415|0.871|0.533 e11:0.323|1.194|0.588 e12:0.265|0.902|0.902 e13:0.215|0.978|0.937 e14:0.223|1.040|0.871 e15:0.199|0.856|0.646 e16:0.182|0.615|1.101 e17:0.187|1.007|0.678 e18:0.175|0.863|0.971 e19:0.170|0.361|0.585
+  first1 s1 e1-19 leads (score | eval | train): e1:1.234|1.131|0.322 e2:0.939|0.788|0.831 e3:0.770|0.905|0.490 e4:0.543|0.888|0.740 e5:0.644|1.212|0.439 e6:0.496|0.927|0.458 e7:0.421|1.063|0.500 e8:0.423|1.030|0.677 e9:0.405|1.055|0.463 e10:0.370|1.264|0.651 e11:0.253|1.048|0.446 e12:0.300|0.707|0.371 e13:0.274|0.747|0.628 e14:0.290|0.770|0.284 e15:0.291|0.776|0.720 e16:0.226|0.689|0.460 e17:0.193|0.771|0.373 e18:0.184|0.612|0.581 e19:0.159|0.745|0.650
+  first1 s2 e1-19 leads (score | eval | train): e1:1.176|0.834|0.250 e2:0.837|0.762|0.263 e3:0.852|0.897|1.846 e4:0.681|0.665|0.631 e5:0.482|1.070|0.755 e6:0.454|1.019|0.452 e7:0.402|1.059|0.697 e8:0.380|1.086|0.573 e9:0.395|0.794|0.325 e10:0.324|1.160|0.530 e11:0.366|0.968|0.477 e12:0.320|0.560|0.301 e13:0.340|0.957|0.873 e14:0.308|0.979|0.476 e15:0.402|0.982|0.432 e16:0.361|0.571|0.495 e17:0.349|0.993|0.266 e18:0.384|0.136|0.156 e19:0.366|1.123|0.389
+
+  rgf1 eval
+    seed 0: S>1 3/19, R>1 4/19; S>1&R>1 1, S>1&R<=1 2, S<=1&R>1 3, S<=1&R<=1 13; P(R>1|S>1) 1/3 = 33%; P(S>1|R>1) 1/4 = 25%
+    seed 1: S>1 3/19, R>1 8/19; S>1&R>1 2, S>1&R<=1 1, S<=1&R>1 6, S<=1&R<=1 10; P(R>1|S>1) 2/3 = 67%; P(S>1|R>1) 2/8 = 25%
+    seed 2: S>1 3/19, R>1 8/19; S>1&R>1 2, S>1&R<=1 1, S<=1&R>1 6, S<=1&R<=1 10; P(R>1|S>1) 2/3 = 67%; P(S>1|R>1) 2/8 = 25%
+    pooled: S>1 9/57, R>1 20/57; S>1&R>1 5, S>1&R<=1 4, S<=1&R>1 15, S<=1&R<=1 33; P(R>1|S>1) 5/9 = 56%; P(S>1|R>1) 5/20 = 25%; agreement on the side of 1: 38/57 = 67%
+    rule extension seed 0: score lead > 1.5 at [1, 2]; realised lead < 1 at [2] -> holds
+    rule extension seed 1: score lead > 1.5 at [1, 2]; realised lead < 1 at [1] -> holds
+    rule extension seed 2: score lead > 1.5 at [1, 2]; realised lead < 1 at [1] -> holds
+    rule extension: holds in 3/3 seeds
+
+  rgf1 train
+    seed 0: S>1 3/19, R>1 3/19; S>1&R>1 0, S>1&R<=1 3, S<=1&R>1 3, S<=1&R<=1 13; P(R>1|S>1) 0/3 = 0%; P(S>1|R>1) 0/3 = 0%
+    seed 1: S>1 3/19, R>1 4/19; S>1&R>1 0, S>1&R<=1 3, S<=1&R>1 4, S<=1&R<=1 12; P(R>1|S>1) 0/3 = 0%; P(S>1|R>1) 0/4 = 0%
+    seed 2: S>1 3/19, R>1 4/19; S>1&R>1 1, S>1&R<=1 2, S<=1&R>1 3, S<=1&R<=1 13; P(R>1|S>1) 1/3 = 33%; P(S>1|R>1) 1/4 = 25%
+    pooled: S>1 9/57, R>1 11/57; S>1&R>1 1, S>1&R<=1 8, S<=1&R>1 10, S<=1&R<=1 38; P(R>1|S>1) 1/9 = 11%; P(S>1|R>1) 1/11 = 9%; agreement on the side of 1: 39/57 = 68%
+    rule extension seed 0: score lead > 1.5 at [1, 2]; realised lead < 1 at [1, 2] -> holds
+    rule extension seed 1: score lead > 1.5 at [1, 2]; realised lead < 1 at [1, 2] -> holds
+    rule extension seed 2: score lead > 1.5 at [1, 2]; realised lead < 1 at [1] -> holds
+    rule extension: holds in 3/3 seeds
+  rgf1 s0 e1-19 leads (score | eval | train): e1:2.825|1.023|0.367 e2:2.072|0.988|0.681 e3:1.067|0.958|0.737 e4:0.869|1.160|0.951 e5:0.854|0.842|0.690 e6:0.963|0.552|0.731 e7:0.655|0.795|0.585 e8:0.561|0.901|0.525 e9:0.499|0.863|0.881 e10:0.517|0.906|0.860 e11:0.485|0.992|0.542 e12:0.310|0.951|1.152 e13:0.306|1.061|0.616 e14:0.301|1.059|0.479 e15:0.351|0.775|1.677 e16:0.326|0.738|1.082 e17:0.375|0.886|0.851 e18:0.365|0.737|0.476 e19:0.367|0.773|0.900
+  rgf1 s1 e1-19 leads (score | eval | train): e1:3.245|0.877|0.773 e2:1.654|1.029|0.741 e3:1.072|1.121|0.561 e4:0.674|0.923|1.011 e5:0.603|1.051|0.514 e6:0.469|0.908|0.805 e7:0.374|1.138|0.986 e8:0.384|1.201|1.068 e9:0.301|1.117|0.540 e10:0.303|1.038|0.821 e11:0.283|1.031|1.448 e12:0.221|0.957|0.472 e13:0.224|0.516|0.500 e14:0.174|0.942|0.610 e15:0.199|0.944|0.700 e16:0.180|0.739|0.688 e17:0.177|0.878|1.061 e18:0.168|0.738|0.836 e19:0.133|0.746|0.291
+  rgf1 s2 e1-19 leads (score | eval | train): e1:2.973|0.860|0.461 e2:1.667|1.038|1.117 e3:1.452|1.188|0.924 e4:0.822|0.959|1.084 e5:0.689|0.992|0.736 e6:0.711|1.048|0.514 e7:0.526|0.955|0.703 e8:0.530|0.962|0.343 e9:0.558|0.823|0.438 e10:0.636|1.012|4.818 e11:0.759|1.420|1.184 e12:0.713|0.846|0.818 e13:0.321|0.927|0.807 e14:0.321|1.005|0.504 e15:0.305|0.965|0.931 e16:0.365|0.759|0.755 e17:0.363|1.140|0.489 e18:0.310|0.725|0.402 e19:0.304|1.058|0.480
+
+  sgd_gf1 eval
+    seed 0: S>1 0/19, R>1 6/19; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 6, S<=1&R<=1 13; P(R>1|S>1) 0/0; P(S>1|R>1) 0/6 = 0%
+    seed 1: S>1 0/19, R>1 6/19; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 6, S<=1&R<=1 13; P(R>1|S>1) 0/0; P(S>1|R>1) 0/6 = 0%
+    seed 2: S>1 0/19, R>1 13/19; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 13, S<=1&R<=1 6; P(R>1|S>1) 0/0; P(S>1|R>1) 0/13 = 0%
+    pooled: S>1 0/57, R>1 25/57; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 25, S<=1&R<=1 32; P(R>1|S>1) 0/0; P(S>1|R>1) 0/25 = 0%; agreement on the side of 1: 32/57 = 56%
+    rule extension seed 0: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 1: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 2: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension: holds in 0/3 seeds
+
+  sgd_gf1 train
+    seed 0: S>1 0/19, R>1 3/19; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 3, S<=1&R<=1 16; P(R>1|S>1) 0/0; P(S>1|R>1) 0/3 = 0%
+    seed 1: S>1 0/19, R>1 7/19; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 7, S<=1&R<=1 12; P(R>1|S>1) 0/0; P(S>1|R>1) 0/7 = 0%
+    seed 2: S>1 0/19, R>1 4/19; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 4, S<=1&R<=1 15; P(R>1|S>1) 0/0; P(S>1|R>1) 0/4 = 0%
+    pooled: S>1 0/57, R>1 14/57; S>1&R>1 0, S>1&R<=1 0, S<=1&R>1 14, S<=1&R<=1 43; P(R>1|S>1) 0/0; P(S>1|R>1) 0/14 = 0%; agreement on the side of 1: 43/57 = 75%
+    rule extension seed 0: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 1: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension seed 2: score lead > 1.5 at []; realised lead < 1 at [] -> no qualifying event
+    rule extension: holds in 0/3 seeds
+  sgd_gf1 s0 e1-19 leads (score | eval | train): e1:0.130|0.560|0.487 e2:0.069|0.981|0.369 e3:0.031|0.955|0.632 e4:0.021|1.136|0.305 e5:0.016|0.921|0.457 e6:0.009|0.897|0.703 e7:0.008|0.866|0.805 e8:0.009|1.025|1.195 e9:0.006|0.652|0.534 e10:0.009|0.947|0.868 e11:0.007|0.998|0.879 e12:0.006|0.977|2.014 e13:0.004|1.048|0.565 e14:0.005|0.941|0.469 e15:0.004|1.033|0.845 e16:0.004|1.066|0.939 e17:0.004|1.085|0.915 e18:0.004|0.988|1.138 e19:0.005|0.681|0.411
+  sgd_gf1 s1 e1-19 leads (score | eval | train): e1:0.088|0.855|0.493 e2:0.046|1.156|1.117 e3:0.031|0.960|1.042 e4:0.018|0.851|0.691 e5:0.015|0.845|0.677 e6:0.009|1.029|0.576 e7:0.008|0.904|0.475 e8:0.009|0.771|0.542 e9:0.007|0.741|0.460 e10:0.008|0.874|0.469 e11:0.008|0.897|0.849 e12:0.007|0.839|0.476 e13:0.007|0.782|0.424 e14:0.007|1.055|1.210 e15:0.008|0.962|1.346 e16:0.006|1.002|1.295 e17:0.005|1.209|1.127 e18:0.004|0.964|0.841 e19:0.005|1.074|1.051
+  sgd_gf1 s2 e1-19 leads (score | eval | train): e1:0.122|1.031|0.258 e2:0.053|0.865|0.336 e3:0.035|0.977|0.679 e4:0.026|1.213|0.557 e5:0.013|1.047|0.807 e6:0.009|0.900|0.534 e7:0.010|1.161|0.760 e8:0.009|0.926|0.631 e9:0.008|0.941|0.824 e10:0.014|1.034|n/a(<=0) e11:0.011|0.956|0.700 e12:0.009|1.302|5.445 e13:0.007|1.358|1.363 e14:0.008|1.041|0.542 e15:0.009|1.367|2.459 e16:0.009|1.270|0.949 e17:0.009|1.010|0.914 e18:0.011|1.406|1.706 e19:0.010|1.406|0.879
+
+  realised-lead summaries, events 1-19 (median over the 57 events of each arm; ratios only where den > 0)
+    first1  score 0.370, eval 0.909 (n=57), train 0.525 (n=57)
+    rgf1    score 0.469, eval 0.955 (n=57), train 0.736 (n=57)
+    sgd_gf1 score 0.009, eval 0.977 (n=57), train 0.732 (n=56)
+
+  event 0 of every run (Adam first growth; first1 and rgf1 share it within a seed)
+    first1  s0: score lead 3.183, eval lead 1.057 (stage-0 drop 0.10087, best other 0.09540), train lead 0.262 (stage-0 drop 0.00608, best other 0.02324); best score 0/4, eval 0/4, train 3
+    first1  s1: score lead 3.578, eval lead 0.592 (stage-0 drop 0.02923, best other 0.04935), train lead 0.106 (stage-0 drop 0.00328, best other 0.03097); best score 0/4, eval 5, train 3
+    first1  s2: score lead 3.576, eval lead 0.854 (stage-0 drop 0.05307, best other 0.06216), train lead 0.521 (stage-0 drop 0.00814, best other 0.01565); best score 0/4, eval 3, train 6
+    rgf1    s0: score lead 3.183, eval lead 1.057 (stage-0 drop 0.10087, best other 0.09540), train lead 0.262 (stage-0 drop 0.00608, best other 0.02324); best score 0/4, eval 0/4, train 3
+    rgf1    s1: score lead 3.578, eval lead 0.592 (stage-0 drop 0.02923, best other 0.04935), train lead 0.106 (stage-0 drop 0.00328, best other 0.03097); best score 0/4, eval 5, train 3
+    rgf1    s2: score lead 3.576, eval lead 0.854 (stage-0 drop 0.05307, best other 0.06216), train lead 0.521 (stage-0 drop 0.00814, best other 0.01565); best score 0/4, eval 3, train 6
+    sgd_gf1 s0: score lead 0.492, eval lead 0.523 (stage-0 drop 0.02829, best other 0.05405), train lead 0.209 (stage-0 drop 0.00654, best other 0.03123); best score 6, eval 7, train 6
+    sgd_gf1 s1: score lead 0.479, eval lead 0.848 (stage-0 drop 0.09533, best other 0.11244), train lead 0.683 (stage-0 drop 0.03637, best other 0.05321); best score 7, eval 3, train 2
+    sgd_gf1 s2: score lead 0.393, eval lead 0.614 (stage-0 drop 0.02858, best other 0.04655), train lead 0.209 (stage-0 drop 0.00463, best other 0.02213); best score 6, eval 3, train 3
+
+====================================================================================================
+4. SIZE OF THE MISSES: (best drop - score-best layer's drop) / best drop, at layer-level disagreements
+
+  mode eval
+    first1   e0-19: n 49 (undefined, best drop <= 0: 0); relative median 28.0%, quartiles 20.2%-33.9%, max 85.3% (first1 s2 e18: best S3B1 0.01320, score-best S2B1 0.00194); absolute median 0.01063 nats, max 0.06312
+    first1   e1-19: n 47 (undefined, best drop <= 0: 0); relative median 28.0%, quartiles 21.3%-33.4%, max 85.3% (first1 s2 e18: best S3B1 0.01320, score-best S2B1 0.00194); absolute median 0.01063 nats, max 0.06312
+    rgf1     e0-19: n 50 (undefined, best drop <= 0: 0); relative median 25.2%, quartiles 14.7%-35.8%, max 57.7% (rgf1 s0 e6: best S3B0 0.02147, score-best S2B1 0.00908); absolute median 0.00915 nats, max 0.03502
+    rgf1     e1-19: n 48 (undefined, best drop <= 0: 0); relative median 25.2%, quartiles 14.8%-35.4%, max 57.7% (rgf1 s0 e6: best S3B0 0.02147, score-best S2B1 0.00908); absolute median 0.00861 nats, max 0.03502
+    sgd_gf1  e0-19: n 53 (undefined, best drop <= 0: 0); relative median 33.6%, quartiles 21.2%-46.1%, max 88.0% (sgd_gf1 s2 e18: best S0B0 0.05360, score-best S3B0 0.00642); absolute median 0.02633 nats, max 0.05828
+    sgd_gf1  e1-19: n 50 (undefined, best drop <= 0: 0); relative median 34.0%, quartiles 21.2%-47.6%, max 88.0% (sgd_gf1 s2 e18: best S0B0 0.05360, score-best S3B0 0.00642); absolute median 0.02847 nats, max 0.05828
+    ALL      e0-19: n 152 (undefined, best drop <= 0: 0); relative median 28.4%, quartiles 16.8%-39.2%, max 88.0% (sgd_gf1 s2 e18: best S0B0 0.05360, score-best S3B0 0.00642); absolute median 0.01223 nats, max 0.06312
+    ALL      e1-19: n 145 (undefined, best drop <= 0: 0); relative median 28.9%, quartiles 17.2%-39.1%, max 88.0% (sgd_gf1 s2 e18: best S0B0 0.05360, score-best S3B0 0.00642); absolute median 0.01193 nats, max 0.06312
+    per run (eval, events 0-19): n disagreements, median / max relative loss
+      first1  s0: n 15, median 26.8%, max 55.3%
+      first1  s1: n 15, median 26.8%, max 54.3%
+      first1  s2: n 19, median 31.6%, max 85.3%
+      rgf1    s0: n 17, median 17.0%, max 57.7%
+      rgf1    s1: n 17, median 35.1%, max 44.8%
+      rgf1    s2: n 16, median 22.0%, max 47.3%
+      sgd_gf1 s0: n 18, median 37.2%, max 62.5%
+      sgd_gf1 s1: n 17, median 29.5%, max 71.6%
+      sgd_gf1 s2: n 18, median 32.9%, max 88.0%
+    at stage-level disagreements (66 events): median 27.1%, max 88.0%
+    events where the score-best layer's eval drop is negative (relative loss > 100%): 0 []
+
+  mode train
+    first1   e0-19: n 47 (undefined, best drop <= 0: 0); relative median 44.1%, quartiles 23.9%-60.8%, max 89.4% (first1 s1 e0: best S3B0 0.03097, score-best S0B0 0.00328); absolute median 0.00358 nats, max 0.02768
+    first1   e1-19: n 44 (undefined, best drop <= 0: 0); relative median 40.7%, quartiles 22.4%-56.5%, max 85.1% (first1 s0 e10: best S1B1 0.00999, score-best S2B0 0.00148); absolute median 0.00323 nats, max 0.02530
+    rgf1     e0-19: n 45 (undefined, best drop <= 0: 0); relative median 36.3%, quartiles 19.1%-63.9%, max 319.3% (rgf1 s2 e10: best S0B0 0.00311, score-best S2B1 -0.00681); absolute median 0.00323 nats, max 0.02768
+    rgf1     e1-19: n 42 (undefined, best drop <= 0: 0); relative median 33.6%, quartiles 18.0%-58.3%, max 319.3% (rgf1 s2 e10: best S0B0 0.00311, score-best S2B1 -0.00681); absolute median 0.00311 nats, max 0.01951
+    sgd_gf1  e0-19: n 42 (undefined, best drop <= 0: 1); relative median 48.7%, quartiles 24.3%-63.9%, max 237.9% (sgd_gf1 s1 e16: best S0B0 0.00490, score-best S3B0 -0.00675); absolute median 0.00639 nats, max 0.02262
+    sgd_gf1  e1-19: n 40 (undefined, best drop <= 0: 1); relative median 48.7%, quartiles 23.7%-62.4%, max 237.9% (sgd_gf1 s1 e16: best S0B0 0.00490, score-best S3B0 -0.00675); absolute median 0.00633 nats, max 0.02262
+    ALL      e0-19: n 134 (undefined, best drop <= 0: 1); relative median 44.0%, quartiles 22.7%-63.4%, max 319.3% (rgf1 s2 e10: best S0B0 0.00311, score-best S2B1 -0.00681); absolute median 0.00449 nats, max 0.02768
+    ALL      e1-19: n 126 (undefined, best drop <= 0: 1); relative median 41.0%, quartiles 21.2%-60.9%, max 319.3% (rgf1 s2 e10: best S0B0 0.00311, score-best S2B1 -0.00681); absolute median 0.00424 nats, max 0.02530
+    per run (train, events 0-19): n disagreements, median / max relative loss
+      first1  s0: n 15, median 46.8%, max 85.1%
+      first1  s1: n 16, median 28.3%, max 89.4%
+      first1  s2: n 16, median 50.0%, max 82.4%
+      rgf1    s0: n 16, median 55.8%, max 296.4%
+      rgf1    s1: n 16, median 33.4%, max 89.4%
+      rgf1    s2: n 13, median 28.2%, max 319.3%
+      sgd_gf1 s0: n 13, median 57.3%, max 146.0%
+      sgd_gf1 s1: n 15, median 37.1%, max 237.9%
+      sgd_gf1 s2: n 15, median 45.5%, max 167.4%
+    at stage-level disagreements (42 events): median 57.2%, max 319.3%
+    events where the score-best layer's train drop is negative (relative loss > 100%): 7 [('rgf1', 0, 16, -0.00127), ('rgf1', 2, 10, -0.00681), ('sgd_gf1', 0, 13, -0.00361), ('sgd_gf1', 1, 16, -0.00675), ('sgd_gf1', 2, 7, -0.00911), ('sgd_gf1', 2, 10, -0.02254), ('sgd_gf1', 2, 12, -0.00025)]
+
+  for reference: the grown (forced, V3's) layer's relative loss against the best drop, all events
+    eval  first1  n 60, median 15.2%, max 91.9%
+    eval  rgf1    n 60, median 9.7%, max 50.7%
+    eval  sgd_gf1 n 60, median 6.9%, max 47.7%
+    train first1  n 60, median 56.8%, max 105.5%
+    train rgf1    n 60, median 37.8%, max 296.4%
+    train sgd_gf1 n 59, median 34.1%, max 80.2%
+
+  max relative loss restricted to events where the score-best layer's drop is >= 0
+    eval  first1   n 49, median 28.0%, max 85.3% (first1 s2 e18)
+    eval  rgf1     n 50, median 25.2%, max 57.7% (rgf1 s0 e6)
+    eval  sgd_gf1  n 53, median 33.6%, max 88.0% (sgd_gf1 s2 e18)
+    eval  ALL      n 152, median 28.4%, max 88.0% (sgd_gf1 s2 e18)
+    train first1   n 47, median 44.1%, max 89.4% (first1 s1 e0)
+    train rgf1     n 43, median 35.3%, max 89.4% (rgf1 s1 e0)
+    train sgd_gf1  n 38, median 42.9%, max 77.5% (sgd_gf1 s0 e12)
+    train ALL      n 128, median 41.0%, max 89.4% (first1 s1 e0)
+
+====================================================================================================
+CONTEXT FOR B6
+  eval-best layer against train-best layer (do the two realised modes agree with each other?)
+    first1   e0-19: same best layer 10/60 = 17%; same stage-0 verdict 39/60 = 65%
+    first1   e1-19: same best layer 10/57 = 18%; same stage-0 verdict 37/57 = 65%
+    rgf1     e0-19: same best layer 13/60 = 22%; same stage-0 verdict 38/60 = 63%
+    rgf1     e1-19: same best layer 13/57 = 23%; same stage-0 verdict 36/57 = 63%
+    sgd_gf1  e0-19: same best layer 25/60 = 42%; same stage-0 verdict 41/60 = 68%
+    sgd_gf1  e1-19: same best layer 24/57 = 42%; same stage-0 verdict 38/57 = 67%
+    ALL      e0-19: same best layer 48/180 = 27%; same stage-0 verdict 118/180 = 66%
+    ALL      e1-19: same best layer 47/171 = 27%; same stage-0 verdict 111/171 = 65%
+
+  Spearman (8 layers) of score against drop, and rank of the score-best layer in the drop order (1 = best, ties averaged), events 0-19
+    first1   eval: median rho +0.05, rho <= 0 at 29/60 = 48%, median rank of score-best 5.0 | train: median rho -0.18, rho <= 0 at 36/60 = 60%, median rank of score-best 3.0
+    rgf1     eval: median rho -0.06, rho <= 0 at 32/60 = 53%, median rank of score-best 5.0 | train: median rho +0.02, rho <= 0 at 30/60 = 50%, median rank of score-best 3.0
+    sgd_gf1  eval: median rho -0.31, rho <= 0 at 43/60 = 72%, median rank of score-best 5.5 | train: median rho +0.21, rho <= 0 at 22/60 = 37%, median rank of score-best 3.0
+    ALL      eval: median rho -0.07, rho <= 0 at 104/180 = 58%, median rank of score-best 5.0 | train: median rho +0.04, rho <= 0 at 88/180 = 49%, median rank of score-best 3.0
+
+  how flat the drops are: (best - second-best drop) / best drop, median over events; and the modal best layer's share of a run's 20 events (score / eval / train)
+    first1  s0: top-2 gap eval 4.7%, train 22.7%; modal best: score S2B0 10/20, eval S2B1 5/20, train S3B0 5/20
+    first1  s1: top-2 gap eval 4.9%, train 12.0%; modal best: score S2B1 14/20, eval S1B1 4/20, train S3B0 7/20
+    first1  s2: top-2 gap eval 6.1%, train 20.1%; modal best: score S2B1 18/20, eval S0B0 5/20, train S2B1 6/20
+    rgf1    s0: top-2 gap eval 5.6%, train 14.6%; modal best: score S2B0 9/20, eval S0B0 4/20, train S3B0 6/20
+    rgf1    s1: top-2 gap eval 4.8%, train 7.6%; modal best: score S2B1 12/20, eval S0B0 6/20, train S2B1 8/20
+    rgf1    s2: top-2 gap eval 4.3%, train 18.7%; modal best: score S2B1 16/20, eval S0B0 6/20, train S2B1 8/20
+    sgd_gf1 s0: top-2 gap eval 5.6%, train 15.1%; modal best: score S3B0 15/20, eval S0B0 5/20, train S3B0 5/20
+    sgd_gf1 s1: top-2 gap eval 3.9%, train 11.9%; modal best: score S3B0 16/20, eval S0B0 5/20, train S0B0 6/20
+    sgd_gf1 s2: top-2 gap eval 8.5%, train 19.3%; modal best: score S3B0 16/20, eval S0B0 12/20, train S2B1 8/20
+
+  shared decisions with the stage-A probes (bit-identical scores and line_search_all), events 0-3:
+    first1  s0 vs resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8: e0 =, e1 =, e2 differs, e3 differs
+    first1  s1 vs resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8: e0 =, e1 =, e2 differs, e3 differs
+    first1  s2 vs resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8: e0 =, e1 =, e2 differs, e3 differs
+    rgf1    s0 vs resnet18_adam_V3_eval_seed0_forced_lsall_stop8: e0 =, e1 =, e2 differs, e3 differs
+    rgf1    s1 vs resnet18_adam_V3_eval_seed1_forced_lsall_stop8: e0 =, e1 =, e2 differs, e3 differs
+    rgf1    s2 vs resnet18_adam_V3_eval_seed2_forced_lsall_stop8: e0 =, e1 =, e2 differs, e3 differs
+    sgd_gf1 s0 vs resnet18_sgd_V3_eval_seed0_gf1_forced_lsall_stop8: e0 =, e1 =, e2 =, e3 =
+    sgd_gf1 s1 vs resnet18_sgd_V3_eval_seed1_gf1_forced_lsall_stop8: e0 =, e1 =, e2 =, e3 =
+    sgd_gf1 s2 vs resnet18_sgd_V3_eval_seed2_gf1_forced_lsall_stop8: e0 =, e1 =, e2 =, e3 =
+
+====================================================================================================
+5. SANITY: chosen (grown) layer's installed loss minus the search's loss at that layer
+  max |chosen_installed_minus_search_eval| over 180 events (None: 0): 7.451e-08 (sgd_gf1 s1 e3, signed +7.451e-08)
+    top 5: [('7.45e-08', 'sgd_gf1', 1, 3), ('5.96e-08', 'sgd_gf1', 2, 12), ('5.96e-08', 'first1', 0, 5), ('5.22e-08', 'rgf1', 1, 8), ('4.84e-08', 'rgf1', 2, 19)]
+    events where the floor raised channels: 120, max 7.451e-08; other events: 60, max 5.960e-08, exact zeros 16
+  max |chosen_installed_minus_search_train| over 180 events (None: 0): 7.078e-08 (rgf1 s0 e10, signed +7.078e-08)
+    top 5: [('7.08e-08', 'rgf1', 0, 10), ('5.96e-08', 'rgf1', 1, 8), ('5.59e-08', 'sgd_gf1', 2, 19), ('5.22e-08', 'sgd_gf1', 1, 12), ('5.22e-08', 'rgf1', 1, 10)]
+    events where the floor raised channels: 120, max 7.078e-08; other events: 60, max 4.470e-08, exact zeros 21
+  largest |installed - search| / |grown layer's eval drop|: 2.08e-05
+  largest |installed - search| / |grown layer's train drop|: 4.59e-05

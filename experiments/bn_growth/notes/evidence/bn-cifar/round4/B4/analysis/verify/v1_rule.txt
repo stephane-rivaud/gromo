@@ -1,0 +1,49 @@
+=== C1/C2: B4 runs ===
+V3       s0: status=done sha=dd706ffc idx=153 n_events=20 rejected=0 rejected_events=0 forced=0 li==free:True final_acc=0.8604 ep50_acc=0.8604 epoch=50 params=2065098 ep50_params=2065098 lr=0.005 wd=0.0005 epochs=50 added=[32]
+V3       s1: status=done sha=dd706ffc idx=154 n_events=20 rejected=0 rejected_events=0 forced=0 li==free:True final_acc=0.8642 ep50_acc=0.8642 epoch=50 params=2212554 ep50_params=2212554 lr=0.005 wd=0.0005 epochs=50 added=[32]
+V3       s2: status=done sha=dd706ffc idx=155 n_events=20 rejected=0 rejected_events=0 forced=0 li==free:True final_acc=0.8656 ep50_acc=0.8656 epoch=50 params=2138826 ep50_params=2138826 lr=0.005 wd=0.0005 epochs=50 added=[32]
+baseline s0: status=done sha=dd706ffc idx=156 n_events=20 rejected=0 rejected_events=0 forced=0 li==free:True final_acc=0.8984 ep50_acc=0.8984 epoch=50 params=2360010 ep50_params=2360010 lr=0.005 wd=0.0005 epochs=50 added=[32]
+baseline s1: status=done sha=dd706ffc idx=157 n_events=20 rejected=0 rejected_events=0 forced=0 li==free:True final_acc=0.8987 ep50_acc=0.8987 epoch=50 params=2360010 ep50_params=2360010 lr=0.005 wd=0.0005 epochs=50 added=[32]
+baseline s2: status=done sha=dd706ffc idx=158 n_events=20 rejected=0 rejected_events=0 forced=0 li==free:True final_acc=0.8977 ep50_acc=0.8977 epoch=50 params=2360010 ep50_params=2360010 lr=0.005 wd=0.0005 epochs=50 added=[32]
+
+stage-0 events, gap and verdicts
+s0: V3 5 [0, 1, 2, 3, 4] | baseline 1 [0] | V3>=6 False bl<=3 True placement False | gap -3.8000 acc-half True | both False
+s1: V3 3 [0, 1, 2] | baseline 1 [0] | V3>=6 False bl<=3 True placement False | gap -3.4500 acc-half True | both False
+s2: V3 4 [0, 1, 2, 3] | baseline 1 [0] | V3>=6 False bl<=3 True placement False | gap -3.2100 acc-half True | both False
+mean gap -3.4867 sd 0.2967
+V3 ['86.04', '86.42', '86.56'] mean 86.3400 sd 0.2691
+baseline ['89.84', '89.87', '89.77'] mean 89.8267 sd 0.0513
+
+=== C3: sequences ===
+V3       s0: 00004622222222222222 counts {S0B0:4, S2B0:14, S0B1:1, S2B1:1}
+V3       s1: 00062222222222222222 counts {S0B0:3, S2B0:16, S2B1:1}
+V3       s2: 00006222222222222222 counts {S0B0:4, S2B0:15, S2B1:1}
+baseline s0: 06222222222222222222 counts {S0B0:1, S2B0:18, S2B1:1}
+baseline s1: 06222222222222222222 counts {S0B0:1, S2B0:18, S2B1:1}
+baseline s2: 06222222222222222222 counts {S0B0:1, S2B0:18, S2B1:1}
+s0: same layer at 15/20 events, first diff event 1, last stage-0 V3 event 4, V3 first S2B1 event 5, baseline first S2B1 event 1
+   V3 without stage0: 622222222222222 (len 15); baseline without stage0: 6222222222222222222
+s1: same layer at 17/20 events, first diff event 1, last stage-0 V3 event 2, V3 first S2B1 event 3, baseline first S2B1 event 1
+   V3 without stage0: 62222222222222222 (len 17); baseline without stage0: 6222222222222222222
+s2: same layer at 16/20 events, first diff event 1, last stage-0 V3 event 3, V3 first S2B1 event 4, baseline first S2B1 event 1
+   V3 without stage0: 6222222222222222 (len 16); baseline without stage0: 6222222222222222222
+
+=== C4: references ===
+SGD lr0.05 s0: V3 idx 38 lr 0.05/0.001 status done seq 62223333333333223222 stage0 0 final 0.913 | baseline idx 25 status done seq 62232323232232223222 stage0 0 final 0.9124 | gap +0.0600 | rej V3 0 bl 0 forced V3 0 bl 0
+SGD lr0.05 s1: V3 idx 39 lr 0.05/0.001 status done seq 73333333333333333333 stage0 0 final 0.9091 | baseline idx 26 status done seq 73333333333333333333 stage0 0 final 0.9101 | gap -0.1000 | rej V3 0 bl 0 forced V3 0 bl 0
+SGD lr0.05 s2: V3 idx 40 lr 0.05/0.001 status done seq 62223333333333332222 stage0 0 final 0.9095 | baseline idx 27 status done seq 62273333333333333333 stage0 0 final 0.9266 | gap -1.7100 | rej V3 0 bl 0 forced V3 0 bl 0
+SGD lr0.05 mean gap -0.5833 sd 0.9790
+Adam s0: V3 idx 1 lr 0.05/0.001 status done seq 00000000060222222222 stage0 10 final 0.8649 | baseline idx 0 status done seq 00625222222222222222 stage0 2 final 0.9054 | gap -4.0500 | rej V3 0 bl 0 forced V3 0 bl 0
+Adam s1: V3 idx 7 lr 0.05/0.001 status done seq 00000000000006662222 stage0 13 final 0.8597 | baseline idx 6 status done seq 00652222222222222222 stage0 2 final 0.9095 | gap -4.9800 | rej V3 0 bl 0 forced V3 0 bl 0
+Adam s2: V3 idx 13 lr 0.05/0.001 status done seq 00000004400000000000 stage0 20 final 0.8219 | baseline idx 12 status done seq 06225222222222222222 stage0 1 final 0.9095 | gap -8.7600 | rej V3 0 bl 0 forced V3 0 bl 0
+Adam mean gap -5.9300 sd 2.4946
+
+=== C5: B4 - lr0.05 same arm/seed ===
+V3 s0: B4 86.04 lr0.05 91.30 diff -5.2600
+V3 s1: B4 86.42 lr0.05 90.91 diff -4.4900
+V3 s2: B4 86.56 lr0.05 90.95 diff -4.3900
+V3 mean diff -4.7133
+baseline s0: B4 89.84 lr0.05 91.24 diff -1.4000
+baseline s1: B4 89.87 lr0.05 91.01 diff -1.1400
+baseline s2: B4 89.77 lr0.05 92.66 diff -2.8900
+baseline mean diff -1.8100

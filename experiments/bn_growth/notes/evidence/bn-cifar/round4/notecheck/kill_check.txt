@@ -1,0 +1,235 @@
+resnet18_adam_V3_eval_seed0_forced_lsall_stop8.json
+  ev 1 L0 s*=0.5   next=2 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=5 final=1.0
+      5:1.00 6:1.00
+  ev 2 L0 s*=0.25  next=3 s*next=0.5 jump=1.0 dead_before_next=True first_dead_ep=7 final=0.96875
+      7:0.97 8:0.97
+  ev 3 L0 s*=0.5   next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=None
+      
+resnet18_adam_V3_eval_seed1_forced_lsall_stop8.json
+  ev 1 L0 s*=4.0   next=2 s*next=0.125 jump=1.07 dead_before_next=False first_dead_ep=None final=0.0
+      5:0.00 6:0.00
+  ev 2 L0 s*=0.125 next=3 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=7 final=0.5625
+      7:0.50 8:0.56
+  ev 3 L0 s*=0.125 next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=None
+      
+resnet18_adam_V3_eval_seed2_forced_lsall_stop8.json
+  ev 1 L0 s*=0.5   next=2 s*next=0.5 jump=1.0 dead_before_next=True first_dead_ep=5 final=0.9375
+      5:0.84 6:0.88
+  ev 2 L0 s*=0.5   next=3 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=7 final=0.9375
+      7:0.94 8:0.94
+  ev 3 L0 s*=0.25  next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=None
+      
+resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall.json
+  ev 1 L0 s*=0.5   next=2 s*next=0.5 jump=1.083 dead_before_next=False first_dead_ep=None final=0.0
+      5:0.00 6:0.00
+  ev 2 L0 s*=0.5   next=3 s*next=0.5 jump=1.306 dead_before_next=False first_dead_ep=None final=0.0
+      7:0.00 8:0.00
+  ev 3 L0 s*=0.5   next=4 s*next=0.5 jump=1.379 dead_before_next=False first_dead_ep=None final=0.0
+      9:0.00 10:0.00
+  ev 4 L0 s*=0.5   next=5 s*next=0.5 jump=1.474 dead_before_next=False first_dead_ep=None final=0.0
+      11:0.00 12:0.00
+  ev 5 L0 s*=0.5   next=6 s*next=0.5 jump=1.422 dead_before_next=False first_dead_ep=None final=0.0
+      13:0.00 14:0.00
+  ev 6 L0 s*=0.5   next=7 s*next=0.5 jump=1.411 dead_before_next=False first_dead_ep=None final=0.0
+      15:0.00 16:0.00
+  ev 7 L0 s*=0.5   next=8 s*next=0.5 jump=1.405 dead_before_next=False first_dead_ep=None final=0.0
+      17:0.00 18:0.00
+  ev 8 L0 s*=0.5   next=10 s*next=0.5 jump=1.344 dead_before_next=False first_dead_ep=None final=0.0
+      19:0.00 20:0.00 21:0.00 22:0.00
+  ev10 L0 s*=0.5   next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=0.0
+      23:0.00 24:0.00 25:0.00 26:0.00 27:0.00 28:0.00 29:0.00 30:0.00 31:0.00 32:0.00 33:0.00 34:0.00 35:0.00 36:0.00 37:0.00 38:0.00 39:0.00 40:0.00 41:0.00 42:0.00 43:0.00 44:0.00 45:0.00 46:0.00 47:0.00 48:0.00 49:0.00 50:0.00
+  ev12 L2 s*=2.0   next=13 s*next=1.0 jump=1.019 dead_before_next=False first_dead_ep=None final=0.0
+      27:0.00 28:0.00
+  ev13 L2 s*=1.0   next=14 s*next=2.0 jump=1.046 dead_before_next=False first_dead_ep=None final=0.0
+      29:0.00 30:0.00
+  ev14 L2 s*=2.0   next=15 s*next=0.125 jump=1.11 dead_before_next=False first_dead_ep=None final=0.0
+      31:0.00 32:0.00
+  ev15 L2 s*=0.125 next=16 s*next=0.125 jump=1.037 dead_before_next=False first_dead_ep=None final=0.0
+      33:0.00 34:0.00
+  ev16 L2 s*=0.125 next=17 s*next=0.0625 jump=1.007 dead_before_next=False first_dead_ep=None final=0.0
+      35:0.00 36:0.00
+  ev17 L2 s*=0.0625 next=18 s*next=0.125 jump=1.066 dead_before_next=False first_dead_ep=None final=0.0
+      37:0.00 38:0.00
+  ev18 L2 s*=0.125 next=19 s*next=0.0625 jump=1.009 dead_before_next=False first_dead_ep=None final=0.0
+      39:0.00 40:0.00
+  ev19 L2 s*=0.0625 next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=0.0
+      41:0.00 42:0.00 43:0.00 44:0.00 45:0.00 46:0.00 47:0.00 48:0.00 49:0.00 50:0.00
+resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall.json
+  ev 1 L0 s*=4.0   next=2 s*next=0.125 jump=1.049 dead_before_next=False first_dead_ep=None final=0.0
+      5:0.00 6:0.00
+  ev 2 L0 s*=0.125 next=3 s*next=0.125 jump=1.075 dead_before_next=False first_dead_ep=None final=0.0
+      7:0.00 8:0.00
+  ev 3 L0 s*=0.125 next=4 s*next=0.125 jump=1.101 dead_before_next=False first_dead_ep=None final=0.0
+      9:0.00 10:0.00
+  ev 4 L0 s*=0.125 next=5 s*next=0.125 jump=1.084 dead_before_next=False first_dead_ep=None final=0.0
+      11:0.00 12:0.00
+  ev 5 L0 s*=0.125 next=6 s*next=0.125 jump=1.104 dead_before_next=False first_dead_ep=None final=0.0
+      13:0.00 14:0.00
+  ev 6 L0 s*=0.125 next=7 s*next=0.125 jump=1.117 dead_before_next=False first_dead_ep=None final=0.0
+      15:0.00 16:0.00
+  ev 7 L0 s*=0.125 next=8 s*next=0.125 jump=1.097 dead_before_next=False first_dead_ep=None final=0.0
+      17:0.00 18:0.00
+  ev 8 L0 s*=0.125 next=9 s*next=0.125 jump=1.123 dead_before_next=False first_dead_ep=None final=0.0
+      19:0.00 20:0.00
+  ev 9 L0 s*=0.125 next=10 s*next=0.125 jump=1.184 dead_before_next=False first_dead_ep=None final=0.0
+      21:0.00 22:0.00
+  ev10 L0 s*=0.125 next=11 s*next=0.125 jump=1.175 dead_before_next=False first_dead_ep=None final=0.0
+      23:0.00 24:0.00
+  ev11 L0 s*=0.125 next=12 s*next=0.125 jump=1.242 dead_before_next=False first_dead_ep=None final=0.0
+      25:0.00 26:0.00
+  ev12 L0 s*=0.125 next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=0.0
+      27:0.00 28:0.00 29:0.00 30:0.00 31:0.00 32:0.00 33:0.00 34:0.00 35:0.00 36:0.00 37:0.00 38:0.00 39:0.00 40:0.00 41:0.00 42:0.00 43:0.00 44:0.00 45:0.00 46:0.00 47:0.00 48:0.00 49:0.00 50:0.00
+  ev14 L6 s*=1.0   next=15 s*next=0.5 jump=1.077 dead_before_next=False first_dead_ep=None final=0.0
+      31:0.00 32:0.00
+  ev15 L6 s*=0.5   next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=0.0
+      33:0.00 34:0.00 35:0.00 36:0.00 37:0.00 38:0.00 39:0.00 40:0.00 41:0.00 42:0.00 43:0.00 44:0.00 45:0.00 46:0.00 47:0.00 48:0.00 49:0.00 50:0.00
+  ev17 L2 s*=1.0   next=18 s*next=1.0 jump=1.949 dead_before_next=False first_dead_ep=None final=0.0
+      37:0.00 38:0.00
+  ev18 L2 s*=1.0   next=19 s*next=0.5 jump=1.373 dead_before_next=False first_dead_ep=None final=0.0
+      39:0.00 40:0.00
+  ev19 L2 s*=0.5   next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=0.0
+      41:0.00 42:0.00 43:0.00 44:0.00 45:0.00 46:0.00 47:0.00 48:0.00 49:0.00 50:0.00
+resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall.json
+  ev 1 L0 s*=0.5   next=2 s*next=0.5 jump=1.077 dead_before_next=False first_dead_ep=None final=0.0
+      5:0.00 6:0.00
+  ev 2 L0 s*=0.5   next=3 s*next=0.5 jump=1.268 dead_before_next=False first_dead_ep=None final=0.0
+      7:0.00 8:0.00
+  ev 3 L0 s*=0.5   next=4 s*next=0.5 jump=1.399 dead_before_next=False first_dead_ep=None final=0.0
+      9:0.00 10:0.00
+  ev 4 L0 s*=0.5   next=5 s*next=0.5 jump=1.479 dead_before_next=False first_dead_ep=None final=0.0
+      11:0.00 12:0.00
+  ev 5 L0 s*=0.5   next=6 s*next=0.5 jump=1.472 dead_before_next=False first_dead_ep=None final=0.0
+      13:0.00 14:0.00
+  ev 6 L0 s*=0.5   next=9 s*next=0.5 jump=1.35 dead_before_next=False first_dead_ep=None final=0.0
+      15:0.00 16:0.00 17:0.00 18:0.00 19:0.00 20:0.00
+  ev 8 L4 s*=2.0   next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=0.0
+      19:0.00 20:0.00 21:0.00 22:0.00 23:0.00 24:0.00 25:0.00 26:0.00 27:0.00 28:0.00 29:0.00 30:0.00 31:0.00 32:0.00 33:0.00 34:0.00 35:0.00 36:0.00 37:0.00 38:0.00 39:0.00 40:0.00 41:0.00 42:0.00 43:0.00 44:0.00 45:0.00 46:0.00 47:0.00 48:0.00 49:0.00 50:0.00
+  ev 9 L0 s*=0.5   next=10 s*next=0.5 jump=1.206 dead_before_next=False first_dead_ep=None final=0.0
+      21:0.00 22:0.00
+  ev10 L0 s*=0.5   next=11 s*next=1.0 jump=1.478 dead_before_next=False first_dead_ep=None final=0.0
+      23:0.00 24:0.00
+  ev11 L0 s*=1.0   next=12 s*next=1.0 jump=1.555 dead_before_next=False first_dead_ep=None final=0.0
+      25:0.00 26:0.00
+  ev12 L0 s*=1.0   next=13 s*next=0.125 jump=1.095 dead_before_next=False first_dead_ep=None final=0.0
+      27:0.00 28:0.00
+  ev13 L0 s*=0.125 next=14 s*next=0.125 jump=1.158 dead_before_next=False first_dead_ep=None final=0.0
+      29:0.00 30:0.00
+  ev14 L0 s*=0.125 next=15 s*next=0.125 jump=1.16 dead_before_next=False first_dead_ep=None final=0.0
+      31:0.00 32:0.00
+  ev15 L0 s*=0.125 next=16 s*next=0.0625 jump=1.026 dead_before_next=False first_dead_ep=None final=0.0
+      33:0.00 34:0.00
+  ev16 L0 s*=0.0625 next=17 s*next=0.0625 jump=1.015 dead_before_next=False first_dead_ep=None final=0.0
+      35:0.00 36:0.00
+  ev17 L0 s*=0.0625 next=18 s*next=0.0625 jump=1.045 dead_before_next=False first_dead_ep=None final=0.0
+      37:0.00 38:0.00
+  ev18 L0 s*=0.0625 next=19 s*next=0.0625 jump=1.092 dead_before_next=False first_dead_ep=None final=0.0
+      39:0.00 40:0.00
+  ev19 L0 s*=0.0625 next=None s*next=None jump=None dead_before_next=False first_dead_ep=None final=0.0
+      41:0.00 42:0.00 43:0.00 44:0.00 45:0.00 46:0.00 47:0.00 48:0.00 49:0.00 50:0.00
+resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall.json
+  ev 1 L0 s*=0.5   next=2 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=5 final=1.0
+      5:0.97 6:1.00
+  ev 2 L0 s*=0.25  next=3 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=7 final=1.0
+      7:0.91 8:0.91
+  ev 3 L0 s*=0.25  next=4 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=9 final=1.0
+      9:0.97 10:1.00
+  ev 4 L0 s*=0.25  next=5 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=11 final=1.0
+      11:1.00 12:1.00
+  ev 5 L0 s*=0.25  next=6 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=13 final=0.96875
+      13:0.97 14:0.97
+  ev 6 L0 s*=0.25  next=7 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=15 final=1.0
+      15:0.97 16:0.97
+  ev 7 L0 s*=0.25  next=8 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=17 final=1.0
+      17:1.00 18:1.00
+  ev 8 L0 s*=0.25  next=10 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=19 final=0.9375
+      19:0.94 20:0.94 21:0.94 22:0.94
+  ev10 L0 s*=0.25  next=None s*next=None jump=None dead_before_next=True first_dead_ep=23 final=0.96875
+      23:1.00 24:1.00 25:0.97 26:0.97 27:0.94 28:0.97 29:0.97 30:0.97 31:0.97 32:0.97 33:0.97 34:0.97 35:0.97 36:0.97 37:0.97 38:0.97 39:0.97 40:0.97 41:0.97 42:0.97 43:0.97 44:0.97 45:0.97 46:0.97 47:0.97 48:0.97 49:0.97 50:0.97
+  ev12 L2 s*=0.5   next=13 s*next=0.5 jump=1.0 dead_before_next=True first_dead_ep=27 final=0.96875
+      27:0.78 28:0.81
+  ev13 L2 s*=0.5   next=14 s*next=0.25 jump=1.0 dead_before_next=False first_dead_ep=None final=0.875
+      29:0.41 30:0.41
+  ev14 L2 s*=0.25  next=15 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=31 final=0.96875
+      31:0.97 32:0.97
+  ev15 L2 s*=0.25  next=16 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=33 final=0.96875
+      33:0.75 34:0.78
+  ev16 L2 s*=0.25  next=17 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=35 final=0.90625
+      35:0.56 36:0.56
+  ev17 L2 s*=0.25  next=18 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=38 final=0.96875
+      37:0.47 38:0.53
+  ev18 L2 s*=0.125 next=19 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=39 final=0.96875
+      39:0.66 40:0.66
+  ev19 L2 s*=0.125 next=None s*next=None jump=None dead_before_next=True first_dead_ep=41 final=0.65625
+      41:0.56 42:0.62 43:0.66 44:0.66 45:0.66 46:0.66 47:0.66 48:0.66 49:0.66 50:0.66
+resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall.json
+  ev 1 L0 s*=0.5   next=2 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=5 final=0.96875
+      5:0.97 6:1.00
+  ev 2 L0 s*=0.25  next=3 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=7 final=0.96875
+      7:0.88 8:0.94
+  ev 3 L0 s*=0.25  next=4 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=9 final=0.96875
+      9:0.97 10:0.97
+  ev 4 L0 s*=0.25  next=5 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=11 final=1.0
+      11:1.00 12:1.00
+  ev 5 L0 s*=0.25  next=6 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=13 final=1.0
+      13:1.00 14:1.00
+  ev 6 L0 s*=0.25  next=7 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=15 final=0.96875
+      15:0.88 16:0.88
+  ev 7 L0 s*=0.25  next=8 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=17 final=1.0
+      17:0.94 18:0.91
+  ev 8 L0 s*=0.25  next=9 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=19 final=0.96875
+      19:1.00 20:1.00
+  ev 9 L0 s*=0.25  next=10 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=21 final=0.96875
+      21:0.97 22:0.97
+  ev10 L0 s*=0.25  next=11 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=23 final=1.0
+      23:1.00 24:1.00
+  ev11 L0 s*=0.25  next=12 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=25 final=1.0
+      25:0.94 26:0.94
+  ev12 L0 s*=0.25  next=None s*next=None jump=None dead_before_next=True first_dead_ep=27 final=0.9375
+      27:0.94 28:0.94 29:0.94 30:0.94 31:0.94 32:0.94 33:0.94 34:0.94 35:0.94 36:0.94 37:0.94 38:0.94 39:0.94 40:0.94 41:0.94 42:0.94 43:0.94 44:0.94 45:0.94 46:0.94 47:0.94 48:0.94 49:0.94 50:0.94
+  ev14 L6 s*=0.25  next=15 s*next=0.5 jump=1.0 dead_before_next=True first_dead_ep=31 final=1.0
+      31:0.88 32:0.91
+  ev15 L6 s*=0.5   next=None s*next=None jump=None dead_before_next=True first_dead_ep=35 final=0.96875
+      33:0.06 34:0.25 35:0.72 36:0.75 37:0.84 38:0.88 39:0.97 40:0.97 41:0.97 42:0.97 43:0.97 44:0.97 45:0.97 46:0.97 47:0.97 48:0.97 49:0.97 50:0.97
+  ev17 L2 s*=0.5   next=18 s*next=0.5 jump=1.0 dead_before_next=True first_dead_ep=38 final=0.90625
+      37:0.47 38:0.59
+  ev18 L2 s*=0.5   next=19 s*next=0.25 jump=1.0 dead_before_next=False first_dead_ep=None final=0.625
+      39:0.25 40:0.31
+  ev19 L2 s*=0.25  next=None s*next=None jump=None dead_before_next=True first_dead_ep=41 final=0.5
+      41:0.50 42:0.59 43:0.53 44:0.53 45:0.56 46:0.56 47:0.50 48:0.50 49:0.50 50:0.50
+resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall.json
+  ev 1 L0 s*=0.25  next=2 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=5 final=1.0
+      5:1.00 6:1.00
+  ev 2 L0 s*=0.25  next=3 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=7 final=0.96875
+      7:0.84 8:0.88
+  ev 3 L0 s*=0.25  next=4 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=9 final=1.0
+      9:0.94 10:0.97
+  ev 4 L0 s*=0.25  next=5 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=11 final=1.0
+      11:0.94 12:0.94
+  ev 5 L0 s*=0.25  next=6 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=13 final=0.96875
+      13:0.97 14:0.97
+  ev 6 L0 s*=0.25  next=9 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=15 final=1.0
+      15:1.00 16:1.00 17:0.97 18:1.00 19:1.00 20:1.00
+  ev 8 L4 s*=1.0   next=None s*next=None jump=None dead_before_next=True first_dead_ep=19 final=1.0
+      19:1.00 20:1.00 21:1.00 22:1.00 23:1.00 24:1.00 25:1.00 26:1.00 27:1.00 28:1.00 29:1.00 30:1.00 31:1.00 32:1.00 33:1.00 34:1.00 35:1.00 36:1.00 37:1.00 38:1.00 39:1.00 40:1.00 41:1.00 42:1.00 43:1.00 44:1.00 45:1.00 46:1.00 47:1.00 48:1.00 49:1.00 50:1.00
+  ev 9 L0 s*=0.25  next=10 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=21 final=1.0
+      21:0.91 22:0.91
+  ev10 L0 s*=0.25  next=11 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=23 final=1.0
+      23:1.00 24:1.00
+  ev11 L0 s*=0.25  next=12 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=25 final=0.9375
+      25:0.97 26:0.97
+  ev12 L0 s*=0.125 next=13 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=27 final=0.96875
+      27:0.91 28:1.00
+  ev13 L0 s*=0.25  next=14 s*next=0.25 jump=1.0 dead_before_next=True first_dead_ep=29 final=1.0
+      29:0.91 30:0.97
+  ev14 L0 s*=0.25  next=15 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=31 final=1.0
+      31:0.84 32:0.81
+  ev15 L0 s*=0.125 next=16 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=33 final=1.0
+      33:0.97 34:0.97
+  ev16 L0 s*=0.125 next=17 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=35 final=0.96875
+      35:0.94 36:0.94
+  ev17 L0 s*=0.125 next=18 s*next=0.0625 jump=1.0 dead_before_next=True first_dead_ep=37 final=0.96875
+      37:0.97 38:1.00
+  ev18 L0 s*=0.0625 next=19 s*next=0.125 jump=1.0 dead_before_next=True first_dead_ep=39 final=0.9375
+      39:0.97 40:0.97
+  ev19 L0 s*=0.125 next=None s*next=None jump=None dead_before_next=True first_dead_ep=41 final=0.84375
+      41:0.94 42:1.00 43:0.97 44:0.91 45:0.94 46:0.94 47:0.84 48:0.84 49:0.84 50:0.84

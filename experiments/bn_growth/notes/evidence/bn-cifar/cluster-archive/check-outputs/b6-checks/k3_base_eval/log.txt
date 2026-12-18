@@ -1,0 +1,32 @@
+/scratch/strivaud/venvs/gromo-bn-proto/6c4760f91246/bin/python -u /scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/experiments/bn_growth/cifar_growth.py --device cpu --epochs 6 --growth-every 1 --last-growth-epoch 5 --batch-size 32 --limit-train-batches 6 --limit-test-batches 2 --stats-batches 2 --scoring-batches 2 --scoring-batch-size 32 --max-added-neurons 4 --eval-batch-size 100 --epochs 13 --last-growth-epoch 12 --optimizer adam --variant baseline --line-search-all --select-by drop-eval --data-root /scratch/strivaud/datasets/cifar10 --output-dir /scratch/strivaud/jobs/gromo-bn-proto/4dba1c21-20261218T111855Z/results/b6-checks/k3_base_eval
+resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval: None on marg020
+/scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/src/gromo/modules/growing_module.py:1335: UserWarning: The computation of the activation gradient does not work necessarily with <class 'gromo.modules.growing_dropout.GrowingDropout2d'> in a Sequential. We will try to compute it numerically.
+  warnings.warn(
+/scratch/strivaud/venvs/gromo-bn-proto/6c4760f91246/lib/python3.13/site-packages/torch/nn/modules/dropout.py:176: UserWarning: dropout2d: Received a 0-D input to dropout2d, which is deprecated and will result in an error in a future release. To retain the behavior and silence this warning, please use dropout instead. Note that dropout2d exists to provide channel-wise dropout on inputs with 2 spatial dimensions, a channel dimension, and an optional batch dimension (i.e. 3D or 4D inputs).
+  return F.dropout2d(input, self.p, self.training, self.inplace)
+epoch 1: grew RestrictedConv2dGrowingModule(Stage 2 Block 0(second_layer)) +4 s*=16 rejected=False gap_train=-0.02705 test 0.1200->0.0900
+epoch 1/13 lr=0.001 train=2.2834 test_acc=0.1200 params=183754 (1.9s)
+epoch 2: grew RestrictedConv2dGrowingModule(Stage 0 Block 0(second_layer)) +4 s*=16 rejected=False gap_train=-0.0681 test 0.2650->0.2350
+epoch 2/13 lr=0.0009855 train=2.1128 test_acc=0.2650 params=197586 (1.9s)
+epoch 3: grew RestrictedConv2dGrowingModule(Stage 2 Block 0(second_layer)) +4 s*=2 rejected=False gap_train=-0.001255 test 0.1600->0.2650
+epoch 3/13 lr=0.0009427 train=2.1694 test_acc=0.1600 params=202202 (2.2s)
+epoch 4: grew RestrictedConv2dGrowingModule(Stage 1 Block 0(second_layer)) +4 s*=8 rejected=False gap_train=0.008347 test 0.2800->0.3300
+epoch 4/13 lr=0.0008743 train=2.0703 test_acc=0.2800 params=216034 (1.9s)
+epoch 5: grew RestrictedConv2dGrowingModule(Stage 3 Block 0(second_layer)) +4 s*=1 rejected=False gap_train=-0.00125 test 0.2900->0.2750
+epoch 5/13 lr=0.000784 train=2.0237 test_acc=0.2900 params=222954 (2.5s)
+epoch 6: grew RestrictedConv2dGrowingModule(Stage 2 Block 1(second_layer)) +4 s*=4 rejected=False gap_train=0.002852 test 0.2750->0.3100
+epoch 6/13 lr=0.0006773 train=1.9619 test_acc=0.2750 params=250610 (2.6s)
+epoch 7: grew RestrictedConv2dGrowingModule(Stage 1 Block 0(second_layer)) +4 s*=1 rejected=False gap_train=-0.001365 test 0.2600->0.2900
+epoch 7/13 lr=0.0005603 train=1.9908 test_acc=0.2600 params=269050 (3.0s)
+epoch 8: grew RestrictedConv2dGrowingModule(Stage 0 Block 1(second_layer)) +4 s*=4 rejected=False gap_train=-0.06975 test 0.3100->0.2900
+epoch 8/13 lr=0.0004397 train=1.9517 test_acc=0.3100 params=275970 (3.0s)
+epoch 9: grew RestrictedConv2dGrowingModule(Stage 2 Block 0(second_layer)) +4 s*=0.25 rejected=False gap_train=-0.0005497 test 0.3550->0.3650
+epoch 9/13 lr=0.0003227 train=2.0184 test_acc=0.3550 params=280586 (3.2s)
+epoch 10: grew RestrictedConv2dGrowingModule(Stage 3 Block 0(second_layer)) +4 s*=2 rejected=False gap_train=0.000351 test 0.3200->0.3050
+epoch 10/13 lr=0.000216 train=1.8784 test_acc=0.3200 params=294418 (3.3s)
+epoch 11: grew RestrictedConv2dGrowingModule(Stage 2 Block 1(second_layer)) +4 s*=2 rejected=False gap_train=-0.008166 test 0.2900->0.3350
+epoch 11/13 lr=0.0001257 train=1.8741 test_acc=0.2900 params=322074 (3.3s)
+epoch 12: grew RestrictedConv2dGrowingModule(Stage 3 Block 1(second_layer)) +4 s*=2 rejected=False gap_train=-0.001257 test 0.3300->0.3500
+epoch 12/13 lr=5.727e-05 train=1.9253 test_acc=0.3300 params=340514 (3.4s)
+epoch 13/13 lr=1.453e-05 train=1.8538 test_acc=0.3500 params=377386 (3.3s)
+done resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval: test accuracy 0.3399

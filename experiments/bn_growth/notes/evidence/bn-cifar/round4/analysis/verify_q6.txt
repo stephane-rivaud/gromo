@@ -1,0 +1,393 @@
+=== Config and status ===
+first1 s0: status=done opt=adam floor=1.0 scope=first force_from=resnet18_adam_V3_eval_seed0 rejected=0 n_growth=20 keep=False recal_batches=50
+first1 s1: status=done opt=adam floor=1.0 scope=first force_from=resnet18_adam_V3_eval_seed1 rejected=0 n_growth=20 keep=False recal_batches=50
+first1 s2: status=done opt=adam floor=1.0 scope=first force_from=resnet18_adam_V3_eval_seed2 rejected=0 n_growth=20 keep=False recal_batches=50
+rgf1 s0: status=done opt=adam floor=1.0 scope=regrowth force_from=resnet18_adam_V3_eval_seed0 rejected=0 n_growth=20 keep=False recal_batches=50
+rgf1 s1: status=done opt=adam floor=1.0 scope=regrowth force_from=resnet18_adam_V3_eval_seed1 rejected=0 n_growth=20 keep=False recal_batches=50
+rgf1 s2: status=done opt=adam floor=1.0 scope=regrowth force_from=resnet18_adam_V3_eval_seed2 rejected=0 n_growth=20 keep=False recal_batches=50
+sgd_gf1 s0: status=done opt=sgd floor=1.0 scope=all force_from=resnet18_adam_V3_eval_seed0 rejected=0 n_growth=20 keep=False recal_batches=50
+sgd_gf1 s1: status=done opt=sgd floor=1.0 scope=all force_from=resnet18_adam_V3_eval_seed1 rejected=0 n_growth=20 keep=False recal_batches=50
+sgd_gf1 s2: status=done opt=sgd floor=1.0 scope=all force_from=resnet18_adam_V3_eval_seed2 rejected=0 n_growth=20 keep=False recal_batches=50
+
+=== Layer sequences vs Adam V3 (round 2) ===
+seed 0: V3 sequence [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2] stage0=10
+   first1: equal=True all_forced=True
+   rgf1: equal=True all_forced=True
+   sgd_gf1: equal=True all_forced=True
+seed 1: V3 sequence [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2] stage0=13
+   first1: equal=True all_forced=True
+   rgf1: equal=True all_forced=True
+   sgd_gf1: equal=True all_forced=True
+seed 2: V3 sequence [0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] stage0=20
+   first1: equal=True all_forced=True
+   rgf1: equal=True all_forced=True
+   sgd_gf1: equal=True all_forced=True
+
+=== Reference and check ===
+first1 s0: final_test acc=87.69 ref==final True check==final True recal_ref=87.59 recal-raw=-0.10 pt loss +0.00036
+first1 s1: final_test acc=86.41 ref==final True check==final True recal_ref=86.23 recal-raw=-0.18 pt loss -0.00020
+first1 s2: final_test acc=83.15 ref==final True check==final True recal_ref=83.25 recal-raw=+0.10 pt loss -0.00215
+rgf1 s0: final_test acc=88.63 ref==final True check==final True recal_ref=88.66 recal-raw=+0.03 pt loss -0.00004
+rgf1 s1: final_test acc=87.86 ref==final True check==final True recal_ref=87.84 recal-raw=-0.02 pt loss +0.00059
+rgf1 s2: final_test acc=85.68 ref==final True check==final True recal_ref=85.70 recal-raw=+0.02 pt loss -0.00092
+sgd_gf1 s0: final_test acc=90.64 ref==final True check==final True recal_ref=90.57 recal-raw=-0.07 pt loss +0.00073
+sgd_gf1 s1: final_test acc=89.84 ref==final True check==final True recal_ref=89.87 recal-raw=+0.03 pt loss +0.00053
+sgd_gf1 s2: final_test acc=87.01 ref==final True check==final True recal_ref=87.12 recal-raw=+0.11 pt loss -0.00166
+all 9 recal-raw: -0.01 +- 0.09 range -0.18..+0.11
+
+=== Group membership recomputed ===
+first1 s0: tracked=20 (all 20: True) groups recorded {'first_installs': (3, None), 'regrowths': (17, None), 'regrowths_tiny': (17, 'regrowths')} match=True
+first1 s1: tracked=20 (all 20: True) groups recorded {'first_installs': (3, None), 'regrowths': (17, None), 'regrowths_tiny': (17, 'regrowths')} match=True
+first1 s2: tracked=20 (all 20: True) groups recorded {'first_installs': (2, None), 'regrowths': (18, None), 'regrowths_tiny': (18, 'regrowths')} match=True
+rgf1 s0: tracked=20 (all 20: True) groups recorded {'first_installs': (3, None), 'regrowths': (17, None), 'regrowths_floored': (17, 'regrowths')} match=True
+rgf1 s1: tracked=20 (all 20: True) groups recorded {'first_installs': (3, None), 'regrowths': (17, None), 'regrowths_floored': (17, 'regrowths')} match=True
+rgf1 s2: tracked=20 (all 20: True) groups recorded {'first_installs': (2, None), 'regrowths': (18, None), 'regrowths_floored': (18, 'regrowths')} match=True
+sgd_gf1 s0: tracked=20 (all 20: True) groups recorded {'first_installs': (3, None), 'regrowths': (17, None), 'regrowths_floored': (17, 'regrowths')} match=True
+sgd_gf1 s1: tracked=20 (all 20: True) groups recorded {'first_installs': (3, None), 'regrowths': (17, None), 'regrowths_floored': (17, 'regrowths')} match=True
+sgd_gf1 s2: tracked=20 (all 20: True) groups recorded {'first_installs': (2, None), 'regrowths': (18, None), 'regrowths_floored': (18, 'regrowths')} match=True
+
+=== Q6.1 rule ===
+seed 0 raw: first1 tiny (17 ev, 544 ch, same_as regrowths) cost +0.00; rgf1 floored (17 ev, 529 ch, same_as regrowths) cost +76.58; 20% = 15.32; ratio 0.0000; holds=True
+seed 0 recal: first1 tiny (17 ev, 544 ch, same_as regrowths) cost +0.00; rgf1 floored (17 ev, 529 ch, same_as regrowths) cost +23.72; 20% = 4.74; ratio 0.0000; holds=True
+   acc first1 raw 87.69->87.69 recal 87.59->87.59; loss change raw +2.22e-07
+   acc rgf1 raw 88.63->12.05 recal 88.66->64.94
+seed 1 raw: first1 tiny (17 ev, 544 ch, same_as regrowths) cost +0.01; rgf1 floored (17 ev, 514 ch, same_as regrowths) cost +73.63; 20% = 14.73; ratio 0.0001; holds=True
+seed 1 recal: first1 tiny (17 ev, 544 ch, same_as regrowths) cost -0.04; rgf1 floored (17 ev, 514 ch, same_as regrowths) cost +28.48; 20% = 5.70; ratio -0.0014; holds=True
+   acc first1 raw 86.41->86.40 recal 86.23->86.27; loss change raw -8.21e-05
+   acc rgf1 raw 87.86->14.23 recal 87.84->59.36
+seed 2 raw: first1 tiny (18 ev, 576 ch, same_as regrowths) cost +0.00; rgf1 floored (18 ev, 480 ch, same_as regrowths) cost +66.64; 20% = 13.33; ratio 0.0000; holds=True
+seed 2 recal: first1 tiny (18 ev, 576 ch, same_as regrowths) cost +0.01; rgf1 floored (18 ev, 480 ch, same_as regrowths) cost +29.22; 20% = 5.84; ratio 0.0003; holds=True
+   acc first1 raw 83.15->83.15 recal 83.25->83.24; loss change raw -4.80e-05
+   acc rgf1 raw 85.68->19.04 recal 85.70->56.48
+first1 tiny raw: +0.00 +- 0.01
+first1 tiny recal: -0.01 +- 0.03
+rgf1 floored raw: +72.28 +- 5.11
+rgf1 floored recal: +27.14 +- 2.98
+
+=== Q6.2 per-event costs ===
+-- first1 seed 0 (ref raw 87.69, recal 87.59)
+   e 0 S0B0 first    ch=32 (32) raw +78.47 recal +59.86 pt/ch +1.8706 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9512 dead@50 0.000
+   e 1 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0080 gain@50 0.0007 dead@50 1.000
+   e 2 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0045 gain@50 0.0011 dead@50 1.000
+   e 3 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0046 gain@50 0.0009 dead@50 1.000
+   e 4 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0046 gain@50 0.0007 dead@50 1.000
+   e 5 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0007 dead@50 0.969
+   e 6 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0008 dead@50 1.000
+   e 7 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0007 dead@50 1.000
+   e 8 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0006 dead@50 0.938
+   e 9 S2B1 first    ch=32 (32) raw +62.88 recal +17.83 pt/ch +0.5572 null_raw=False null_recal=False gain@install 1.0000 gain@50 1.0766 dead@50 0.000
+   e10 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0047 gain@50 0.0005 dead@50 0.969
+   e11 S2B0 first    ch=32 (32) raw +23.91 recal  +4.42 pt/ch +0.1381 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8580 dead@50 0.000
+   e12 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0105 gain@50 0.0008 dead@50 0.969
+   e13 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0129 gain@50 0.0023 dead@50 0.875
+   e14 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0069 gain@50 0.0005 dead@50 0.969
+   e15 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0071 gain@50 0.0006 dead@50 0.969
+   e16 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0069 gain@50 0.0008 dead@50 0.906
+   e17 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0067 gain@50 0.0008 dead@50 0.969
+   e18 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0032 gain@50 0.0003 dead@50 0.969
+   e19 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=False null_recal=False gain@install 0.0030 gain@50 0.0006 dead@50 0.656
+   regrowths: n=17 dead(>=0.5)=17 null_raw=16 null_both=16 max|raw|=0.00 max|recal|=0.00 sum recal=0.00 sum raw=0.00
+   first installs: [(0, 'S0B0', 78.47, 59.86, 1.871), (9, 'S2B1', 62.88, 17.83, 0.557), (11, 'S2B0', 23.91, 4.42, 0.138)]
+   stage sums (recal, pt/ch): stage 0: 0.00 (0.000, 288 ch), stage 2: 0.00 (0.000, 256 ch)
+   group regrowths_tiny: raw +0.00 recal +0.00 | sum singles raw +0.00 recal +0.00
+   group first_installs: raw +77.69 recal +60.12 | sum singles raw +165.26 recal +82.11
+-- first1 seed 1 (ref raw 86.41, recal 86.23)
+   e 0 S0B0 first    ch=32 (32) raw +76.41 recal +62.74 pt/ch +1.9606 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9207 dead@50 0.000
+   e 1 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0077 gain@50 0.0012 dead@50 0.969
+   e 2 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0042 gain@50 0.0013 dead@50 0.969
+   e 3 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0047 gain@50 0.0010 dead@50 0.969
+   e 4 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0006 dead@50 1.000
+   e 5 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0008 dead@50 1.000
+   e 6 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0005 dead@50 0.969
+   e 7 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0047 gain@50 0.0010 dead@50 1.000
+   e 8 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0004 dead@50 0.969
+   e 9 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0046 gain@50 0.0006 dead@50 0.969
+   e10 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0047 gain@50 0.0005 dead@50 1.000
+   e11 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0045 gain@50 0.0005 dead@50 1.000
+   e12 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0045 gain@50 0.0004 dead@50 0.938
+   e13 S2B1 first    ch=32 (32) raw +30.12 recal +10.72 pt/ch +0.3350 null_raw=False null_recal=False gain@install 1.0000 gain@50 1.0480 dead@50 0.000
+   e14 S2B1 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0062 gain@50 0.0006 dead@50 1.000
+   e15 S2B1 tiny     ch=32 (32) raw  +0.01 recal  -0.04 pt/ch -0.0013 null_raw=False null_recal=False gain@install 0.0131 gain@50 0.0021 dead@50 0.969
+   e16 S2B0 first    ch=32 (32) raw  +6.92 recal  +1.77 pt/ch +0.0553 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9597 dead@50 0.000
+   e17 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=False null_recal=False gain@install 0.0052 gain@50 0.0007 dead@50 0.906
+   e18 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=False null_recal=False gain@install 0.0057 gain@50 0.0012 dead@50 0.625
+   e19 S2B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=False null_recal=False gain@install 0.0030 gain@50 0.0008 dead@50 0.500
+   regrowths: n=17 dead(>=0.5)=17 null_raw=13 null_both=13 max|raw|=0.01 max|recal|=0.04 sum recal=-0.04 sum raw=0.01
+   first installs: [(0, 'S0B0', 76.41, 62.74, 1.961), (13, 'S2B1', 30.12, 10.72, 0.335), (16, 'S2B0', 6.92, 1.77, 0.055)]
+   stage sums (recal, pt/ch): stage 0: 0.00 (0.000, 384 ch), stage 2: -0.04 (-0.000, 160 ch)
+   group regrowths_tiny: raw +0.01 recal -0.04 | sum singles raw +0.01 recal -0.04
+   group first_installs: raw +76.40 recal +61.18 | sum singles raw +113.45 recal +75.23
+-- first1 seed 2 (ref raw 83.15, recal 83.25)
+   e 0 S0B0 first    ch=32 (32) raw +73.13 recal +61.11 pt/ch +1.9097 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9102 dead@50 0.000
+   e 1 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0039 gain@50 0.0008 dead@50 1.000
+   e 2 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0044 gain@50 0.0011 dead@50 0.969
+   e 3 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0047 gain@50 0.0009 dead@50 1.000
+   e 4 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0010 dead@50 1.000
+   e 5 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0006 dead@50 0.969
+   e 6 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0048 gain@50 0.0007 dead@50 1.000
+   e 7 S0B1 first    ch=32 (32) raw +49.13 recal +14.16 pt/ch +0.4425 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9395 dead@50 0.000
+   e 8 S0B1 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0108 gain@50 0.0006 dead@50 1.000
+   e 9 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0052 gain@50 0.0008 dead@50 1.000
+   e10 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0050 gain@50 0.0006 dead@50 1.000
+   e11 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0047 gain@50 0.0003 dead@50 0.938
+   e12 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0024 gain@50 0.0006 dead@50 0.969
+   e13 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0046 gain@50 0.0003 dead@50 1.000
+   e14 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0044 gain@50 0.0004 dead@50 1.000
+   e15 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0021 gain@50 0.0002 dead@50 1.000
+   e16 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=True null_recal=True gain@install 0.0021 gain@50 0.0002 dead@50 0.969
+   e17 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.01 pt/ch +0.0003 null_raw=False null_recal=False gain@install 0.0020 gain@50 0.0002 dead@50 0.969
+   e18 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=False null_recal=False gain@install 0.0010 gain@50 0.0001 dead@50 0.938
+   e19 S0B0 tiny     ch=32 (32) raw  +0.00 recal  +0.00 pt/ch +0.0000 null_raw=False null_recal=False gain@install 0.0019 gain@50 0.0002 dead@50 0.844
+   regrowths: n=18 dead(>=0.5)=18 null_raw=15 null_both=15 max|raw|=0.00 max|recal|=0.01 sum recal=0.01 sum raw=0.00
+   first installs: [(0, 'S0B0', 73.13, 61.11, 1.91), (7, 'S0B1', 49.13, 14.16, 0.443)]
+   stage sums (recal, pt/ch): stage 0: 0.01 (0.000, 576 ch)
+   group regrowths_tiny: raw +0.00 recal +0.01 | sum singles raw +0.00 recal +0.01
+   group first_installs: raw +71.98 recal +58.60 | sum singles raw +122.26 recal +75.27
+-- rgf1 seed 0 (ref raw 88.63, recal 88.66)
+   e 0 S0B0 first    ch=32 (32) raw +56.69 recal +14.95 pt/ch +0.4672 null_raw=False null_recal=False gain@install 0.0739 gain@50 0.3432 dead@50 0.000
+   e 1 S0B0 floored  ch=32 (32) raw +34.51 recal  +7.08 pt/ch +0.2213 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7738 dead@50 0.000
+   e 2 S0B0 floored  ch=32 (32) raw +10.41 recal  +2.45 pt/ch +0.0766 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6801 dead@50 0.000
+   e 3 S0B0 floored  ch=32 (32) raw  +4.44 recal  +1.49 pt/ch +0.0466 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6254 dead@50 0.000
+   e 4 S0B0 floored  ch=32 (32) raw  +1.83 recal  +1.04 pt/ch +0.0325 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5925 dead@50 0.000
+   e 5 S0B0 floored  ch=32 (32) raw  +0.71 recal  +0.42 pt/ch +0.0131 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5591 dead@50 0.000
+   e 6 S0B0 floored  ch=32 (32) raw  +0.61 recal  +0.14 pt/ch +0.0044 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5523 dead@50 0.000
+   e 7 S0B0 floored  ch=31 (31) raw  +0.18 recal  +0.05 pt/ch +0.0016 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5663 dead@50 0.000
+   e 8 S0B0 floored  ch=27 (27) raw  -0.20 recal  -0.01 pt/ch -0.0004 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5840 dead@50 0.000
+   e 9 S2B1 first    ch=32 (32) raw +67.13 recal +15.12 pt/ch +0.4725 null_raw=False null_recal=False gain@install 0.1454 gain@50 0.4091 dead@50 0.000
+   e10 S0B0 floored  ch=23 (23) raw  -0.14 recal  -0.03 pt/ch -0.0013 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6067 dead@50 0.000
+   e11 S2B0 first    ch=32 (32) raw  +5.26 recal  +1.40 pt/ch +0.0438 null_raw=False null_recal=False gain@install 0.1505 gain@50 0.1101 dead@50 0.000
+   e12 S2B0 floored  ch=32 (32) raw +10.06 recal  +1.46 pt/ch +0.0456 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7995 dead@50 0.000
+   e13 S2B0 floored  ch=32 (32) raw  +1.38 recal  +0.30 pt/ch +0.0094 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7391 dead@50 0.000
+   e14 S2B0 floored  ch=32 (32) raw  +0.21 recal  -0.03 pt/ch -0.0009 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7517 dead@50 0.000
+   e15 S2B0 floored  ch=32 (32) raw  +0.81 recal  +0.16 pt/ch +0.0050 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8588 dead@50 0.000
+   e16 S2B0 floored  ch=32 (32) raw  +0.66 recal  -0.06 pt/ch -0.0019 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8954 dead@50 0.000
+   e17 S2B0 floored  ch=32 (32) raw  +0.16 recal  -0.01 pt/ch -0.0003 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9304 dead@50 0.000
+   e18 S2B0 floored  ch=32 (32) raw  +0.07 recal  -0.03 pt/ch -0.0009 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9580 dead@50 0.000
+   e19 S2B0 floored  ch=32 (32) raw  +0.02 recal  -0.05 pt/ch -0.0016 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9788 dead@50 0.000
+   regrowths: n=17 dead(>=0.5)=0 null_raw=0 null_both=0 max|raw|=34.51 max|recal|=7.08 sum recal=14.37 sum raw=65.72
+   first installs: [(0, 'S0B0', 56.69, 14.95, 0.467), (9, 'S2B1', 67.13, 15.12, 0.473), (11, 'S2B0', 5.26, 1.4, 0.044)]
+   stage sums (recal, pt/ch): stage 0: 12.63 (0.046, 273 ch), stage 2: 1.74 (0.007, 256 ch)
+   group regrowths_floored: raw +76.58 recal +23.72 | sum singles raw +65.72 recal +14.37
+   group first_installs: raw +69.49 recal +34.40 | sum singles raw +129.08 recal +31.47
+-- rgf1 seed 1 (ref raw 87.86, recal 87.84)
+   e 0 S0B0 first    ch=32 (32) raw +55.75 recal +14.01 pt/ch +0.4378 null_raw=False null_recal=False gain@install 0.0381 gain@50 0.3354 dead@50 0.031
+   e 1 S0B0 floored  ch=32 (32) raw +37.98 recal  +8.52 pt/ch +0.2662 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8189 dead@50 0.000
+   e 2 S0B0 floored  ch=32 (32) raw +21.17 recal  +3.11 pt/ch +0.0972 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6979 dead@50 0.000
+   e 3 S0B0 floored  ch=32 (32) raw  +5.64 recal  +1.00 pt/ch +0.0313 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6491 dead@50 0.000
+   e 4 S0B0 floored  ch=32 (32) raw  +6.84 recal  +0.57 pt/ch +0.0178 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6246 dead@50 0.000
+   e 5 S0B0 floored  ch=32 (32) raw  +1.15 recal  +0.19 pt/ch +0.0059 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5970 dead@50 0.000
+   e 6 S0B0 floored  ch=32 (32) raw  +0.85 recal  +0.43 pt/ch +0.0134 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5920 dead@50 0.000
+   e 7 S0B0 floored  ch=32 (32) raw  +0.50 recal  +0.14 pt/ch +0.0044 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5728 dead@50 0.000
+   e 8 S0B0 floored  ch=26 (26) raw  +0.18 recal  +0.02 pt/ch +0.0008 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5898 dead@50 0.000
+   e 9 S0B0 floored  ch=26 (26) raw  -0.05 recal  -0.11 pt/ch -0.0042 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5937 dead@50 0.000
+   e10 S0B0 floored  ch=24 (24) raw  +0.18 recal  -0.01 pt/ch -0.0004 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6344 dead@50 0.000
+   e11 S0B0 floored  ch=28 (28) raw  +0.13 recal  -0.16 pt/ch -0.0057 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6636 dead@50 0.000
+   e12 S0B0 floored  ch=26 (26) raw  +0.11 recal  -0.04 pt/ch -0.0015 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7003 dead@50 0.000
+   e13 S2B1 first    ch=32 (32) raw +26.85 recal  +6.26 pt/ch +0.1956 null_raw=False null_recal=False gain@install 0.1509 gain@50 0.2589 dead@50 0.000
+   e14 S2B1 floored  ch=32 (32) raw +13.87 recal  +1.93 pt/ch +0.0603 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9343 dead@50 0.000
+   e15 S2B1 floored  ch=32 (32) raw  +2.91 recal  +0.67 pt/ch +0.0209 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8966 dead@50 0.000
+   e16 S2B0 first    ch=32 (32) raw  +2.85 recal  +0.17 pt/ch +0.0053 null_raw=False null_recal=False gain@install 0.2890 gain@50 0.2511 dead@50 0.000
+   e17 S2B0 floored  ch=32 (32) raw  +0.95 recal  +0.29 pt/ch +0.0091 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9342 dead@50 0.000
+   e18 S2B0 floored  ch=32 (32) raw  +0.04 recal  +0.02 pt/ch +0.0006 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9420 dead@50 0.000
+   e19 S2B0 floored  ch=32 (32) raw  +0.14 recal  +0.15 pt/ch +0.0047 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9678 dead@50 0.000
+   regrowths: n=17 dead(>=0.5)=0 null_raw=0 null_both=0 max|raw|=37.98 max|recal|=8.52 sum recal=16.72 sum raw=92.59
+   first installs: [(0, 'S0B0', 55.75, 14.01, 0.438), (13, 'S2B1', 26.85, 6.26, 0.196), (16, 'S2B0', 2.85, 0.17, 0.005)]
+   stage sums (recal, pt/ch): stage 0: 13.66 (0.039, 354 ch), stage 2: 3.06 (0.019, 160 ch)
+   group regrowths_floored: raw +73.63 recal +28.48 | sum singles raw +92.59 recal +16.72
+   group first_installs: raw +65.48 recal +22.34 | sum singles raw +85.45 recal +20.44
+-- rgf1 seed 2 (ref raw 85.68, recal 85.70)
+   e 0 S0B0 first    ch=32 (32) raw +65.09 recal +17.66 pt/ch +0.5519 null_raw=False null_recal=False gain@install 0.0717 gain@50 0.3449 dead@50 0.000
+   e 1 S0B0 floored  ch=32 (32) raw +37.96 recal  +9.46 pt/ch +0.2956 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7661 dead@50 0.000
+   e 2 S0B0 floored  ch=32 (32) raw  +8.78 recal  +3.00 pt/ch +0.0938 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6635 dead@50 0.000
+   e 3 S0B0 floored  ch=32 (32) raw  +4.93 recal  +1.59 pt/ch +0.0497 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5955 dead@50 0.000
+   e 4 S0B0 floored  ch=32 (32) raw  +3.52 recal  +0.95 pt/ch +0.0297 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5732 dead@50 0.000
+   e 5 S0B0 floored  ch=32 (32) raw  +1.41 recal  +0.69 pt/ch +0.0216 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5728 dead@50 0.000
+   e 6 S0B0 floored  ch=32 (32) raw  +0.37 recal  +0.40 pt/ch +0.0125 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5517 dead@50 0.000
+   e 7 S0B1 first    ch=32 (32) raw +34.83 recal  +8.43 pt/ch +0.2634 null_raw=False null_recal=False gain@install 0.1466 gain@50 0.3392 dead@50 0.000
+   e 8 S0B1 floored  ch=32 (32) raw  +8.76 recal  +2.71 pt/ch +0.0847 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8037 dead@50 0.000
+   e 9 S0B0 floored  ch=26 (26) raw  +0.43 recal  +0.17 pt/ch +0.0065 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5866 dead@50 0.000
+   e10 S0B0 floored  ch=22 (22) raw  +0.12 recal  +0.11 pt/ch +0.0050 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6183 dead@50 0.000
+   e11 S0B0 floored  ch=22 (22) raw  +0.00 recal  -0.16 pt/ch -0.0073 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6241 dead@50 0.000
+   e12 S0B0 floored  ch=18 (18) raw  +0.20 recal  +0.01 pt/ch +0.0006 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6690 dead@50 0.000
+   e13 S0B0 floored  ch=22 (22) raw  +0.01 recal  +0.01 pt/ch +0.0005 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7368 dead@50 0.000
+   e14 S0B0 floored  ch=26 (26) raw  +0.33 recal  -0.04 pt/ch -0.0015 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7816 dead@50 0.000
+   e15 S0B0 floored  ch=27 (27) raw  +0.20 recal  -0.01 pt/ch -0.0004 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8353 dead@50 0.000
+   e16 S0B0 floored  ch=23 (23) raw  +0.39 recal  -0.01 pt/ch -0.0004 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8860 dead@50 0.000
+   e17 S0B0 floored  ch=24 (24) raw  +0.36 recal  +0.03 pt/ch +0.0012 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9270 dead@50 0.000
+   e18 S0B0 floored  ch=24 (24) raw  +0.21 recal  -0.06 pt/ch -0.0025 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9593 dead@50 0.000
+   e19 S0B0 floored  ch=22 (22) raw  +0.14 recal  +0.09 pt/ch +0.0041 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9799 dead@50 0.000
+   regrowths: n=18 dead(>=0.5)=0 null_raw=0 null_both=0 max|raw|=37.96 max|recal|=9.46 sum recal=18.94 sum raw=68.12
+   first installs: [(0, 'S0B0', 65.09, 17.66, 0.552), (7, 'S0B1', 34.83, 8.43, 0.263)]
+   stage sums (recal, pt/ch): stage 0: 18.94 (0.039, 480 ch)
+   group regrowths_floored: raw +66.64 recal +29.22 | sum singles raw +68.12 recal +18.94
+   group first_installs: raw +67.88 recal +29.48 | sum singles raw +99.92 recal +26.09
+-- sgd_gf1 seed 0 (ref raw 90.64, recal 90.57)
+   e 0 S0B0 first    ch=32 (32) raw +55.65 recal +10.25 pt/ch +0.3203 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5560 dead@50 0.000
+   e 1 S0B0 floored  ch=19 (19) raw +16.68 recal  +2.40 pt/ch +0.1263 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5237 dead@50 0.000
+   e 2 S0B0 floored  ch=21 (21) raw  +5.53 recal  +1.52 pt/ch +0.0724 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.4554 dead@50 0.000
+   e 3 S0B0 floored  ch=16 (16) raw  +1.72 recal  +0.25 pt/ch +0.0156 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3653 dead@50 0.000
+   e 4 S0B0 floored  ch=21 (21) raw  +2.04 recal  +0.53 pt/ch +0.0252 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3429 dead@50 0.000
+   e 5 S0B0 floored  ch=13 (13) raw  +0.60 recal  -0.02 pt/ch -0.0015 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3274 dead@50 0.000
+   e 6 S0B0 floored  ch=15 (15) raw  +0.38 recal  -0.04 pt/ch -0.0027 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3442 dead@50 0.000
+   e 7 S0B0 floored  ch=14 (14) raw  +0.18 recal  -0.04 pt/ch -0.0029 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3506 dead@50 0.000
+   e 8 S0B0 floored  ch=14 (14) raw  +0.48 recal  +0.07 pt/ch +0.0050 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3978 dead@50 0.000
+   e 9 S2B1 first    ch=32 (32) raw +58.32 recal +23.96 pt/ch +0.7487 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7365 dead@50 0.000
+   e10 S0B0 floored  ch=15 (15) raw  +0.79 recal  +0.09 pt/ch +0.0060 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.4838 dead@50 0.000
+   e11 S2B0 first    ch=32 (32) raw +49.30 recal  +8.19 pt/ch +0.2559 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5131 dead@50 0.000
+   e12 S2B0 floored  ch=32 (32) raw  +9.99 recal  +1.24 pt/ch +0.0387 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5329 dead@50 0.000
+   e13 S2B0 floored  ch=32 (32) raw  +3.41 recal  +0.23 pt/ch +0.0072 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5964 dead@50 0.000
+   e14 S2B0 floored  ch=32 (32) raw  +1.09 recal  +0.12 pt/ch +0.0037 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6722 dead@50 0.000
+   e15 S2B0 floored  ch=32 (32) raw  +0.31 recal  +0.00 pt/ch +0.0000 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7554 dead@50 0.000
+   e16 S2B0 floored  ch=32 (32) raw  +0.36 recal  +0.02 pt/ch +0.0006 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8260 dead@50 0.000
+   e17 S2B0 floored  ch=32 (32) raw  +0.39 recal  -0.03 pt/ch -0.0009 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8848 dead@50 0.000
+   e18 S2B0 floored  ch=32 (32) raw  -0.13 recal  -0.08 pt/ch -0.0025 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9281 dead@50 0.000
+   e19 S2B0 floored  ch=32 (32) raw  +0.03 recal  -0.06 pt/ch -0.0019 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9582 dead@50 0.000
+   regrowths: n=17 dead(>=0.5)=0 null_raw=0 null_both=0 max|raw|=16.68 max|recal|=2.40 sum recal=6.20 sum raw=43.85
+   first installs: [(0, 'S0B0', 55.65, 10.25, 0.32), (9, 'S2B1', 58.32, 23.96, 0.749), (11, 'S2B0', 49.3, 8.19, 0.256)]
+   stage sums (recal, pt/ch): stage 0: 4.76 (0.032, 148 ch), stage 2: 1.44 (0.006, 256 ch)
+   group regrowths_floored: raw +64.28 recal +21.96 | sum singles raw +43.85 recal +6.20
+   group first_installs: raw +77.92 recal +45.76 | sum singles raw +163.27 recal +42.40
+-- sgd_gf1 seed 1 (ref raw 89.84, recal 89.87)
+   e 0 S0B0 first    ch=32 (32) raw +45.30 recal +13.67 pt/ch +0.4272 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5302 dead@50 0.000
+   e 1 S0B0 floored  ch=20 (20) raw +20.46 recal  +3.12 pt/ch +0.1560 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5856 dead@50 0.000
+   e 2 S0B0 floored  ch=24 (24) raw +11.55 recal  +2.50 pt/ch +0.1042 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5415 dead@50 0.000
+   e 3 S0B0 floored  ch=18 (18) raw  +2.87 recal  +0.40 pt/ch +0.0222 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.4074 dead@50 0.000
+   e 4 S0B0 floored  ch=13 (13) raw  +2.62 recal  +0.45 pt/ch +0.0346 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3939 dead@50 0.000
+   e 5 S0B0 floored  ch=12 (12) raw  +1.46 recal  +0.41 pt/ch +0.0342 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3395 dead@50 0.000
+   e 6 S0B0 floored  ch=16 (16) raw  +2.20 recal  +0.23 pt/ch +0.0144 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.2871 dead@50 0.000
+   e 7 S0B0 floored  ch=14 (14) raw  +0.53 recal  +0.28 pt/ch +0.0200 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3227 dead@50 0.000
+   e 8 S0B0 floored  ch=10 (10) raw  +0.15 recal  +0.03 pt/ch +0.0030 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3411 dead@50 0.000
+   e 9 S0B0 floored  ch=15 (15) raw  +0.22 recal  +0.14 pt/ch +0.0093 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3887 dead@50 0.000
+   e10 S0B0 floored  ch=19 (19) raw  +0.58 recal  +0.19 pt/ch +0.0100 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.4385 dead@50 0.000
+   e11 S0B0 floored  ch=16 (16) raw  +0.37 recal  +0.03 pt/ch +0.0019 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5241 dead@50 0.000
+   e12 S0B0 floored  ch=17 (17) raw  +0.37 recal  +0.19 pt/ch +0.0112 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5900 dead@50 0.000
+   e13 S2B1 first    ch=32 (32) raw +44.36 recal +13.00 pt/ch +0.4062 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7270 dead@50 0.000
+   e14 S2B1 floored  ch=32 (32) raw  +8.80 recal  +2.30 pt/ch +0.0719 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7777 dead@50 0.000
+   e15 S2B1 floored  ch=32 (32) raw  +1.71 recal  +0.36 pt/ch +0.0113 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8102 dead@50 0.000
+   e16 S2B0 first    ch=32 (32) raw +31.32 recal  +2.19 pt/ch +0.0684 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7389 dead@50 0.000
+   e17 S2B0 floored  ch=32 (32) raw  +3.47 recal  +0.35 pt/ch +0.0109 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8434 dead@50 0.000
+   e18 S2B0 floored  ch=32 (32) raw  +0.64 recal  +0.26 pt/ch +0.0081 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9065 dead@50 0.000
+   e19 S2B0 floored  ch=32 (32) raw  +0.13 recal  +0.11 pt/ch +0.0034 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9483 dead@50 0.000
+   regrowths: n=17 dead(>=0.5)=0 null_raw=0 null_both=0 max|raw|=20.46 max|recal|=3.12 sum recal=11.35 sum raw=58.13
+   first installs: [(0, 'S0B0', 45.3, 13.67, 0.427), (13, 'S2B1', 44.36, 13.0, 0.406), (16, 'S2B0', 31.32, 2.19, 0.068)]
+   stage sums (recal, pt/ch): stage 0: 7.97 (0.041, 194 ch), stage 2: 3.38 (0.021, 160 ch)
+   group regrowths_floored: raw +68.55 recal +27.43 | sum singles raw +58.13 recal +11.35
+   group first_installs: raw +68.34 recal +32.28 | sum singles raw +120.98 recal +28.86
+-- sgd_gf1 seed 2 (ref raw 87.01, recal 87.12)
+   e 0 S0B0 first    ch=32 (32) raw +63.20 recal +16.87 pt/ch +0.5272 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5149 dead@50 0.000
+   e 1 S0B0 floored  ch=32 (32) raw +31.41 recal  +7.29 pt/ch +0.2278 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5284 dead@50 0.000
+   e 2 S0B0 floored  ch=15 (15) raw  +2.13 recal  +1.00 pt/ch +0.0667 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.4172 dead@50 0.000
+   e 3 S0B0 floored  ch=18 (18) raw  +6.35 recal  +1.09 pt/ch +0.0606 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3398 dead@50 0.000
+   e 4 S0B0 floored  ch=13 (13) raw  +1.00 recal  +0.31 pt/ch +0.0238 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3592 dead@50 0.000
+   e 5 S0B0 floored  ch=20 (20) raw  +1.35 recal  +0.62 pt/ch +0.0310 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3345 dead@50 0.000
+   e 6 S0B0 floored  ch=17 (17) raw  +2.20 recal  +0.52 pt/ch +0.0306 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3341 dead@50 0.000
+   e 7 S0B1 first    ch=32 (32) raw +45.54 recal +13.72 pt/ch +0.4287 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7188 dead@50 0.000
+   e 8 S0B1 floored  ch=21 (21) raw +15.37 recal  +1.77 pt/ch +0.0843 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5988 dead@50 0.000
+   e 9 S0B0 floored  ch=11 (11) raw  +0.46 recal  +0.08 pt/ch +0.0073 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.3941 dead@50 0.000
+   e10 S0B0 floored  ch=19 (19) raw  +0.73 recal  -0.09 pt/ch -0.0047 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.4268 dead@50 0.000
+   e11 S0B0 floored  ch=12 (12) raw  +0.43 recal  -0.11 pt/ch -0.0092 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.4756 dead@50 0.000
+   e12 S0B0 floored  ch=14 (14) raw  +0.58 recal  +0.01 pt/ch +0.0007 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.5436 dead@50 0.000
+   e13 S0B0 floored  ch=12 (12) raw  +0.53 recal  +0.07 pt/ch +0.0058 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6057 dead@50 0.000
+   e14 S0B0 floored  ch=25 (25) raw  +0.41 recal  -0.05 pt/ch -0.0020 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.6811 dead@50 0.000
+   e15 S0B0 floored  ch=16 (16) raw  +0.48 recal  -0.06 pt/ch -0.0038 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.7535 dead@50 0.000
+   e16 S0B0 floored  ch=13 (13) raw  +0.28 recal  -0.11 pt/ch -0.0085 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8210 dead@50 0.000
+   e17 S0B0 floored  ch=12 (12) raw  +0.17 recal  -0.05 pt/ch -0.0042 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.8708 dead@50 0.000
+   e18 S0B0 floored  ch=13 (13) raw  +0.34 recal  -0.01 pt/ch -0.0008 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9196 dead@50 0.000
+   e19 S0B0 floored  ch=11 (11) raw  +0.13 recal  -0.08 pt/ch -0.0073 null_raw=False null_recal=False gain@install 1.0000 gain@50 0.9533 dead@50 0.000
+   regrowths: n=18 dead(>=0.5)=0 null_raw=0 null_both=0 max|raw|=31.41 max|recal|=7.29 sum recal=12.20 sum raw=64.35
+   first installs: [(0, 'S0B0', 63.2, 16.87, 0.527), (7, 'S0B1', 45.54, 13.72, 0.429)]
+   stage sums (recal, pt/ch): stage 0: 12.20 (0.041, 294 ch)
+   group regrowths_floored: raw +72.74 recal +29.86 | sum singles raw +64.35 recal +12.20
+   group first_installs: raw +70.02 recal +32.02 | sum singles raw +108.74 recal +30.59
+-- pooled median by regrowth order (recal pt; pt/ch)
+   first1 order 1: n=7 median +0.00 pt/ch 0.0000
+   first1 order 2: n=6 median +0.00 pt/ch 0.0000
+   first1 order 3: n=5 median +0.00 pt/ch 0.0000
+   first1 order 4+: n=34 median +0.00 pt/ch 0.0000
+   rgf1 order 1: n=7 median +2.71 pt/ch 0.0847
+   rgf1 order 2: n=6 median +1.56 pt/ch 0.0488
+   rgf1 order 3: n=5 median +1.00 pt/ch 0.0313
+   rgf1 order 4+: n=34 median +0.01 pt/ch 0.0007
+   sgd_gf1 order 1: n=7 median +2.30 pt/ch 0.0843
+   sgd_gf1 order 2: n=6 median +0.68 pt/ch 0.0390
+   sgd_gf1 order 3: n=5 median +0.25 pt/ch 0.0156
+   sgd_gf1 order 4+: n=34 median +0.03 pt/ch 0.0013
+
+=== Q6.3 first installs ===
+first1 s0: events [0, 9, 11] ch 96 raw +77.69 (ablated acc 10.00) recal +60.12 pt/ch 0.63
+first1 s1: events [0, 13, 16] ch 96 raw +76.40 (ablated acc 10.01) recal +61.18 pt/ch 0.64
+first1 s2: events [0, 7] ch 64 raw +71.98 (ablated acc 11.17) recal +58.60 pt/ch 0.92
+   first1: raw +75.36 +- 2.99 recal +59.97 +- 1.30
+rgf1 s0: events [0, 9, 11] ch 96 raw +69.49 (ablated acc 19.14) recal +34.40 pt/ch 0.36
+rgf1 s1: events [0, 13, 16] ch 96 raw +65.48 (ablated acc 22.38) recal +22.34 pt/ch 0.23
+rgf1 s2: events [0, 7] ch 64 raw +67.88 (ablated acc 17.80) recal +29.48 pt/ch 0.46
+   rgf1: raw +67.62 +- 2.02 recal +28.74 +- 6.06
+sgd_gf1 s0: events [0, 9, 11] ch 96 raw +77.92 (ablated acc 12.72) recal +45.76 pt/ch 0.48
+sgd_gf1 s1: events [0, 13, 16] ch 96 raw +68.34 (ablated acc 21.50) recal +32.28 pt/ch 0.34
+sgd_gf1 s2: events [0, 7] ch 64 raw +70.02 (ablated acc 16.99) recal +32.02 pt/ch 0.50
+   sgd_gf1: raw +72.09 +- 5.12 recal +36.69 +- 7.86
+rgf1 s0 S0B0 first install gain 0.074 -> 0.343 at epoch 50
+rgf1 s1 S0B0 first install gain 0.038 -> 0.335 at epoch 50
+rgf1 s2 S0B0 first install gain 0.072 -> 0.345 at epoch 50
+
+=== Q6.4 SGD gf1 vs rgf1 (floored regrowths) ===
+s0: SGD (404 ch, same_as regrowths) raw +64.28 recal +21.96 pt/ch 0.054 | rgf1 (529 ch) raw +76.58 recal +23.72 pt/ch 0.045 | diff raw -12.30 recal -1.76 ratio 0.93
+s1: SGD (354 ch, same_as regrowths) raw +68.55 recal +27.43 pt/ch 0.077 | rgf1 (514 ch) raw +73.63 recal +28.48 pt/ch 0.055 | diff raw -5.08 recal -1.05 ratio 0.96
+s2: SGD (294 ch, same_as regrowths) raw +72.74 recal +29.86 pt/ch 0.102 | rgf1 (480 ch) raw +66.64 recal +29.22 pt/ch 0.061 | diff raw +6.10 recal +0.64 ratio 1.02
+diff raw -3.76 +- 9.27 recal -0.72 +- 1.23
+SGD floored raw +68.52 +- 4.23 recal +26.42 +- 4.05
+
+=== Context: final test ===
+first1: [87.69, 86.41, 83.15]
+rgf1: [88.63, 87.86, 85.68]
+sgd_gf1: [90.64, 89.84, 87.01]
+V3: [86.49, 85.97, 82.19] has_final_ablation=[False, False, False]
+gf1: [89.11, 87.89, 85.6] has_final_ablation=[False, False, False]
+baseline: [89.24, 88.02, 85.76] has_final_ablation=[False, False, False]
+sgd_V3: [89.22, 87.86, 85.37] has_final_ablation=[False, False, False]
+sgd_baseline: [90.96, 90.09, 86.88] has_final_ablation=[False, False, False]
+first1 - gf1: [-1.42, -1.48, -2.45] -1.78 +- 0.58
+rgf1 - gf1: [-0.48, -0.03, 0.08] -0.14 +- 0.30
+
+=== Install gains of first1 regrowths (how tiny are they?) ===
+first1 s0: regrowth install gain median 0.0048 max 0.0129 min 0.0030
+rgf1 s0: floored regrowths dead at 50: 0
+sgd_gf1 s0: floored regrowths dead at 50: 0
+first1 s1: regrowth install gain median 0.0048 max 0.0131 min 0.0030
+rgf1 s1: floored regrowths dead at 50: 0
+sgd_gf1 s1: floored regrowths dead at 50: 0
+first1 s2: regrowth install gain median 0.0045 max 0.0108 min 0.0010
+rgf1 s2: floored regrowths dead at 50: 0
+sgd_gf1 s2: floored regrowths dead at 50: 0
+
+=== Extra: additivity and ratios ===
+first1 s0 first_installs: raw group +77.69 sum +165.26 (sum>group True); recal group +60.12 sum +82.11 group/sum 0.73
+first1 s0 regrowths: raw group +0.00 sum +0.00 (sum>group False); recal group +0.00 sum +0.00 group/sum nan
+   event 0 alone recal +59.86 vs first_installs group recal +60.12
+first1 s1 first_installs: raw group +76.40 sum +113.45 (sum>group True); recal group +61.18 sum +75.23 group/sum 0.81
+first1 s1 regrowths: raw group +0.01 sum +0.01 (sum>group False); recal group -0.04 sum -0.04 group/sum 1.00
+   event 0 alone recal +62.74 vs first_installs group recal +61.18
+first1 s2 first_installs: raw group +71.98 sum +122.26 (sum>group True); recal group +58.60 sum +75.27 group/sum 0.78
+first1 s2 regrowths: raw group +0.00 sum +0.00 (sum>group False); recal group +0.01 sum +0.01 group/sum 1.00
+   event 0 alone recal +61.11 vs first_installs group recal +58.60
+rgf1 s0 first_installs: raw group +69.49 sum +129.08 (sum>group True); recal group +34.40 sum +31.47 group/sum 1.09
+rgf1 s0 regrowths: raw group +76.58 sum +65.72 (sum>group False); recal group +23.72 sum +14.37 group/sum 1.65
+   event 0 alone recal +14.95 vs first_installs group recal +34.40
+rgf1 s1 first_installs: raw group +65.48 sum +85.45 (sum>group True); recal group +22.34 sum +20.44 group/sum 1.09
+rgf1 s1 regrowths: raw group +73.63 sum +92.59 (sum>group True); recal group +28.48 sum +16.72 group/sum 1.70
+   event 0 alone recal +14.01 vs first_installs group recal +22.34
+rgf1 s2 first_installs: raw group +67.88 sum +99.92 (sum>group True); recal group +29.48 sum +26.09 group/sum 1.13
+rgf1 s2 regrowths: raw group +66.64 sum +68.12 (sum>group True); recal group +29.22 sum +18.94 group/sum 1.54
+   event 0 alone recal +17.66 vs first_installs group recal +29.48
+sgd_gf1 s0 first_installs: raw group +77.92 sum +163.27 (sum>group True); recal group +45.76 sum +42.40 group/sum 1.08
+sgd_gf1 s0 regrowths: raw group +64.28 sum +43.85 (sum>group False); recal group +21.96 sum +6.20 group/sum 3.54
+   event 0 alone recal +10.25 vs first_installs group recal +45.76
+sgd_gf1 s1 first_installs: raw group +68.34 sum +120.98 (sum>group True); recal group +32.28 sum +28.86 group/sum 1.12
+sgd_gf1 s1 regrowths: raw group +68.55 sum +58.13 (sum>group False); recal group +27.43 sum +11.35 group/sum 2.42
+   event 0 alone recal +13.67 vs first_installs group recal +32.28
+sgd_gf1 s2 first_installs: raw group +70.02 sum +108.74 (sum>group True); recal group +32.02 sum +30.59 group/sum 1.05
+sgd_gf1 s2 regrowths: raw group +72.74 sum +64.35 (sum>group False); recal group +29.86 sum +12.20 group/sum 2.45
+   event 0 alone recal +16.87 vs first_installs group recal +32.02
+s0: recal pt/ch SGD 0.05436 rgf1 0.04484 ratio 1.212
+s1: recal pt/ch SGD 0.07749 rgf1 0.05541 ratio 1.398
+s2: recal pt/ch SGD 0.10156 rgf1 0.06088 ratio 1.668

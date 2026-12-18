@@ -1,0 +1,561 @@
+diff --git a/experiments/bn_growth/cifar_growth.py b/experiments/bn_growth/cifar_growth.py
+index 501f4a5e..e3a841b2 100644
+--- a/experiments/bn_growth/cifar_growth.py
++++ b/experiments/bn_growth/cifar_growth.py
+@@ -13,9 +13,19 @@ growth) and compares how new channels go through a GrowingBatchNorm:
+ Every arm runs the same schedule (epochs, growth events, statistics and scoring
+ batches), so compute is equal up to the size of what is grown. Per growth event
+ it records the line-search curve, the scored loss at the chosen amplitude in both
+-modes, the installed loss in both modes, and how much of the amplitude survives
+-the grown norm on held-out data. Results go to one JSON file per run, rewritten
+-after every epoch.
++modes, the installed loss in both modes, how much of the amplitude survives
++the grown norm on held-out data, both parts of every layer's first-order
++improvement, and the BatchNorm gains and fan-out of the new channels (also after
++every later epoch). Results go to one JSON file per run, rewritten after every
++epoch.
++
++Follow-up arms (``--followup-index``, see ``followup_configurations``):
++
++* ``--zero-width-bn-fix``: keep the running statistics of a zero-width block's
++  pre-activation BatchNorm current during training, as running
++  ``pre_activation`` on the zero-width path of ``GrowingBlock.forward`` would;
++* ``--force-from-run``: replay placement, growing at every event the layer that
++  another run (``--force-source-dir``) grew at that event.
+ 
+ Example (smoke test)::
+ 
+@@ -61,6 +71,15 @@ GRID_MODELS = ("resnet18", "resnet18post")
+ MODELS = ("resnet18", "resnet18post", "vgg11")
+ GRID_OPTIMIZERS = ("sgd", "adam")
+ GRID_SEEDS = (0, 1, 2)
++#: Arms of the ResNet-18 + Adam cell in the follow-up grid. With train scoring
++#: they form a 2x2 design: honest scoring (V1) x identity init (V2). With eval
++#: scoring two arms suffice: V1 normalises new channels with running mean 0 and
++#: variance 1, which reproduces the baseline, and honest scoring of an
++#: identity-init channel gives back s z, so V2 reproduces V3 (one V2 run checks it).
++FOLLOWUP_CELL_ARMS = (
++    ("baseline", "eval"), ("V3", "eval"),
++    ("baseline", "train"), ("V1", "train"), ("V2", "train"), ("V3", "train"),
++)
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -116,11 +135,35 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+     parser.add_argument("--limit-test-batches", type=int, default=None)
+     parser.add_argument("--min-gpu-memory-gb", type=float, default=0.0,
+                         help="exit (code 3, no JSON) on a GPU with less total memory")
++    parser.add_argument("--require-gpu", default=None,
++                        help="exit (code 3, no JSON) unless the GPU name contains this text")
++    parser.add_argument("--eval-batch-size", type=int, default=1000,
++                        help="test-set batch size (eval mode only: no effect on training)")
++    parser.add_argument("--followup-index", type=int, default=None,
++                        help="index into followup_configurations(); overrides --model, "
++                        "--optimizer, --seed, --variant, --scoring, --zero-width-bn-fix "
++                        "and --force-from-run")
++    parser.add_argument("--zero-width-bn-fix", action="store_true",
++                        help="update a zero-width block's pre-activation BatchNorm "
++                        "statistics during training")
++    parser.add_argument("--force-from-run", default=None,
++                        help="name of a finished run whose layer sequence this run replays")
++    parser.add_argument("--force-source-dir", default=None,
++                        help="directory holding the JSON of --force-from-run")
++    parser.add_argument("--force-layers", default=None,
++                        help="comma-separated layer indices to grow, one per event "
++                        "(events past the list choose freely)")
+     parser.add_argument("--smoke", action="store_true",
+                         help="tiny schedule for a quick end-to-end check")
+     arguments = parser.parse_args(argv)
++    if arguments.grid_index is not None and arguments.followup_index is not None:
++        parser.error("--grid-index and --followup-index are exclusive")
+     if arguments.grid_index is not None:
+         apply_grid_index(arguments)
++    if arguments.followup_index is not None:
++        apply_followup_index(arguments)
++    if arguments.force_from_run is not None and arguments.force_layers is not None:
++        parser.error("--force-from-run and --force-layers are exclusive")
+     if arguments.smoke:
+         arguments.epochs = 3
+         arguments.growth_every = 1
+@@ -156,12 +199,103 @@ def apply_grid_index(arguments: argparse.Namespace) -> None:
+     arguments.variant, arguments.scoring = variant, scoring
+ 
+ 
++def followup_configurations() -> list[dict[str, Any]]:
++    """The follow-up grid, all on ResNet-18 (pre-activation).
++
++    Indices 0-31 (stage A) need nothing else; 32-37 (stage B, the placement
++    replay) read the layer sequences of stage A's eval-scored baseline and V3
++    runs, so stage B is submitted with ``--dependency=afterany`` on stage A (a
++    replay whose source did not finish fails in seconds).
++
++    * 0-17: the Adam cell, seeds 0-2, every arm of ``FOLLOWUP_CELL_ARMS``;
++    * 18: V2 with eval scoring, Adam, seed 0, which should reproduce V3 (index 1);
++    * 19-24: the zero-width BatchNorm fix, baseline with eval scoring, Adam then
++      SGD, seeds 0-2 (the unfixed Adam partners are in the cell);
++    * 25-27: their unfixed SGD partners;
++    * 28: the fix with train scoring (Adam, seed 0), a control: it cannot change
++      any growth decision or training step, so training losses, layer choices,
++      amplitudes and every ``*_train`` field must match index 2 exactly (test
++      numbers and the eval-mode growth fields may differ);
++    * 29-31: V3 with eval scoring and the fix, Adam, seeds 0-2: the stale
++      statistics also shape V3's placement and its identity-init moments
++      (partners: indices 1, 7, 13);
++    * 32-37: V3 replaying the baseline's layer sequence, then the baseline
++      replaying V3's, eval scoring, Adam, seeds 0-2 (no fix).
++
++    Returns
++    -------
++    list[dict[str, Any]]
++        one dict of argument values per index
++    """
++    base = {"model": "resnet18", "zero_width_bn_fix": False, "force_from_run": None}
++    configurations: list[dict[str, Any]] = []
++    for seed in GRID_SEEDS:
++        for variant, scoring in FOLLOWUP_CELL_ARMS:
++            configurations.append(
++                base | {"optimizer": "adam", "seed": seed, "variant": variant, "scoring": scoring}
++            )
++    configurations.append(
++        base | {"optimizer": "adam", "seed": 0, "variant": "V2", "scoring": "eval"}
++    )
++    for optimizer in ("adam", "sgd"):
++        for seed in GRID_SEEDS:
++            configurations.append(
++                base | {"optimizer": optimizer, "seed": seed, "variant": "baseline",
++                        "scoring": "eval", "zero_width_bn_fix": True}
++            )
++    for seed in GRID_SEEDS:
++        configurations.append(
++            base | {"optimizer": "sgd", "seed": seed, "variant": "baseline", "scoring": "eval"}
++        )
++    configurations.append(
++        base | {"optimizer": "adam", "seed": 0, "variant": "baseline", "scoring": "train",
++                "zero_width_bn_fix": True}
++    )
++    for seed in GRID_SEEDS:
++        configurations.append(
++            base | {"optimizer": "adam", "seed": seed, "variant": "V3", "scoring": "eval",
++                    "zero_width_bn_fix": True}
++        )
++    for variant, source_variant in (("V3", "baseline"), ("baseline", "V3")):
++        for seed in GRID_SEEDS:
++            configurations.append(
++                base | {"optimizer": "adam", "seed": seed, "variant": variant, "scoring": "eval",
++                        "force_from_run": f"resnet18_adam_{source_variant}_eval_seed{seed}"}
++            )
++    return configurations
++
++
++def apply_followup_index(arguments: argparse.Namespace) -> None:
++    """Set the run's configuration from ``--followup-index``.
++
++    Raises
++    ------
++    IndexError
++        if the index is outside the follow-up grid
++    """
++    configurations = followup_configurations()
++    if not 0 <= arguments.followup_index < len(configurations):
++        raise IndexError(
++            f"follow-up index {arguments.followup_index} outside 0..{len(configurations) - 1}"
++        )
++    for key, value in configurations[arguments.followup_index].items():
++        setattr(arguments, key, value)
++
++
+ def run_name(arguments: argparse.Namespace) -> str:
+     """Name of the run, used for its JSON file."""
+-    return (
++    name = (
+         f"{arguments.model}_{arguments.optimizer}_{arguments.variant}_"
+         f"{arguments.scoring}_seed{arguments.seed}"
+     )
++    if arguments.zero_width_bn_fix:
++        name += "_zwfix"
++    if arguments.force_from_run is not None:
++        source_variant = arguments.force_from_run.split("_")[2]
++        name += f"_replay-{source_variant}"
++    elif arguments.force_layers is not None:
++        name += "_forced"
++    return name
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -345,6 +479,84 @@ def batch_norms(model: nn.Module) -> list[nn.modules.batchnorm._BatchNorm]:
+     return [m for m in model.modules() if isinstance(m, nn.modules.batchnorm._BatchNorm)]
+ 
+ 
++def install_zero_width_bn_fix(model: nn.Module) -> int:
++    """Keep the pre-activation BatchNorm statistics of zero-width blocks current.
++
++    At 118be45b a block with no hidden channel skips ``pre_activation`` in
++    training (``GrowingBlock.forward``), so its BatchNorm keeps running mean 0 and
++    variance 1 until the block is grown, and eval-mode growth scores the block's
++    first growth on unnormalised inputs. A forward pre-hook runs
++    ``pre_activation`` on the zero-width path in training mode, which updates the
++    running statistics exactly as calling it in ``forward`` would; its output is
++    discarded (the block outputs zeros either way).
++
++    Returns
++    -------
++    int
++        number of blocks given the hook
++    """
++    from gromo.containers.growing_block import GrowingBlock
++
++    def refresh(block: nn.Module, inputs: tuple[torch.Tensor, ...]) -> None:
++        if block.training and block.hidden_neurons == 0 and not block.first_layer.store_input:
++            with torch.no_grad():
++                block.pre_activation(inputs[0])
++
++    blocks = [
++        module for module in model.modules()
++        if isinstance(module, GrowingBlock) and batch_norms(module.pre_activation)
++    ]
++    for block in blocks:
++        block.register_forward_pre_hook(refresh)
++    return len(blocks)
++
++
++def float_or_none(value: Any) -> float | None:
++    """``float(value)``, or None for None."""
++    return None if value is None else float(value)
++
++
++def channel_state(second_layer: nn.Module, start: int, end: int) -> dict[str, Any] | None:
++    """BatchNorm gain and fan-out of channels ``[start, end)`` against the others.
++
++    The channels are those of the BatchNorm between ``second_layer`` and its
++    previous module. ``gain`` is ``|gamma|``, the channel's output scale in
++    training mode; ``eval_gain`` is ``|gamma| / sqrt(running_var + eps)``, its
++    scale per unit of input in eval mode; ``fan_out`` is the norm of the
++    channel's outgoing weights in ``second_layer``; ``bias`` is ``beta``. Each is
++    the median over the new channels and over the other channels of the norm.
++
++    Returns
++    -------
++    dict[str, Any] | None
++        medians, or None when there is no affine norm or the shapes disagree
++    """
++    norm = second_layer.previous_module._leading_growing_batch_norm()
++    if norm is None or norm.weight is None:
++        return None
++    width = int(norm.weight.shape[0])
++    weight = second_layer.weight.detach()
++    if weight.shape[1] != width or not 0 <= start < end <= width:
++        return None
++    with torch.no_grad():
++        gain = norm.weight.detach().double().abs()
++        quantities: dict[str, torch.Tensor] = {
++            "gain": gain,
++            "fan_out": weight.transpose(0, 1).reshape(width, -1).double().norm(dim=1),
++        }
++        if norm.running_var is not None:
++            quantities["eval_gain"] = gain / torch.sqrt(norm.running_var.detach().double() + norm.eps)
++        if norm.bias is not None:
++            quantities["bias"] = norm.bias.detach().double()
++        new = torch.zeros(width, dtype=torch.bool, device=gain.device)
++        new[start:end] = True
++        state: dict[str, Any] = {"width": width, "start": start, "end": end}
++        for key, values in quantities.items():
++            state[f"{key}_new"] = values[new].median().item()
++            state[f"{key}_other"] = values[~new].median().item() if (~new).any() else None
++    return state
++
++
+ @contextlib.contextmanager
+ def growth_mode(model: nn.Module, mode: str) -> Iterator[None]:
+     """Mode of the growth computations.
+@@ -506,13 +718,23 @@ def grow_once(
+     scoring_batches: list[tuple[torch.Tensor, torch.Tensor]],
+     probe_inputs: torch.Tensor,
+     amplitudes: tuple[float, ...],
+-) -> dict[str, Any]:
++    forced_index: int | None = None,
++) -> tuple[dict[str, Any], nn.Module]:
+     """One TINY growth event, scored and measured.
+ 
++    ``forced_index`` grows that layer instead of the one with the largest
++    first-order improvement (the free choice is still recorded).
++
+     Returns
+     -------
+-    dict[str, Any]
+-        record of the event
++    tuple[dict[str, Any], nn.Module]
++        record of the event, and the layer whose input grew (to track the new
++        channels later)
++
++    Raises
++    ------
++    IndexError
++        if ``forced_index`` is not a growing layer
+     """
+     from gromo.modules.growing_normalisation import bn_growth_identity_init
+ 
+@@ -538,7 +760,22 @@ def grow_once(
+     model.zero_grad(set_to_none=True)
+ 
+     improvements = [float(layer.first_order_improvement) for layer in model._growing_layers]
+-    selected = model.select_best_update()
++    # first_order_improvement = parameter_update_decrease + new_neurons_fo_improvement
++    parameter_parts = [
++        float_or_none(growth_target(layer)[1].parameter_update_decrease)
++        for layer in model._growing_layers
++    ]
++    neuron_parts = [
++        float_or_none(growth_target(layer)[1].new_neurons_fo_improvement)
++        for layer in model._growing_layers
++    ]
++    free_choice = max(range(len(improvements)), key=improvements.__getitem__)
++    if forced_index is None:
++        selected = model.select_best_update()
++    else:
++        if not 0 <= forced_index < len(model._growing_layers):
++            raise IndexError(f"forced layer {forced_index} outside 0..{len(model._growing_layers) - 1}")
++        selected = model.select_update(forced_index)
+     layer = model.currently_updated_layer
+     previous_module, second_layer = growth_target(layer)
+     extension = previous_module.extended_output_layer
+@@ -546,7 +783,11 @@ def grow_once(
+     record.update(
+         layer_index=int(selected),
+         layer_name=str(getattr(second_layer, "name", type(layer).__name__)),
++        forced=forced_index is not None,
++        free_choice_index=int(free_choice),
+         first_order_improvements=improvements,
++        parameter_update_decreases=parameter_parts,
++        new_neuron_improvements=neuron_parts,
+         added_neurons=added,
+     )
+     if arguments.candidate_normalization != "none" and added > 0:
+@@ -589,7 +830,7 @@ def grow_once(
+             record[f"survival_{evaluation_mode}"] = {"median": None, "min": None, "max": None}
+         record["parameters"] = count_parameters(model)
+         record["seconds"] = time.time() - started
+-        return record
++        return record, second_layer
+ 
+     model.apply_change()
+     layer.delete_update()
+@@ -606,9 +847,14 @@ def grow_once(
+             model, previous_module, probe_inputs, added, best_amplitude,
+             row_scale if row_scale != 0 else 1.0, evaluation_mode,
+         )
++    installed_norm = previous_module._leading_growing_batch_norm()
++    if added > 0 and installed_norm is not None and installed_norm.weight is not None:
++        width = int(installed_norm.weight.shape[0])
++        record["channel_range"] = [width - added, width]
++        record["channels_installed"] = channel_state(second_layer, width - added, width)
+     record["parameters"] = count_parameters(model)
+     record["seconds"] = time.time() - started
+-    return record
++    return record, second_layer
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -700,6 +946,43 @@ def environment_record(device: torch.device) -> dict[str, Any]:
+     }
+ 
+ 
++def resolve_forced_layers(
++    arguments: argparse.Namespace,
++) -> tuple[list[int] | None, dict[str, Any] | None]:
++    """Layer sequence to replay, from ``--force-layers`` or ``--force-from-run``.
++
++    Returns
++    -------
++    tuple[list[int] | None, dict[str, Any] | None]
++        layer index per growth event (None: free choice), and where it came from
++
++    Raises
++    ------
++    ValueError
++        if the source run is missing, unfinished, or ``--force-source-dir`` is unset
++    """
++    if arguments.force_layers is not None:
++        return [int(index) for index in arguments.force_layers.split(",")], {"layers": "command line"}
++    if arguments.force_from_run is None:
++        return None, None
++    if arguments.force_source_dir is None:
++        raise ValueError("--force-from-run needs --force-source-dir")
++    path = Path(arguments.force_source_dir) / f"{arguments.force_from_run}.json"
++    if not path.exists():
++        raise ValueError(f"no source run {path}")
++    source = json.loads(path.read_text())
++    if source.get("status") != "done":
++        raise ValueError(f"source run {path} has status {source.get('status')}")
++    layers = [int(event["layer_index"]) for event in source["growth"]]
++    return layers, {
++        "path": str(path),
++        "run": source["run"],
++        "gpu": source["environment"]["gpu"],
++        "gromo_sha": source["environment"]["gromo_sha"],
++        "final_accuracy": source["final_test"]["accuracy"],
++    }
++
++
+ def main(argv: list[str] | None = None) -> int:
+     """Run one configuration.
+ 
+@@ -747,6 +1030,11 @@ def main(argv: list[str] | None = None) -> int:
+                 flush=True,
+             )
+             return 3
++    if device.type == "cuda" and arguments.require_gpu is not None:
++        gpu_name = torch.cuda.get_device_name(device)
++        if arguments.require_gpu not in gpu_name:
++            print(f"{name}: {gpu_name} is not a {arguments.require_gpu}: not running", flush=True)
++            return 3
+     payload: dict[str, Any] = {
+         "run": name,
+         "config": vars(arguments),
+@@ -761,6 +1049,13 @@ def main(argv: list[str] | None = None) -> int:
+     started = time.time()
+     try:
+         model = build_model(arguments.model, device)
++        if arguments.zero_width_bn_fix:
++            payload["zero_width_bn_fix_blocks"] = install_zero_width_bn_fix(model)
++            if payload["zero_width_bn_fix_blocks"] == 0:
++                raise ValueError(f"--zero-width-bn-fix: {arguments.model} has no pre-activation BatchNorm")
++        forced_layers, payload["force_source"] = resolve_forced_layers(arguments)
++        payload["forced_layers"] = forced_layers
++        tracked_channels: list[tuple[int, nn.Module, int, int]] = []
+         data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
+         generator = torch.Generator(device=device)
+         generator.manual_seed(arguments.seed)
+@@ -768,7 +1063,9 @@ def main(argv: list[str] | None = None) -> int:
+         probe_generator.manual_seed(10_000 + arguments.seed)
+         base_lr = arguments.sgd_lr if arguments.optimizer == "sgd" else arguments.adam_lr
+         payload["initial_parameters"] = count_parameters(model)
+-        test_loss, test_accuracy = evaluate(model, data, arguments.limit_test_batches)
++        test_loss, test_accuracy = evaluate(
++            model, data, arguments.limit_test_batches, arguments.eval_batch_size
++        )
+         payload["initial_test"] = {"loss": test_loss, "accuracy": test_accuracy}
+         write_json(output_path, payload)
+         optimizer = make_optimizer(model, arguments, base_lr)
+@@ -793,7 +1090,10 @@ def main(argv: list[str] | None = None) -> int:
+                 total += loss.item() * labels.shape[0]
+                 correct += (outputs.argmax(1) == labels).sum().item()
+                 count += labels.shape[0]
+-            test_loss, test_accuracy = evaluate(model, data, arguments.limit_test_batches)
++            train_peak = peak_memory_gib(device)
++            test_loss, test_accuracy = evaluate(
++                model, data, arguments.limit_test_batches, arguments.eval_batch_size
++            )
+             epoch_record = {
+                 "epoch": epoch + 1,
+                 "lr": learning_rate,
+@@ -804,6 +1104,11 @@ def main(argv: list[str] | None = None) -> int:
+                 "parameters": count_parameters(model),
+                 "seconds": time.time() - epoch_started,
+                 "peak_memory_gib": peak_memory_gib(device),
++                "peak_memory_train_gib": train_peak,
++                "channels": [
++                    {"event": event, **(channel_state(layer, start, end) or {})}
++                    for event, layer, start, end in tracked_channels
++                ],
+             }
+             grows = (epoch + 1) % arguments.growth_every == 0 and epoch + 1 <= arguments.last_growth_epoch
+             if grows:
+@@ -821,16 +1126,26 @@ def main(argv: list[str] | None = None) -> int:
+                     data["test_x"].shape[0], generator=probe_generator, device=device
+                 )[: arguments.scoring_batch_size]
+                 reset_peak_memory(device)
+-                growth_record = grow_once(
++                event = len(payload["growth"])
++                forced_index = (
++                    forced_layers[event]
++                    if forced_layers is not None and event < len(forced_layers)
++                    else None
++                )
++                growth_record, grown_layer = grow_once(
+                     model, arguments, statistics_batches, scoring_batches,
+-                    data["test_x"][probe], amplitudes,
++                    data["test_x"][probe], amplitudes, forced_index,
+                 )
++                if "channel_range" in growth_record:
++                    tracked_channels.append((event, grown_layer, *growth_record["channel_range"]))
+                 growth_record["epoch"] = epoch + 1
+                 growth_record["peak_memory_gib"] = peak_memory_gib(device)
+                 del statistics_batches, scoring_batches
+                 if device.type == "cuda":
+                     torch.cuda.empty_cache()
+-                test_after, accuracy_after = evaluate(model, data, arguments.limit_test_batches)
++                test_after, accuracy_after = evaluate(
++                    model, data, arguments.limit_test_batches, arguments.eval_batch_size
++                )
+                 growth_record.update(
+                     test_loss_before=test_loss, test_accuracy_before=test_accuracy,
+                     test_loss_after=test_after, test_accuracy_after=accuracy_after,
+@@ -840,7 +1155,8 @@ def main(argv: list[str] | None = None) -> int:
+                 optimizer = make_optimizer(model, arguments, learning_rate)
+                 gap = growth_record["gap_train"]
+                 print(
+-                    f"epoch {epoch + 1}: grew {growth_record['layer_name']} "
++                    f"epoch {epoch + 1}: grew {growth_record['layer_name']}"
++                    f"{' (forced)' if growth_record['forced'] else ''} "
+                     f"+{growth_record['added_neurons']} s*={growth_record['amplitude']:.4g} "
+                     f"rejected={growth_record['rejected']} "
+                     f"gap_train={'-' if gap is None else f'{gap:.4g}'} "
+@@ -856,7 +1172,7 @@ def main(argv: list[str] | None = None) -> int:
+                 f"params={epoch_record['parameters']} ({epoch_record['seconds']:.1f}s)",
+                 flush=True,
+             )
+-        final_loss, final_accuracy = evaluate(model, data, None)
++        final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
+         payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
+         payload["final_parameters"] = count_parameters(model)
+         payload["rejected_events"] = sum(1 for event in payload["growth"] if event["rejected"])
+diff --git a/experiments/bn_growth/run_followup.sbatch b/experiments/bn_growth/run_followup.sbatch
+new file mode 100644
+index 00000000..13a29b98
+--- /dev/null
++++ b/experiments/bn_growth/run_followup.sbatch
+@@ -0,0 +1,44 @@
++#!/bin/bash
++# One task of the BatchNorm growth follow-up grid (see cifar_growth.py
++# followup_configurations). Submitted with margaret.sh, which exports
++# UV_PROJECT_ENVIRONMENT, MARGARET_JOB_DIR, PYTHONPATH and the [datasets]
++# variables (CIFAR10_ROOT). Extra arguments go to cifar_growth.py. Stage A is
++# --array=0-31; stage B (the placement replay, --array=32-37) is submitted with
++# --dependency=afterany:<stage A job> and --force-source-dir <stage A job dir>/results.
++#
++# Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
++# until their first different growth decision (initialisation depends on the GPU
++# type). The exclusion keeps margpu017-019 and 021-023: margpu020 has a GPU slot
++# torch cannot use, and --require-gpu stops a task on any node not listed here.
++#SBATCH --job-name=bn-followup
++#SBATCH --output=slurm_logs/bn-followup-%A_%a.out
++#SBATCH --error=slurm_logs/bn-followup-%A_%a.err
++#SBATCH --gres=gpu:1
++#SBATCH --cpus-per-task=4
++#SBATCH --mem=32G
++#SBATCH --time=05:00:00
++#SBATCH --exclude=margpu00[1-9],margpu01[0-6],margpu020,margpu02[4-9]
++# SIGTERM two minutes before the time limit; python (exec'd below) records it.
++#SBATCH --signal=B:TERM@120
++set -euo pipefail
++
++PYTHON="${UV_PROJECT_ENVIRONMENT:?UV_PROJECT_ENVIRONMENT is not set}/bin/python"
++# Growth statistics on a widened 32x32 stage allocate large, varying blocks.
++export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
++DATA_ROOT="${CIFAR10_ROOT:-/scratch/${USER}/datasets/cifar10}"
++
++echo "host=$(hostname) task=${SLURM_ARRAY_TASK_ID:-0} sha=${MARGARET_SHA:-unknown}"
++echo "gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader | head -1) data=${DATA_ROOT}"
++echo "job_dir=${MARGARET_JOB_DIR:-unset}"
++
++# A test batch of 250 instead of 1000: the first grid's widest runs peaked at
++# 12.8-15 GiB per epoch with batch-1000 test evaluation, above a 2080 Ti's 10.6
++# GiB (two of its three out-of-memory failures were 1000 MiB test-batch
++# allocations, on the 8 GiB RTX 2080).
++exec "${PYTHON}" -u experiments/bn_growth/cifar_growth.py \
++  --device cuda \
++  --data-root "${DATA_ROOT}" \
++  --followup-index "${SLURM_ARRAY_TASK_ID:-0}" \
++  --require-gpu "RTX 2080 Ti" \
++  --eval-batch-size 250 \
++  "$@"

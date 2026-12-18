@@ -1,0 +1,698 @@
+Round 4, question 3 (B2 full runs): first install against regrowths, 2x2 at floor 1
+on Adam V3's layer sequence, with the Adam baseline on the same sequence
+========================================================================================
+files:
+  V3       seed 0: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_V3_eval_seed0.json
+  V3       seed 1: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_V3_eval_seed1.json
+  V3       seed 2: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_V3_eval_seed2.json
+  rgf1     seed 0: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/stageB/resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall.json
+  rgf1     seed 1: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/stageB/resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall.json
+  rgf1     seed 2: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/stageB/resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall.json
+  first1   seed 0: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/stageB/resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall.json
+  first1   seed 1: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/stageB/resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall.json
+  first1   seed 2: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round4/stageB/resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall.json
+  gf1      seed 0: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round3/results/resnet18_adam_V3_eval_seed0_gf1_replay-V3.json
+  gf1      seed 1: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round3/results/resnet18_adam_V3_eval_seed1_gf1_replay-V3.json
+  gf1      seed 2: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/round3/results/resnet18_adam_V3_eval_seed2_gf1_replay-V3.json
+  baseline seed 0: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_baseline_eval_seed0_replay-V3.json
+  baseline seed 1: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_baseline_eval_seed1_replay-V3.json
+  baseline seed 2: /Users/strivaud/Projects/research/gromo.worktrees/fix-strategy-opus/docs/plans/evidence/bn-cifar/followup/results/resnet18_adam_baseline_eval_seed2_replay-V3.json
+missing: none
+
+0. Data checks
+==============
+  V3 sequence, seed 0: [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2]  (stage 0 at 10 of 20 events; stage-0 events among 1-19: 9)
+  V3 sequence, seed 1: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2]  (stage 0 at 13 of 20 events; stage-0 events among 1-19: 12)
+  V3 sequence, seed 2: [0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]  (stage 0 at 20 of 20 events; stage-0 events among 1-19: 19)
+  all 15 runs on an RTX 2080 Ti; every replay's force source is resnet18_adam_V3_eval_seed{s};
+  status done, 50 epochs, 20 events at epochs 2..40, none rejected, every replay event forced,
+  layer sequence equal to V3's, identity init at every V3-family event, floor raised exactly
+  where the arm specifies (first1: block-opening installs; rgf1: regrowths; gf1: all) with
+  median installed gain 1 there, final ablation check == final_test (B2 runs):
+  all pass
+
+  Floor factors (median per event) where raised; first installs marked *
+    first1 seed 0: 0*:13.2(32/32), 9*:6.3(32/32), 11*:3.3(32/32)
+    first1 seed 1: 0*:25.4(32/32), 13*:6.5(32/32), 16*:3.2(32/32)
+    first1 seed 2: 0*:13.6(32/32), 7*:6.4(32/32)
+    rgf1   seed 0: 1:67.6(32/32), 2:66.3(32/32), 3:62.5(32/32), 4:60.9(32/32), 5:56.6(32/32), 6:54.9(32/32), 7:52.5(31/31), 8:50.1(27/27), 10:46.2(23/23), 12:27.7(32/32), 13:18.0(32/32), 14:7.3(32/32), 15:32.7(32/32), 16:36.3(32/32), 17:80.8(32/32), 18:43.3(32/32), 19:92.1(32/32)
+    rgf1   seed 1: 1:8.2(32/32), 2:23.5(32/32), 3:28.2(32/32), 4:31.7(32/32), 5:35.1(32/32), 6:38.4(32/32), 7:41.8(32/32), 8:44.5(26/26), 9:45.2(26/26), 10:47.7(24/24), 11:49.8(28/28), 12:50.9(26/26), 14:26.7(32/32), 15:43.3(32/32), 17:82.9(32/32), 18:69.1(32/32), 19:110.5(32/32)
+    rgf1   seed 2: 1:68.0(32/32), 2:67.1(32/32), 3:63.7(32/32), 4:59.7(32/32), 5:57.9(32/32), 6:54.0(32/32), 8:28.0(32/32), 9:46.0(26/26), 10:45.1(22/22), 11:21.7(22/22), 12:15.3(18/18), 13:88.0(22/22), 14:93.2(26/26), 15:96.9(27/27), 16:199.7(23/23), 17:200.9(24/24), 18:207.6(24/24), 19:213.6(22/22)
+
+  Prefix check, full run against its stage-A probe (events 0-3 first_order_improvements and
+  amplitude; epochs 1-8 train_loss and test_accuracy; bit equality):
+    V3    : seed 0 equal, seed 1 equal, seed 2 equal
+    rgf1  : seed 0 equal, seed 1 equal, seed 2 equal
+    first1: seed 0 equal, seed 1 equal, seed 2 equal
+    gf1   : seed 0 equal, seed 1 equal, seed 2 equal
+  Shared prefixes in the 2x2 (event-1 scores bit-equal):
+    seed 0: rgf1 == V3 at event 1: True; first1 == gf1 at event 1: True
+    seed 1: rgf1 == V3 at event 1: True; first1 == gf1 at event 1: True
+    seed 2: rgf1 == V3 at event 1: True; first1 == gf1 at event 1: True
+
+1. Score lead (max stage-0 score / max score outside stage 0), events 0-19
+==========================================================================
+
+  seed 0; sequence 00000000060222222222 (grown layer per event 0..19)
+       arm    e0    e1    e2    e3    e4    e5    e6    e7    e8    e9   e10   e11   e12   e13   e14   e15   e16   e17   e18   e19  #>1 (1-19)
+  --------  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----------
+        V3  3.18  2.83  3.38  2.35  2.15  2.08  1.89  1.27  1.23  0.97  1.00  0.99  0.64  0.57  0.43  0.50  0.42  0.40  0.40  0.34           9
+      rgf1  3.18  2.83  2.07  1.07  0.87  0.85  0.96  0.65  0.56  0.50  0.52  0.49  0.31  0.31  0.30  0.35  0.33  0.37  0.37  0.37           3
+    first1  3.18  1.12  0.79  0.68  0.60  0.49  0.50  0.38  0.34  0.31  0.41  0.32  0.26  0.22  0.22  0.20  0.18  0.19  0.18  0.17           1
+       gf1  3.18  1.12  0.65  0.49  0.36  0.33  0.46  0.29  0.33  0.20  0.19  0.18  0.19  0.15  0.17  0.16  0.15  0.15  0.13  0.13           1
+  baseline  3.18  1.02  0.60  0.43  0.39  0.29  0.39  0.32  0.40  0.25  0.27  0.29  0.27  0.19  0.24  0.23  0.21  0.21  0.19  0.19           1
+
+  seed 1; sequence 00000000000006662222 (grown layer per event 0..19)
+       arm    e0    e1    e2    e3    e4    e5    e6    e7    e8    e9   e10   e11   e12   e13   e14   e15   e16   e17   e18   e19  #>1 (1-19)
+  --------  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----------
+        V3  3.58  3.25  2.96  2.36  1.97  2.48  1.88  1.66  1.62  1.46  1.29  1.07  1.19  0.96  0.93  0.98  0.82  0.65  0.59  0.53          12
+      rgf1  3.58  3.25  1.65  1.07  0.67  0.60  0.47  0.37  0.38  0.30  0.30  0.28  0.22  0.22  0.17  0.20  0.18  0.18  0.17  0.13           3
+    first1  3.58  1.23  0.94  0.77  0.54  0.64  0.50  0.42  0.42  0.40  0.37  0.25  0.30  0.27  0.29  0.29  0.23  0.19  0.18  0.16           1
+       gf1  3.58  1.23  0.72  0.50  0.35  0.47  0.38  0.32  0.50  0.37  0.41  0.28  0.29  0.28  0.27  0.26  0.23  0.23  0.16  0.16           1
+  baseline  3.58  1.12  0.60  0.49  0.34  0.51  0.38  0.31  0.49  0.38  0.41  0.39  0.42  0.34  0.26  0.27  0.22  0.20  0.17  0.16           1
+
+  seed 2; sequence 00000004400000000000 (grown layer per event 0..19)
+       arm    e0    e1    e2    e3    e4    e5    e6    e7    e8    e9   e10   e11   e12   e13   e14   e15   e16   e17   e18   e19  #>1 (1-19)
+  --------  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----  ----------
+        V3  3.58  2.97  2.48  2.64  2.24  1.64  1.42  1.39  1.48  1.38  1.21  1.24  1.12  1.33  1.11  1.43  1.48  1.20  1.11  1.26          19
+      rgf1  3.58  2.97  1.67  1.45  0.82  0.69  0.71  0.53  0.53  0.56  0.64  0.76  0.71  0.32  0.32  0.30  0.36  0.36  0.31  0.30           3
+    first1  3.58  1.18  0.84  0.85  0.68  0.48  0.45  0.40  0.38  0.39  0.32  0.37  0.32  0.34  0.31  0.40  0.36  0.35  0.38  0.37           1
+       gf1  3.58  1.18  0.68  0.65  0.45  0.32  0.34  0.26  0.32  0.30  0.29  0.35  0.43  0.41  0.34  0.46  0.52  0.62  0.61  0.66           1
+  baseline  3.58  0.85  0.52  0.46  0.43  0.32  0.37  0.25  0.22  0.28  0.27  0.33  0.33  0.40  0.33  0.41  0.52  0.57  0.61  0.60           0
+
+  Count of events 1-19 with a score lead above 1 (seeds 0 / 1 / 2), and the events
+       arm          #>1  first event <=1  last event >1                                                              events with lead > 1 (seed 0; 1; 2)
+  --------  -----------  ---------------  -------------  -----------------------------------------------------------------------------------------------
+        V3  9 / 12 / 19       9 / 13 / -   10 / 12 / 19  1,2,3,4,5,6,7,8,10; 1,2,3,4,5,6,7,8,9,10,11,12; 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+      rgf1    3 / 3 / 3        4 / 4 / 4      3 / 3 / 3                                                                              1,2,3; 1,2,3; 1,2,3
+    first1    1 / 1 / 1        2 / 2 / 2      1 / 1 / 1                                                                                          1; 1; 1
+       gf1    1 / 1 / 1        2 / 2 / 2      1 / 1 / 1                                                                                          1; 1; 1
+  baseline    1 / 1 / 0        2 / 2 / 1      1 / 1 / -                                                                                       1; 1; none
+
+  Cross-check: events 1-19 where TINY's free choice (free_choice_index) is in stage 0
+    V3       9 / 12 / 19  (score-lead count 9 / 12 / 19)
+    rgf1     3 / 3 / 3  (score-lead count 3 / 3 / 3)
+    first1   1 / 1 / 1  (score-lead count 1 / 1 / 1)
+    gf1      1 / 1 / 1  (score-lead count 1 / 1 / 1)
+    baseline 1 / 1 / 0  (score-lead count 1 / 1 / 0)
+
+  Lead > 1 among events 1-19 that grow stage 0 / that grow elsewhere (seeds 0 / 1 / 2)
+    V3       9/9 | 0/10   12/12 | 0/7   19/19 | 0/0
+    rgf1     3/9 | 0/10   3/12 | 0/7   3/19 | 0/0
+    first1   1/9 | 0/10   1/12 | 0/7   1/19 | 0/0
+    gf1      1/9 | 0/10   1/12 | 0/7   1/19 | 0/0
+    baseline 1/9 | 0/10   1/12 | 0/7   0/19 | 0/0
+
+  Plan's rule (events 1-19, score lead > 1):
+    first1 counts [1, 1, 1]; rgf1 counts [3, 3, 3]
+    'The first install decides' (first1 <= 2 every seed AND rgf1 >= 9 every seed): False  [first1 <= 2: [True, True, True]; rgf1 >= 9: [False, False, False]]
+    'Regrowths decide' (rgf1 <= 2, every seed): False  [per seed [False, False, False]]
+    'Tiny regrowths re-create the lead' (first1 >= 5 and rgf1 >= 5, every seed): False  [first1 >= 5: [False, False, False]; rgf1 >= 5: [False, False, False]]
+
+  2x2 on log2(score lead): first-install effect = mean of log2(V3/first1) and log2(rgf1/gf1);
+  regrowth effect = mean of log2(V3/rgf1) and log2(first1/gf1); interaction = log2(V3/first1) -
+  log2(rgf1/gf1). Averaged over the events in each window, per seed.
+       window  seed  FI effect  RG effect  interaction  mean lead V3 rgf1 first1 gf1
+  -----------  ----  ---------  ---------  -----------  ----------------------------
+   events 1-3     0      +1.56      +0.43        +0.36           2.85 1.99 0.86 0.75
+   events 1-3     1      +1.40      +0.50        +0.32           2.85 1.99 0.98 0.82
+   events 1-3     2      +1.39      +0.35        +0.25           2.70 2.03 0.96 0.84
+  events 4-19     0      +1.33      +0.61        +0.28           0.96 0.51 0.31 0.22
+  events 4-19     1      +0.87      +1.09        +1.97           1.26 0.30 0.34 0.31
+  events 4-19     2      +1.04      +0.72        +1.54           1.38 0.51 0.39 0.42
+  events 1-19     0      +1.36      +0.59        +0.30           1.26 0.74 0.40 0.31
+  events 1-19     1      +0.95      +1.00        +1.71           1.51 0.57 0.44 0.39
+  events 1-19     2      +1.09      +0.66        +1.34           1.59 0.75 0.48 0.48
+
+  Numerator (max stage-0 score) and denominator (max outside), geometric mean over events 4-19
+  seed       arm  stage-0 max  outside max  ratio
+  ----  --------  -----------  -----------  -----
+     0        V3     0.002418     0.003056  0.791
+     0      rgf1    0.0009779     0.002087  0.469
+     0    first1    0.0005203     0.001818  0.286
+     0       gf1    0.0003699     0.001793  0.206
+     0  baseline    0.0004283     0.001635  0.262
+     1        V3     0.002232     0.001951  1.144
+     1      rgf1    0.0004392     0.001619  0.271
+     1    first1    0.0005967     0.001883  0.317
+     1       gf1    0.0004277     0.001452  0.295
+     1  baseline    0.0004526     0.001451  0.312
+     2        V3     0.002551     0.001881  1.356
+     2      rgf1    0.0007465     0.001549  0.482
+     2    first1    0.0005928     0.001531  0.387
+     2       gf1    0.0004785     0.001194  0.401
+     2  baseline    0.0004689      0.00126  0.372
+
+  Supplementary: realised leads in the B2 runs (line_search_all), events 1-19:
+  count above 1 in eval / train mode, and events with score lead > 1 whose realised lead is <= 1
+     arm  seed  #score>1  #realised>1 eval|train  undefined eval|train  score>1 but realised<=1 eval|train  event-0 realised eval|train
+  ------  ----  --------  ----------------------  --------------------  ----------------------------------  ---------------------------
+    rgf1     0         3                   4 | 3                 0 | 0                           2/3 | 3/3                  1.06 | 0.26
+    rgf1     1         3                   8 | 4                 0 | 0                           1/3 | 3/3                  0.59 | 0.11
+    rgf1     2         3                   8 | 4                 0 | 0                           1/3 | 2/3                  0.85 | 0.52
+  first1     0         1                   4 | 2                 0 | 0                           1/1 | 0/1                  1.06 | 0.26
+  first1     1         1                   7 | 0                 0 | 0                           0/1 | 1/1                  0.59 | 0.11
+  first1     2         1                   6 | 1                 0 | 0                           1/1 | 1/1                  0.85 | 0.52
+    rgf1   seed 0 realised eval : 1.06 1.02 9.88e-01 9.58e-01 1.16 8.42e-01 5.52e-01 7.95e-01 9.01e-01 8.63e-01 9.06e-01 9.92e-01 9.51e-01 1.06 1.06 7.75e-01 7.38e-01 8.86e-01 7.37e-01 7.73e-01
+    rgf1   seed 0 realised train: 2.62e-01 3.67e-01 6.81e-01 7.37e-01 9.51e-01 6.90e-01 7.31e-01 5.85e-01 5.25e-01 8.81e-01 8.60e-01 5.42e-01 1.15 6.16e-01 4.79e-01 1.68 1.08 8.51e-01 4.76e-01 9.00e-01
+    rgf1   seed 1 realised eval : 5.92e-01 8.77e-01 1.03 1.12 9.23e-01 1.05 9.08e-01 1.14 1.20 1.12 1.04 1.03 9.57e-01 5.16e-01 9.42e-01 9.44e-01 7.39e-01 8.78e-01 7.38e-01 7.46e-01
+    rgf1   seed 1 realised train: 1.06e-01 7.73e-01 7.41e-01 5.61e-01 1.01 5.14e-01 8.05e-01 9.86e-01 1.07 5.40e-01 8.21e-01 1.45 4.72e-01 5.00e-01 6.10e-01 7.00e-01 6.88e-01 1.06 8.36e-01 2.91e-01
+    rgf1   seed 2 realised eval : 8.54e-01 8.60e-01 1.04 1.19 9.59e-01 9.92e-01 1.05 9.55e-01 9.62e-01 8.23e-01 1.01 1.42 8.46e-01 9.27e-01 1.00 9.65e-01 7.59e-01 1.14 7.25e-01 1.06
+    rgf1   seed 2 realised train: 5.21e-01 4.61e-01 1.12 9.24e-01 1.08 7.36e-01 5.14e-01 7.03e-01 3.43e-01 4.38e-01 4.82 1.18 8.18e-01 8.07e-01 5.04e-01 9.31e-01 7.55e-01 4.89e-01 4.02e-01 4.80e-01
+    first1 seed 0 realised eval : 1.06 9.11e-01 8.53e-01 7.96e-01 1.06 9.65e-01 4.47e-01 9.58e-01 9.33e-01 9.09e-01 8.71e-01 1.19 9.02e-01 9.78e-01 1.04 8.56e-01 6.15e-01 1.01 8.63e-01 3.61e-01
+    first1 seed 0 realised train: 2.62e-01 1.06 2.62e-01 4.61e-01 5.88e-01 5.37e-01 4.56e-01 4.83e-01 3.40e-01 5.25e-01 5.33e-01 5.88e-01 9.02e-01 9.37e-01 8.71e-01 6.46e-01 1.10 6.78e-01 9.71e-01 5.85e-01
+    first1 seed 1 realised eval : 5.92e-01 1.13 7.88e-01 9.05e-01 8.88e-01 1.21 9.27e-01 1.06 1.03 1.06 1.26 1.05 7.07e-01 7.47e-01 7.70e-01 7.76e-01 6.89e-01 7.71e-01 6.12e-01 7.45e-01
+    first1 seed 1 realised train: 1.06e-01 3.22e-01 8.31e-01 4.90e-01 7.40e-01 4.39e-01 4.58e-01 5.00e-01 6.77e-01 4.63e-01 6.51e-01 4.46e-01 3.71e-01 6.28e-01 2.84e-01 7.20e-01 4.60e-01 3.73e-01 5.81e-01 6.50e-01
+    first1 seed 2 realised eval : 8.54e-01 8.34e-01 7.62e-01 8.97e-01 6.65e-01 1.07 1.02 1.06 1.09 7.94e-01 1.16 9.68e-01 5.60e-01 9.57e-01 9.79e-01 9.82e-01 5.71e-01 9.93e-01 1.36e-01 1.12
+    first1 seed 2 realised train: 5.21e-01 2.50e-01 2.63e-01 1.85 6.31e-01 7.55e-01 4.52e-01 6.97e-01 5.73e-01 3.25e-01 5.30e-01 4.77e-01 3.01e-01 8.73e-01 4.76e-01 4.32e-01 4.95e-01 2.66e-01 1.56e-01 3.89e-01
+
+  Largest score lead over events 4-19 (event), per seed
+    V3       2.15 (e4) / 2.48 (e5) / 2.24 (e4)
+    rgf1     0.96 (e6) / 0.67 (e4) / 0.82 (e4)
+    first1   0.60 (e4) / 0.64 (e5) / 0.68 (e4)
+    gf1      0.46 (e6) / 0.50 (e8) / 0.66 (e19)
+    baseline 0.40 (e8) / 0.51 (e5) / 0.61 (e18)
+
+  Indication for B6 only (question 1 owns the trigger): in the B2 runs, events 0-19, how often the
+  top layer by score differs from the top layer by realised drop, and how often the stage call
+  (stage 0 on top or not) differs; drop = loss_before - loss_best_eval (eval) or
+  loss_before_train - loss_best_train_installed (train)
+     arm  seed  top layer differs eval  train  stage call differs eval  train
+  ------  ----  ----------------------  -----  -----------------------  -----
+    rgf1     0                   17/20  16/20                     5/20   7/20
+    rgf1     1                   17/20  16/20                     8/20   8/20
+    rgf1     2                   16/20  13/20                     8/20   6/20
+  first1     0                   15/20  15/20                     5/20   2/20
+  first1     1                   15/20  16/20                     7/20   2/20
+  first1     2                   19/20  16/20                     8/20   3/20
+
+2. Final test accuracy (final_test, %) and the 2x2 contrasts (pt)
+=================================================================
+       arm      test acc s0/s1/s2     mean +- sd       final params (M)       epoch-50 train loss   epoch-50 train acc %
+  --------  ---------------------  -------------  ---------------------  ------------------------  ---------------------
+        V3  86.49 / 85.97 / 82.19  84.88 +- 2.35  1.696 / 1.549 / 0.922  0.2598 / 0.3162 / 0.4347  91.02 / 89.11 / 84.78
+      rgf1  88.63 / 87.86 / 85.68  87.39 +- 1.53  1.679 / 1.514 / 0.812  0.1316 / 0.2071 / 0.2834  95.82 / 93.03 / 90.36
+    first1  87.69 / 86.41 / 83.15  85.75 +- 2.34  1.696 / 1.549 / 0.922  0.2138 / 0.2984 / 0.4122  92.79 / 89.80 / 85.64
+       gf1  89.11 / 87.89 / 85.60  87.53 +- 1.78  1.603 / 1.409 / 0.600  0.1353 / 0.2046 / 0.2878  95.68 / 93.06 / 90.17
+  baseline  89.24 / 88.02 / 85.76  87.67 +- 1.77  1.616 / 1.409 / 0.606  0.1290 / 0.2002 / 0.2880  95.87 / 93.18 / 90.09
+
+  first1 - gf1  (cost of tiny regrowths, first install at 1)     -1.42 / -1.48 / -2.45  (mean -1.78 +- 0.58)
+  rgf1 - gf1    (cost of a tiny first install, regrowths at 1)   -0.48 / -0.03 / +0.08  (mean -0.14 +- 0.30)
+  V3 - first1   (cost of a tiny first install, regrowths tiny)   -1.20 / -0.44 / -0.96  (mean -0.87 +- 0.39)
+  V3 - rgf1     (cost of tiny regrowths, first install tiny)     -2.14 / -1.89 / -3.49  (mean -2.51 +- 0.86)
+  gf1 - baseline                                                 -0.13 / -0.13 / -0.16  (mean -0.14 +- 0.02)
+  V3 - gf1      (both tiny against both at 1)                    -2.62 / -1.92 / -3.41  (mean -2.65 +- 0.75)
+  V3 - baseline                                                  -2.75 / -2.05 / -3.57  (mean -2.79 +- 0.76)
+  first1 - baseline                                              -1.55 / -1.61 / -2.61  (mean -1.92 +- 0.60)
+  rgf1 - baseline                                                -0.61 / -0.16 / -0.08  (mean -0.28 +- 0.29)
+
+  Additivity: V3 - gf1 against (first1 - gf1) + (rgf1 - gf1)
+    V3 - gf1                         -2.62 / -1.92 / -3.41  (mean -2.65 +- 0.75)
+    sum of the two single costs      -1.90 / -1.51 / -2.37  (mean -1.93 +- 0.43)
+    interaction = V3 - first1 - rgf1 + gf1  -0.72 / -0.41 / -1.04  (mean -0.72 +- 0.32)
+    share of V3 - gf1 carried by each single cost (per seed):
+      tiny regrowths alone (first1 - gf1)/(V3 - gf1): 0.54 / 0.77 / 0.72
+      tiny first install alone (rgf1 - gf1)/(V3 - gf1): 0.18 / 0.02 / -0.02
+    sum of the single costs over V3 - gf1 (1 = additive): 0.73 / 0.79 / 0.70
+    tiny first install in each context: with gain-1 regrowths (rgf1 - gf1) -0.48 / -0.03 / +0.08  (mean -0.14 +- 0.30); with tiny regrowths (V3 - first1) -1.20 / -0.44 / -0.96  (mean -0.87 +- 0.39)
+    tiny regrowths in each context: with a gain-1 first install (first1 - gf1) -1.42 / -1.48 / -2.45  (mean -1.78 +- 0.58); with a tiny first install (V3 - rgf1) -2.14 / -1.89 / -3.49  (mean -2.51 +- 0.86)
+    main effects (average over the other factor's two levels):
+      tiny first install: -0.84 / -0.23 / -0.44  (mean -0.51 +- 0.31)
+      tiny regrowths:     -1.78 / -1.69 / -2.97  (mean -2.15 +- 0.72)
+
+  Test accuracy at a few epochs (%), seeds 0 / 1 / 2 (one-epoch snapshots, noisy)
+  epoch                     V3                   rgf1                 first1                    gf1               baseline
+  -----  ---------------------  ---------------------  ---------------------  ---------------------  ---------------------
+      8  62.47 / 62.71 / 65.78  63.09 / 64.15 / 66.77  65.73 / 64.37 / 66.39  66.56 / 62.68 / 67.52  64.85 / 64.57 / 66.04
+     16  70.10 / 70.26 / 68.53  73.84 / 70.74 / 70.19  71.51 / 69.24 / 66.94  72.43 / 70.68 / 70.98  72.36 / 71.22 / 70.51
+     24  77.42 / 75.11 / 73.95  79.71 / 76.90 / 78.90  76.69 / 74.42 / 78.06  77.83 / 76.70 / 78.40  80.09 / 77.68 / 78.73
+     32  83.39 / 80.99 / 78.90  85.54 / 81.64 / 82.17  83.57 / 79.93 / 80.07  85.96 / 81.56 / 82.79  85.83 / 81.07 / 82.78
+     40  85.87 / 84.23 / 81.28  87.69 / 85.94 / 84.49  87.03 / 84.41 / 82.47  88.58 / 85.81 / 84.77  88.12 / 85.96 / 84.77
+     50  86.49 / 85.97 / 82.19  88.63 / 87.86 / 85.68  87.69 / 86.41 / 83.15  89.11 / 87.89 / 85.60  89.24 / 88.02 / 85.76
+
+  Train loss at a few epochs, seeds 0 / 1 / 2
+  epoch                        V3                      rgf1                    first1                       gf1                  baseline
+  -----  ------------------------  ------------------------  ------------------------  ------------------------  ------------------------
+      8  0.9895 / 0.9800 / 0.9895  0.9690 / 0.9629 / 0.9707  0.9617 / 0.9543 / 0.9660  0.9491 / 0.9443 / 0.9569  0.9547 / 0.9409 / 0.9651
+     16  0.8152 / 0.7744 / 0.8063  0.7573 / 0.7424 / 0.7506  0.7995 / 0.7867 / 0.7993  0.7509 / 0.7355 / 0.7478  0.7481 / 0.7343 / 0.7557
+     24  0.6124 / 0.6628 / 0.6314  0.5324 / 0.6168 / 0.5440  0.5733 / 0.6896 / 0.6069  0.5102 / 0.6196 / 0.5373  0.5151 / 0.6122 / 0.5324
+     32  0.4204 / 0.5093 / 0.5297  0.3556 / 0.4572 / 0.4139  0.3768 / 0.5166 / 0.5075  0.3315 / 0.4462 / 0.4098  0.3277 / 0.4485 / 0.4094
+     40  0.3078 / 0.3774 / 0.4682  0.2178 / 0.2960 / 0.3306  0.2638 / 0.3718 / 0.4473  0.2050 / 0.2958 / 0.3320  0.2013 / 0.2937 / 0.3329
+     50  0.2598 / 0.3162 / 0.4347  0.1316 / 0.2071 / 0.2834  0.2138 / 0.2984 / 0.4122  0.1353 / 0.2046 / 0.2878  0.1290 / 0.2002 / 0.2880
+
+3. Mechanism: channel gains (median |gamma| of an event's channels)
+===================================================================
+3a. First install of Stage 0 Block 0 (event 0, channels 0-31): median |gamma| at install
+    (growth[0].channels_installed, after any floor) and in the epoch records (before that epoch's growth)
+
+  seed 0
+       arm  install    ep3    ep4    ep6    ep8   ep10   ep12   ep16   ep20   ep24   ep30   ep40   ep50
+  --------  -------  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----
+        V3   0.0739  0.121  0.151  0.190  0.209  0.227  0.242  0.270  0.290  0.299  0.305  0.309  0.308
+      rgf1   0.0739  0.121  0.151  0.205  0.254  0.282  0.299  0.337  0.358  0.365  0.361  0.344  0.343
+    first1   1.0000  0.924  0.918  0.916  0.913  0.914  0.911  0.915  0.916  0.932  0.948  0.953  0.951
+       gf1   1.0000  0.924  0.918  0.949  0.964  0.982  0.982  0.971  0.976  0.981  0.965  0.947  0.945
+  baseline   1.0000  0.948  0.937  0.960  0.986  0.995  1.015  1.004  0.995  0.990  0.970  0.958  0.955
+
+  seed 1
+       arm  install       ep3    ep4    ep6    ep8   ep10   ep12   ep16   ep20   ep24   ep30   ep40   ep50
+  --------  -------  --------  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----
+        V3   0.0381  9.36e-02  0.130  0.172  0.194  0.209  0.216  0.224  0.236  0.237  0.246  0.250  0.249
+      rgf1   0.0381  9.36e-02  0.130  0.187  0.241  0.274  0.297  0.319  0.337  0.341  0.351  0.338  0.335
+    first1   1.0000     0.935  0.919  0.915  0.922  0.921  0.919  0.913  0.909  0.911  0.918  0.920  0.921
+       gf1   1.0000     0.935  0.919  0.939  0.965  0.972  0.972  0.973  0.976  0.973  0.974  0.970  0.971
+  baseline   1.0000     0.938  0.931  0.960  0.981  0.994  0.998  1.001  1.006  0.995  0.997  0.987  0.984
+
+  seed 2
+       arm  install    ep3    ep4    ep6    ep8   ep10   ep12   ep16   ep20   ep24   ep30   ep40   ep50
+  --------  -------  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----
+        V3   0.0717  0.121  0.146  0.190  0.218  0.231  0.247  0.272  0.273  0.283  0.285  0.279  0.278
+      rgf1   0.0717  0.121  0.146  0.218  0.267  0.297  0.328  0.357  0.368  0.367  0.356  0.347  0.345
+    first1   1.0000  0.939  0.932  0.918  0.917  0.907  0.912  0.922  0.939  0.939  0.928  0.914  0.910
+       gf1   1.0000  0.939  0.932  0.953  0.979  0.983  0.992  0.986  0.977  0.966  0.949  0.922  0.917
+  baseline   1.0000  0.952  0.943  0.971  0.996  1.002  1.010  1.023  1.022  1.001  0.974  0.955  0.953
+
+  Event-0 channels at epoch 50: median |gamma|, fan-out, eval gain, dead fraction (per-channel where logged)
+       arm  seed    gain  fan-out  eval gain       dead fraction
+  --------  ----  ------  -------  ---------  ------------------
+        V3     0  0.3080   2.5224     0.1390  dead=False (proxy)
+        V3     1  0.2492   2.5270     0.0969  dead=False (proxy)
+        V3     2  0.2783   2.5355     0.1177  dead=False (proxy)
+      rgf1     0  0.3432   2.6067     0.1699                0.00
+      rgf1     1  0.3354   2.6571     0.1563            3.12e-02
+      rgf1     2  0.3449   2.5772     0.1528                0.00
+    first1     0  0.9512   2.0097     0.4097                0.00
+    first1     1  0.9207   2.0271     0.3828                0.00
+    first1     2  0.9102   1.9608     0.3727                0.00
+       gf1     0  0.9451   2.0523     0.4330                0.00
+       gf1     1  0.9705   2.1865     0.4392                0.00
+       gf1     2  0.9175   1.9085     0.3849                0.00
+  baseline     0  0.9546   1.9310     0.4416  dead=False (proxy)
+  baseline     1  0.9841   2.0998     0.4220  dead=False (proxy)
+  baseline     2  0.9526   1.9388     0.3893  dead=False (proxy)
+
+  Event-0 gain growth factor ep4/install and ep8/install, and ep50/install
+       arm             seed 0             seed 1             seed 2
+  --------  -----------------  -----------------  -----------------
+        V3  x2.04 x2.83 x4.17  x3.41 x5.10 x6.55  x2.04 x3.04 x3.88
+      rgf1  x2.04 x3.43 x4.65  x3.41 x6.33 x8.81  x2.04 x3.72 x4.81
+    first1  x0.92 x0.91 x0.95  x0.92 x0.92 x0.92  x0.93 x0.92 x0.91
+       gf1  x0.92 x0.96 x0.95  x0.92 x0.96 x0.97  x0.93 x0.98 x0.92
+  baseline  x0.94 x0.99 x0.95  x0.93 x0.98 x0.98  x0.94 x1.00 x0.95
+
+  Other first installs (blocks opened after event 0): median |gamma| at install, +2 epochs, epoch 50
+       arm  seed  event  layer     s*  gain@install  gain +2  gain ep50            dead ep50
+  --------  ----  -----  -----  -----  ------------  -------  ---------  -------------------
+        V3     0      9   S2B1  1.000        0.1544   0.1948     0.3915        False (proxy)
+        V3     0     11   S2B0  2.000        0.3000   0.2122     0.3113        False (proxy)
+        V3     1     13   S2B1  2.000        0.2989   0.3425     0.4852        False (proxy)
+        V3     1     16   S2B0  2.000        0.3006   0.2653     0.3039        False (proxy)
+        V3     2      7   S0B1  2.000        0.0758   0.0598     0.2354        False (proxy)
+      rgf1     0      9   S2B1  1.000        0.1454   0.1990     0.4091  False (per-channel)
+      rgf1     0     11   S2B0  1.000        0.1505   0.0881     0.1101  False (per-channel)
+      rgf1     1     13   S2B1  1.000        0.1509   0.1824     0.2589  False (per-channel)
+      rgf1     1     16   S2B0  2.000        0.2890   0.2542     0.2511  False (per-channel)
+      rgf1     2      7   S0B1  4.000        0.1466   0.1487     0.3392  False (per-channel)
+    first1     0      9   S2B1  1.000        1.0000   0.9522     1.0766  False (per-channel)
+    first1     0     11   S2B0  2.000        1.0000   0.8600     0.8580  False (per-channel)
+    first1     1     13   S2B1  1.000        1.0000   0.9702     1.0480  False (per-channel)
+    first1     1     16   S2B0  2.000        1.0000   0.9479     0.9597  False (per-channel)
+    first1     2      7   S0B1  4.000        1.0000   0.8782     0.9395  False (per-channel)
+       gf1     0      9   S2B1  2.000        1.0000   0.9502     1.0662  False (per-channel)
+       gf1     0     11   S2B0  2.000        1.0000   0.8656     0.8508  False (per-channel)
+       gf1     1     13   S2B1  2.000        1.0000   0.9710     1.0380  False (per-channel)
+       gf1     1     16   S2B0  2.000        1.0000   0.9503     0.9499  False (per-channel)
+       gf1     2      7   S0B1  4.000        1.0000   0.8992     0.9991  False (per-channel)
+  baseline     0      9   S2B1  1.000        1.0000   0.9523     1.0667        False (proxy)
+  baseline     0     11   S2B0  2.000        1.0000   0.8817     0.8722        False (proxy)
+  baseline     1     13   S2B1  2.000        1.0000   0.9766     1.0372        False (proxy)
+  baseline     1     16   S2B0  1.000        1.0000   0.9487     0.9416        False (proxy)
+  baseline     2      7   S0B1  8.000        1.0000   0.9322     1.0253        False (proxy)
+
+3b. Regrowths per arm and seed: median over the run's regrowths of the median |gamma| at install,
+    at +1 and +2 epochs (+2 = record just before the next growth), and at epoch 50; dead counts
+    (half or more of the channels with beta/|gamma| < -3; 'proxy' in round-2 runs) and collapse
+    (gain at +2 below half the install gain)
+       arm  seed   n  gain@install   gain +1   gain +2  gain ep50  dead +1  dead +2  dead ep50  dead method  collapse
+  --------  ----  --  ------------  --------  --------  ---------  -------  -------  ---------  -----------  --------
+        V3     0  17      7.15e-03  1.23e-03  1.23e-03   9.20e-04    11/17    11/17      17/17        proxy     17/17
+        V3     1  17        0.0203  4.61e-03  4.04e-03   1.77e-03     6/17    10/17      15/17        proxy     16/17
+        V3     2  18      6.08e-03  6.16e-04  6.21e-04   5.03e-04    18/18    18/18      18/18        proxy     18/18
+      rgf1     0  17        1.0000    0.9027    0.8344     0.7391     0/17     0/17       0/17  per-channel      0/17
+      rgf1     1  17        1.0000    0.8902    0.8091     0.6636     0/17     0/17       0/17  per-channel      0/17
+      rgf1     2  18        1.0000    0.9167    0.8515     0.7029     0/18     0/18       0/18  per-channel      0/18
+    first1     0  17      4.80e-03  9.42e-04  8.60e-04   6.94e-04    15/17    16/17      17/17  per-channel     17/17
+    first1     1  17      4.76e-03  9.15e-04  9.15e-04   7.43e-04    14/17    15/17      17/17  per-channel     17/17
+    first1     2  18      4.50e-03  5.81e-04  5.78e-04   5.81e-04    18/18    18/18      18/18  per-channel     18/18
+       gf1     0  17        1.0000    0.9118    0.8507     0.7189     0/17     0/17       0/17  per-channel      0/17
+       gf1     1  17        1.0000    0.8967    0.8207     0.6822     0/17     0/17       0/17  per-channel      0/17
+       gf1     2  18        1.0000    0.9185    0.8488     0.7557     0/18     0/18       0/18  per-channel      0/18
+  baseline     0  17        1.0000    0.9112    0.8406     0.7511     0/17     0/17       0/17        proxy      0/17
+  baseline     1  17        1.0000    0.8883    0.8074     0.7147     0/17     0/17       0/17        proxy      0/17
+  baseline     2  18        1.0000    0.9192    0.8552     0.7533     0/18     0/18       0/18        proxy      0/18
+
+  Same dead counts with the round-2 proxy (median beta / median |gamma| < -3) for every arm, so V3 and
+  the baseline compare like for like: dead at +1, +2, epoch 50
+       arm               seed 0               seed 1               seed 2
+  --------  -------------------  -------------------  -------------------
+        V3  11/17, 11/17, 17/17   6/17, 10/17, 15/17  18/18, 18/18, 18/18
+      rgf1     0/17, 0/17, 0/17     0/17, 0/17, 0/17     0/18, 0/18, 0/18
+    first1  16/17, 16/17, 17/17  15/17, 15/17, 17/17  18/18, 18/18, 18/18
+       gf1     0/17, 0/17, 0/17     0/17, 0/17, 0/17     0/18, 0/18, 0/18
+  baseline     0/17, 0/17, 0/17     0/17, 0/17, 0/17     0/18, 0/18, 0/18
+  proxy-dead at epoch 50, pooled over seeds: V3 50/52, rgf1 0/52, first1 52/52, gf1 0/52, baseline 0/52
+
+  Same, split by block (stage-0 regrowths, i.e. layers 0/4, against regrowths elsewhere): dead at ep50 and
+  median gain at ep50
+       arm  seed          stage-0 regrowths          other regrowths
+  --------  ----  -------------------------  -----------------------
+        V3     0    9/9 dead, gain 8.45e-04  8/8 dead, gain 1.33e-03
+        V3     1  11/12 dead, gain 1.29e-03  4/5 dead, gain 3.25e-03
+        V3     2  18/18 dead, gain 5.03e-04                     none
+      rgf1     0      0/9 dead, gain 0.5925    0/8 dead, gain 0.8771
+      rgf1     1     0/12 dead, gain 0.6295    0/5 dead, gain 0.9343
+      rgf1     2     0/18 dead, gain 0.7029                     none
+    first1     0    9/9 dead, gain 6.94e-04  8/8 dead, gain 7.17e-04
+    first1     1  12/12 dead, gain 5.88e-04  5/5 dead, gain 7.62e-04
+    first1     2  18/18 dead, gain 5.81e-04                     none
+       gf1     0      0/9 dead, gain 0.6135    0/8 dead, gain 0.8171
+       gf1     1     0/12 dead, gain 0.6312    0/5 dead, gain 0.9219
+       gf1     2     0/18 dead, gain 0.7557                     none
+  baseline     0      0/9 dead, gain 0.5991    0/8 dead, gain 0.8430
+  baseline     1     0/12 dead, gain 0.6276    0/5 dead, gain 0.9266
+  baseline     2     0/18 dead, gain 0.7533                     none
+
+  Per-regrowth detail for first1 and rgf1 (and V3 for comparison): s*, floor factor, gains, dead flags.
+  'next' = the next event grows the same block (s* of that next event); 'fan x' = fan-out right after
+  the next growth over the fan-out at +2 (round-4 runs only)
+
+  V3 seed 0
+  ev  layer   n        s*  factor    g@inst       g+1       g+2    g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  --------  ------  --------  --------  --------  --------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32     0.500       -    0.0143  1.23e-03  1.23e-03  8.82e-04       D       D     yes s*=0.250      -                -
+   2   S0B0  32     0.250       -  7.15e-03  1.45e-03  1.45e-03  9.87e-04       D       D     yes s*=0.500      -                -
+   3   S0B0  32     0.500       -    0.0133  1.39e-03  1.39e-03  1.09e-03       D       D     yes s*=0.250      -                -
+   4   S0B0  32     0.250       -  6.52e-03  1.03e-03  9.81e-04  8.45e-04       D       D     yes s*=0.250      -                -
+   5   S0B0  32     0.250       -  6.51e-03  7.88e-04  7.88e-04  6.50e-04       D       D     yes s*=0.250      -                -
+   6   S0B0  32     0.250       -  6.22e-03  1.03e-03  9.59e-04  7.91e-04       D       D     yes s*=0.250      -                -
+   7   S0B0  32     0.250       -  6.12e-03  1.10e-03  1.09e-03  9.20e-04       D       D     yes s*=0.250      -                -
+   8   S0B0  32     0.250       -  5.89e-03  7.98e-04  7.64e-04  6.47e-04       D       D               no      -                -
+  10   S0B0  32     0.250       -  5.84e-03  6.69e-04  6.69e-04  4.74e-04       D       D               no      -                -
+  12   S2B0  32     1.000       -    0.0234  7.09e-03  6.74e-03  4.36e-03       .       D     yes s*=0.500      -                -
+  13   S2B0  32     0.500       -    0.0169  5.42e-03  5.13e-03  2.85e-03       .       D     yes s*=0.500      -                -
+  14   S2B0  32     0.500       -    0.0172  4.90e-03  4.37e-03  2.86e-03       .       D     yes s*=0.250      -                -
+  15   S2B0  32     0.250       -  9.03e-03  2.39e-03  2.27e-03  1.31e-03       .       D     yes s*=0.250      -                -
+  16   S2B0  32     0.250       -  8.98e-03  2.52e-03  2.31e-03  1.30e-03       .       D     yes s*=0.250      -                -
+  17   S2B0  32     0.250       -  8.48e-03  2.45e-03  2.18e-03  1.36e-03       .       D     yes s*=0.125      -                -
+  18   S2B0  32     0.125       -  4.03e-03  9.90e-04  9.90e-04  5.64e-04       D       D  yes s*=6.25e-02      -                -
+  19   S2B0  32  6.25e-02       -  1.91e-03  2.93e-04  2.56e-04  2.64e-04       D       D               no      -                -
+
+  V3 seed 1
+  ev  layer   n        s*  factor    g@inst       g+1       g+2    g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  --------  ------  --------  --------  --------  --------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32     4.000       -    0.1199    0.0663    0.0713    0.2228       .       .     yes s*=0.125      -                -
+   2   S0B0  32     0.125       -    0.0424  9.07e-03  8.61e-03  2.75e-03       D       D     yes s*=0.125      -                -
+   3   S0B0  32     0.125       -    0.0347  8.60e-03  6.82e-03  2.11e-03       D       D     yes s*=0.125      -                -
+   4   S0B0  32     0.125       -    0.0304  7.00e-03  6.50e-03  1.77e-03       .       D     yes s*=0.125      -                -
+   5   S0B0  32     0.125       -    0.0269  6.25e-03  4.66e-03  1.30e-03       D       D     yes s*=0.125      -                -
+   6   S0B0  32     0.125       -    0.0253  4.29e-03  4.28e-03  1.28e-03       D       D     yes s*=0.125      -                -
+   7   S0B0  32     0.125       -    0.0232  3.74e-03  2.82e-03  1.05e-03       D       D     yes s*=0.125      -                -
+   8   S0B0  32     0.125       -    0.0216  4.24e-03  3.80e-03  1.32e-03       D       D     yes s*=0.125      -                -
+   9   S0B0  32     0.125       -    0.0203  3.88e-03  3.08e-03  8.96e-04       D       D     yes s*=0.125      -                -
+  10   S0B0  32     0.125       -    0.0197  4.77e-03  4.04e-03  1.19e-03       D       D     yes s*=0.125      -                -
+  11   S0B0  32     0.125       -    0.0188  4.81e-03  4.03e-03  1.23e-03       .       D  yes s*=6.25e-02      -                -
+  12   S0B0  32  6.25e-02       -  9.16e-03  7.72e-04  7.57e-04  5.51e-04       D       D               no      -                -
+  14   S2B1  32     0.500       -    0.0170  4.50e-03  3.92e-03  2.33e-03       D       D     yes s*=0.500      -                -
+  15   S2B1  32     0.500       -    0.0172  5.72e-03  5.30e-03  3.29e-03       .       D               no      -                -
+  17   S2B0  32     1.000       -    0.0134  4.61e-03  5.00e-03  3.25e-03       .       D     yes s*=0.500      -                -
+  18   S2B0  32     0.500       -  8.04e-03  2.41e-03  2.47e-03  1.86e-03       .       D     yes s*=0.500      -                -
+  19   S2B0  32     0.500       -  7.76e-03  2.94e-03  2.84e-03  3.96e-03       .       .               no      -                -
+
+  V3 seed 2
+  ev  layer   n     s*  factor    g@inst       g+1       g+2    g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  -----  ------  --------  --------  --------  --------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32  0.500       -    0.0145  1.41e-03  1.41e-03  1.41e-03       D       D     yes s*=0.500      -                -
+   2   S0B0  32  0.500       -    0.0142  2.58e-03  2.39e-03  1.79e-03       D       D     yes s*=0.250      -                -
+   3   S0B0  32  0.250       -  6.92e-03  1.48e-03  1.50e-03  1.27e-03       D       D     yes s*=0.500      -                -
+   4   S0B0  32  0.500       -    0.0133  1.06e-03  1.06e-03  1.07e-03       D       D     yes s*=0.250      -                -
+   5   S0B0  32  0.250       -  6.63e-03  9.56e-04  9.56e-04  7.12e-04       D       D     yes s*=0.250      -                -
+   6   S0B0  32  0.250       -  6.42e-03  9.02e-04  8.80e-04  8.14e-04       D       D               no      -                -
+   8   S0B1  32  2.000       -    0.0298  6.27e-03  5.50e-03  2.59e-03       D       D               no      -                -
+   9   S0B0  32  0.250       -  6.51e-03  6.98e-04  6.98e-04  5.18e-04       D       D     yes s*=0.250      -                -
+  10   S0B0  32  0.250       -  6.22e-03  4.95e-04  4.48e-04  4.89e-04       D       D     yes s*=0.250      -                -
+  11   S0B0  32  0.250       -  5.94e-03  4.41e-04  4.41e-04  4.00e-04       D       D     yes s*=0.250      -                -
+  12   S0B0  32  0.250       -  5.84e-03  5.34e-04  5.45e-04  6.34e-04       D       D     yes s*=0.125      -                -
+  13   S0B0  32  0.125       -  2.84e-03  4.53e-04  4.58e-04  3.88e-04       D       D     yes s*=0.125      -                -
+  14   S0B0  32  0.125       -  2.72e-03  3.38e-04  3.15e-04  2.84e-04       D       D     yes s*=0.125      -                -
+  15   S0B0  32  0.125       -  2.60e-03  3.01e-04  2.97e-04  2.51e-04       D       D     yes s*=0.125      -                -
+  16   S0B0  32  0.125       -  2.54e-03  3.08e-04  3.04e-04  2.73e-04       D       D     yes s*=0.250      -                -
+  17   S0B0  32  0.250       -  4.95e-03  8.85e-04  8.64e-04  3.65e-04       D       D     yes s*=0.125      -                -
+  18   S0B0  32  0.125       -  2.39e-03  2.56e-04  2.36e-04  1.79e-04       D       D     yes s*=0.125      -                -
+  19   S0B0  32  0.125       -  2.37e-03  3.37e-04  2.94e-04  2.74e-04       D       D               no      -                -
+
+  first1 seed 0
+  ev  layer   n     s*  factor    g@inst       g+1       g+2    g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  -----  ------  --------  --------  --------  --------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32  0.500       -  7.97e-03  1.15e-03  1.01e-03  6.95e-04       D       D     yes s*=0.250  x1.00                D
+   2   S0B0  32  0.250       -  4.47e-03  1.64e-03  1.36e-03  1.15e-03       D       D     yes s*=0.250  x1.00                D
+   3   S0B0  32  0.250       -  4.56e-03  8.88e-04  7.69e-04  8.88e-04       D       D     yes s*=0.250  x1.00                D
+   4   S0B0  32  0.250       -  4.63e-03  1.05e-03  9.08e-04  6.70e-04       D       D     yes s*=0.250  x1.00                D
+   5   S0B0  32  0.250       -  4.79e-03  9.42e-04  8.60e-04  6.86e-04       D       D     yes s*=0.250  x1.00                D
+   6   S0B0  32  0.250       -  4.80e-03  7.77e-04  7.77e-04  7.50e-04       D       D     yes s*=0.250  x1.00                D
+   7   S0B0  32  0.250       -  4.80e-03  9.14e-04  8.54e-04  6.94e-04       D       D     yes s*=0.250  x1.00                D
+   8   S0B0  32  0.250       -  4.76e-03  7.58e-04  6.90e-04  5.86e-04       D       D               no      -                D
+  10   S0B0  32  0.250       -  4.66e-03  5.87e-04  5.64e-04  5.50e-04       D       D               no      -                D
+  12   S2B0  32  0.500       -    0.0105  1.03e-03  1.03e-03  8.21e-04       D       D     yes s*=0.500  x1.00                D
+  13   S2B0  32  0.500       -    0.0129  3.21e-03  3.21e-03  2.25e-03       .       D     yes s*=0.250  x1.00                .
+  14   S2B0  32  0.250       -  6.94e-03  6.26e-04  6.20e-04  5.04e-04       D       D     yes s*=0.250  x1.00                D
+  15   S2B0  32  0.250       -  7.11e-03  1.26e-03  1.11e-03  6.09e-04       D       D     yes s*=0.250  x1.00                D
+  16   S2B0  32  0.250       -  6.87e-03  1.73e-03  1.70e-03  8.37e-04       D       D     yes s*=0.250  x1.00                D
+  17   S2B0  32  0.250       -  6.68e-03  1.67e-03  1.49e-03  8.30e-04       D       D     yes s*=0.125  x1.00                D
+  18   S2B0  32  0.125       -  3.21e-03  6.34e-04  6.40e-04  3.06e-04       D       D     yes s*=0.125  x1.00                D
+  19   S2B0  32  0.125       -  3.03e-03  6.89e-04  6.68e-04  6.13e-04       D       D               no      -                -
+
+  first1 seed 1
+  ev  layer   n     s*  factor    g@inst       g+1       g+2    g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  -----  ------  --------  --------  --------  --------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32  0.500       -  7.71e-03  1.27e-03  1.17e-03  1.17e-03       D       D     yes s*=0.250  x1.00                D
+   2   S0B0  32  0.250       -  4.22e-03  1.45e-03  1.43e-03  1.28e-03       D       D     yes s*=0.250  x1.00                D
+   3   S0B0  32  0.250       -  4.70e-03  1.28e-03  1.28e-03  9.62e-04       D       D     yes s*=0.250  x1.00                D
+   4   S0B0  32  0.250       -  4.82e-03  9.15e-04  9.15e-04  6.00e-04       D       D     yes s*=0.250  x1.00                D
+   5   S0B0  32  0.250       -  4.85e-03  8.24e-04  8.24e-04  7.87e-04       D       D     yes s*=0.250  x1.00                D
+   6   S0B0  32  0.250       -  4.76e-03  8.22e-04  7.68e-04  5.31e-04       D       D     yes s*=0.250  x1.00                D
+   7   S0B0  32  0.250       -  4.74e-03  1.29e-03  1.24e-03  1.01e-03       D       D     yes s*=0.250  x1.00                D
+   8   S0B0  32  0.250       -  4.77e-03  5.13e-04  4.62e-04  4.44e-04       D       D     yes s*=0.250  x1.00                D
+   9   S0B0  32  0.250       -  4.64e-03  6.40e-04  6.40e-04  5.75e-04       D       D     yes s*=0.250  x1.00                D
+  10   S0B0  32  0.250       -  4.67e-03  5.97e-04  5.97e-04  5.06e-04       D       D     yes s*=0.250  x1.00                D
+  11   S0B0  32  0.250       -  4.46e-03  7.75e-04  7.75e-04  5.29e-04       D       D     yes s*=0.250  x1.00                D
+  12   S0B0  32  0.250       -  4.49e-03  5.31e-04  5.31e-04  3.90e-04       D       D               no      -                D
+  14   S2B1  32  0.250       -  6.16e-03  1.23e-03  1.23e-03  6.09e-04       D       D     yes s*=0.500  x1.00                D
+  15   S2B1  32  0.500       -    0.0131  3.72e-03  3.72e-03  2.07e-03       .       D               no      -                .
+  17   S2B0  32  0.500       -  5.17e-03  1.20e-03  1.22e-03  7.43e-04       D       D     yes s*=0.500  x1.00                D
+  18   S2B0  32  0.500       -  5.75e-03  1.63e-03  1.70e-03  1.23e-03       .       D     yes s*=0.250  x1.00                .
+  19   S2B0  32  0.250       -  2.96e-03  7.09e-04  6.89e-04  7.62e-04       D       D               no      -                -
+
+  first1 seed 2
+  ev  layer   n        s*  factor    g@inst       g+1       g+2    g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  --------  ------  --------  --------  --------  --------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32     0.250       -  3.92e-03  7.76e-04  7.44e-04  7.76e-04       D       D     yes s*=0.250  x1.00                D
+   2   S0B0  32     0.250       -  4.43e-03  1.75e-03  1.87e-03  1.12e-03       D       D     yes s*=0.250  x1.00                D
+   3   S0B0  32     0.250       -  4.66e-03  1.76e-03  1.25e-03  9.13e-04       D       D     yes s*=0.250  x1.00                D
+   4   S0B0  32     0.250       -  4.80e-03  1.02e-03  1.02e-03  9.90e-04       D       D     yes s*=0.250  x1.00                D
+   5   S0B0  32     0.250       -  4.80e-03  6.69e-04  6.32e-04  6.25e-04       D       D     yes s*=0.250  x1.00                D
+   6   S0B0  32     0.250       -  4.83e-03  9.59e-04  8.12e-04  7.18e-04       D       D               no      -                D
+   8   S0B1  32     1.000       -    0.0108  7.35e-04  7.35e-04  6.02e-04       D       D               no      -                D
+   9   S0B0  32     0.250       -  5.17e-03  9.70e-04  9.70e-04  8.49e-04       D       D     yes s*=0.250  x1.00                D
+  10   S0B0  32     0.250       -  5.03e-03  5.88e-04  5.88e-04  5.88e-04       D       D     yes s*=0.250  x1.00                D
+  11   S0B0  32     0.250       -  4.74e-03  3.27e-04  3.27e-04  3.27e-04       D       D     yes s*=0.125  x1.00                D
+  12   S0B0  32     0.125       -  2.37e-03  5.74e-04  5.69e-04  5.74e-04       D       D     yes s*=0.250  x1.00                D
+  13   S0B0  32     0.250       -  4.58e-03  4.71e-04  4.53e-04  3.33e-04       D       D     yes s*=0.250  x1.00                D
+  14   S0B0  32     0.250       -  4.39e-03  5.24e-04  5.24e-04  3.60e-04       D       D     yes s*=0.125  x1.00                D
+  15   S0B0  32     0.125       -  2.10e-03  2.91e-04  2.91e-04  2.38e-04       D       D     yes s*=0.125  x1.00                D
+  16   S0B0  32     0.125       -  2.07e-03  2.92e-04  2.21e-04  1.58e-04       D       D     yes s*=0.125  x1.00                D
+  17   S0B0  32     0.125       -  2.01e-03  2.03e-04  1.98e-04  1.88e-04       D       D  yes s*=6.25e-02  x1.00                D
+  18   S0B0  32  6.25e-02       -  9.58e-04  1.23e-04  1.23e-04  1.09e-04       D       D     yes s*=0.125  x1.00                D
+  19   S0B0  32     0.125       -  1.89e-03  2.17e-04  2.15e-04  2.10e-04       D       D               no      -                -
+
+  rgf1 seed 0
+  ev  layer   n        s*  factor  g@inst     g+1     g+2  g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  --------  ------  ------  ------  ------  ------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32     0.500    67.6  1.0000  0.8557  0.7894  0.7738       .       .     yes s*=0.500  x1.08                .
+   2   S0B0  32     0.500    66.3  1.0000  0.8388  0.7516  0.6801       .       .     yes s*=0.500  x1.31                .
+   3   S0B0  32     0.500    62.5  1.0000  0.8414  0.7357  0.6254       .       .     yes s*=0.500  x1.38                .
+   4   S0B0  32     0.500    60.9  1.0000  0.8421  0.7265  0.5925       .       .     yes s*=0.500  x1.47                .
+   5   S0B0  32     0.500    56.6  1.0000  0.8372  0.7311  0.5591       .       .     yes s*=0.500  x1.42                .
+   6   S0B0  32     0.500    54.9  1.0000  0.8500  0.7430  0.5523       .       .     yes s*=0.500  x1.41                .
+   7   S0B0  31     0.500    52.5  1.0000  0.8617  0.7634  0.5663       .       .     yes s*=0.500  x1.40                .
+   8   S0B0  27     0.500    50.1  1.0000  0.8672  0.7742  0.5840       .       .               no      -                .
+  10   S0B0  23     0.500    46.2  1.0000  0.9027  0.8344  0.6067       .       .               no      -                .
+  12   S2B0  32     2.000    27.7  1.0000  0.9305  0.8716  0.7995       .       .     yes s*=1.000  x1.02                .
+  13   S2B0  32     1.000    18.0  1.0000  0.9332  0.8731  0.7391       .       .     yes s*=2.000  x1.05                .
+  14   S2B0  32     2.000     7.3  1.0000  0.9474  0.8990  0.7517       .       .     yes s*=0.125  x1.11                .
+  15   S2B0  32     0.125    32.7  1.0000  0.9583  0.9237  0.8588       .       .     yes s*=0.125  x1.04                .
+  16   S2B0  32     0.125    36.3  1.0000  0.9675  0.9443  0.8954       .       .  yes s*=6.25e-02  x1.01                .
+  17   S2B0  32  6.25e-02    80.8  1.0000  0.9755  0.9592  0.9304       .       .     yes s*=0.125  x1.07                .
+  18   S2B0  32     0.125    43.3  1.0000  0.9809  0.9705  0.9580       .       .  yes s*=6.25e-02  x1.01                .
+  19   S2B0  32  6.25e-02    92.1  1.0000  0.9885  0.9822  0.9788       .       .               no      -                -
+
+  rgf1 seed 1
+  ev  layer   n     s*  factor  g@inst     g+1     g+2  g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  -----  ------  ------  ------  ------  ------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32  4.000     8.2  1.0000  0.8601  0.8078  0.8189       .       .     yes s*=0.125  x1.05                .
+   2   S0B0  32  0.125    23.5  1.0000  0.8507  0.7640  0.6979       .       .     yes s*=0.125  x1.07                .
+   3   S0B0  32  0.125    28.2  1.0000  0.8379  0.7425  0.6491       .       .     yes s*=0.125  x1.10                .
+   4   S0B0  32  0.125    31.7  1.0000  0.8385  0.7479  0.6246       .       .     yes s*=0.125  x1.08                .
+   5   S0B0  32  0.125    35.1  1.0000  0.8511  0.7554  0.5970       .       .     yes s*=0.125  x1.10                .
+   6   S0B0  32  0.125    38.4  1.0000  0.8584  0.7639  0.5920       .       .     yes s*=0.125  x1.12                .
+   7   S0B0  32  0.125    41.8  1.0000  0.8600  0.7683  0.5728       .       .     yes s*=0.125  x1.10                .
+   8   S0B0  26  0.125    44.5  1.0000  0.8776  0.7856  0.5898       .       .     yes s*=0.125  x1.12                .
+   9   S0B0  26  0.125    45.2  1.0000  0.8902  0.8091  0.5937       .       .     yes s*=0.125  x1.18                .
+  10   S0B0  24  0.125    47.7  1.0000  0.9036  0.8347  0.6344       .       .     yes s*=0.125  x1.17                .
+  11   S0B0  28  0.125    49.8  1.0000  0.9148  0.8487  0.6636       .       .     yes s*=0.125  x1.24                .
+  12   S0B0  26  0.125    50.9  1.0000  0.9223  0.8649  0.7003       .       .               no      -                .
+  14   S2B1  32  1.000    26.7  1.0000  0.9556  0.9241  0.9343       .       .     yes s*=0.500  x1.08                .
+  15   S2B1  32  0.500    43.3  1.0000  0.9617  0.9315  0.8966       .       .               no      -                .
+  17   S2B0  32  1.000    82.9  1.0000  0.9745  0.9546  0.9342       .       .     yes s*=1.000  x1.95                .
+  18   S2B0  32  1.000    69.1  1.0000  0.9823  0.9681  0.9420       .       .     yes s*=0.500  x1.37                .
+  19   S2B0  32  0.500   110.5  1.0000  0.9871  0.9786  0.9678       .       .               no      -                -
+
+  rgf1 seed 2
+  ev  layer   n        s*  factor  g@inst     g+1     g+2  g ep50  dead+2  dead50  next same block  fan x  dead after next
+  --  -----  --  --------  ------  ------  ------  ------  ------  ------  ------  ---------------  -----  ---------------
+   1   S0B0  32     0.500    68.0  1.0000  0.8549  0.7940  0.7661       .       .     yes s*=0.500  x1.08                .
+   2   S0B0  32     0.500    67.1  1.0000  0.8440  0.7515  0.6635       .       .     yes s*=0.500  x1.27                .
+   3   S0B0  32     0.500    63.7  1.0000  0.8297  0.7353  0.5955       .       .     yes s*=0.500  x1.40                .
+   4   S0B0  32     0.500    59.7  1.0000  0.8310  0.7267  0.5732       .       .     yes s*=0.500  x1.48                .
+   5   S0B0  32     0.500    57.9  1.0000  0.8446  0.7407  0.5728       .       .     yes s*=0.500  x1.47                .
+   6   S0B0  32     0.500    54.0  1.0000  0.8459  0.7411  0.5517       .       .               no      -                .
+   8   S0B1  32     2.000    28.0  1.0000  0.8915  0.8237  0.8037       .       .               no      -                .
+   9   S0B0  26     0.500    46.0  1.0000  0.8898  0.8088  0.5866       .       .     yes s*=0.500  x1.21                .
+  10   S0B0  22     0.500    45.1  1.0000  0.9105  0.8408  0.6183       .       .     yes s*=1.000  x1.48                .
+  11   S0B0  22     1.000    21.7  1.0000  0.9250  0.8621  0.6241       .       .     yes s*=1.000  x1.56                .
+  12   S0B0  18     1.000    15.3  1.0000  0.9229  0.8735  0.6690       .       .     yes s*=0.125  x1.10                .
+  13   S0B0  22     0.125    88.0  1.0000  0.9416  0.8932  0.7368       .       .     yes s*=0.125  x1.16                .
+  14   S0B0  26     0.125    93.2  1.0000  0.9455  0.9069  0.7816       .       .     yes s*=0.125  x1.16                .
+  15   S0B0  27     0.125    96.9  1.0000  0.9609  0.9311  0.8353       .       .  yes s*=6.25e-02  x1.03                .
+  16   S0B0  23  6.25e-02   199.7  1.0000  0.9684  0.9450  0.8860       .       .  yes s*=6.25e-02  x1.02                .
+  17   S0B0  24  6.25e-02   200.9  1.0000  0.9764  0.9604  0.9270       .       .  yes s*=6.25e-02  x1.05                .
+  18   S0B0  24  6.25e-02   207.6  1.0000  0.9847  0.9746  0.9593       .       .  yes s*=6.25e-02  x1.09                .
+  19   S0B0  22  6.25e-02   213.6  1.0000  0.9903  0.9847  0.9799       .       .               no      -                -
+
+3c. Kill at the block's next growth (round-4 runs): regrowths followed by a growth of the same block,
+    split by the next growth's s*; dead at +2 (before the next growth) and at the next record
+    (+1 after the next growth, = this regrowth's +3), per arm
+
+  first1
+  seed         group   n  dead before next  dead at next record  fan-out jump at next growth
+  ----  ------------  --  ----------------  -------------------  ---------------------------
+     0  next s* >= 1   0                 -                    -                            -
+     0   next s* < 1  14             13/14                14/14       x1.000 (x1.000-x1.000)
+     1  next s* >= 1   0                 -                    -                            -
+     1   next s* < 1  14             13/14                14/14       x1.000 (x1.000-x1.000)
+     2  next s* >= 1   0                 -                    -                            -
+     2   next s* < 1  15             15/15                15/15       x1.000 (x1.000-x1.000)
+
+  rgf1
+  seed         group   n  dead before next  dead at next record  fan-out jump at next growth
+  ----  ------------  --  ----------------  -------------------  ---------------------------
+     0  next s* >= 1   2               0/2                  0/2       x1.033 (x1.019-x1.046)
+     0   next s* < 1  12              0/12                 0/12       x1.208 (x1.007-x1.474)
+     1  next s* >= 1   1               0/1                  0/1       x1.949 (x1.949-x1.949)
+     1   next s* < 1  13              0/13                 0/13       x1.104 (x1.049-x1.373)
+     2  next s* >= 1   2               0/2                  0/2       x1.516 (x1.478-x1.555)
+     2   next s* < 1  13              0/13                 0/13       x1.158 (x1.015-x1.479)
+
+3d. Final ablation (B2 runs): accuracy cost of zeroing a group's conv2 fan-out (pt = reference -
+    ablated), raw running statistics and after recalibrating BatchNorm on 50 training batches
+     arm  seed                           group  events  channels  ref acc  ref recal acc  cost raw pt  cost recal pt
+  ------  ----  ------------------------------  ------  --------  -------  -------------  -----------  -------------
+  first1     0                  first_installs       3        96    87.69          87.59       +77.69         +60.12
+  first1     0                       regrowths      17       544    87.69          87.59        +0.00          +0.00
+  first1     0     regrowths_tiny(= regrowths)      17       544    87.69          87.59        +0.00          +0.00
+  first1     1                  first_installs       3        96    86.41          86.23       +76.40         +61.18
+  first1     1                       regrowths      17       544    86.41          86.23        +0.01          -0.04
+  first1     1     regrowths_tiny(= regrowths)      17       544    86.41          86.23        +0.01          -0.04
+  first1     2                  first_installs       2        64    83.15          83.25       +71.98         +58.60
+  first1     2                       regrowths      18       576    83.15          83.25        +0.00          +0.01
+  first1     2     regrowths_tiny(= regrowths)      18       576    83.15          83.25        +0.00          +0.01
+    rgf1     0                  first_installs       3        96    88.63          88.66       +69.49         +34.40
+    rgf1     0                       regrowths      17       529    88.63          88.66       +76.58         +23.72
+    rgf1     0  regrowths_floored(= regrowths)      17       529    88.63          88.66       +76.58         +23.72
+    rgf1     1                  first_installs       3        96    87.86          87.84       +65.48         +22.34
+    rgf1     1                       regrowths      17       514    87.86          87.84       +73.63         +28.48
+    rgf1     1  regrowths_floored(= regrowths)      17       514    87.86          87.84       +73.63         +28.48
+    rgf1     2                  first_installs       2        64    85.68          85.70       +67.88         +29.48
+    rgf1     2                       regrowths      18       480    85.68          85.70       +66.64         +29.22
+    rgf1     2  regrowths_floored(= regrowths)      18       480    85.68          85.70       +66.64         +29.22
+
+  Event 0 alone (first install of S0B0): cost raw | recalibrated (pt)
+    first1 seed 0: +78.47 | +59.86   seed 1: +76.41 | +62.74   seed 2: +73.13 | +61.11
+    rgf1   seed 0: +56.69 | +14.95   seed 1: +55.75 | +14.01   seed 2: +65.09 | +17.66
+
+  Regrowths alone, the largest single-event cost (raw pt) and how many single regrowths cost >= 0.1 pt raw
+    first1 seed 0: max +0.00 (event 19), >= 0.1 pt: 0/17; seed 1: max +0.01 (event 15), >= 0.1 pt: 0/17; seed 2: max +0.00 (event 19), >= 0.1 pt: 0/18
+    rgf1   seed 0: max +34.51 (event 1), >= 0.1 pt: 13/17; seed 1: max +37.98 (event 1), >= 0.1 pt: 15/17; seed 2: max +37.96 (event 1), >= 0.1 pt: 16/18
+
+4. Stage A's early look (events 1-3) against the full runs (events 1-19)
+========================================================================
+  The B2 runs equal their A2 probes through epoch 8 (section 0), so events 0-3 are the same numbers.
+       arm  #>1 ev1-3  #>1 ev4-19   #>1 ev1-19  geo-mean lead ev1-3  geo-mean lead ev4-19
+  --------  ---------  ----------  -----------  -------------------  --------------------
+        V3  3 / 3 / 3  6 / 9 / 16  9 / 12 / 19   2.82 / 2.83 / 2.69    0.79 / 1.14 / 1.36
+      rgf1  3 / 3 / 3   0 / 0 / 0    3 / 3 / 3   1.84 / 1.79 / 1.93    0.47 / 0.27 / 0.48
+    first1  1 / 1 / 1   0 / 0 / 0    1 / 1 / 1   0.84 / 0.96 / 0.94    0.29 / 0.32 / 0.39
+       gf1  1 / 1 / 1   0 / 0 / 0    1 / 1 / 1   0.71 / 0.76 / 0.80    0.21 / 0.29 / 0.40
+  baseline  1 / 1 / 0   0 / 0 / 0    1 / 1 / 0   0.64 / 0.69 / 0.59    0.26 / 0.31 / 0.37
+
+  Ranking of the arms by geometric-mean score lead, per seed: events 1-3 against events 4-19
+    seed 0: ev1-3 V3 > rgf1 > first1 > gf1 > baseline;  ev4-19 V3 > rgf1 > first1 > baseline > gf1
+    seed 1: ev1-3 V3 > rgf1 > first1 > gf1 > baseline;  ev4-19 V3 > first1 > baseline > gf1 > rgf1
+    seed 2: ev1-3 V3 > rgf1 > first1 > gf1 > baseline;  ev4-19 V3 > rgf1 > gf1 > first1 > baseline
+
+  Event-3 lead against the mean lead over events 4-19 (does the last early lead carry on?)
+       arm        seed 0        seed 1        seed 2
+  --------  ------------  ------------  ------------
+        V3  2.35 -> 0.96  2.36 -> 1.26  2.64 -> 1.38
+      rgf1  1.07 -> 0.51  1.07 -> 0.30  1.45 -> 0.51
+    first1  0.68 -> 0.31  0.77 -> 0.34  0.85 -> 0.39
+       gf1  0.49 -> 0.22  0.50 -> 0.31  0.65 -> 0.42
+  baseline  0.43 -> 0.27  0.49 -> 0.33  0.46 -> 0.39
+
+  Epoch-8 snapshot (= A2/A1 probes) against the final result: test accuracy % and train loss
+       arm           test acc ep8            train loss ep8         final test acc
+  --------  ---------------------  ------------------------  ---------------------
+        V3  62.47 / 62.71 / 65.78  0.9895 / 0.9800 / 0.9895  86.49 / 85.97 / 82.19
+      rgf1  63.09 / 64.15 / 66.77  0.9690 / 0.9629 / 0.9707  88.63 / 87.86 / 85.68
+    first1  65.73 / 64.37 / 66.39  0.9617 / 0.9543 / 0.9660  87.69 / 86.41 / 83.15
+       gf1  66.56 / 62.68 / 67.52  0.9491 / 0.9443 / 0.9569  89.11 / 87.89 / 85.60
+  baseline  64.85 / 64.57 / 66.04  0.9547 / 0.9409 / 0.9651  89.24 / 88.02 / 85.76
+
+  2x2 on epoch-8 train loss (positive = the floor lowers it) against the 2x2 on final accuracy
+    seed 0: ep8 train loss, first-install effect +0.0239, regrowth effect +0.0165; final acc main effects: tiny first install -0.84 pt, tiny regrowths -1.78 pt
+    seed 1: ep8 train loss, first-install effect +0.0221, regrowth effect +0.0135; final acc main effects: tiny first install -0.23 pt, tiny regrowths -1.69 pt
+    seed 2: ep8 train loss, first-install effect +0.0187, regrowth effect +0.0139; final acc main effects: tiny first install -0.44 pt, tiny regrowths -2.97 pt
+
+M. Markdown summary
+===================
+
+| arm | first install | regrowths | #lead>1, ev 1-19 (s0/s1/s2) | #lead>1, ev 1-3 | final acc % (s0/s1/s2) | mean +- sd |
+|---|---|---|---|---|---|---|
+| V3 | tiny | tiny | 9 / 12 / 19 | 3 / 3 / 3 | 86.49 / 85.97 / 82.19 | 84.88 +- 2.35 |
+| rgf1 | tiny | 1 | 3 / 3 / 3 | 3 / 3 / 3 | 88.63 / 87.86 / 85.68 | 87.39 +- 1.53 |
+| first1 | 1 | tiny | 1 / 1 / 1 | 1 / 1 / 1 | 87.69 / 86.41 / 83.15 | 85.75 +- 2.34 |
+| gf1 | 1 | 1 | 1 / 1 / 1 | 1 / 1 / 1 | 89.11 / 87.89 / 85.60 | 87.53 +- 1.78 |
+| baseline | baseline | baseline | 1 / 1 / 0 | 1 / 1 / 0 | 89.24 / 88.02 / 85.76 | 87.67 +- 1.77 |
+
+| contrast (pt) | s0 / s1 / s2 | mean +- sd |
+|---|---|---|
+| first1 - gf1 | -1.42 / -1.48 / -2.45 | -1.78 +- 0.58 |
+| rgf1 - gf1 | -0.48 / -0.03 / +0.08 | -0.14 +- 0.30 |
+| V3 - first1 | -1.20 / -0.44 / -0.96 | -0.87 +- 0.39 |
+| V3 - rgf1 | -2.14 / -1.89 / -3.49 | -2.51 +- 0.86 |
+| gf1 - baseline | -0.13 / -0.13 / -0.16 | -0.14 +- 0.02 |
+| V3 - gf1 | -2.62 / -1.92 / -3.41 | -2.65 +- 0.75 |
+| V3 - baseline | -2.75 / -2.05 / -3.57 | -2.79 +- 0.76 |
+| first1 - baseline | -1.55 / -1.61 / -2.61 | -1.92 +- 0.60 |
+| rgf1 - baseline | -0.61 / -0.16 / -0.08 | -0.28 +- 0.29 |
+| sum (first1-gf1)+(rgf1-gf1) | -1.90 / -1.51 / -2.37 | -1.93 +- 0.43 |
+| interaction V3-first1-rgf1+gf1 | -0.72 / -0.41 / -1.04 | -0.72 +- 0.32 |

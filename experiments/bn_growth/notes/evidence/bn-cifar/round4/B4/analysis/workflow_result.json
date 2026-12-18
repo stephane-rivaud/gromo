@@ -1,0 +1,366 @@
+{
+  "summary": "Analyse the B4 runs (SGD lr 0.005, V3 and baseline, free) and verify every number",
+  "agentCount": 3,
+  "logs": [],
+  "result": {
+    "results": [
+      {
+        "key": "rule",
+        "summary": "The pre-registered B4 rule FAILS. Only its placement half on the V3 side fails. V3 under SGD lr 0.005 grows stage 0 at 5, 3 and 4 events (seeds 0, 1, 2), against the 6 or more required, so it misses in 0 of 3 seeds. The baseline grows stage 0 only at event 0 (1 event per seed, so its ≤3 condition holds in 3 of 3). The accuracy half holds in 3 of 3: V3 − baseline is −3.80, −3.45 and −3.21 pt (mean −3.49 ± 0.30). No reading of the rule passes, because V3 misses the ≥6 count in every seed.\n\nOn placement, B4 sits between the two references:\n- **Stage-0 counts (V3 / baseline):** 5/3/4 against 1/1/1 at SGD lr 0.005. The SGD lr 0.05 references have 0/0/0 against 0/0/0, and the Adam references 10/13/20 against 2/2/1.\n- **V3 − baseline:** −3.49 ± 0.30 pt in B4, −0.58 ± 0.98 at SGD lr 0.05 (+0.06/−0.10/−1.71) and −5.93 ± 2.49 under Adam (−4.05/−4.98/−8.76).\n- **Sequences:** the three B4 baselines have the same sequence, 0,6 then S2B0 (layer 2) eighteen times, with equal final parameters (2,360,010). Each V3 sequence is that sequence with 2–4 extra stage-0 regrowths before the S2B1 (layer 6) growth, taken from the S2B0 growths (V3 grows S2B0 14/16/15 times against 18). V3 and the baseline first choose differently at event 1 in every seed.\n- **The lower learning rate costs both arms:** against lr 0.05, B4 V3 is −5.26/−4.49/−4.39 pt and the B4 baseline −1.40/−1.14/−2.89 pt.\n\n**Score lead (part 3).** In all six runs, the events with a lead above 1 are exactly the stage-0 growths.\n- V3: lead > 1 at events 0–4, 0–2 and 0–3 (4/2/3 of events 1–19). Its maximum is 1.639 (event 2), 1.932 (event 0) and 1.989 (event 0). From event 5/3/4 on it stays at or below 1, with a largest later value of 0.760/0.849/0.965.\n- Baseline: lead > 1 only at event 0 (1.377/1.932/1.989), then 0.671/0.563/0.622 at event 1.\n- For scale, Adam V3 has lead > 1 at 10/13/20 events with maxima of 3.38–3.58.\n\nAt V3's 12 stage-0 events (stage-level realised lead):\n- eval mode ranges 0.451–1.142 and is below 1 at 9 of 12;\n- train mode ranges 0.192–1.293 and is below 1 at 10 of 12;\n- over the 9 regrowths (events 1+), both modes are below 1 at 7 of 9 (per seed, 3 of 4, 1 of 2 and 3 of 3).\n\nThe baseline's event 0 has the same eval lead as V3 (0.451/0.631/1.107). Its train lead is −1.04/−1.01/−2.80, because installing stage 0 the baseline's way raises the train-mode loss.\n\n**Score against realised drop (part 4, 120 events).** The best-scored layer gives the best drop at:\n- eval mode: 24/120 (20.0%; with ties, a random layer would give 15.2 = 12.7%; binomial tail p = 0.013 against 1/8);\n- train mode: 25/120 (20.8%; p = 0.007).\n\nBy arm, V3 scores 17/60 in eval mode and 10/60 in train mode; the baseline 7/60 (11.7%, at chance) and 15/60. The eval-best and train-best layers coincide at 30/120 (25%). When the score misses, the chosen layer gives up a median 18.3% of the best eval drop and 37.4% of the best train drop. The score puts S2B0 first at 45/60 (V3) and 54/60 (baseline) events, while the best eval drop is spread over all 8 layers. For the baseline, stage 0 has the best eval drop at 28/60 events, but the score puts it first only at the 3 event-0s.\n\n**Twins (part 5).** Confirmed:\n- Each B4 baseline is bit-identical to its stage-A lr 0.005 probe through event 0 in 3 of 3 seeds. That covers the initial state, epochs 1–2 and the whole event-0 record, including the all-candidate line search and the channel state after growth (360 values), across commits dd706ffc and 977c112c. The no-decay (_wd0_) probes are not twins: they differ from epoch 1.\n- V3 and the baseline share the initial state, epochs 1–2 and every event-0 statistic exactly in 3 of 3 seeds: all three per-layer score vectors, losses before growth, test numbers before growth, chosen layer, amplitude grid and chosen amplitude. Their eval-mode search curves agree to within float rounding (relative difference ≤ 5.9e-8), not bit for bit. The train-mode values and the installs differ as expected (V3's new-channel gain is 0.065–0.073 against 1.0), and training diverges from epoch 3.\n\nAll four scripts and their .txt outputs are in /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/.\n\n**Caveats:**\n- There is no fixed-sequence replay arm, so these runs cannot split V3's −3.5 pt into a placement cost and an install cost.\n- The binomial p-values assume a single best layer, but 2 events have tied eval-best layers.",
+        "claims": [
+          {
+            "id": "C1",
+            "claim": "Pre-registered B4 rule per seed: stage-0 event counts (non-rejected growths of layer 0 or 4), V3 - baseline final test accuracy, and verdicts. V3 >= 6 fails in every seed; baseline <= 3 holds in every seed; accuracy half holds in every seed; the whole rule fails (0/3 seeds pass both halves).",
+            "numbers": "V3 stage-0 events: seed0 5 (events 0,1,2,3,4), seed1 3 (0,1,2), seed2 4 (0,1,2,3). Baseline: 1/1/1 (event 0 only). V3 >= 6 in 0/3; baseline <= 3 in 3/3; placement half 0/3 -> FAILS. V3 - baseline = -3.80 / -3.45 / -3.21 pt (<= -1.5 in 3/3) -> accuracy half HOLDS. Whole rule 0/3 -> FAILS. Mean V3 - baseline -3.49 +- 0.30 pt (sample SD). All 6 runs status done, commit dd706ffc, indices 153-158, 20 events each, 0 rejected, 0 forced, layer_index = free_choice_index at every event.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/rule_and_sequences.py (output rule_and_sequences.txt)"
+          },
+          {
+            "id": "C2",
+            "claim": "B4 final test accuracies (final_test.accuracy, equal to the epoch-50 test accuracy).",
+            "numbers": "V3 86.04 / 86.42 / 86.56 (86.34 +- 0.27); baseline 89.84 / 89.87 / 89.77 (89.83 +- 0.05). Final parameters V3 2,065,098 / 2,212,554 / 2,138,826; baseline 2,360,010 in all 3 seeds.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/rule_and_sequences.py"
+          },
+          {
+            "id": "C3",
+            "claim": "B4 layer sequences, events 0-19 (layer order 0 S0B0 ... 7 S3B1). The three baselines have the same sequence. Each V3 sequence is the baseline's with 2-4 extra stage-0 regrowths inserted before the S2B1 growth, which displace S2B0 growths. V3 and the baseline first choose differently at event 1 in every seed.",
+            "numbers": "Baseline seeds 0/1/2: 06222222222222222222 (S0B0 1, S2B0 18, S2B1 1). V3 seed0 00004622222222222222 (S0B0 4, S0B1 1, S2B1 1, S2B0 14; same layer as the baseline at 15/20 events); seed1 00062222222222222222 (S0B0 3, S2B1 1, S2B0 16; 17/20); seed2 00006222222222222222 (S0B0 4, S2B1 1, S2B0 15; 16/20). Last stage-0 growth in V3: event 4 / 2 / 3.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/rule_and_sequences.py"
+          },
+          {
+            "id": "C4",
+            "claim": "Comparison with the free references: stage-0 counts and V3 - baseline. B4 lies between SGD lr 0.05 (no stage-0 growth, a small and noisy V3 cost) and Adam (lock-in, large cost).",
+            "numbers": "Stage-0 events V3 / baseline (seeds 0/1/2): B4 SGD lr0.005 5/3/4 vs 1/1/1; SGD lr0.05 (V3 idx 38-40, baseline idx 25-27) 0/0/0 vs 0/0/0; Adam (V3 idx 1/7/13, baseline idx 0/6/12) 10/13/20 vs 2/2/1. V3 - baseline: B4 -3.80/-3.45/-3.21 (mean -3.49 +- 0.30); SGD lr0.05 +0.06/-0.10/-1.71 (-0.58 +- 0.98); Adam -4.05/-4.98/-8.76 (-5.93 +- 2.49). SGD lr0.05 sequences: V3 62223333333333223222 / 73333333333333333333 / 62223333333333332222; baseline 62232323232232223222 / 73333333333333333333 / 62273333333333333333. Adam V3 00000000060222222222 / 00000000000006662222 / 00000004400000000000.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/rule_and_sequences.py"
+          },
+          {
+            "id": "C5",
+            "claim": "The lr 0.005 setting lowers both arms' accuracy against SGD lr 0.05, same seed and arm.",
+            "numbers": "B4 - lr0.05: V3 -5.26 / -4.49 / -4.39 pt (mean -4.71); baseline -1.40 / -1.14 / -2.89 pt (mean -1.81). SGD lr0.05 finals: V3 91.30/90.91/90.95, baseline 91.24/91.01/92.66.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/rule_and_sequences.py"
+          },
+          {
+            "id": "C6",
+            "claim": "Score lead (max first_order_improvements over stage 0 / max over the six other layers) per event in B4. In every run, the events with lead > 1 are exactly the stage-0 growths. V3 keeps the lead through event 4/2/3; the baseline loses it after event 0.",
+            "numbers": "V3 seed0 leads ev0-6: 1.377, 1.234, 1.639, 1.023, 1.049, 0.760, 0.693 (lead > 1 at events 0-4; max 1.639 at ev2; <= 1 from ev5; largest later 0.760). Seed1: 1.932, 1.451, 1.181, 0.849, 0.598, 0.403, 0.260 (events 0-2; max 1.932 at ev0; <= 1 from ev3; largest later 0.849). Seed2: 1.989, 1.338, 1.312, 1.123, 0.965, 0.564, 0.386 (events 0-3; max 1.989 at ev0; <= 1 from ev4; largest later 0.965). V3 events 1-19 with lead > 1: 4/2/3. Baseline seeds 0/1/2: lead > 1 only at event 0 (1.377/1.932/1.989); event 1 0.671/0.563/0.622; <= 1 from event 1; events 1-19 with lead > 1: 0/0/0. Late leads fall to 0.03-0.14. Context: Adam V3 lead > 1 at 10/13/20 events (max 3.376/3.578/3.576); Adam baseline 2/2/1; SGD lr0.05 V3 and baseline 0/0/0 (event-0 lead 0.492/0.479/0.393).",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/leads_and_agreement.py (output leads_and_agreement.txt); context_leads.py (output context_leads.txt)"
+          },
+          {
+            "id": "C7",
+            "claim": "Realised lead (from line_search_all drops; eval: loss_before_eval - loss_best_eval; train: loss_before_train - loss_best_train_installed) at the 12 events where B4 V3 grows stage 0. It is below 1 at most of them in both modes, including 7 of the 9 regrowths.",
+            "numbers": "Stage-level (max(d0,d4)/max others), eval / train: seed0 ev0 0.451/0.247, ev1 0.842/1.221, ev2 0.930/0.276, ev3 1.017/0.618, ev4 0.851/0.377; seed1 ev0 0.631/0.192, ev1 0.764/0.377, ev2 1.142/1.293; seed2 ev0 1.107/0.326, ev1 0.524/0.524, ev2 0.873/0.683, ev3 0.695/0.423. All 12: eval range 0.451-1.142, below 1 at 9/12; train range 0.192-1.293, below 1 at 10/12. Chosen-layer lead (d[grown layer]/max others): eval 0.451-1.142 (9/12 below 1), train 0.183-1.293 (10/12 below 1); it differs from the stage-level lead only at seed0 ev1 (0.806 eval), seed0 ev2 (0.864/0.183) and seed2 ev1 (0.512/0.289). Events 1+ (9): eval 0.524-1.142 and train 0.276-1.293, each below 1 at 7/9; per seed (eval, train, n) seed0 (3,3,4), seed1 (1,1,2), seed2 (3,3,3). The score lead at these 12 events is 1.023-1.989.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/leads_and_agreement.py"
+          },
+          {
+            "id": "C8",
+            "claim": "Baseline event 0 (its only stage-0 growth): the eval-mode realised lead equals V3's, and the train-mode lead is negative because the baseline's stage-0 install raises the train-mode loss.",
+            "numbers": "Baseline seeds 0/1/2: score 1.377/1.932/1.989; realised eval 0.451/0.631/1.107; realised train -1.039/-1.013/-2.798 (stage-0 train drop -0.03025/-0.05536/-0.06323 nats). V3 event-0 train lead 0.247/0.192/0.326.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/leads_and_agreement.py"
+          },
+          {
+            "id": "C9",
+            "claim": "Score against realised drop over all 120 events of the six B4 runs. The best-scored layer is the best-drop layer at about 20% of events in both modes, against 12.5% for a random layer. Exact tie sets as in q1.py; the TINY-chosen layer gives the same counts.",
+            "numbers": "Eval-best: 24/120 = 20.0% (random expected 15.2 = 12.7% with ties; P(X>=24 | Bin(120, 1/8)) = 0.013). Train-best: 25/120 = 20.8% (expected 15.0; p = 0.0069). Events 1-19: 22/114 eval (19.3%), 25/114 train (21.9%). V3: eval 17/60 (28.3%, p = 0.0008), train 10/60 (16.7%, p = 0.21). Baseline: eval 7/60 (11.7%, p = 0.64), train 15/60 (25.0%, p = 0.006). When missed, the chosen layer gives up a median 18.3% of the best eval drop (n = 96) and 37.4% of the best train drop (n = 94). The score puts S2B0 first at 45/60 (V3) and 54/60 (baseline) events; eval-best layers spread over all 8 layers. Stage 0 is eval-best at 28/60 baseline and 17/60 V3 events, but score-best at 3/60 and 12/60. No layer has a best amplitude of 0; 78 events have at least one negative train drop.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/leads_and_agreement.py"
+          },
+          {
+            "id": "C10",
+            "claim": "The eval-best and train-best layers coincide at a quarter of B4 events.",
+            "numbers": "Sets intersect (and are identical) at 30/120 = 25.0% (V3 16/60, baseline 14/60; events 1-19: 29/114). Per run: V3 7/5/4 of 20, baseline 4/7/3 of 20. Tie sets: score 6 events (the event-0 tie between layers 0 and 4), eval 2, train 0.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/leads_and_agreement.py"
+          },
+          {
+            "id": "C11",
+            "claim": "Each B4 baseline run is bit-identical to its stage-A lr 0.005 probe (with decay) through event 0, in 3 of 3 seeds. The no-decay probes are not twins.",
+            "numbers": "initial_parameters, initial_test, epochs 1-2 (15 values) and the whole growth[0] record including line_search_all and channels_after_growth (360 values): BIT-IDENTICAL for seeds 0, 1, 2. Configurations differ only in followup_index (156-158 vs 87-89), force_source_dir and stop_after_epoch (None vs 2); commits dd706ffc vs 977c112c. Event-0 F[0] = F[4] = 0.0018672109581530094 / 0.0038916992489248514 / 0.004510069265961647. The _wd0_ probes differ already at the epoch-1 test accuracy (0.3888 vs 0.3889, 0.4025 vs 0.4029, 0.3971 vs 0.3985).",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/twins_b4.py (output twins_b4.txt)"
+          },
+          {
+            "id": "C12",
+            "claim": "B4 V3 and the B4 baseline share the initial state, epochs 1-2 and event 0's statistics exactly in 3 of 3 seeds. Their eval-mode search curves agree only to float rounding. Train-mode quantities and the installs differ, and training diverges from epoch 3.",
+            "numbers": "Identical: initial_parameters, initial_test, epochs 1-2; growth[0] first_order_improvements, parameter_update_decreases, new_neuron_improvements, added_neurons, loss_before_eval, loss_before_train, test_loss_before, test_accuracy_before, layer_index, free_choice_index, amplitudes, amplitude, test_accuracy_after, line_search_all best_amplitude and loss_before_*. Eval curves: max relative difference 4.2e-8 / 5.9e-8 / 5.4e-8; loss_best_eval within 3.0e-8. loss_best_train_installed differs by up to 0.038 / 0.077 / 0.071. Install gain_new: V3 0.0729 / 0.0649 / 0.0703, baseline 1.0. Epoch-3 train loss: V3 1.509136 vs baseline 1.434747 (seed 0); 1.480479 vs 1.416832 (seed 1); 1.499394 vs 1.425768 (seed 2).",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/rule/twins_b4.py"
+          }
+        ]
+      },
+      {
+        "key": "mechanism",
+        "claims": [
+          {
+            "id": "Q1-placement",
+            "claim": "V3 is smaller only because of where its channels went, not because it added fewer. Every event in all 6 B4 runs adds 32 neurons, so each run has 640 grown channels and no rejected events. V3 put 2 to 4 more events in stage 0 (layers 0 and 4) and the same number fewer in S2B0. Those shifts times the per-channel cost of each layer reproduce the parameter difference exactly.",
+            "numbers": "Final parameters, seeds 0/1/2: V3 2,065,098 / 2,212,554 / 2,138,826; baseline 2,360,010 in every seed. Difference −294,912 / −147,456 / −221,184 (0.875 / 0.938 / 0.906 of the baseline). Channels at the end: V3 s0 S0B0 128, S0B1 32, S2B1 32, S2B0 448; V3 s1 S0B0 96, S2B1 32, S2B0 512; V3 s2 S0B0 128, S2B1 32, S2B0 480; baseline S0B0 32, S2B1 32, S2B0 576. Shifts V3 − baseline: S0B0 +96/+64/+96, S0B1 +32/0/0, S2B0 −128/−64/−96. Parameters per channel: S0B0 and S0B1 1,154, S2B0 3,458, S2B1 4,610. Stage-0 events in V3: 5 (s0, counting S0B1), 3 (s1), 4 (s2), against 1 in the baseline.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m1_params.py (output m1_params.txt); stage-0 counts from m7_gap_timing.py"
+          },
+          {
+            "id": "Q5-opening",
+            "claim": "The gap opens in epoch 3, the first epoch after event 0. At that point both arms have the same architecture, and they keep it until event 1 at the end of epoch 4. Both grew S0B0 by 32 channels at s*=2 and had the same eval-mode network after the install: identical test accuracy after install and identical installed eval loss, with the same fan-out. The only difference is the new channels' BatchNorm: |γ| 0.065–0.073 in V3 against 1.0 in the baseline. So the opening of the gap is the install, not placement.",
+            "numbers": "Test accuracy after event 0, both arms: 0.4404 / 0.4416 / 0.4528. Install |γ| in V3: 0.0729 / 0.0649 / 0.0703. Fan-out at install: 0.1297 / 0.1243 / 0.1490 in both arms. Train-mode install loss: V3 1.5253→1.5175, 1.5529→1.5461, 1.5510→1.5436; baseline 1.5253→1.5556, 1.5529→1.6082, 1.5510→1.6142. Train-loss gap V3 − baseline: epoch 3 +0.0744 / +0.0636 / +0.0736, epoch 4 +0.1036 / +0.0936 / +0.0990 (change from epoch 3 to 4 +0.0292 / +0.0300 / +0.0253). Test-accuracy gap: epoch 3 −2.79 / −2.27 / −2.57 pt, epoch 4 −1.09 / −3.62 / −0.80 pt. Epochs 1–2 are identical (gap 0).",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m6_install.py (part 1), m5_curves.py, m7_gap_timing.py"
+          },
+          {
+            "id": "Q5-course",
+            "claim": "The train-loss gap keeps widening while V3 grows stage 0 and the baseline grows S2B1 and S2B0 at gain 1. It peaks when V3 leaves stage 0, then narrows slowly while both arms grow S2B0, and it stops narrowing once growth and the learning rate run out. V3 ends underfitting: its train accuracy is further behind than its test accuracy. During the stage-0 detour the gap grows at about the same rate as from epoch 3 to 4, when the architectures were identical. At lr 0.05 the train-loss gap never exceeds 0.076.",
+            "numbers": "V3 first grows outside stage 0 at the end of epoch 12 / 8 / 10. Peak train-loss gap +0.3339 at epoch 12, +0.2659 at epoch 8, +0.3383 at epoch 12. Mean change per epoch: from epoch 5 to the exit +0.0288 / +0.0431 / +0.0397; from the exit to epoch 20 −0.0088 / −0.0025 / −0.0082; epochs 21–40 −0.0036 / −0.0028 / −0.0036; epochs 41–50 −0.0009 / −0.0007 / −0.0001. Epoch 50: train-loss gap +0.1820 / +0.1735 / +0.1824 (train loss V3 0.2819 / 0.2735 / 0.2730, baseline 0.0998 / 0.0999 / 0.0906); train-accuracy gap −6.78 / −6.21 / −6.75 pt; test gap −3.80 / −3.45 / −3.21 pt. Lowest test gap −15.81 (epoch 9), −13.89 (epoch 13), −16.69 (epoch 12). Mean test gap over seeds by epoch window: 7–10 −9.30, 11–14 −10.83, 21–30 −7.47, 31–40 −4.62, 46–50 −3.59 pt. The test gap stays at or below −2 pt at every epoch from epoch 8 / 3 / 5. At lr 0.05 (round 3 V3 against round 2 baseline): highest train-loss gap +0.0437 / +0.0349 / +0.0757, final +0.0155 / +0.0044 / +0.0395, final test gap +0.06 / −0.10 / −1.71 pt.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m7_gap_timing.py, m5_curves.py, m9_checks.py (part 1)"
+          },
+          {
+            "id": "Q2-first-installs",
+            "claim": "V3's first installs (the channels that open a block) start small, gain little in the first 2 epochs at lr 0.005, and reach about 0.3–0.6 by epoch 50. At lr 0.05 the first install grows much faster in its first 2 epochs. The baseline's installs start at 1 and stay near it.",
+            "numbers": "V3 lr 0.005, |γ| at install → +2 epochs → +10 → epoch 50. S0B0 (event 0): 0.073→0.192→0.434→0.509, 0.065→0.152→0.424→0.522, 0.070→0.157→0.431→0.553. S2B1: 0.285→0.302→0.420→0.521, 0.273→0.300→0.473→0.599, 0.283→0.306→0.493→0.607. S2B0: 0.284→0.279→0.312→0.380, 0.134→0.136→0.198→0.321, 0.270→0.270→0.349→0.410. S0B1 (s0): 0.072→0.087→0.190→0.296. V3 lr 0.05, first install at event 0, install → +2: S2B1 0.278→0.627 (s0), S3B1 0.792→0.848 (s1), S2B1 0.147→0.550 (s2). V3 lr 0.05, S2B0 first install → +2 → epoch 50: 0.284→0.277→0.222 (s0), 0.141→0.205→0.244 (s2). Baseline lr 0.005: installs at 1.000; at epoch 50 the first installs have median 0.873–0.883 and the regrowths median 0.939–0.942 (lowest 0.843).",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m2_gains.py (output m2_gains.txt), m4_capacity.py (baseline gains)"
+          },
+          {
+            "id": "Q2-regrowths",
+            "claim": "At lr 0.005 V3's regrowths keep their install gain: they neither grow nor collapse. The install gains are themselves about 2.3 times smaller than at lr 0.05, because both s* and the per-s* gain (the std of the new pre-activation) are about half. At lr 0.05 regrowth gains halve in the first epoch; the S3B0 ones then collapse, while the first S2B0 regrowths grow to about 0.2. So the slower rate does keep regrowth gains tiny, but most regrowths also end tiny at lr 0.05.",
+            "numbers": "V3 lr 0.005, 42 S2B0 regrowths: |γ| at install median 6.47e-3 (range 1.07e-3 to 0.037), at epoch 50 6.28e-3 (1.04e-3 to 0.074), median ratio epoch 50 / install 1.13; 0/42 reach 0.1, 38/42 end at or above their install gain. Per-run regrowth medians at install / +2 / epoch 50: 5.73e-3 / 5.80e-3 / 4.31e-3, 8.31e-3 / 8.31e-3 / 8.97e-3, 3.80e-3 / 3.91e-3 / 3.82e-3. 8 S0B0 regrowths: epoch-50 median 0.035; 2/8 reach 0.1 (0.123 and 0.160, the s*=2 and s*=4 events). s* median 0.125 (lr 0.005) against 0.25 for S2B0 and 0.5 for S3B0 (lr 0.05). Gain/s*: 0.028 against 0.053 and 0.051. V3 lr 0.05: install medians S2B0 0.015, S3B0 0.025; per-run regrowth medians at +1 0.013 / 0.014 / 0.013 against 0.020 / 0.025 / 0.017 at install; at epoch 50 S2B0 median 0.018 with 3/13 at 0.1 or more (0.214, 0.192, 0.248, ×2.2–14), S3B0 median 3.31e-3 (median ratio 0.16, 3/39 at 0.1 or more). Per-run regrowth medians at epoch 50, lr 0.05: 2.51e-3 / 0.038 / 3.18e-3.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m2_gains.py, m6_install.py (part 2)"
+          },
+          {
+            "id": "Q3-dead",
+            "claim": "V3 at lr 0.005 has fewer dead regrowths than at lr 0.05: none within 2 epochs, and 6 of 50 at epoch 50. The 6 are exactly the first regrowth of S0B0 and of S2B0 in each seed. Each was followed by a same-block growth at s*=2–4 that multiplied its fan-out 28–195 times, and it was dead one epoch later, matching round 4's kill mechanism. The later regrowths are followed by growths at s* 0.25 or less and survive. No baseline regrowth dies, and no first install in any arm.",
+            "numbers": "Dead regrowths (dead_fraction_new ≥ 0.5), within 2 epochs / at epoch 50. V3 lr 0.005: 0/50 / 6/50 (2 per seed). V3 lr 0.05: 1/52 / 20/52 (9 S3B0 in s0, 1 in s1, 10 S3B0 in s2). B4 baseline: 0/51 / 0/51. Round-2 baseline lr 0.05: 0/51 / 0/51 (proxy test, median β / median |γ| < −3). The 6 dead regrowths at lr 0.005: fan-out multiplied ×28.9, ×29.7, ×195.0, ×39.1, ×50.0, ×28.1 by the next growth; dead fraction one epoch later 0.84, 0.94, 0.91, 0.69, 0.81, 0.78; at epoch 50 0.88, 0.94, 1.00, 0.72, 0.88, 0.88. The other regrowths: fan-out ×1.0–7.7 at the next growth.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m3_dead.py (output m3_dead.txt), m8_kill.py (output m8_kill.txt)"
+          },
+          {
+            "id": "Q4-dead-capacity",
+            "claim": "By round 4's measure, V3's S2B0 regrowths at lr 0.005 are not the dead capacity found in first1: they are alive. But their output scale (|γ| × fan-out) is of the same order as first1's dead regrowths and about 900 times below the baseline's S2B0 regrowths. They install with the same fan-out as the baseline's, but V3's fan-outs stay there while the baseline's grow about 8 times. Whether they do anything is not measured, because B4 has no final ablation.",
+            "numbers": "V3 lr 0.005 S2B0 regrowths at epoch 50: 3/42 dead, 35 with no dead channel; |γ| median 6.28e-3; fan-out median 0.016 (0.015 at install); |γ| × fan-out median 1.20e-4. first1, all regrowths: 52/52 dead, median dead fraction 0.969, |γ| median 6.48e-4, |γ| × fan-out about 8e-5 (S0B0 8.10e-5, S2B0 5.23e-5); zeroing them all costs 0.00 / +0.01 / +0.00 pt raw. B4 baseline S2B0 regrowths (51): |γ| median 0.941, fan-out 0.015 at install and 0.119 at epoch 50, |γ| × fan-out 0.112. Share of the regrowths in the S2B0 block's Σ channels×|γ|×fan-out: V3 0.050 / 0.310 / 0.059, baseline 0.799 / 0.815 / 0.793. B4 config: final_ablation = false.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m4_capacity.py (output m4_capacity.txt), m6_install.py (part 2)"
+          },
+          {
+            "id": "proxy-limit",
+            "claim": "The output-scale proxy does not explain why the cost depends on the learning rate. Relative to the baseline, V3's whole-network Σ channels×|γ|×fan-out is about as small at lr 0.05, where V3 matches the baseline in 2 of 3 seeds, as at lr 0.005, where it loses 3.2–3.8 pt. What is clearly worse at lr 0.005 is the regrowths' share, which is about 2–5 times lower.",
+            "numbers": "V3 / baseline, total: lr 0.005 0.23 / 0.23 / 0.26; lr 0.05 0.30 / 0.19 / 0.37. First installs: 0.47 / 0.46 / 0.53 against 0.64 / 0.51 / 0.82. Regrowths: 0.016 / 0.052 / 0.015 against 0.087 / 0.083 / 0.082. Final test gap: −3.80 / −3.45 / −3.21 against +0.06 / −0.10 / −1.71 pt.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m9_checks.py (part 2)"
+          },
+          {
+            "id": "install-drops",
+            "claim": "At the moment of install, V3's late growths (events 5–19, all of them S2B1 or S2B0 regrowths and installs) lower the train-mode loss on the scoring batches about as much as the baseline's do. So the deficit builds up during the training that follows, not at the install itself. The two networks are in different states at those events, so this is indicative only.",
+            "numbers": "Sum over events 5–19 of the immediate train-mode drop (nats): V3 0.0831 / 0.0896 / 0.0621, baseline 0.0759 / 0.0813 / 0.0660. Eval-mode drop: V3 0.920 / 0.932 / 1.166, baseline 0.634 / 0.501 / 0.564.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m6_install.py (part 3)"
+          },
+          {
+            "id": "not-shown",
+            "claim": "What the data do not show: (a) how much of the 3.2–3.8 pt is the install and how much is placement, because there is no lr-0.005 run with V3 and the baseline forced onto the same layer sequence; only epochs 3–4 isolate the install. (b) Whether the tiny live regrowths contribute anything, because B4 ran no final ablation. (c) Whether a gain floor of 1 (gf1) would recover the loss at lr 0.005; no such run exists. (d) Any link between the number of stage-0 events and the final gap: with 3 seeds the order is not even monotonic. (e) Why an early deficit lasts at lr 0.005 but not at lr 0.05. Slower convergence at lr 0.005 is consistent with this (the baseline ends at train loss 0.09–0.10, against 0.03–0.06 at lr 0.05) but is not tested. (f) Honest scoring and identity init are not separated: V3's smaller s* (0.125 against the baseline's 0.25) adds to the small install gains.",
+            "numbers": "Stage-0 events / final gap: 5 / −3.80, 3 / −3.45, 4 / −3.21 pt. Baseline final train loss: lr 0.005 0.0998 / 0.0999 / 0.0906; lr 0.05 0.0480 / 0.0588 / 0.0287. S2B0 regrowth s*: V3 median 0.125, baseline 0.25.",
+            "script": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/m7_gap_timing.py, m9_checks.py, m6_install.py, m4_capacity.py"
+          }
+        ],
+        "summary": "The gap starts with the install itself, before placement plays any part. After that, almost all of V3's later channels stay too small to learn, while the baseline's train normally. Covers B4, SGD lr 0.005 with weight decay 5e-4, seeds 0–2, against round-3 V3 (indices 38–40) and round-2 baseline (25–27) at lr 0.05.\n\n1. **Size comes from placement only.** Every event in all 6 runs adds 32 neurons, so every run has 640 grown channels. V3 spends 2–4 more events in stage 0 (5, 3 and 4 against 1) and the same number fewer in S2B0. That explains the whole parameter shortfall exactly: −295k, −147k, −221k (0.875–0.938 of the baseline).\n2. **The gap opens at the first event, with identical architectures.** At event 0 both arms grow S0B0 by 32 channels at s*=2 and have the same eval-mode network (same test accuracy after install). The only difference is the new channels' BatchNorm gain: 0.065–0.073 in V3 against 1. In epochs 3–4, before any placement difference, V3's train loss is already 0.064–0.074 and then 0.094–0.104 nats higher.\n3. **The gap grows during V3's stage-0 detour and then narrows without closing.** The train-loss gap peaks just as V3 leaves stage 0: +0.27 to +0.34 nats at epochs 8–12, about −14 to −17 pt in test accuracy. While both arms grow S2B0 it narrows slowly, and it stops at +0.17 to +0.18 nats (−3.2 to −3.8 pt) once growth ends. V3 ends at train loss 0.27–0.28 against 0.09–0.10, so it underfits. At lr 0.05 the train-loss gap never exceeds 0.076.\n4. **Once V3 grows the same layers as the baseline, its new channels stay frozen at tiny size.**\n   - Its 42 S2B0 regrowths install at a median |γ| of 6.5e-3 and are at 6.3e-3 at epoch 50 (median ×1.13; none reaches 0.1).\n   - Their outgoing weights start at the same size as the baseline's (0.015) and stay there, while the baseline's grow to 0.119 and keep |γ| ≈ 0.94.\n   - At lr 0.05, regrowths install about 2.3 times larger (s* and the per-s* gain each about twice), lose about half their gain in the first epoch, and the first S2B0 regrowths grow to about 0.2. Most still end tiny at lr 0.05.\n   - So the slower rate does freeze regrowths, but tiny regrowths also exist at lr 0.05.\n5. **Few regrowths die at lr 0.005.** None dies within 2 epochs, and 6 of 50 are dead at epoch 50 (20 of 52 at lr 0.05). The 6 are each block's first regrowth, hit by the next same-block growth at s*=2–4, which multiplied their outgoing weights 28–195 times. That is round 4's kill mechanism.\n6. **So these are not first1's dead capacity.** By round 4's measure the S2B0 regrowths are alive (39 of 42), unlike first1's 52 of 52 dead. Their output scale (|γ| × fan-out, median 1.2e-4) is of the same order as first1's dead regrowths and about 900 times below the baseline's regrowths (0.112).\n\n**Explanation.** Every channel V3 installs starts at a small gain. At lr 0.005, neither the gain nor the outgoing weights of the regrowths grow, so V3 trains as a much narrower network. The deficit appears with the very first install, grows while V3 detours through stage 0 and the baseline adds full-size S2B1 and S2B0 channels, and the slow learning rate never lets V3 catch up. At install, V3's late growths lower the train-mode loss on the scoring batches about as much as the baseline's (0.062–0.090 against 0.066–0.081 nats over events 5–19), so the shortfall builds up in the training afterwards.\n\n**What the data do not show.**\n- **Install against placement:** there is no lr-0.005 run with both arms forced onto the same layer sequence, so the 3.2–3.8 pt cannot be split. Only epochs 3–4 isolate the install. The gap grows about as fast during the detour (+0.029 to +0.043 nats per epoch) as from epoch 3 to 4, when the architectures were identical (+0.025 to +0.030).\n- **Whether the tiny live regrowths contribute:** B4 has no final ablation.\n- **Whether a gain floor of 1 would recover the loss at lr 0.005:** no such run exists.\n- **Why the learning rate matters:** the output-scale proxy cannot explain it. V3's whole-network scale relative to the baseline is just as small at lr 0.05 (0.19–0.37 against 0.23–0.26 at lr 0.005), yet there V3 matches the baseline in 2 of 3 seeds. That a slower-converging run keeps its early deficit is consistent with the data but untested.\n- **Stage-0 events against the final gap:** with 3 seeds the order is not monotonic (5 events −3.80, 3 events −3.45, 4 events −3.21).\n- **Scoring against install:** honest scoring's smaller s* (0.125 against 0.25) cannot be separated from identity init.\n\nScripts and outputs are in /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/mechanism/ (common.py holds the definitions; m1–m9 each has a .py and a .txt output)."
+      }
+    ],
+    "verdicts": [
+      {
+        "id": "rule-C1",
+        "verdict": "confirmed",
+        "correction": "None. Stage-0 events: V3 5 [0-4], 3 [0-2], 4 [0-3]; baseline 1 [0] in every seed. V3 >= 6 holds in 0/3 seeds and baseline <= 3 in 3/3, so the placement half fails. Gaps are -3.80, -3.45 and -3.21 pt (mean -3.4867, sample SD 0.2967), so the accuracy half holds in 3/3. Both halves pass in 0/3 seeds. All 6 runs: status done, sha dd706ffc, followup_index 153-158, 20 events, 0 rejected, 0 forced, layer_index == free_choice_index throughout, lr 0.005, wd 5e-4, 50 epochs.",
+        "how": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/verify/v1_rule.py (output v1_rule.txt in the same folder). Covers the 6 B4 JSONs, all 20 events each."
+      },
+      {
+        "id": "rule-C2",
+        "verdict": "confirmed",
+        "correction": "None. V3 86.04/86.42/86.56 (mean 86.34, SD 0.27); baseline 89.84/89.87/89.77 (mean 89.83, SD 0.05). final_test.accuracy equals the epoch-50 test_accuracy in all 6 runs. Final parameters: V3 2,065,098/2,212,554/2,138,826; baseline 2,360,010 in all 3 seeds. These equal the epoch-50 parameters.",
+        "how": "v1_rule.py (verify folder)."
+      },
+      {
+        "id": "rule-C3",
+        "verdict": "corrected",
+        "correction": "All sequences, counts, agreements (15/17/16 of 20), first difference at event 1, and last stage-0 events (4/2/3) are reproduced. One wording error: '2-4 extra stage-0 regrowths' is wrong for seed 0. Its 4 extra stage-0 events are 3 S0B0 regrowths (events 1-3) plus event 4, which is the FIRST install of S0B1, not a regrowth. The mechanism analysis itself uses this block-level definition (it counts 50 V3 regrowths, which excludes S0B1). Corrected: the extras are 3 S0B0 regrowths + 1 S0B1 first install (s0), 2 S0B0 regrowths (s1) and 3 S0B0 regrowths (s2). All are inserted before the S2B1 growth (events 5/3/4 vs event 1 in the baseline). With stage-0 events removed, each V3 sequence is the baseline's '6222...' truncated to 15/17/16 events.",
+        "how": "v1_rule.py: sequences, per-layer counts, per-event agreement, and sequences with stage 0 removed."
+      },
+      {
+        "id": "rule-C4",
+        "verdict": "confirmed",
+        "correction": "None. SGD lr 0.05: V3 idx 38-40 and baseline idx 25-27, stage-0 counts 0/0/0 and 0/0/0, gaps +0.06/-0.10/-1.71 (mean -0.5833, SD 0.979). Adam: V3 idx 1/7/13 with stage-0 counts 10/13/20; baseline idx 0/6/12 with 2/2/1; gaps -4.05/-4.98/-8.76 (mean -5.93, SD 2.49). All quoted sequences match exactly. Minor: B4 lies between the two references on the means, but per seed Adam s0 (-4.05) is close to B4 s0 (-3.80).",
+        "how": "v1_rule.py, section C4 (round3/results V3 and followup/results baseline at SGD lr 0.05; followup/results Adam)."
+      },
+      {
+        "id": "rule-C5",
+        "verdict": "confirmed",
+        "correction": "None. B4 minus lr 0.05, same arm and seed: V3 -5.26/-4.49/-4.39 (mean -4.71); baseline -1.40/-1.14/-2.89 (mean -1.81). lr 0.05 finals: V3 91.30/90.91/90.95; baseline 91.24/91.01/92.66.",
+        "how": "v1_rule.py, section C5."
+      },
+      {
+        "id": "rule-C6",
+        "verdict": "confirmed",
+        "correction": "None. All per-event leads match to 3 decimals. In all 6 runs, the events with lead > 1 are exactly the stage-0 growths. V3: max 1.639 at ev2, 1.932 at ev0, 1.989 at ev0; first <= 1 at ev5/3/4; largest later lead 0.760/0.849/0.965; events 1-19 with lead > 1: 4/2/3. Baseline: lead > 1 only at ev0; ev1 0.671/0.563/0.622. 'Late leads 0.03-0.14' matches the event-19 leads (0.138, 0.071, 0.065, 0.037, 0.030, 0.034) and the events 15-19 range (0.030-0.138). Over events 10-19 the V3 leads reach 0.236. Context: Adam V3 lead > 1 at 10/13/20 events (max 3.376/3.578/3.576), Adam baseline 2/2/1, SGD lr 0.05 0/0/0 with event-0 leads 0.492/0.479/0.393.",
+        "how": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/verify/v2_leads.py (v2_leads.txt), plus an inline check of the event-19 and events 15-19 leads. Score lead = max F[0,4] / max F[1,2,3,5,6,7]."
+      },
+      {
+        "id": "rule-C7",
+        "verdict": "corrected",
+        "correction": "Every number is reproduced: all 12 stage-level and chosen-layer realised leads; eval 0.451-1.142, below 1 at 9/12; train 0.192-1.293, below 1 at 10/12; chosen-layer train 0.183-1.293; the three events where chosen differs from stage-level; events 1+ below 1 at 7/9 in each mode, per seed (3,3,4), (1,1,2), (3,3,3); score lead 1.023-1.989. Wording error: '7 of the 9 regrowths'. The 9 stage-0 events after event 0 include seed 0 event 4, which is the first install of S0B1 (eval 0.851, train 0.377), not a regrowth. Over the 8 true (S0B0) regrowths, the realised lead is below 1 at 6/8 in eval and 6/8 in train. The correct statement is 7 of the 9 stage-0 events after event 0, or 6 of the 8 regrowths.",
+        "how": "v2_leads.py, section C7/C8. Drops are taken from line_search_all: eval uses loss_before_eval - loss_best_eval; train uses loss_before_train - loss_best_train_installed. Events are split by layer and by kind."
+      },
+      {
+        "id": "rule-C8",
+        "verdict": "confirmed",
+        "correction": "None. Baseline event 0: score 1.377/1.932/1.989; realised eval 0.451/0.631/1.107; realised train -1.039/-1.013/-2.798. The stage-0 train drop is -0.03025/-0.05536/-0.06323 nats, with d0 = d4, so the install raises the train-mode loss. V3 event-0 train lead is 0.247/0.192/0.326. Precision note: the eval leads of the baseline and V3 agree to float rounding, not bit-exactly (differences -1.5e-7, -1.7e-7, -1.2e-6).",
+        "how": "v2_leads.py, section C7/C8, which prints repr values and differences."
+      },
+      {
+        "id": "rule-C9",
+        "verdict": "confirmed",
+        "correction": "None. Eval: 24/120 = 20.0%; random expectation (sum of |best set|/8) 15.25 = 12.71%; P(X>=24 | Bin(120, 1/8)) = 0.0131. Train: 25/120 = 20.8%; expected 15.00; p = 0.0068. The chosen layer gives the same 24 and 25. Events 1-19: 22/114 (19.3%) eval and 25/114 (21.9%) train. V3: eval 17/60 (p = 0.0008), train 10/60 (p = 0.21). Baseline: eval 7/60 (p = 0.64), train 15/60 (p = 0.006). Median share of the best drop given up: 18.31% eval (n = 96) and 37.38% train (n = 94 of 95 misses; one event has no positive train drop). S2B0 is score-best at 45/60 (V3) and 54/60 (baseline). All 8 layers occur as eval-best. Stage 0 is eval-best at 17/60 V3 and 28/60 baseline events, and score-best at 12/60 and 3/60. No layer has a best amplitude of 0. 78 events have at least one negative train drop.",
+        "how": "v2_leads.py, section C9/C10. Exact tie sets are used, and the binomial tail is computed directly."
+      },
+      {
+        "id": "rule-C10",
+        "verdict": "confirmed",
+        "correction": "None. The eval-best and train-best sets intersect at 30/120 events and are identical at the same 30. V3 16/60, baseline 14/60; events 1-19: 29/114. Per run: V3 7/5/4, baseline 4/7/3. Tie events: score 6, eval 2, train 0.",
+        "how": "v2_leads.py, section C10."
+      },
+      {
+        "id": "rule-C11",
+        "verdict": "confirmed",
+        "correction": "None. For seeds 0-2, the B4 baseline and the stage-A lr 0.005 probe with weight decay show 0 differences in initial_parameters, initial_test and epochs 1-2 (15 leaves, timing and channels excluded; 18 leaves with the initial state). growth[0] shows 0 differences over 360 leaves, including line_search_all and channels_after_growth, with timing keys excluded. Config differs only in followup_index (156-158 vs 87-89), force_source_dir and stop_after_epoch (None vs 2). Commits are dd706ffc vs 977c112c. F[0] = F[4] = 0.0018672109581530094 / 0.0038916992489248514 / 0.004510069265961647. The _wd0 probes differ from epoch 1 onwards (test accuracy 0.3888 vs 0.3889, 0.4025 vs 0.4029, 0.3971 vs 0.3985) and in 244-248 of the growth[0] leaves.",
+        "how": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/verify/v3_twins.py (v3_twins.txt): recursive leaf-by-leaf exact comparison."
+      },
+      {
+        "id": "rule-C12",
+        "verdict": "confirmed",
+        "correction": "None. initial_parameters, initial_test and epochs 1-2 (15 leaves) are identical, as are all growth[0] keys listed in the claim, including line_search_all best_amplitude and loss_before_*. Eval-curve maximum relative difference is 4.22e-8 / 5.85e-8 / 5.37e-8, and loss_best_eval agrees within 2.98e-8. loss_best_train_installed differs by up to 0.0381 / 0.0773 / 0.0706. Install gain_new is 0.0729 / 0.0649 / 0.0703 in V3 against 1.0. Train loss first differs at epoch 3 (1.509136 vs 1.434747, 1.480479 vs 1.416832, 1.499394 vs 1.425768). Also, outside the claim: test_loss_after, loss_installed_eval and, in seed 2, loss_scored_eval differ only at float-rounding level.",
+        "how": "v3_twins.py, section C12."
+      },
+      {
+        "id": "mechanism-Q1-placement",
+        "verdict": "confirmed",
+        "correction": "None. Every event adds 32 neurons, giving 640 channels per run and 0 rejected events. Parameters per channel, read from the parameter increments: S0B0 and S0B1 1154, S2B0 3458, S2B1 4610. The end channel counts match the claim. Shifts are S0B0 +96/+64/+96, S0B1 +32/0/0, S2B0 -128/-64/-96. Predicted differences -294,912 / -147,456 / -221,184 equal the actual ones exactly. Ratios are 0.8750 / 0.9375 / 0.9063. Stage-0 events: V3 5/3/4, baseline 1.",
+        "how": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/verify/v4_gap.py (v4_gap.txt), section Q1."
+      },
+      {
+        "id": "mechanism-Q5-opening",
+        "verdict": "confirmed",
+        "correction": "Numbers confirmed: both arms grow S0B0 by 32 at s* = 2, and event 1 is at the end of epoch 4. Test accuracy after install 0.4404/0.4416/0.4528 in both arms. Fan-out 0.1297/0.1243/0.1490 (bit-equal). V3 |γ| 0.0729/0.0649/0.0703. Train-mode install losses as stated. Train-loss gap: epoch 3 +0.0744/+0.0636/+0.0736, epoch 4 +0.1036/+0.0936/+0.0990, change +0.0292/+0.0300/+0.0253. Test gap: epoch 3 -2.79/-2.27/-2.57, epoch 4 -1.09/-3.62/-0.80. Epochs 1-2 gap 0. Two wording points. (1) 'Identical installed eval loss' holds only to float rounding: the differences are 2.2e-7, -1.5e-8, 1.5e-8, and test_loss_after differs similarly; test accuracy after install is exactly equal. (2) 'The only difference is ... |γ|' is not fully shown by the JSON. The new channels' β also differs (2.6e-4 / 2.5e-3 / -1.2e-4 vs 0). Their eval-mode gain is 2.0 in V3 against 1.0 in the baseline, so s* = 2 sits in V3's BN eval transform and elsewhere (presumably the fan-in) in the baseline. The conclusion 'install, not placement' still holds, because the architectures are identical through epoch 4.",
+        "how": "v4_gap.py, section Q5 opening, which reads growth[0].channels_installed and the epoch records of both arms."
+      },
+      {
+        "id": "mechanism-Q5-course",
+        "verdict": "corrected",
+        "correction": "Every number is reproduced: exits at epochs 12/8/10; peaks +0.3339 (ep 12), +0.2659 (ep 8), +0.3383 (ep 12); rates +0.0288/+0.0431/+0.0397, -0.0088/-0.0025/-0.0082, -0.0036/-0.0028/-0.0036 and -0.0009/-0.0007/-0.0001; epoch-50 train-loss, train-accuracy and test gaps; lowest test gaps; window means -9.30/-10.83/-7.47/-4.62/-3.59; at or below -2 pt from epochs 8/3/5; lr 0.05 maxima +0.0437/+0.0349/+0.0757 and finals. The cosine lr falls to 4.9e-6 at epoch 50. Two wording overstatements. (1) 'During the detour the gap grows at about the same rate as from epoch 3 to 4' holds only for seed 0 (0.0288 vs 0.0292). In seeds 1 and 2 the detour rate is 1.44x and 1.57x faster (0.0431 vs 0.0300, 0.0397 vs 0.0253). (2) 'It peaks when V3 leaves stage 0' is exact for seeds 0 and 1 only. In seed 2 the exit is at epoch 10 and the peak at epoch 12, on a plateau: 0.3369 at epoch 10 vs 0.3383 at the peak.",
+        "how": "v4_gap.py, section Q5 course. The rate is the mean per-epoch change, e.g. (gap[exit] - gap[4]) / (exit - 4) for 'epoch 5 to exit'."
+      },
+      {
+        "id": "mechanism-Q2-first-installs",
+        "verdict": "corrected",
+        "correction": "All quoted trajectories are reproduced exactly: S0B0, S2B1, S2B0 and S0B1 at lr 0.005; S2B1 0.278->0.627, S3B1 0.792->0.848 and S2B1 0.147->0.550 at lr 0.05; lr 0.05 S2B0 0.284->0.277->0.222 and 0.141->0.205->0.244; baseline first installs at epoch 50 median 0.873-0.883, regrowths 0.939-0.942. Corrections and overstatements: (1) 'lowest 0.843' is a first install (seed 2 S2B0). The lowest baseline regrowth is 0.845. (2) 'Gain little in the first 2 epochs' does not fit S0B0. Those installs more than double in 2 epochs (x2.6/x2.3/x2.2, +0.09 to +0.12). Only S2B1, S2B0 and S0B1 move by 0.03 or less. (3) 'At lr 0.05 the first install grows much faster' holds for the event-0 S2B1 installs in seeds 0 and 2 (+0.35 and +0.40, vs +0.017 to +0.027 for lr 0.005's S2B1). It fails for seed 1 (S3B1 +0.056), and the lr 0.05 S2B0 first installs grow no faster (s0 0.284->0.277; s2 0.141->0.205; lr 0.005 0.284->0.279, 0.134->0.136, 0.270->0.270). In relative terms, lr 0.005's S0B0 (x2.2-2.6) grows about as fast as lr 0.05 seed 0's S2B1 (x2.3).",
+        "how": "/private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/verify/v5_gains.py (v5_gains.txt), section Q2 first installs. Install = channels_installed.gain_new; +n = epochs[E+n].channels entry of that event."
+      },
+      {
+        "id": "mechanism-Q2-regrowths",
+        "verdict": "corrected",
+        "correction": "The numbers are reproduced: 42 S2B0 regrowths, install median 6.47e-3 (1.07e-3 to 0.037), epoch 50 6.28e-3 (1.04e-3 to 0.0735), ratio 1.13, 0/42 at or above 0.1, 38/42 at or above install; per-run medians as stated; S0B0 epoch-50 median 0.035 with 2/8 above 0.1 (0.123, 0.160); s* medians 0.125/0.25/0.5; gain/s* 0.028/0.053/0.051; lr 0.05 installs 0.015/0.025; +1 medians 0.013/0.014/0.013 against 0.020/0.025/0.017; S2B0 0.018 with 3/13 at or above 0.1 (0.214, 0.192, 0.248; x10.6, 2.2, 14.1; these are the first S2B0 regrowths); S3B0 3.31e-3, ratio 0.16, 3/39; per-run 2.51e-3/0.038/3.18e-3. Overstatements and an inconsistency: (1) 'V3's regrowths neither grow nor collapse' holds for the 42 S2B0 regrowths only. The 8 S0B0 regrowths have a median ratio of 4.7: two grow x4.9-6.1, and three (the dead first regrowths) shrink to 1.3e-3-3e-3. Also, one S0B0 regrowth at s* = 2 (s2 ev2) ended at 0.095, so 'the s*=2 and s*=4 events' are not the only high-s* events. (2) 'Halve in the first epoch': the per-run +1/install median ratios are 0.65/0.56/0.77. (3) The decomposition is arithmetically inconsistent. Halving both s* (ratio 2.00) and gain/s* (1.92) would predict about 3.8x, but the median gain ratio is 2.32, because medians do not compose. Geometric means do compose: gain 2.77x smaller = s* 1.61x x gain/s* 1.72x. Both factors contribute, but neither is 'about half'.",
+        "how": "v5_gains.py, section Q2 regrowths; /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/verify/v7_decomp.py (v7_decomp.txt) for the median and geometric-mean decomposition; v6_extra.py for the lr 0.05 S2B0 regrowth order."
+      },
+      {
+        "id": "mechanism-Q3-dead",
+        "verdict": "confirmed",
+        "correction": "None. Dead regrowths (dead_fraction_new >= 0.5 at E+1 or E+2 / at epoch 50): B4 V3 0/50 and 6/50 (2 per seed); lr 0.05 V3 1/52 and 20/52 (9 S3B0 in s0, 1 in s1, 10 in s2); B4 baseline 0/51 and 0/51; round-2 baseline 0/51 and 0/51 by the β/|γ| < -3 proxy. The 6 are exactly regrowth #1 of S0B0 and of S2B0 in each seed. Each was followed by a same-block growth at s* 2/2/4/4/2/2 with fan-out x28.9/29.7/195.0/39.1/50.0/28.1. Dead fraction one epoch later is 0.84/0.94/0.91/0.69/0.81/0.78, and at epoch 50 0.88/0.94/1.00/0.72/0.88/0.88. The other 38 V3 regrowths with a later same-block growth show fan-out x1.00-7.70 at next s* of 0.0625-0.25, with dead fraction one epoch later at most 0.06. No first install in any of the 4 arms is ever dead after install.",
+        "how": "v5_gains.py, section Q3; /private/tmp/claude-1188235592/s/874500987710/scratchpad/bn-cifar/r4/b4analysis/verify/v6_extra.py (v6_extra.txt) for the first installs."
+      },
+      {
+        "id": "mechanism-Q4-dead-capacity",
+        "verdict": "confirmed",
+        "correction": "Confirmed. V3 S2B0 regrowths: 3/42 dead, 35 with no dead channel, |γ| median 6.28e-3, fan-out 0.0164 (0.015 at install), |γ| x fan-out 1.20e-4. first1: 52/52 dead, median dead fraction 0.969, |γ| median 6.48e-4. Zeroing cost raw +0.00/+0.01/+0.00 pt (recalibrated +0.00/-0.04/+0.01). Baseline S2B0 regrowths (51): |γ| 0.941, fan-out 0.015 -> 0.119 (x7.9), product 0.112, which is 941x V3's. S2B0 regrowth shares: V3 0.050/0.310/0.059, baseline 0.799/0.815/0.793. final_ablation = false in all 6 runs. Minor precision point: the pooled median |γ| x fan-out over all 52 first1 regrowths is 6.52e-5, not 'about 8e-5'. 8.10e-5 is the S0B0 subgroup (n = 38); S2B0 is 5.23e-5 (n = 11). V3's 1.20e-4 is 1.8x the pooled value, which is still the same order.",
+        "how": "v5_gains.py, section Q4 (first1 read from round4/stageB fgf1 runs, final_ablation groups); v6_extra.py for the zeroing costs."
+      },
+      {
+        "id": "mechanism-proxy-limit",
+        "verdict": "confirmed",
+        "correction": "Numbers confirmed. V3/baseline totals: lr 0.005 0.230/0.235/0.262, lr 0.05 0.300/0.192/0.372. First installs 0.469/0.465/0.530 against 0.643/0.508/0.817. Regrowths 0.016/0.052/0.015 against 0.087/0.083/0.082. Gaps -3.80/-3.45/-3.21 against +0.06/-0.10/-1.71. Clarification on 'regrowths' share ... about 2-5 times lower': the regrowths' share of V3's own total is 0.036/0.122/0.030 at lr 0.005 against 0.179/0.322/0.134 at lr 0.05, i.e. 5.0x/2.6x/4.5x lower, which supports '2-5'. The listed regrowth V3/baseline ratios are lower by 5.4x/1.6x/5.5x; for seed 1 that is under 2x. Context: at lr 0.05, V3 and the baseline differ in layer sequence in seeds 0 and 2, so the lr 0.05 totals also reflect placement.",
+        "how": "v5_gains.py, section proxy-limit: sums of 32 x gain_new x fan_out_new at epoch 50 over first installs and regrowths."
+      },
+      {
+        "id": "mechanism-install-drops",
+        "verdict": "confirmed",
+        "correction": "None. Sums over events 5-19 of loss_before_train - loss_installed_train: V3 0.0831/0.0896/0.0621, baseline 0.0759/0.0813/0.0660 (V3/baseline 1.09/1.10/0.94). Eval sums: V3 0.920/0.932/1.166, baseline 0.634/0.501/0.564. Events 5-19 are S2B1/S2B0 only (V3 s0 '622...' with the S2B1 and S2B0 first installs; all others S2B0). The 'indicative only' caveat is appropriate.",
+        "how": "v5_gains.py, section install drops."
+      },
+      {
+        "id": "mechanism-not-shown",
+        "verdict": "confirmed",
+        "correction": "None. Stage-0 events against gap are 5/-3.80, 3/-3.45, 4/-3.21; ordered by count (3, 4, 5 -> -3.45, -3.21, -3.80) this is not monotonic. Baseline final train loss is 0.0998/0.0999/0.0906 at lr 0.005 and 0.0480/0.0588/0.0287 at lr 0.05. S2B0 regrowth s* median: V3 0.125 (s* counts 0.0625:5, 0.125:20, 0.25:11, 0.5:2, 1:1, 2:2, 4:1), baseline 0.25 (0.25:44, 0.5:7). No SGD lr 0.005 gf1 run exists anywhere in the evidence tree; the only lr 0.005 files are the 6 B4 runs and the 6 stage-A probes. B4 final_ablation is false.",
+        "how": "v4_gap.py, v5_gains.py (not-shown section), and v6_extra.py (glob over the evidence tree for lr0.005 and gf1 runs at SGD lr 0.005)."
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Analyse"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "analyse:rule",
+      "phaseIndex": 1,
+      "phaseTitle": "Analyse",
+      "agentId": "a36aad77f836c0d82",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797593415613,
+      "queuedAt": 1797593415466,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "The pre-registered B4 rule FAILS. Only its placement half o…",
+      "promptPreview": "Context. CIFAR-10 growth prototype (TINY growth of a pre-activation ResNet-18 from width 0; growth every 2 epochs at epochs 2..40, events 0-19; 50 epochs; layer order 0 S0B0, 1 S1B0, 2 S2B0, 3 S3B0, 4 S0B1, 5 S1B1, 6 S2B1, 7 S3B1; stage 0 = layers 0 and 4). Variants: baseline (gromo's install, gain 1) and V3 (honest scoring + identity init, which installs new channels with tiny BatchNorm gain). Ro…",
+      "promptFramed": true,
+      "lastProgressAt": 1797593773474,
+      "tokens": 172364,
+      "toolCalls": 32,
+      "durationMs": 357861,
+      "resultPreview": "{\"summary\":\"The pre-registered B4 rule FAILS. Only its placement half on the V3 side fails. V3 under SGD lr 0.005 grows stage 0 at 5, 3 and 4 events (seeds 0, 1, 2), against the 6 or more required, so it misses in 0 of 3 seeds. The baseline grows stage 0 only at event 0 (1 event per seed, so its ≤3 condition holds in 3 of 3). The accuracy half holds in 3 of 3: V3 − baseline is −3.80, −3.45 and −3.…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "analyse:mechanism",
+      "phaseIndex": 1,
+      "phaseTitle": "Analyse",
+      "agentId": "ac15ffcd5899bc237",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797593415613,
+      "queuedAt": 1797593415466,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "The gap starts with the install itself, before placement pl…",
+      "promptPreview": "Context. CIFAR-10 growth prototype (TINY growth of a pre-activation ResNet-18 from width 0; growth every 2 epochs at epochs 2..40, events 0-19; 50 epochs; layer order 0 S0B0, 1 S1B0, 2 S2B0, 3 S3B0, 4 S0B1, 5 S1B1, 6 S2B1, 7 S3B1; stage 0 = layers 0 and 4). Variants: baseline (gromo's install, gain 1) and V3 (honest scoring + identity init, which installs new channels with tiny BatchNorm gain). Ro…",
+      "promptFramed": true,
+      "lastProgressAt": 1797594080178,
+      "tokens": 219544,
+      "toolCalls": 40,
+      "durationMs": 663749,
+      "resultPreview": "{\"claims\":[{\"id\":\"Q1-placement\",\"claim\":\"V3 is smaller only because of where its channels went, not because it added fewer. Every event in all 6 B4 runs adds 32 neurons, so each run has 640 grown channels and no rejected events. V3 put 2 to 4 more events in stage 0 (layers 0 and 4) and the same number fewer in S2B0. Those shifts times the per-channel cost of each layer reproduce the parameter diff…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "verify",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "ae887566c4d211199",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797594080182,
+      "queuedAt": 1797594080181,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Context. CIFAR-10 growth prototype (TINY growth of a pre-activation ResNet-18 from width 0; growth every 2 epochs at epochs 2..40, events 0-19; 50 epochs; layer order 0 S0B0, 1 S1B0, 2 S2B0, 3 S3B0, 4 S0B1, 5 S1B1, 6 S2B1, 7 S3B1; stage 0 = layers 0 and 4). Variants: baseline (gromo's install, gain 1) and V3 (honest scoring + identity init, which installs new channels with tiny BatchNorm gain). Ro…",
+      "promptFramed": true,
+      "lastProgressAt": 1797596100513,
+      "tokens": 173964,
+      "toolCalls": 29,
+      "durationMs": 2020330,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"rule-C1\",\"verdict\":\"confirmed\",\"correction\":\"None. Stage-0 events: V3 5 [0-4], 3 [0-2], 4 [0-3]; baseline 1 [0] in every seed. V3 >= 6 holds in 0/3 seeds and baseline <= 3 in 3/3, so the placement half fails. Gaps are -3.80, -3.45 and -3.21 pt (mean -3.4867, sample SD 0.2967), so the accuracy half holds in 3/3. Both halves pass in 0/3 seeds. All 6 runs: status done, sha dd706ff…"
+    }
+  ],
+  "totalTokens": 565872,
+  "totalToolCalls": 101
+}

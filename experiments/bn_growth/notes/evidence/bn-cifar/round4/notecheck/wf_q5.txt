@@ -1,0 +1,213 @@
+## verdicts
+[
+ {
+  "rule": "Question 5 (plan): recovered fraction f = (gf1 - V3) / (baseline - V3) of final test accuracy, SGD, on Adam V3's sequence. 'Generalises' if f >= 0.75 in 3 of 3 seeds; 'fails' if f <= 0.25 in 2 of 3; otherwise 'partial'.",
+  "verdict": "Generalises (by the rule, but only just in seed 0)",
+  "evidence": "f = 0.816 / 0.888 / 1.086 (seeds 0/1/2), so f >= 0.75 in 3 of 3 seeds and f <= 0.25 in 0 of 3. Final accuracy, seeds 0/1/2: SGD gf1 (B3 resnet18_sgd_V3_eval_seed{s}_gf1_replay-adam-V3_lsall) 90.64 / 89.84 / 87.01%. SGD V3 (round 3 resnet18_sgd_V3_eval_seed{s}_replay-adam-V3) 89.22 / 87.86 / 85.37%. SGD baseline (round 3 resnet18_sgd_baseline_eval_seed{s}_replay-adam-V3) 90.96 / 90.09 / 86.88%. Denominator D = baseline - V3 = 1.74 / 2.23 / 1.51 pt (1.83 +- 0.37). Numerator = gf1 - V3 = 1.42 / 1.98 / 1.64 pt (1.68 +- 0.28). gf1 - baseline = -0.32 / -0.25 / +0.13 pt (-0.15 +- 0.24), mixed sign. Distance of gf1 above the f = 0.75 line: +0.12 / +0.31 / +0.51 pt. Seed 0 clears it by only 0.12 pt, which is below even the note's median within-arm SD (0.20 pt). Had seed 0's gf1 come out 0.13 pt lower, the label would be 'partial'. All 9 runs: status done, RTX 2080 Ti, 20/20 forced events on Adam V3's sequence, 0 rejected. B3's final_ablation check equals final_test in every seed."
+ },
+ {
+  "rule": "Requested comparison with Adam (round 3) on the same sequence. Not a plan threshold.",
+  "verdict": "Same mean recovery as Adam, with a seed spread about 14 times larger",
+  "evidence": "Adam, seeds 0/1/2: gf1 (round 3 resnet18_adam_V3_eval_seed{s}_gf1_replay-V3) 89.11 / 87.89 / 85.60%. V3 (round 2 resnet18_adam_V3_eval_seed{s}) 86.49 / 85.97 / 82.19%. Baseline (round 2 resnet18_adam_baseline_eval_seed{s}_replay-V3) 89.24 / 88.02 / 85.76%. D = 2.75 / 2.05 / 3.57 pt. f = 0.953 / 0.937 / 0.955 (0.948 +- 0.010), which reproduces the note's 94-96%. Adam gf1 - baseline = -0.13 / -0.13 / -0.16 pt (-0.14 +- 0.02), as the note gives. SGD: f = 0.930 +- 0.140 and gf1 - baseline = -0.15 +- 0.24 pt. So the mean is the same, but the SD of gf1 - baseline is 0.24 pt under SGD against 0.017 pt under Adam. SGD's denominators are smaller (1.51-2.23 pt against 2.05-3.57). Same-seed optimiser contrasts: SGD gf1 - Adam gf1 = +1.53 / +1.95 / +1.41 pt, close to SGD baseline - Adam baseline = +1.72 / +2.07 / +1.12 pt."
+ },
+ {
+  "rule": "Task flag: is any seed's denominator small enough to make its fraction unstable, compared with the run-to-run spreads the note reports? Those are a median within-arm SD of 0.20 pt (range 0.06-0.76) and a paired SD of about 0.95 pt at the SGD spread.",
+  "verdict": "Seeds 2 and 0 are flagged; seed 1 is borderline",
+  "evidence": "D = 1.51 pt (seed 2), 1.74 pt (seed 0) and 2.23 pt (seed 1). That is 1.6x, 1.8x and 2.3x the 0.95 pt paired SD, or 2.0x, 2.3x and 2.9x the 0.76 pt maximum within-arm SD. A 0.95 pt noise in gf1 - baseline moves f by +-0.63 / +-0.55 / +-0.43 (seeds 2/0/1). At the median within-arm SD (0.28 pt for a difference of two runs) the shifts are +-0.19 / +-0.16 / +-0.13. Seed 2's f = 1.086 exceeds 1, meaning gf1 beat the baseline by 0.13 pt, which is itself a sign of noise. The 0.95 pt figure comes from free-run pairs that diverge in placement. On a forced sequence, Adam's gf1 - baseline SD is only 0.017 pt, but SGD's is 0.24 pt, so the noise floor for SGD on this sequence is not known from these 3 seeds."
+ },
+ {
+  "rule": "Plan add-on: 'also report the gain-1 channels' fan-out growth in the first epoch under SGD, which may keep the exact install longer than Adam does'. Install value is growth[k].channels_installed (B3 also has channels_after_growth, equal at every event); the comparison point is the epochs record one epoch later.",
+  "verdict": "No. Under SGD the gain-1 install is not kept longer than under Adam, at the one-epoch resolution these logs allow",
+  "evidence": "The 52 gf1 regrowths per arm install at similar fan-out: median 2.78e-4 (SGD) and 3.24e-4 (Adam). After one epoch, fan-out has grown x883 under SGD (range 167-1386; per seed 902 / 909 / 824) and x384 under Adam (range 11-3386; per seed 420 / 390 / 372). So it grows more under SGD. By then both match their own baseline's fan-out at the same event and layer: gf1/baseline ratio 0.014 at install -> 1.003 after one epoch (range 0.786-1.125) under SGD, and 0.017 -> 0.986 under Adam. Both levels (SGD 0.217, Adam 0.166) equal the baselines' (0.217 and 0.165). By half of training, SGD gf1 regrowths grow x957 (events 1-9) and x528 (events 10-19); Adam gf1 x759 and x294. First installs: SGD gf1 x44 against Adam gf1 x8.6. The gain after one epoch is x0.88 under SGD (baseline x0.89) and x0.91 under Adam. Under SGD it is the tiny-gain V3 regrowths that stay at their install: fan-out x1.0 (range 1.0-1.7), gain x0.86. Dead regrowths: SGD gf1 0/52 at +1 epoch, +2 epochs and epoch 50; SGD V3 7/52, 8/52 and 13/52 (matching round 3). Steps within an epoch are not logged, so whether either optimiser loses the exact install within a few steps cannot be told apart."
+ },
+ {
+  "rule": "Score lead (max stage-0 first_order_improvement / max over the other six layers) and the number of events with a lead above 1: SGD gf1 against SGD V3 and SGD baseline on the forced sequence.",
+  "verdict": "No SGD arm has a stage-0 score lead above 1 at any event, in any seed",
+  "evidence": "Lead > 1 at 0/20 events (0/19 over events 1-19) in every seed for SGD gf1, SGD V3 and SGD baseline. The event-0 lead is shared by all three (the network is the same before any install): 0.492 / 0.479 / 0.393. The median lead over events 1-19 is 0.007 / 0.008 / 0.010 for gf1, 0.006 / 0.005 / 0.006 for V3 and 0.007 / 0.008 / 0.009 for the baseline. Identity init still raises the stage-0 score slightly under SGD: the V3/gf1 lead ratio at event 1 is 1.59 / 1.79 / 1.39 (1.07-1.94 over events 1-3), against 2.52 / 2.63 / 2.53 for Adam (2.52-5.16 over events 1-3). For reference, Adam's counts on the same sequence: gf1 1/1/1, baseline 1/1/0, V3 9/12/19 (events 1-19). Side result from B3's line_search_all: the realised lead is above 1 at 6 / 6 / 13 of 20 events in eval mode and 3 / 7 / 4 in installed-train mode, although the score lead never exceeds 0.49."
+ }
+]
+## triggers
+"B6 (Adam runs that select by realised drop; triggered if the score's and the realised rankings disagree at 30% or more of events). Question 5 does not decide B6: B6 is an Adam arm, and the plan decides it on stage A. B3 does add evidence in the same direction. Under SGD gf1, the score's top layer differs from the realised top layer at 18 / 17 / 18 of 20 events in eval mode and 13 / 15 / 15 in installed-train mode, which is 65-90% and well above 30%. Read this with care: the eval-mode drops are nearly flat across the 8 layers (median max/min about 1.8), while the scores spread about 220-290x. Many of the disagreements are therefore near-ties. Also, the score lead never exceeds 0.49 while the realised eval lead is at or above 1 at 6 / 6 / 13 events. So under SGD the score understates stage 0 relative to its realised drop, which is the opposite direction to Adam V3's lock-in. The question-1 analysis of stage A should govern B6.\n\nB4 (a setting whose event-0 lead crosses 1 against its optimiser family's reference). Nothing new from B3. Its event-0 lead (0.492 / 0.479 / 0.393) is the SGD reference itself, shared bit for bit with SGD V3 and the SGD baseline. No SGD arm has a lead above 1 at any event on this sequence, so nothing here looks like a lock-in setting. B4 rests on A0.\n\nB1 (full kill-mechanism runs if A3 is ambiguous). B3 says nothing about it. Every new channel was floored at every event (52 regrowths per arm, none tiny), and 0 of 52 SGD gf1 regrowths are dead at +1 epoch, +2 epochs or epoch 50. The SGD V3 deaths (7/52 at +1 epoch, 8/52 at +2, 13/52 at epoch 50) reproduce round 3. A3 decides B1."
+## caveats
+[
+ "n = 3 seeds. The 'generalises' label rests on seed 0, which clears f = 0.75 by only 0.12 pt (90.64% against the line at 90.52%). That is below the note's median within-arm SD of 0.20 pt. Read the label as 'consistent with generalising', not as established.",
+ "The SGD denominators (1.51 / 1.74 / 2.23 pt) are only 1.6-2.3x the note's paired SD of 0.95 pt. That SD comes from free-run pairs that diverge in placement, so it may overstate the noise on a forced sequence (Adam's gf1 - baseline SD there is 0.017 pt). But SGD's own gf1 - baseline spread here is 0.24 pt, so the right noise floor is unknown. Seed 2's f = 1.086 (above 1) shows noise of at least about 0.13 pt.",
+ "The comparison crosses harness versions. SGD V3 and the SGD baseline are round-3 runs (gromo sha 7fec4ea9); B3 is round 4 (977c112c), with line_search_all and the post-growth log. All are on RTX 2080 Ti. B3 matches its A1 probe, and the SGD V3 A1 probe matches round-3 SGD V3, through epoch 8 and events 0-3 (checked here). The plan's pre-submission checks cover the claim that line_search_all leaves training unchanged; that was not rechecked here.",
+ "Fan-out is the median over an event's channels of their conv2 column norms. The ratios are ratios of medians, at epoch resolution only. Steps within an epoch are not logged, so 'within the first few steps' cannot be tested for either optimiser, and no first-step size was estimated. A larger x1 under SGD reflects SGD's higher end level (equal to its own baseline's, 0.217 against Adam's 0.165) from a similar install value.",
+ "Round-3 runs have channels_installed but no channels_after_growth. Round-3 Adam gf1's channels_installed is the state after the floor: gain_new = 1.0000 at all 60 installs. In B3, channels_installed and channels_after_growth[event k] are equal at every event.",
+ "Under SGD, weight decay shrinks the gain: gf1 regrowths are at x0.88 of their install gain after one epoch. 'Gain 1' describes the install only.",
+ "Size differs by arm. Final parameters: SGD gf1 1534898 / 1329742 / 596886; SGD baseline 1545284 / 1340128 / 604964; SGD V3 1657222 / 1455528 / 829994. gf1's final train loss matches the baseline's (0.1061 / 0.1535 / 0.2757 against 0.1078 / 0.1522 / 0.2765); V3's is higher (0.1690 / 0.2213 / 0.3377).",
+ "The realised leads under SGD gf1 are side information and fragile. Eval-mode drops are nearly flat across layers. At seed 2, event 10, every train-mode drop is negative, so the realised train lead there is undefined (nan) and is not counted as above 1.",
+ "Every needed run was present; no value was estimated."
+]
+## tables
+**Final test accuracy (%) on Adam V3's sequence; f = (gf1 - V3)/(baseline - V3); differences in pt**
+
+| opt | seed | gf1 | V3 | baseline | D = base - V3 | gf1 - V3 | f | gf1 - base | gf1 above the f = 0.75 line |
+|---|---|---|---|---|---|---|---|---|---|
+| SGD | 0 | 90.64 | 89.22 | 90.96 | 1.74 | 1.42 | 0.816 | -0.32 | +0.12 |
+| SGD | 1 | 89.84 | 87.86 | 90.09 | 2.23 | 1.98 | 0.888 | -0.25 | +0.31 |
+| SGD | 2 | 87.01 | 85.37 | 86.88 | 1.51 | 1.64 | 1.086 | +0.13 | +0.51 |
+| SGD | mean +- SD | | | | 1.83 +- 0.37 | 1.68 +- 0.28 | 0.930 +- 0.140 | -0.15 +- 0.24 | |
+| Adam | 0 | 89.11 | 86.49 | 89.24 | 2.75 | 2.62 | 0.953 | -0.13 | +0.56 |
+| Adam | 1 | 87.89 | 85.97 | 88.02 | 2.05 | 1.92 | 0.937 | -0.13 | +0.38 |
+| Adam | 2 | 85.60 | 82.19 | 85.76 | 3.57 | 3.41 | 0.955 | -0.16 | +0.73 |
+| Adam | mean +- SD | | | | 2.79 +- 0.76 | 2.65 +- 0.75 | 0.948 +- 0.010 | -0.14 +- 0.02 | |
+
+**SGD denominator against the note's spreads**
+
+| seed | D (pt) | D / 0.20 (median within-arm SD) | D / 0.76 (max within-arm SD) | D / 0.95 (paired SD) | shift in f from 0.95 pt of noise |
+|---|---|---|---|---|---|
+| 0 | 1.74 | 8.7 | 2.3 | 1.8 | +-0.55 |
+| 1 | 2.23 | 11.2 | 2.9 | 2.3 | +-0.43 |
+| 2 | 1.51 | 7.5 | 2.0 | 1.6 | +-0.63 |
+
+**Fan-out growth in the first epoch after install (medians over installs; x1 = next epoch record / install)**
+
+| arm | installs | n | fan-out at install | x1 median (range) | x1 per seed | fan-out after 1 epoch | gain x1 |
+|---|---|---|---|---|---|---|---|
+| SGD gf1 | regrowths | 52 | 2.78e-4 | 883 (167-1386) | 902 / 909 / 824 | 0.217 | 0.88 |
+| Adam gf1 | regrowths | 52 | 3.24e-4 | 384 (11-3386) | 420 / 390 / 372 | 0.166 | 0.91 |
+| SGD V3 | regrowths | 52 | 1.04e-2 | 1.0 (1.0-1.7) | 1.0 / 1.0 / 1.0 | 0.013 | 0.86 |
+| SGD baseline | regrowths | 52 | 1.90e-2 | 11.6 (2.1-17.3) | 10.7 / 12.4 / 10.2 | 0.217 | 0.89 |
+| Adam baseline | regrowths | 52 | 1.90e-2 | 8.0 (2.0-16.6) | 7.9 / 8.1 / 7.8 | 0.165 | 0.91 |
+| SGD gf1 | first installs | 8 | 1.74e-2 | 44 (12-102) | | 0.653 | 0.82 |
+| Adam gf1 | first installs | 8 | 3.36e-2 | 8.6 (3.3-102) | | 0.313 | 0.94 |
+| SGD V3 | first installs | 8 | 1.41e-1 | 2.4 (1.1-3.8) | | 0.426 | 1.54 |
+
+gf1/baseline regrowth fan-out at the same event: under SGD, 0.014 at install and 1.003 after one epoch (0.786-1.125); under Adam, 0.017 and 0.986 (0.820-1.309).
+
+**Stage-0 score lead (seeds 0/1/2)**
+
+| arm | events with lead > 1 (0-19) | events 1-19 | lead at event 0 | median lead, events 1-19 |
+|---|---|---|---|---|
+| SGD gf1 | 0 / 0 / 0 | 0 / 0 / 0 | 0.492 / 0.479 / 0.393 | 0.007 / 0.008 / 0.010 |
+| SGD V3 | 0 / 0 / 0 | 0 / 0 / 0 | 0.492 / 0.479 / 0.393 | 0.006 / 0.005 / 0.006 |
+| SGD baseline | 0 / 0 / 0 | 0 / 0 / 0 | 0.492 / 0.479 / 0.393 | 0.007 / 0.008 / 0.009 |
+| Adam gf1 | 2 / 2 / 2 | 1 / 1 / 1 | 3.183 / 3.578 / 3.576 | 0.191 / 0.317 / 0.430 |
+| Adam V3 | 10 / 13 / 20 | 9 / 12 / 19 | 3.183 / 3.578 / 3.576 | 0.986 / 1.293 / 1.385 |
+| Adam baseline | 2 / 2 / 1 | 1 / 1 / 0 | 3.183 / 3.578 / 3.576 | 0.271 / 0.380 / 0.403 |
+
+V3/gf1 lead ratio at events 1-3: 1.07-1.94 under SGD, against 2.52-5.16 under Adam. In B3 (SGD gf1) the realised lead is above 1 at 6 / 6 / 13 of 20 events in eval mode and 3 / 7 / 4 in installed-train mode.
+## checks
+[
+ {
+  "claim": "Verdict 1 (plan rule): 'Generalises', since f >= 0.75 in 3 of 3 seeds, with f = 0.816 / 0.888 / 1.086",
+  "agrees": true,
+  "recomputed": "Final accuracy, seeds 0/1/2. SGD gf1 (B3 resnet18_sgd_V3_eval_seed{s}_gf1_replay-adam-V3_lsall) 90.64 / 89.84 / 87.01. SGD V3 (r3 resnet18_sgd_V3_eval_seed{s}_replay-adam-V3) 89.22 / 87.86 / 85.37. SGD baseline (r3 resnet18_sgd_baseline_eval_seed{s}_replay-adam-V3) 90.96 / 90.09 / 86.88. f = 0.816 / 0.888 / 1.086 (0.930 +- 0.140). f >= 0.75 in 3/3 and f <= 0.25 in 0/3, so 'generalises'.",
+  "note": "The comparators are the right ones: same seed, forced onto Adam V3's sequence. Every arm's layer sequence equals resnet18_adam_V3_eval_seed{s}'s own: [0x9,6,0,2x9] / [0x13,6x3,2x4] / [0x7,4,4,0x11]. The plan's '-1.83 pt' equals the mean D here."
+ },
+ {
+  "claim": "D = baseline - V3 = 1.74 / 2.23 / 1.51 pt (1.83 +- 0.37); gf1 - V3 = 1.42 / 1.98 / 1.64 (1.68 +- 0.28); gf1 - baseline = -0.32 / -0.25 / +0.13 (-0.15 +- 0.24)",
+  "agrees": true,
+  "recomputed": "D 1.74 / 2.23 / 1.51 (1.83 +- 0.37). Numerator 1.42 / 1.98 / 1.64 (1.68 +- 0.28). gf1 - baseline -0.32 / -0.25 / +0.13 (-0.147 +- 0.242). No denominator is zero or negative.",
+  "note": "Exact match."
+ },
+ {
+  "claim": "gf1 clears the f = 0.75 line by +0.12 / +0.31 / +0.51 pt, and 'had seed 0's gf1 come out 0.13 pt lower, the label would be partial'",
+  "agrees": true,
+  "recomputed": "The line sits at 90.525 / 89.532 / 86.502, so the margins are +0.115 / +0.308 / +0.508 pt. In whole test images (0.01 pt each), the smallest drop that flips seed 0 is 0.12 pt: 90.52% gives f = 1.30/1.74 = 0.747.",
+  "note": "The statement is true but not tight. The flip threshold is 0.12 pt (12 test images), not 0.13. This strengthens the analyst's fragility caveat."
+ },
+ {
+  "claim": "Verdict 2: same mean recovery as Adam, with a seed spread about 14 times larger. Adam f = 0.953 / 0.937 / 0.955 (0.948 +- 0.010), gf1 - baseline -0.13 / -0.13 / -0.16 (-0.14 +- 0.02)",
+  "agrees": true,
+  "recomputed": "Adam gf1 (r3 resnet18_adam_V3_eval_seed{s}_gf1_replay-V3) 89.11 / 87.89 / 85.60. Adam V3 (r2 resnet18_adam_V3_eval_seed{s}) 86.49 / 85.97 / 82.19. Adam baseline (r2 resnet18_adam_baseline_eval_seed{s}_replay-V3) 89.24 / 88.02 / 85.76. D 2.75 / 2.05 / 3.57 (2.79 +- 0.76). f 0.953 / 0.937 / 0.955 (0.948 +- 0.010). gf1 - baseline -0.140 +- 0.0173. SD ratio of gf1 - baseline: 0.242/0.0173 = 14.0. Ratio of f SDs: 0.140/0.010 = 14. SGD gf1 - Adam gf1 = +1.53 / +1.95 / +1.41. SGD baseline - Adam baseline = +1.72 / +2.07 / +1.12.",
+  "note": "Reproduces the note's 94-96% and its -0.14 +- 0.02."
+ },
+ {
+  "claim": "Verdict 3 (instability flag): seeds 2 and 0 flagged, seed 1 borderline. D/0.95 = 1.6 / 1.8 / 2.3 (seeds 2/0/1); shift in f from 0.95 pt = +-0.63 / +-0.55 / +-0.43; from 0.28 pt = +-0.19 / +-0.16 / +-0.13",
+  "agrees": true,
+  "recomputed": "Seeds 0/1/2: D/0.20 = 8.70 / 11.15 / 7.55; D/0.76 = 2.29 / 2.93 / 1.99; D/0.95 = 1.83 / 2.35 / 1.59. Shift from 0.95 pt: 0.55 / 0.43 / 0.63; from 0.283 pt: 0.16 / 0.13 / 0.19. The spreads are 0.20 (0.06-0.76) from the note's 'Setup' and the 0.95 paired SD from note line 240 ('at the SGD spread').",
+  "note": "The numbers match and the flag is a fair judgement. One reading is too strong (see new issues): f > 1 in seed 2 is not by itself evidence of noise. Also, the label's fragility sits in seed 0 (margin 0.115 pt), not in seed 2. Seed 2 has the smallest D but the largest margin (0.51 pt)."
+ },
+ {
+  "claim": "Verdict 4: under SGD the gain-1 install is not kept longer than under Adam, at one-epoch resolution. Regrowth fan-out x1: SGD gf1 883 (167-1386; per seed 902 / 909 / 824) against Adam gf1 384 (11-3386; 420 / 390 / 372). Install median 2.78e-4 against 3.24e-4. Level after one epoch 0.217 against 0.166.",
+  "agrees": true,
+  "recomputed": "Install values are channels_installed.fan_out_new, compared with the epochs record at growth epoch + 1, entry of that event. SGD gf1 regrowths (n=52): install 2.78e-4, x1 883 (166.5-1385.5), per seed 901.7 / 909.1 / 823.6, level 0.217, gain x1 0.885. Adam gf1 regrowths (n=52): 3.24e-4, x1 384 (11.2-3386), per seed 419.8 / 390.4 / 371.7, level 0.166, gain x1 0.910. SGD V3 regrowths: x1 0.998 (0.954-1.688), gain x1 0.855. SGD baseline regrowths: 11.6 (2.08-17.3), level 0.217. Adam baseline regrowths: 8.01 (2.05-16.6), level 0.165. First installs (n=8): SGD gf1 x44 (12.1-102), Adam gf1 x8.64 (3.35-101.5), SGD V3 x2.39 (1.15-3.83).",
+  "note": "The verdict holds at epoch resolution, and one point the analyst did not use strengthens it. The slowest SGD gf1 regrowth still grew x167 in its first epoch, against x11 for Adam's slowest, so no SGD gain-1 regrowth is anywhere near its install after one epoch. Read 'No' as 'not detectable with per-epoch logs'. Within-epoch timing cannot be tested, as the analyst says."
+ },
+ {
+  "claim": "gf1/baseline regrowth fan-out at the same event: SGD 0.014 at install -> 1.003 after one epoch (0.786-1.125); Adam 0.017 -> 0.986 (0.820-1.309)",
+  "agrees": true,
+  "recomputed": "SGD: 0.0143 at install -> 1.0026 (0.786-1.125), n=52. Adam: 0.0166 -> 0.9859 (0.820-1.309), n=52. Every gf1 regrowth has a baseline regrowth partner at the same event.",
+  "note": "Exact match."
+ },
+ {
+  "claim": "Events 1-9 against 10-19 ('by half of training'): SGD gf1 regrowths x957 / x528, Adam gf1 x759 / x294",
+  "agrees": true,
+  "recomputed": "SGD gf1: 957.0 (n=25) / 527.5 (n=27). Adam gf1: 758.6 / 294.1.",
+  "note": "The numbers match, but the wording misleads. These are one-epoch ratios split by event index, not growth accumulated by mid-training."
+ },
+ {
+  "claim": "Dead regrowths (dead_fraction_new >= 0.5): SGD gf1 0/52 at +1 epoch, +2 epochs and epoch 50; SGD V3 7/52, 8/52 and 13/52",
+  "agrees": true,
+  "recomputed": "SGD gf1: 0/52, 0/52, 0/52. SGD V3: 7/52, 8/52, 13/52. Adam gf1: 0/52, 0/52, 0/52. SGD baseline: 0/52 at all three.",
+  "note": "Matches round 3's 8/52 within 2 epochs and 13/52 at epoch 50."
+ },
+ {
+  "claim": "Field facts: in B3, channels_installed equals channels_after_growth[event k] at every event; round-3 Adam gf1's channels_installed is post-floor (gain_new = 1 at all 60 installs); round 3 has no channels_after_growth",
+  "agrees": true,
+  "recomputed": "B3: 60/60 installs equal on every key. Both gf1 arms: gain_new at install min = max = 1.000000, and 60/60 installs have raised channels (every first install and regrowth was floored). Round-3 Adam gf1 has channels_after_growth in 0 of 60.",
+  "note": "Confirmed. The floor is applied before channels_installed is recorded (grow_once)."
+ },
+ {
+  "claim": "Verdict 5: no SGD arm has a stage-0 score lead above 1 at any event (0/20 in every seed for SGD gf1, SGD V3 and SGD baseline). Event-0 lead 0.492 / 0.479 / 0.393, shared. Median lead over events 1-19: gf1 0.007 / 0.008 / 0.010, V3 0.006 / 0.005 / 0.006, baseline 0.007 / 0.008 / 0.009.",
+  "agrees": true,
+  "recomputed": "Lead > 1: 0/20 and 0/19 in every seed for all three SGD arms; the maximum lead in any SGD arm is 0.492, at event 0. Event-0 first_order_improvements are bit-identical across the three arms in every seed. Medians as stated. Adam, events 0-19 / 1-19: gf1 2,2,2 / 1,1,1; baseline 2,2,1 / 1,1,0; V3 10,13,20 / 9,12,19. No score is zero or negative.",
+  "note": "Layers 0 and 4 tie exactly at event 0 (empty stage-0 blocks see the same input). The lead takes the stage-0 max, so the tie changes no count."
+ },
+ {
+  "claim": "V3/gf1 lead ratio at event 1: SGD 1.59 / 1.79 / 1.39 (1.07-1.94 over events 1-3) against Adam 2.52 / 2.63 / 2.53 (2.52-5.16)",
+  "agrees": true,
+  "recomputed": "SGD events 1-3: s0 1.59 / 1.40 / 1.26; s1 1.79 / 1.94 / 1.38; s2 1.39 / 1.78 / 1.07. Adam: s0 2.52 / 5.16 / 4.84; s1 2.63 / 4.13 / 4.73; s2 2.53 / 3.62 / 4.08.",
+  "note": "Context: the plan's '1.6-1.8 under SGD' was V3/baseline, which I get as 1.82 / 1.70 / 1.60. SGD gf1/baseline at event 1 is 1.14 / 0.95 / 1.15."
+ },
+ {
+  "claim": "Side result: B3's realised lead is above 1 at 6 / 6 / 13 of 20 events in eval mode and 3 / 7 / 4 in installed-train mode; at seed 2, event 10, every train-mode drop is negative (nan)",
+  "agrees": true,
+  "recomputed": "Eval: 6 / 6 / 13. Train (loss_best_train_installed, equal to loss_best_train in every B3 event, as expected for V3): 3 / 7 / 4. At seed 2, event 10, the stage-0 max drop is -0.00195 and the other-layer max is -0.00127, so all 8 drops are negative and the lead is undefined. No other event has a non-positive denominator. Event-0 realised eval lead: 0.52 / 0.85 / 0.61.",
+  "note": "Fragile, as the analyst says. Realised eval leads range from 0.52 to 1.41, with 8 / 5 / 7 of 20 events within 1 +- 0.05, so the count above 1 depends on the threshold."
+ },
+ {
+  "claim": "Triggers, B6: under SGD gf1 the score's top layer differs from the realised top layer at 18 / 17 / 18 events (eval) and 13 / 15 / 15 (train). Eval drops are nearly flat (median max/min about 1.8) while scores spread about 220-290x.",
+  "agrees": true,
+  "recomputed": "Disagreement: eval 18 / 17 / 18, train 13 / 15 / 15. Median eval-drop max/min: 1.83 / 1.86 / 1.81. Median score max/min: 221 / 238 / 286.",
+  "note": "The plan decides B6 on stage A, so this is only supporting evidence. The analyst's near-tie caveat is warranted. The 0/4 tie at event 0 does not affect the count, since neither top layer is in stage 0 there."
+ },
+ {
+  "claim": "Triggers, B4 and B1: nothing new from B3. Its event-0 lead is the SGD reference (0.49 / 0.48 / 0.39); all regrowths floored, none dead.",
+  "agrees": true,
+  "recomputed": "Event-0 score lead 0.492 / 0.479 / 0.393, equal to the plan's SGD reference. 52/52 regrowths floored, 0/52 dead at any checkpoint.",
+  "note": "Agree."
+ },
+ {
+  "claim": "Data quality: all 9 runs done on an RTX 2080 Ti, 20/20 forced events on Adam V3's sequence, 0 rejected; B3's final_ablation check equals final_test",
+  "agrees": true,
+  "recomputed": "All 9 SGD runs and the 9 Adam comparators: status done, RTX 2080 Ti, 20 events, 0 rejected. 20/20 forced in every replay arm (Adam V3 is free: 0 forced). B3 shas are 977c112c; round-3 7fec4ea9; round-2 89260767. B3 final_ablation.check equals final_test in loss and accuracy in all 3 seeds.",
+  "note": "Extra cross-harness check, supporting the analyst's caveat. B3's epochs 1-2 (train loss, test loss, test accuracy), event-0 scores, event-0 line-search curve and s* are bit-identical to round-3 SGD V3. The chosen layer's installed-minus-search residual is at most 7.5e-8 in B3."
+ },
+ {
+  "claim": "Caveat: final parameters SGD gf1 1534898 / 1329742 / 596886, SGD baseline 1545284 / 1340128 / 604964, SGD V3 1657222 / 1455528 / 829994; final train loss gf1 0.1061 / 0.1535 / 0.2757, baseline 0.1078 / 0.1522 / 0.2765, V3 0.1690 / 0.2213 / 0.3377",
+  "agrees": true,
+  "recomputed": "Identical values, from final_parameters and epochs[-1].train_loss.",
+  "note": "Exact match."
+ },
+ {
+  "claim": "Caveat: 'Under SGD, weight decay shrinks the gain: gf1 regrowths are at x0.88 of their install gain after one epoch'",
+  "agrees": false,
+  "recomputed": "The number is right: SGD gf1 regrowth gain x1 = 0.885. The attribution is not supported. Adam gf1 regrowths, with no weight decay, shrink almost the same: x0.910 overall, and x0.854 / x0.955 over events 1-9 / 10-19 against SGD gf1's x0.846 / x0.942. A decay-only estimate for SGD (lr x 5e-4 / (1 - 0.9) per step, cosine lr, 391 steps) predicts only x0.92 / x0.97.",
+  "note": "Weight decay can explain at most part of the shrink. The first-epoch gain loss is nearly the same with and without decay, so the caveat should not name weight decay as the cause."
+ }
+]
+## new_issues
+[
+ "Caveat misattribution. The analyst writes 'Under SGD, weight decay shrinks the gain (x0.88 after one epoch)'. Adam gf1 regrowths, with no weight decay, shrink by nearly the same amount: x0.91 overall, x0.854 / x0.955 over events 1-9 / 10-19, against SGD gf1's x0.846 / x0.942. A decay-only prediction for SGD with Nesterov momentum is only x0.92 / x0.97. Weight decay is at most part of the cause.",
+ "The seed-0 flip threshold is 0.12 pt (12 test images), not 0.13. gf1 at 90.52% gives f = 1.30/1.74 = 0.747 < 0.75 (resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall against the round-3 SGD V3 and baseline seed-0 replays). This makes the 'generalises' label slightly more fragile than stated.",
+ "Seed 2's f = 1.086 > 1 is offered as 'itself a sign of noise'. Nothing bounds gf1 at the baseline, so f > 1 is consistent with noise but not evidence of it. Also, the label's fragility comes from seed 0 (margin +0.115 pt), not from seed 2's small denominator: seed 2 has the largest margin, +0.508 pt.",
+ "Wording: 'By half of training, SGD gf1 regrowths grow x957 (events 1-9) and x528 (events 10-19)' describes one-epoch ratios split by event index, not growth accumulated by mid-training.",
+ "Unused evidence that strengthens verdict 4. The slowest SGD gf1 regrowth still grew x167 in fan-out in its first epoch, against x11.2 for the slowest Adam gf1 regrowth. So at epoch resolution no SGD gain-1 regrowth stays near its exact install; if anything, Adam has the slower ones.",
+ "The caveat that 'line_search_all leaves training unchanged' was not rechecked can be largely closed from the data. The twins file shows the A1 SGD V3 probe (lsall on) bit-identical to round-3 SGD V3 (lsall off) through epoch 8. B3's epochs 1-2, event-0 scores, event-0 line-search curve and s* are bit-identical to round-3 resnet18_sgd_V3_eval_seed{s}_replay-adam-V3 (sha 7fec4ea9). The chosen layer's installed-minus-search residual in B3 is at most 7.5e-8 nats.",
+ "The B3 realised eval leads cluster around 1: range 0.52-1.41, with 8 / 5 / 7 of 20 events within 1 +- 0.05, and above 1.05 at only 3 / 4 / 8 events. The '6 / 6 / 13 above 1' count is threshold-sensitive. The event-0 realised eval lead (0.52 / 0.85 / 0.61) is below 1 in every seed, matching the score lead's side of 1.",
+ "At event 0, layers 0 and 4 tie exactly in both score and realised drop in every seed (empty stage-0 blocks). The analyst's counts are unaffected, because the lead takes the stage-0 max and neither top layer is in stage 0 at event 0 under SGD. Any argmax-based 'top layer is stage 0' count at event 0 would depend on tie-breaking."
+]

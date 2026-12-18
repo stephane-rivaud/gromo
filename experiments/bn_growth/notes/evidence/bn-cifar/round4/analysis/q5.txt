@@ -1,0 +1,490 @@
+====================================================================================================
+Q5. SGD and gain 1, on Adam V3's sequence
+====================================================================================================
+
+Files:
+  SGD gf1              round4/stageB/resnet18_sgd_V3_eval_seed{s}_gf1_replay-adam-V3_lsall.json
+  SGD V3               round3/results/resnet18_sgd_V3_eval_seed{s}_replay-adam-V3.json
+  SGD baseline         round3/results/resnet18_sgd_baseline_eval_seed{s}_replay-adam-V3.json
+  Adam gf1             round3/results/resnet18_adam_V3_eval_seed{s}_gf1_replay-V3.json
+  Adam V3              followup/results/resnet18_adam_V3_eval_seed{s}.json
+  Adam baseline        followup/results/resnet18_adam_baseline_eval_seed{s}_replay-V3.json
+  SGD gf1 probe (A1)   round4/stageA/resnet18_sgd_V3_eval_seed{s}_gf1_forced_lsall_stop8.json
+  SGD V3 probe (A1)    round4/stageA/resnet18_sgd_V3_eval_seed{s}_forced_lsall_stop8.json
+
+----------------------------------------------------------------------------------------------------
+0. Data quality
+----------------------------------------------------------------------------------------------------
+seed 0: Adam V3 sequence (10/20 in stage 0): [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+seed 1: Adam V3 sequence (13/20 in stage 0): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 2, 2, 2, 2]
+seed 2: Adam V3 sequence (20/20 in stage 0): [0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+arm             seed  status                         gpu #growth same seq forced rejected final acc
+SGD gf1            0    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     90.64
+SGD gf1            1    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     89.84
+SGD gf1            2    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     87.01
+SGD V3             0    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     89.22
+SGD V3             1    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     87.86
+SGD V3             2    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     85.37
+SGD baseline       0    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     90.96
+SGD baseline       1    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     90.09
+SGD baseline       2    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     86.88
+Adam gf1           0    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     89.11
+Adam gf1           1    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     87.89
+Adam gf1           2    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     85.60
+Adam V3            0    done  NVIDIA GeForce RTX 2080 Ti      20     True      0        0     86.49
+Adam V3            1    done  NVIDIA GeForce RTX 2080 Ti      20     True      0        0     85.97
+Adam V3            2    done  NVIDIA GeForce RTX 2080 Ti      20     True      0        0     82.19
+Adam baseline      0    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     89.24
+Adam baseline      1    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     88.02
+Adam baseline      2    done  NVIDIA GeForce RTX 2080 Ti      20     True     20        0     85.76
+
+Gain floor in the gf1 arms (raised channels / added neurons per event, factor medians):
+  SGD gf1   seed 0: every new channel raised at every event: True; added 500 neurons; factor median range 6.3-142.0
+  SGD gf1   seed 1: every new channel raised at every event: True; added 450 neurons; factor median range 6.1-180.8
+  SGD gf1   seed 2: every new channel raised at every event: True; added 358 neurons; factor median range 6.6-88.6
+  Adam gf1  seed 0: every new channel raised at every event: True; added 559 neurons; factor median range 3.2-123.6
+  Adam gf1  seed 1: every new channel raised at every event: True; added 519 neurons; factor median range 3.2-208.7
+  Adam gf1  seed 2: every new channel raised at every event: True; added 361 neurons; factor median range 6.5-249.3
+
+B3 final_ablation check equals final_test:
+  seed 0: True (reference raw 90.64%, recalibrated 90.57%)
+  seed 1: True (reference raw 89.84%, recalibrated 89.87%)
+  seed 2: True (reference raw 87.01%, recalibrated 87.12%)
+
+Twin spot check, B3 against its A1 probe and round-3 SGD V3 against its A1 probe, through epoch 8:
+  SGD gf1  seed 0: epochs 1-8 equal True; events 0-3 equal True
+  SGD gf1  seed 1: epochs 1-8 equal True; events 0-3 equal True
+  SGD gf1  seed 2: epochs 1-8 equal True; events 0-3 equal True
+  SGD V3   seed 0: epochs 1-8 equal True; events 0-3 equal True
+  SGD V3   seed 1: epochs 1-8 equal True; events 0-3 equal True
+  SGD V3   seed 2: epochs 1-8 equal True; events 0-3 equal True
+
+----------------------------------------------------------------------------------------------------
+1. Recovered fraction (gf1 - V3) / (baseline - V3), SGD, final test accuracy
+----------------------------------------------------------------------------------------------------
+seed   gf1 %    V3 %  base %  D=base-V3  N=gf1-V3   f=N/D  gf1-base  gf1 - 0.75 line  gf1 - 0.25 line
+  SGD:
+   0   90.64   89.22   90.96       1.74      1.42   0.816     -0.32             0.12             0.98
+   1   89.84   87.86   90.09       2.23      1.98   0.888     -0.25             0.31             1.42
+   2   87.01   85.37   86.88       1.51      1.64   1.086      0.13             0.51             1.26
+     D = base - V3 : +1.74 / +2.23 / +1.51 pt, mean 1.83 +- 0.37
+     N = gf1 - V3  : +1.42 / +1.98 / +1.64 pt, mean 1.68 +- 0.28
+     gf1 - base    : -0.32 / -0.25 / +0.13 pt, mean -0.15 +- 0.24
+     fraction      : 0.816 / 0.888 / 1.086, mean 0.930 +- 0.140
+     >= 0.75 in 3 of 3; <= 0.25 in 0 of 3 -> generalises
+  Adam:
+   0   89.11   86.49   89.24       2.75      2.62   0.953     -0.13             0.56             1.93
+   1   87.89   85.97   88.02       2.05      1.92   0.937     -0.13             0.38             1.41
+   2   85.60   82.19   85.76       3.57      3.41   0.955     -0.16             0.73             2.52
+     D = base - V3 : +2.75 / +2.05 / +3.57 pt, mean 2.79 +- 0.76
+     N = gf1 - V3  : +2.62 / +1.92 / +3.41 pt, mean 2.65 +- 0.75
+     gf1 - base    : -0.13 / -0.13 / -0.16 pt, mean -0.14 +- 0.02
+     fraction      : 0.953 / 0.937 / 0.955, mean 0.948 +- 0.010
+     >= 0.75 in 3 of 3; <= 0.25 in 0 of 3 -> (Adam reference) >= 0.75 in 3 of 3
+
+SGD gf1 minus Adam gf1 (same sequence, different optimiser): +1.53 / +1.95 / +1.41 pt
+SGD baseline minus Adam baseline: +1.72 / +2.07 / +1.12 pt
+
+Denominator stability. D in units of each spread the note reports, and the fraction's
+sensitivity: a shift of x pt in gf1 alone moves f by x / D.
+  seed 0: D = 1.74 pt = 8.7x within-arm SD, median, 2.3x within-arm SD, max, 1.8x paired SD at the SGD spread
+     gf1-vs-base difference noise 0.28 pt (within-arm SD, median (note 'Setup')) -> f moves by +-0.16
+     gf1-vs-base difference noise 1.07 pt (within-arm SD, max (note 'Setup')) -> f moves by +-0.62
+     gf1-vs-base difference noise 0.95 pt (paired SD at the SGD spread (note, round 2 next experiments)) -> f moves by +-0.55
+  seed 1: D = 2.23 pt = 11.2x within-arm SD, median, 2.9x within-arm SD, max, 2.3x paired SD at the SGD spread
+     gf1-vs-base difference noise 0.28 pt (within-arm SD, median (note 'Setup')) -> f moves by +-0.13
+     gf1-vs-base difference noise 1.07 pt (within-arm SD, max (note 'Setup')) -> f moves by +-0.48
+     gf1-vs-base difference noise 0.95 pt (paired SD at the SGD spread (note, round 2 next experiments)) -> f moves by +-0.43
+  seed 2: D = 1.51 pt = 7.5x within-arm SD, median, 2.0x within-arm SD, max, 1.6x paired SD at the SGD spread
+     gf1-vs-base difference noise 0.28 pt (within-arm SD, median (note 'Setup')) -> f moves by +-0.19
+     gf1-vs-base difference noise 1.07 pt (within-arm SD, max (note 'Setup')) -> f moves by +-0.71
+     gf1-vs-base difference noise 0.95 pt (paired SD at the SGD spread (note, round 2 next experiments)) -> f moves by +-0.63
+  (within-arm SDs are per-run; a difference of two runs has sqrt(2) times that SD.)
+  Adam's own gf1 - baseline spread on this sequence: SD 0.017 pt
+
+End-of-training train loss (epoch 50 record), for context:
+  SGD gf1       : train loss 0.1061 / 0.1535 / 0.2757; final parameters 1534898 / 1329742 / 596886
+  SGD V3        : train loss 0.1690 / 0.2213 / 0.3377; final parameters 1657222 / 1455528 / 829994
+  SGD baseline  : train loss 0.1078 / 0.1522 / 0.2765; final parameters 1545284 / 1340128 / 604964
+  Adam gf1      : train loss 0.1353 / 0.2046 / 0.2878; final parameters 1602984 / 1409368 / 600348
+  Adam V3       : train loss 0.2598 / 0.3162 / 0.4347; final parameters 1696458 / 1549002 / 922314
+  Adam baseline : train loss 0.1290 / 0.2002 / 0.2880; final parameters 1615678 / 1409368 / 606118
+
+Epoch-16 test accuracy (one snapshot; the note treats contrasts under 2 pt as noise):
+  SGD gf1       : 69.44 / 67.99 / 66.52
+  SGD V3        : 66.10 / 66.08 / 64.79
+  SGD baseline  : 68.70 / 67.14 / 64.96
+
+----------------------------------------------------------------------------------------------------
+3. Fan-out growth of each install in the first epoch after it
+----------------------------------------------------------------------------------------------------
+fan-out = median over the event's channels of the norm of its conv2 columns (fan_out_new).
+x1 = record one epoch after the install / installed value; x2 = two epochs after (before the next growth).
+install value: growth[k].channels_installed; for B3 also growth[k].channels_after_growth[event k].
+check of the two install fields in B3 (fan_out_new and gain_new equal at every event):
+  seed 0: True
+  seed 1: True
+  seed 2: True
+fields present per arm (growth[0]): SGD gf1: channels_installed,channels_after_growth; SGD V3: channels_installed; SGD baseline: channels_installed; Adam gf1: channels_installed; Adam V3: channels_installed; Adam baseline: channels_installed
+
+Summary over seeds (medians over installs):
+  SGD gf1        first     n= 8: install fan-out median 1.74e-02; x1 median     44.0 (range 12.1-102.0); x2 median     51.4; gain x1 median 0.82 (range 0.73-0.88); fan-out after 1 epoch median 6.53e-01
+  SGD gf1        regrowth  n=52: install fan-out median 2.78e-04; x1 median    883.1 (range 166.5-1385.5); x2 median   1018.2; gain x1 median 0.88 (range 0.82-0.99); fan-out after 1 epoch median 2.17e-01
+  SGD V3         first     n= 8: install fan-out median 1.41e-01; x1 median      2.4 (range 1.1-3.8); x2 median      3.3; gain x1 median 1.54 (range 0.31-3.38); fan-out after 1 epoch median 4.26e-01
+  SGD V3         regrowth  n=52: install fan-out median 1.04e-02; x1 median      1.0 (range 1.0-1.7); x2 median      1.0; gain x1 median 0.86 (range 0.11-1.00); fan-out after 1 epoch median 1.32e-02
+  SGD baseline   first     n= 8: install fan-out median 1.49e-01; x1 median      3.9 (range 2.1-6.5); x2 median      4.7; gain x1 median 0.83 (range 0.74-0.88); fan-out after 1 epoch median 6.91e-01
+  SGD baseline   regrowth  n=52: install fan-out median 1.90e-02; x1 median     11.6 (range 2.1-17.3); x2 median     13.0; gain x1 median 0.89 (range 0.83-0.99); fan-out after 1 epoch median 2.17e-01
+  Adam gf1       first     n= 8: install fan-out median 3.36e-02; x1 median      8.6 (range 3.3-101.5); x2 median     13.4; gain x1 median 0.94 (range 0.92-0.97); fan-out after 1 epoch median 3.13e-01
+  Adam gf1       regrowth  n=52: install fan-out median 3.24e-04; x1 median    384.1 (range 11.2-3386.2); x2 median    481.2; gain x1 median 0.91 (range 0.84-0.99); fan-out after 1 epoch median 1.66e-01
+  Adam V3        first     n= 8: install fan-out median 1.42e-01; x1 median      2.9 (range 1.3-8.3); x2 median      4.3; gain x1 median 1.00 (range 0.61-2.46); fan-out after 1 epoch median 4.71e-01
+  Adam V3        regrowth  n=52: install fan-out median 1.62e-02; x1 median      5.3 (range 1.2-19.2); x2 median      5.3; gain x1 median 0.18 (range 0.07-0.55); fan-out after 1 epoch median 1.05e-01
+  Adam baseline  first     n= 8: install fan-out median 1.28e-01; x1 median      2.3 (range 1.2-6.0); x2 median      3.1; gain x1 median 0.95 (range 0.93-0.97); fan-out after 1 epoch median 3.85e-01
+  Adam baseline  regrowth  n=52: install fan-out median 1.90e-02; x1 median      8.0 (range 2.0-16.6); x2 median     10.4; gain x1 median 0.91 (range 0.83-0.99); fan-out after 1 epoch median 1.65e-01
+
+Regrowths by half of training (cosine lr: early events see a larger step):
+  [events 1-9] SGD gf1        regrowth  n=25: install fan-out median 2.82e-04; x1 median    957.0 (range 299.6-1203.6); x2 median   1091.0; gain x1 median 0.85 (range 0.82-0.88); fan-out after 1 epoch median 2.67e-01
+  [events 10-19] SGD gf1        regrowth  n=27: install fan-out median 2.48e-04; x1 median    527.5 (range 166.5-1385.5); x2 median    598.6; gain x1 median 0.94 (range 0.84-0.99); fan-out after 1 epoch median 1.37e-01
+  [events 1-9] Adam gf1       regrowth  n=25: install fan-out median 2.72e-04; x1 median    758.6 (range 73.7-3386.2); x2 median    922.8; gain x1 median 0.85 (range 0.84-0.91); fan-out after 1 epoch median 1.98e-01
+  [events 10-19] Adam gf1       regrowth  n=27: install fan-out median 3.69e-04; x1 median    294.1 (range 11.2-873.1); x2 median    348.6; gain x1 median 0.95 (range 0.90-0.99); fan-out after 1 epoch median 9.52e-02
+  [events 1-9] SGD V3         regrowth  n=25: install fan-out median 1.03e-02; x1 median      1.1 (range 1.0-1.7); x2 median      1.2; gain x1 median 0.87 (range 0.70-0.97); fan-out after 1 epoch median 1.38e-02
+  [events 10-19] SGD V3         regrowth  n=27: install fan-out median 1.14e-02; x1 median      1.0 (range 1.0-1.0); x2 median      1.0; gain x1 median 0.83 (range 0.11-1.00); fan-out after 1 epoch median 1.13e-02
+  [events 1-9] SGD baseline   regrowth  n=25: install fan-out median 1.89e-02; x1 median     14.0 (range 5.1-17.3); x2 median     16.2; gain x1 median 0.85 (range 0.83-0.89); fan-out after 1 epoch median 2.63e-01
+  [events 10-19] SGD baseline   regrowth  n=27: install fan-out median 2.03e-02; x1 median      5.6 (range 2.1-12.3); x2 median      6.2; gain x1 median 0.94 (range 0.83-0.99); fan-out after 1 epoch median 1.48e-01
+  [events 1-9] Adam baseline  regrowth  n=25: install fan-out median 1.91e-02; x1 median     10.1 (range 5.2-16.6); x2 median     12.8; gain x1 median 0.85 (range 0.83-0.91); fan-out after 1 epoch median 1.97e-01
+  [events 10-19] Adam baseline  regrowth  n=27: install fan-out median 1.80e-02; x1 median      5.2 (range 2.0-11.4); x2 median      6.6; gain x1 median 0.95 (range 0.90-0.99); fan-out after 1 epoch median 9.87e-02
+
+Per-seed medians of the regrowths' one-epoch fan-out factor x1:
+  SGD gf1       : 901.7 (n=17) / 909.1 (n=17) / 823.6 (n=18)
+  SGD V3        : 1.0 (n=17) / 1.0 (n=17) / 1.0 (n=18)
+  SGD baseline  : 10.7 (n=17) / 12.4 (n=17) / 10.2 (n=18)
+  Adam gf1      : 419.8 (n=17) / 390.4 (n=17) / 371.7 (n=18)
+  Adam V3       : 5.3 (n=17) / 14.0 (n=17) / 4.7 (n=18)
+  Adam baseline : 7.9 (n=17) / 8.1 (n=17) / 7.8 (n=18)
+
+Same event, same seed: gf1 regrowth fan-out against the same optimiser's baseline (same layer):
+  SGD: n=52 regrowth events; gf1/baseline fan-out at install median 0.014 (range 0.0038-0.027); after 1 epoch median 1.003 (range 0.786-1.125); after 2 epochs median 1.002
+  Adam: n=52 regrowth events; gf1/baseline fan-out at install median 0.017 (range 0.0040-0.793); after 1 epoch median 0.986 (range 0.820-1.309); after 2 epochs median 0.990
+
+Dead regrowths (dead_fraction_new >= 0.5) one and two epochs after install, and at epoch 50:
+  SGD gf1       : +1 epoch 0/52, +2 epochs 0/52, epoch 50 0/52
+  SGD V3        : +1 epoch 7/52, +2 epochs 8/52, epoch 50 13/52
+  SGD baseline  : +1 epoch 0/52, +2 epochs 0/52, epoch 50 0/52
+  Adam gf1      : +1 epoch 0/52, +2 epochs 0/52, epoch 50 0/52
+
+Per event (seed, event, layer, first install?, added, s*, install fan-out, x1, x2, gain at install, gain x1):
+  SGD gf1:
+    s0 e 0 S0B0 first +32 s*=2         fan0=9.131e-03 x1=     80.9 x2=    112.4 gain0=1.0000 gain x1=0.817 dead1=0.00
+    s0 e 1 S0B0 regr  +19 s*=0.5       fan0=2.986e-04 x1=   1101.0 x2=   1561.4 gain0=1.0000 gain x1=0.819 dead1=0.00
+    s0 e 2 S0B0 regr  +21 s*=0.5       fan0=3.014e-04 x1=    988.0 x2=   1253.3 gain0=1.0000 gain x1=0.840 dead1=0.00
+    s0 e 3 S0B0 regr  +16 s*=0.5       fan0=2.929e-04 x1=    913.0 x2=   1064.6 gain0=1.0000 gain x1=0.845 dead1=0.00
+    s0 e 4 S0B0 regr  +21 s*=0.5       fan0=2.943e-04 x1=    901.7 x2=   1060.1 gain0=1.0000 gain x1=0.845 dead1=0.00
+    s0 e 5 S0B0 regr  +13 s*=0.5       fan0=2.624e-04 x1=   1010.8 x2=   1168.0 gain0=1.0000 gain x1=0.850 dead1=0.00
+    s0 e 6 S0B0 regr  +15 s*=0.5       fan0=2.825e-04 x1=    945.9 x2=   1058.5 gain0=1.0000 gain x1=0.858 dead1=0.00
+    s0 e 7 S0B0 regr  +14 s*=0.5       fan0=2.655e-04 x1=    978.6 x2=   1081.5 gain0=1.0000 gain x1=0.865 dead1=0.00
+    s0 e 8 S0B0 regr  +14 s*=0.5       fan0=2.594e-04 x1=    953.7 x2=   1091.0 gain0=1.0000 gain x1=0.877 dead1=0.00
+    s0 e 9 S2B1 first +32 s*=1         fan0=2.710e-02 x1=     28.3 x2=     34.3 gain0=1.0000 gain x1=0.791 dead1=0.00
+    s0 e10 S0B0 regr  +15 s*=0.5       fan0=2.582e-04 x1=    818.5 x2=    985.3 gain0=1.0000 gain x1=0.898 dead1=0.00
+    s0 e11 S2B0 first +32 s*=0.5       fan0=5.032e-03 x1=    102.0 x2=    120.1 gain0=1.0000 gain x1=0.727 dead1=0.00
+    s0 e12 S2B0 regr  +32 s*=0.25      fan0=1.827e-04 x1=   1385.5 x2=   1605.5 gain0=1.0000 gain x1=0.838 dead1=0.00
+    s0 e13 S2B0 regr  +32 s*=0.5       fan0=6.335e-04 x1=    324.9 x2=    356.1 gain0=1.0000 gain x1=0.885 dead1=0.00
+    s0 e14 S2B0 regr  +32 s*=0.5       fan0=5.530e-04 x1=    316.1 x2=    342.5 gain0=1.0000 gain x1=0.916 dead1=0.00
+    s0 e15 S2B0 regr  +32 s*=0.5       fan0=5.347e-04 x1=    256.4 x2=    286.5 gain0=1.0000 gain x1=0.942 dead1=0.00
+    s0 e16 S2B0 regr  +32 s*=0.5       fan0=5.004e-04 x1=    228.3 x2=    258.4 gain0=1.0000 gain x1=0.958 dead1=0.00
+    s0 e17 S2B0 regr  +32 s*=0.5       fan0=4.905e-04 x1=    201.3 x2=    217.4 gain0=1.0000 gain x1=0.972 dead1=0.00
+    s0 e18 S2B0 regr  +32 s*=0.5       fan0=4.724e-04 x1=    166.5 x2=    183.1 gain0=1.0000 gain x1=0.981 dead1=0.00
+    s0 e19 S2B0 regr  +32 s*=0.25      fan0=1.170e-04 x1=    527.5 x2=    571.1 gain0=1.0000 gain x1=0.988 dead1=0.00
+    s1 e 0 S0B0 first +32 s*=4         fan0=3.279e-02 x1=     20.3 x2=     27.4 gain0=1.0000 gain x1=0.807 dead1=0.00
+    s1 e 1 S0B0 regr  +20 s*=0.5       fan0=2.875e-04 x1=   1203.6 x2=   1693.5 gain0=1.0000 gain x1=0.824 dead1=0.00
+    s1 e 2 S0B0 regr  +24 s*=0.5       fan0=3.127e-04 x1=    964.0 x2=   1226.2 gain0=1.0000 gain x1=0.841 dead1=0.00
+    s1 e 3 S0B0 regr  +18 s*=0.5       fan0=2.799e-04 x1=    977.4 x2=   1230.8 gain0=1.0000 gain x1=0.843 dead1=0.00
+    s1 e 4 S0B0 regr  +13 s*=0.5       fan0=2.941e-04 x1=    909.1 x2=   1095.0 gain0=1.0000 gain x1=0.848 dead1=0.00
+    s1 e 5 S0B0 regr  +12 s*=0.5       fan0=2.693e-04 x1=    968.2 x2=   1200.9 gain0=1.0000 gain x1=0.846 dead1=0.00
+    s1 e 6 S0B0 regr  +16 s*=0.5       fan0=2.774e-04 x1=    893.3 x2=   1012.3 gain0=1.0000 gain x1=0.856 dead1=0.00
+    s1 e 7 S0B0 regr  +14 s*=0.5       fan0=2.757e-04 x1=    914.2 x2=   1035.6 gain0=1.0000 gain x1=0.863 dead1=0.00
+    s1 e 8 S0B0 regr  +10 s*=0.5       fan0=2.646e-04 x1=    886.3 x2=   1024.1 gain0=1.0000 gain x1=0.870 dead1=0.00
+    s1 e 9 S0B0 regr  +15 s*=0.5       fan0=2.577e-04 x1=    940.7 x2=   1062.0 gain0=1.0000 gain x1=0.884 dead1=0.00
+    s1 e10 S0B0 regr  +19 s*=0.5       fan0=2.642e-04 x1=    836.4 x2=    978.1 gain0=1.0000 gain x1=0.897 dead1=0.00
+    s1 e11 S0B0 regr  +16 s*=1         fan0=1.027e-03 x1=    199.8 x2=    229.3 gain0=1.0000 gain x1=0.909 dead1=0.00
+    s1 e12 S0B0 regr  +17 s*=0.5       fan0=3.049e-04 x1=    641.2 x2=    743.8 gain0=1.0000 gain x1=0.923 dead1=0.00
+    s1 e13 S2B1 first +32 s*=1         fan0=2.568e-02 x1=     24.9 x2=     29.5 gain0=1.0000 gain x1=0.837 dead1=0.00
+    s1 e14 S2B1 regr  +32 s*=0.25      fan0=1.881e-04 x1=   1139.8 x2=   1480.5 gain0=1.0000 gain x1=0.933 dead1=0.00
+    s1 e15 S2B1 regr  +32 s*=0.5       fan0=5.731e-04 x1=    231.2 x2=    288.5 gain0=1.0000 gain x1=0.955 dead1=0.00
+    s1 e16 S2B0 first +32 s*=0.5       fan0=5.358e-03 x1=     59.7 x2=     68.5 gain0=1.0000 gain x1=0.882 dead1=0.00
+    s1 e17 S2B0 regr  +32 s*=0.25      fan0=1.183e-04 x1=   1090.0 x2=   1239.5 gain0=1.0000 gain x1=0.952 dead1=0.00
+    s1 e18 S2B0 regr  +32 s*=0.5       fan0=3.793e-04 x1=    255.3 x2=    274.4 gain0=1.0000 gain x1=0.972 dead1=0.00
+    s1 e19 S2B0 regr  +32 s*=0.5       fan0=3.718e-04 x1=    185.5 x2=    200.5 gain0=1.0000 gain x1=0.984 dead1=0.00
+    s2 e 0 S0B0 first +32 s*=2         fan0=8.363e-03 x1=     84.6 x2=    116.9 gain0=1.0000 gain x1=0.817 dead1=0.00
+    s2 e 1 S0B0 regr  +32 s*=0.5       fan0=3.148e-04 x1=   1066.0 x2=   1426.3 gain0=1.0000 gain x1=0.821 dead1=0.00
+    s2 e 2 S0B0 regr  +15 s*=0.5       fan0=2.818e-04 x1=   1047.8 x2=   1285.5 gain0=1.0000 gain x1=0.832 dead1=0.00
+    s2 e 3 S0B0 regr  +18 s*=0.5       fan0=2.768e-04 x1=   1015.7 x2=   1203.4 gain0=1.0000 gain x1=0.835 dead1=0.00
+    s2 e 4 S0B0 regr  +13 s*=0.5       fan0=2.875e-04 x1=    934.9 x2=   1110.6 gain0=1.0000 gain x1=0.843 dead1=0.00
+    s2 e 5 S0B0 regr  +20 s*=0.5       fan0=2.895e-04 x1=    957.0 x2=   1075.3 gain0=1.0000 gain x1=0.843 dead1=0.00
+    s2 e 6 S0B0 regr  +17 s*=0.5       fan0=2.787e-04 x1=    985.6 x2=   1072.8 gain0=1.0000 gain x1=0.851 dead1=0.00
+    s2 e 7 S0B1 first +32 s*=4         fan0=3.133e-02 x1=     12.1 x2=     17.7 gain0=1.0000 gain x1=0.871 dead1=0.00
+    s2 e 8 S0B1 regr  +21 s*=1         fan0=6.587e-04 x1=    299.6 x2=    398.4 gain0=1.0000 gain x1=0.884 dead1=0.00
+    s2 e 9 S0B0 regr  +11 s*=0.5       fan0=2.506e-04 x1=    879.8 x2=   1082.3 gain0=1.0000 gain x1=0.870 dead1=0.00
+    s2 e10 S0B0 regr  +19 s*=0.5       fan0=2.477e-04 x1=    819.8 x2=    958.2 gain0=1.0000 gain x1=0.885 dead1=0.00
+    s2 e11 S0B0 regr  +12 s*=0.5       fan0=2.386e-04 x1=    818.0 x2=    945.5 gain0=1.0000 gain x1=0.890 dead1=0.00
+    s2 e12 S0B0 regr  +14 s*=0.5       fan0=2.194e-04 x1=    868.0 x2=   1002.2 gain0=1.0000 gain x1=0.906 dead1=0.00
+    s2 e13 S0B0 regr  +12 s*=0.5       fan0=2.157e-04 x1=    827.4 x2=    903.0 gain0=1.0000 gain x1=0.916 dead1=0.00
+    s2 e14 S0B0 regr  +25 s*=0.5       fan0=2.387e-04 x1=    671.4 x2=    731.4 gain0=1.0000 gain x1=0.932 dead1=0.00
+    s2 e15 S0B0 regr  +16 s*=0.5       fan0=2.103e-04 x1=    640.7 x2=    738.9 gain0=1.0000 gain x1=0.946 dead1=0.00
+    s2 e16 S0B0 regr  +13 s*=0.5       fan0=2.138e-04 x1=    577.6 x2=    650.6 gain0=1.0000 gain x1=0.958 dead1=0.00
+    s2 e17 S0B0 regr  +12 s*=0.5       fan0=2.026e-04 x1=    516.9 x2=    598.6 gain0=1.0000 gain x1=0.966 dead1=0.00
+    s2 e18 S0B0 regr  +13 s*=0.5       fan0=2.045e-04 x1=    430.7 x2=    493.6 gain0=1.0000 gain x1=0.977 dead1=0.00
+    s2 e19 S0B0 regr  +11 s*=0.5       fan0=1.964e-04 x1=    375.2 x2=    397.4 gain0=1.0000 gain x1=0.985 dead1=0.00
+  Adam gf1:
+    s0 e 0 S0B0 first +32 s*=2         fan0=1.664e-02 x1=     20.4 x2=     31.2 gain0=1.0000 gain x1=0.924 dead1=0.00
+    s0 e 1 S0B0 regr  +32 s*=0.5       fan0=2.387e-04 x1=    952.3 x2=   1491.6 gain0=1.0000 gain x1=0.856 dead1=0.00
+    s0 e 2 S0B0 regr  +32 s*=0.5       fan0=2.287e-04 x1=    945.1 x2=   1292.3 gain0=1.0000 gain x1=0.843 dead1=0.00
+    s0 e 3 S0B0 regr  +32 s*=0.5       fan0=2.229e-04 x1=    912.3 x2=   1207.4 gain0=1.0000 gain x1=0.846 dead1=0.00
+    s0 e 4 S0B0 regr  +32 s*=0.5       fan0=2.600e-04 x1=    764.3 x2=    983.7 gain0=1.0000 gain x1=0.844 dead1=0.00
+    s0 e 5 S0B0 regr  +20 s*=0.5       fan0=2.724e-04 x1=    758.6 x2=    922.8 gain0=1.0000 gain x1=0.853 dead1=0.00
+    s0 e 6 S0B0 regr  +19 s*=1         fan0=1.211e-03 x1=    163.2 x2=    197.8 gain0=1.0000 gain x1=0.854 dead1=0.00
+    s0 e 7 S0B0 regr  +16 s*=0.5       fan0=4.397e-04 x1=    437.5 x2=    532.4 gain0=1.0000 gain x1=0.874 dead1=0.00
+    s0 e 8 S0B0 regr  +15 s*=1         fan0=1.716e-03 x1=    111.8 x2=    132.8 gain0=1.0000 gain x1=0.883 dead1=0.00
+    s0 e 9 S2B1 first +32 s*=2         fan0=4.554e-02 x1=      9.9 x2=     15.0 gain0=1.0000 gain x1=0.952 dead1=0.00
+    s0 e10 S0B0 regr  + 9 s*=0.5       fan0=6.265e-04 x1=    244.7 x2=    306.7 gain0=1.0000 gain x1=0.912 dead1=0.00
+    s0 e11 S2B0 first +32 s*=2         fan0=4.309e-02 x1=      5.7 x2=      8.4 gain0=1.0000 gain x1=0.921 dead1=0.00
+    s0 e12 S2B0 regr  +32 s*=0.5       fan0=2.861e-04 x1=    639.2 x2=    854.4 gain0=1.0000 gain x1=0.922 dead1=0.00
+    s0 e13 S2B0 regr  +32 s*=0.5       fan0=3.723e-04 x1=    419.8 x2=    532.2 gain0=1.0000 gain x1=0.932 dead1=0.00
+    s0 e14 S2B0 regr  +32 s*=0.5       fan0=3.631e-04 x1=    364.3 x2=    460.8 gain0=1.0000 gain x1=0.946 dead1=0.00
+    s0 e15 S2B0 regr  +32 s*=0.5       fan0=3.764e-04 x1=    311.9 x2=    381.0 gain0=1.0000 gain x1=0.951 dead1=0.00
+    s0 e16 S2B0 regr  +32 s*=0.5       fan0=3.692e-04 x1=    256.1 x2=    311.8 gain0=1.0000 gain x1=0.963 dead1=0.00
+    s0 e17 S2B0 regr  +32 s*=0.25      fan0=8.903e-05 x1=    873.1 x2=   1022.0 gain0=1.0000 gain x1=0.976 dead1=0.00
+    s0 e18 S2B0 regr  +32 s*=0.5       fan0=3.433e-04 x1=    177.8 x2=    201.9 gain0=1.0000 gain x1=0.981 dead1=0.00
+    s0 e19 S2B0 regr  +32 s*=0.5       fan0=3.369e-04 x1=    135.9 x2=    158.3 gain0=1.0000 gain x1=0.987 dead1=0.00
+    s1 e 0 S0B0 first +32 s*=1         fan0=3.350e-03 x1=    101.5 x2=    155.5 gain0=1.0000 gain x1=0.935 dead1=0.00
+    s1 e 1 S0B0 regr  +32 s*=0.5       fan0=2.428e-04 x1=    861.1 x2=   1300.4 gain0=1.0000 gain x1=0.863 dead1=0.00
+    s1 e 2 S0B0 regr  +32 s*=0.5       fan0=2.408e-04 x1=    811.9 x2=   1096.0 gain0=1.0000 gain x1=0.841 dead1=0.00
+    s1 e 3 S0B0 regr  +32 s*=0.5       fan0=2.370e-04 x1=    833.9 x2=   1068.1 gain0=1.0000 gain x1=0.849 dead1=0.00
+    s1 e 4 S0B0 regr  +31 s*=0.5       fan0=2.531e-04 x1=    825.8 x2=   1003.2 gain0=1.0000 gain x1=0.846 dead1=0.00
+    s1 e 5 S0B0 regr  +24 s*=0.5       fan0=2.779e-04 x1=    689.6 x2=    880.5 gain0=1.0000 gain x1=0.852 dead1=0.00
+    s1 e 6 S0B0 regr  +24 s*=0.5       fan0=3.106e-04 x1=    626.7 x2=    756.8 gain0=1.0000 gain x1=0.862 dead1=0.00
+    s1 e 7 S0B0 regr  +23 s*=1         fan0=1.311e-03 x1=    144.4 x2=    169.0 gain0=1.0000 gain x1=0.863 dead1=0.00
+    s1 e 8 S0B0 regr  +14 s*=1         fan0=1.747e-03 x1=    106.5 x2=    129.7 gain0=1.0000 gain x1=0.886 dead1=0.00
+    s1 e 9 S0B0 regr  +14 s*=1         fan0=2.460e-03 x1=     73.7 x2=     89.3 gain0=1.0000 gain x1=0.898 dead1=0.00
+    s1 e10 S0B0 regr  +13 s*=0.5       fan0=8.294e-04 x1=    202.4 x2=    262.2 gain0=1.0000 gain x1=0.897 dead1=0.00
+    s1 e11 S0B0 regr  +13 s*=2         fan0=1.388e-02 x1=     11.2 x2=     13.7 gain0=1.0000 gain x1=0.916 dead1=0.00
+    s1 e12 S0B0 regr  +11 s*=0.5       fan0=3.539e-03 x1=     51.4 x2=     63.6 gain0=1.0000 gain x1=0.955 dead1=0.00
+    s1 e13 S2B1 first +32 s*=2         fan0=3.872e-02 x1=      7.4 x2=     11.2 gain0=1.0000 gain x1=0.969 dead1=0.00
+    s1 e14 S2B1 regr  +32 s*=0.5       fan0=3.195e-04 x1=    467.9 x2=    652.4 gain0=1.0000 gain x1=0.946 dead1=0.00
+    s1 e15 S2B1 regr  +32 s*=0.5       fan0=3.293e-04 x1=    355.8 x2=    478.5 gain0=1.0000 gain x1=0.963 dead1=0.00
+    s1 e16 S2B0 first +32 s*=2         fan0=3.625e-02 x1=      3.3 x2=      4.5 gain0=1.0000 gain x1=0.969 dead1=0.00
+    s1 e17 S2B0 regr  +32 s*=0.5       fan0=1.268e-04 x1=    557.1 x2=    735.7 gain0=1.0000 gain x1=0.975 dead1=0.00
+    s1 e18 S2B0 regr  +32 s*=0.5       fan0=1.392e-04 x1=    390.4 x2=    483.9 gain0=1.0000 gain x1=0.981 dead1=0.00
+    s1 e19 S2B0 regr  +32 s*=0.5       fan0=1.349e-04 x1=    294.1 x2=    357.5 gain0=1.0000 gain x1=0.988 dead1=0.00
+    s2 e 0 S0B0 first +32 s*=2         fan0=1.363e-02 x1=     25.7 x2=     39.7 gain0=1.0000 gain x1=0.939 dead1=0.00
+    s2 e 1 S0B0 regr  +32 s*=0.25      fan0=6.358e-05 x1=   3386.2 x2=   5128.4 gain0=1.0000 gain x1=0.859 dead1=0.00
+    s2 e 2 S0B0 regr  +32 s*=0.5       fan0=2.267e-04 x1=    893.3 x2=   1232.0 gain0=1.0000 gain x1=0.845 dead1=0.00
+    s2 e 3 S0B0 regr  +32 s*=0.5       fan0=2.290e-04 x1=    918.7 x2=   1141.7 gain0=1.0000 gain x1=0.838 dead1=0.00
+    s2 e 4 S0B0 regr  +29 s*=0.5       fan0=2.503e-04 x1=    800.8 x2=   1000.6 gain0=1.0000 gain x1=0.836 dead1=0.00
+    s2 e 5 S0B0 regr  +26 s*=0.5       fan0=2.774e-04 x1=    734.2 x2=    884.8 gain0=1.0000 gain x1=0.852 dead1=0.00
+    s2 e 6 S0B0 regr  +20 s*=0.5       fan0=2.895e-04 x1=    663.2 x2=    815.0 gain0=1.0000 gain x1=0.859 dead1=0.00
+    s2 e 7 S0B1 first +32 s*=4         fan0=3.101e-02 x1=      7.1 x2=     11.8 gain0=1.0000 gain x1=0.918 dead1=0.00
+    s2 e 8 S0B1 regr  +31 s*=1         fan0=4.561e-04 x1=    361.7 x2=    504.0 gain0=1.0000 gain x1=0.896 dead1=0.00
+    s2 e 9 S0B0 regr  +11 s*=0.5       fan0=3.650e-04 x1=    392.0 x2=    489.6 gain0=1.0000 gain x1=0.911 dead1=0.00
+    s2 e10 S0B0 regr  +11 s*=0.5       fan0=3.899e-04 x1=    381.8 x2=    462.2 gain0=1.0000 gain x1=0.908 dead1=0.00
+    s2 e11 S0B0 regr  +10 s*=0.5       fan0=4.078e-04 x1=    295.7 x2=    348.6 gain0=1.0000 gain x1=0.926 dead1=0.00
+    s2 e12 S0B0 regr  + 8 s*=0.5       fan0=4.322e-04 x1=    266.7 x2=    348.5 gain0=1.0000 gain x1=0.934 dead1=0.00
+    s2 e13 S0B0 regr  + 7 s*=0.5       fan0=4.212e-04 x1=    226.2 x2=    293.3 gain0=1.0000 gain x1=0.952 dead1=0.00
+    s2 e14 S0B0 regr  + 9 s*=0.5       fan0=4.638e-04 x1=    190.1 x2=    244.1 gain0=1.0000 gain x1=0.954 dead1=0.00
+    s2 e15 S0B0 regr  + 7 s*=0.5       fan0=4.666e-04 x1=    162.5 x2=    203.4 gain0=1.0000 gain x1=0.967 dead1=0.00
+    s2 e16 S0B0 regr  + 7 s*=0.5       fan0=4.750e-04 x1=    131.7 x2=    159.7 gain0=1.0000 gain x1=0.971 dead1=0.00
+    s2 e17 S0B0 regr  + 9 s*=0.25      fan0=1.251e-04 x1=    386.3 x2=    467.6 gain0=1.0000 gain x1=0.980 dead1=0.00
+    s2 e18 S0B0 regr  + 8 s*=0.25      fan0=1.185e-04 x1=    325.4 x2=    409.9 gain0=1.0000 gain x1=0.985 dead1=0.00
+    s2 e19 S0B0 regr  + 8 s*=0.25      fan0=1.145e-04 x1=    274.6 x2=    326.5 gain0=1.0000 gain x1=0.990 dead1=0.00
+  SGD V3:
+    s0 e 0 S0B0 first +32 s*=2         fan0=1.175e-01 x1=      3.8 x2=      6.2 gain0=0.0777 gain x1=3.376 dead1=0.00
+    s0 e 1 S0B0 regr  +30 s*=0.5       fan0=2.036e-02 x1=      1.0 x2=      1.2 gain0=0.0114 gain x1=0.881 dead1=0.00
+    s0 e 2 S0B0 regr  +32 s*=2         fan0=8.259e-02 x1=      1.0 x2=      1.0 gain0=0.0463 gain x1=0.737 dead1=0.00
+    s0 e 3 S0B0 regr  +22 s*=0.25      fan0=9.844e-03 x1=      1.7 x2=      2.0 gain0=0.0167 gain x1=0.891 dead1=0.00
+    s0 e 4 S0B0 regr  +29 s*=0.25      fan0=1.038e-02 x1=      1.4 x2=      1.6 gain0=0.0132 gain x1=0.868 dead1=0.00
+    s0 e 5 S0B0 regr  +30 s*=0.25      fan0=1.054e-02 x1=      1.1 x2=      1.3 gain0=0.0104 gain x1=0.842 dead1=0.00
+    s0 e 6 S0B0 regr  +27 s*=0.25      fan0=1.028e-02 x1=      1.1 x2=      1.2 gain0=0.0084 gain x1=0.855 dead1=0.00
+    s0 e 7 S0B0 regr  +25 s*=0.25      fan0=9.914e-03 x1=      1.1 x2=      1.1 gain0=0.0073 gain x1=0.900 dead1=0.00
+    s0 e 8 S0B0 regr  +32 s*=0.25      fan0=1.039e-02 x1=      1.0 x2=      1.0 gain0=0.0063 gain x1=0.870 dead1=0.00
+    s0 e 9 S2B1 first +32 s*=0.5       fan0=1.035e-01 x1=      3.7 x2=      6.3 gain0=0.0751 gain x1=2.007 dead1=0.03
+    s0 e10 S0B0 regr  +27 s*=0.25      fan0=1.046e-02 x1=      1.0 x2=      1.0 gain0=0.0055 gain x1=0.897 dead1=0.00
+    s0 e11 S2B0 first +32 s*=1         fan0=1.640e-01 x1=      1.3 x2=      1.4 gain0=0.1435 gain x1=0.313 dead1=0.19
+    s0 e12 S2B0 regr  +32 s*=1         fan0=1.461e-01 x1=      1.0 x2=      0.9 gain0=0.0137 gain x1=0.159 dead1=0.72
+    s0 e13 S2B0 regr  +32 s*=1         fan0=1.537e-01 x1=      1.0 x2=      0.9 gain0=0.0165 gain x1=0.117 dead1=0.88
+    s0 e14 S2B0 regr  +32 s*=0.5       fan0=6.766e-02 x1=      1.0 x2=      0.9 gain0=0.0100 gain x1=0.170 dead1=0.69
+    s0 e15 S2B0 regr  +32 s*=0.5       fan0=7.565e-02 x1=      1.0 x2=      0.9 gain0=0.0092 gain x1=0.167 dead1=0.53
+    s0 e16 S2B0 regr  +32 s*=0.25      fan0=3.641e-02 x1=      1.0 x2=      1.0 gain0=0.0044 gain x1=0.413 dead1=0.25
+    s0 e17 S2B0 regr  +32 s*=0.5       fan0=7.514e-02 x1=      1.0 x2=      1.0 gain0=0.0084 gain x1=0.166 dead1=0.53
+    s0 e18 S2B0 regr  +32 s*=0.25      fan0=3.843e-02 x1=      1.0 x2=      1.0 gain0=0.0040 gain x1=0.580 dead1=0.19
+    s0 e19 S2B0 regr  +32 s*=0.25      fan0=3.963e-02 x1=      1.0 x2=      1.0 gain0=0.0039 gain x1=0.696 dead1=0.06
+    s1 e 0 S0B0 first +32 s*=4         fan0=2.235e-01 x1=      2.4 x2=      3.4 gain0=0.1467 gain x1=2.103 dead1=0.00
+    s1 e 1 S0B0 regr  +32 s*=0.5       fan0=2.062e-02 x1=      1.1 x2=      1.1 gain0=0.0119 gain x1=0.865 dead1=0.00
+    s1 e 2 S0B0 regr  +23 s*=2         fan0=7.889e-02 x1=      1.0 x2=      0.9 gain0=0.0489 gain x1=0.701 dead1=0.00
+    s1 e 3 S0B0 regr  +32 s*=0.25      fan0=1.032e-02 x1=      1.7 x2=      2.1 gain0=0.0172 gain x1=0.844 dead1=0.00
+    s1 e 4 S0B0 regr  +23 s*=0.25      fan0=1.042e-02 x1=      1.3 x2=      1.7 gain0=0.0139 gain x1=0.825 dead1=0.00
+    s1 e 5 S0B0 regr  +20 s*=0.25      fan0=9.650e-03 x1=      1.3 x2=      1.4 gain0=0.0113 gain x1=0.855 dead1=0.00
+    s1 e 6 S0B0 regr  +30 s*=0.25      fan0=1.052e-02 x1=      1.2 x2=      1.3 gain0=0.0092 gain x1=0.882 dead1=0.00
+    s1 e 7 S0B0 regr  +24 s*=0.25      fan0=9.723e-03 x1=      1.1 x2=      1.2 gain0=0.0078 gain x1=0.847 dead1=0.00
+    s1 e 8 S0B0 regr  +17 s*=0.25      fan0=9.579e-03 x1=      1.1 x2=      1.1 gain0=0.0071 gain x1=0.869 dead1=0.00
+    s1 e 9 S0B0 regr  +24 s*=0.25      fan0=9.897e-03 x1=      1.0 x2=      1.0 gain0=0.0065 gain x1=0.889 dead1=0.00
+    s1 e10 S0B0 regr  +25 s*=0.25      fan0=9.720e-03 x1=      1.0 x2=      1.0 gain0=0.0058 gain x1=0.855 dead1=0.00
+    s1 e11 S0B0 regr  +28 s*=0.25      fan0=9.908e-03 x1=      1.0 x2=      1.0 gain0=0.0053 gain x1=0.942 dead1=0.00
+    s1 e12 S0B0 regr  +25 s*=0.25      fan0=9.560e-03 x1=      1.0 x2=      1.0 gain0=0.0050 gain x1=0.948 dead1=0.00
+    s1 e13 S2B1 first +32 s*=1         fan0=1.786e-01 x1=      2.4 x2=      3.3 gain0=0.1580 gain x1=1.066 dead1=0.00
+    s1 e14 S2B1 regr  +32 s*=0.5       fan0=6.505e-02 x1=      1.0 x2=      1.1 gain0=0.0174 gain x1=0.819 dead1=0.00
+    s1 e15 S2B1 regr  +32 s*=1         fan0=1.091e-01 x1=      1.0 x2=      1.0 gain0=0.0339 gain x1=0.634 dead1=0.00
+    s1 e16 S2B0 first +32 s*=0.5       fan0=9.673e-02 x1=      1.2 x2=      1.3 gain0=0.0742 gain x1=0.432 dead1=0.06
+    s1 e17 S2B0 regr  +32 s*=1         fan0=1.569e-01 x1=      1.0 x2=      1.0 gain0=0.0082 gain x1=0.115 dead1=1.00
+    s1 e18 S2B0 regr  +32 s*=0.5       fan0=7.700e-02 x1=      1.0 x2=      1.0 gain0=0.0058 gain x1=0.228 dead1=0.44
+    s1 e19 S2B0 regr  +32 s*=0.5       fan0=8.725e-02 x1=      1.0 x2=      1.0 gain0=0.0053 gain x1=0.160 dead1=0.72
+    s2 e 0 S0B0 first +32 s*=2         fan0=1.127e-01 x1=      3.8 x2=      6.2 gain0=0.0742 gain x1=3.356 dead1=0.00
+    s2 e 1 S0B0 regr  +32 s*=0.5       fan0=2.581e-02 x1=      1.1 x2=      1.1 gain0=0.0111 gain x1=0.974 dead1=0.00
+    s2 e 2 S0B0 regr  +21 s*=2         fan0=7.889e-02 x1=      1.0 x2=      1.0 gain0=0.0496 gain x1=0.747 dead1=0.00
+    s2 e 3 S0B0 regr  +28 s*=0.25      fan0=1.016e-02 x1=      1.7 x2=      2.1 gain0=0.0172 gain x1=0.821 dead1=0.00
+    s2 e 4 S0B0 regr  +24 s*=0.25      fan0=9.794e-03 x1=      1.4 x2=      1.5 gain0=0.0134 gain x1=0.828 dead1=0.00
+    s2 e 5 S0B0 regr  +25 s*=0.25      fan0=9.903e-03 x1=      1.2 x2=      1.4 gain0=0.0110 gain x1=0.883 dead1=0.00
+    s2 e 6 S0B0 regr  +22 s*=0.25      fan0=9.671e-03 x1=      1.2 x2=      1.2 gain0=0.0090 gain x1=0.879 dead1=0.00
+    s2 e 7 S0B1 first +32 s*=8         fan0=4.117e-01 x1=      1.1 x2=      1.4 gain0=0.2879 gain x1=0.989 dead1=0.00
+    s2 e 8 S0B1 regr  +32 s*=1         fan0=4.489e-02 x1=      1.0 x2=      1.0 gain0=0.0177 gain x1=0.904 dead1=0.00
+    s2 e 9 S0B0 regr  +23 s*=0.25      fan0=9.751e-03 x1=      1.0 x2=      1.0 gain0=0.0067 gain x1=0.843 dead1=0.00
+    s2 e10 S0B0 regr  +32 s*=0.25      fan0=1.127e-02 x1=      1.0 x2=      1.0 gain0=0.0057 gain x1=0.833 dead1=0.00
+    s2 e11 S0B0 regr  +22 s*=0.25      fan0=9.845e-03 x1=      1.0 x2=      1.0 gain0=0.0054 gain x1=0.835 dead1=0.00
+    s2 e12 S0B0 regr  +24 s*=0.25      fan0=9.955e-03 x1=      1.0 x2=      1.0 gain0=0.0050 gain x1=0.948 dead1=0.00
+    s2 e13 S0B0 regr  +21 s*=0.25      fan0=9.411e-03 x1=      1.0 x2=      1.0 gain0=0.0047 gain x1=0.909 dead1=0.00
+    s2 e14 S0B0 regr  +32 s*=0.25      fan0=1.136e-02 x1=      1.0 x2=      1.0 gain0=0.0042 gain x1=0.925 dead1=0.00
+    s2 e15 S0B0 regr  +31 s*=0.25      fan0=9.925e-03 x1=      1.0 x2=      1.0 gain0=0.0041 gain x1=0.923 dead1=0.00
+    s2 e16 S0B0 regr  +31 s*=0.25      fan0=1.025e-02 x1=      1.0 x2=      1.0 gain0=0.0039 gain x1=0.950 dead1=0.00
+    s2 e17 S0B0 regr  +32 s*=0.25      fan0=9.639e-03 x1=      1.0 x2=      1.0 gain0=0.0037 gain x1=0.949 dead1=0.00
+    s2 e18 S0B0 regr  +32 s*=0.25      fan0=9.705e-03 x1=      1.0 x2=      1.0 gain0=0.0035 gain x1=1.002 dead1=0.00
+    s2 e19 S0B0 regr  +32 s*=0.125     fan0=5.045e-03 x1=      1.0 x2=      1.0 gain0=0.0017 gain x1=0.976 dead1=0.00
+  SGD baseline:
+    s0 e 0 S0B0 first +32 s*=2         fan0=1.175e-01 x1=      6.5 x2=      8.6 gain0=1.0000 gain x1=0.830 dead1=0.00
+    s0 e 1 S0B0 regr  +27 s*=0.5       fan0=1.951e-02 x1=     17.3 x2=     23.3 gain0=1.0000 gain x1=0.830 dead1=0.00
+    s0 e 2 S0B0 regr  +20 s*=0.5       fan0=1.886e-02 x1=     15.4 x2=     19.0 gain0=1.0000 gain x1=0.834 dead1=0.00
+    s0 e 3 S0B0 regr  +13 s*=0.5       fan0=1.916e-02 x1=     14.0 x2=     17.3 gain0=1.0000 gain x1=0.833 dead1=0.00
+    s0 e 4 S0B0 regr  +20 s*=0.5       fan0=1.908e-02 x1=     14.0 x2=     16.4 gain0=1.0000 gain x1=0.845 dead1=0.00
+    s0 e 5 S0B0 regr  +13 s*=0.5       fan0=1.906e-02 x1=     13.8 x2=     16.2 gain0=1.0000 gain x1=0.853 dead1=0.00
+    s0 e 6 S0B0 regr  +16 s*=0.5       fan0=1.819e-02 x1=     13.5 x2=     15.8 gain0=1.0000 gain x1=0.855 dead1=0.00
+    s0 e 7 S0B0 regr  +15 s*=0.5       fan0=1.805e-02 x1=     13.7 x2=     15.1 gain0=1.0000 gain x1=0.864 dead1=0.00
+    s0 e 8 S0B0 regr  +16 s*=0.5       fan0=1.833e-02 x1=     13.2 x2=     14.8 gain0=1.0000 gain x1=0.873 dead1=0.00
+    s0 e 9 S2B1 first +32 s*=1         fan0=1.594e-01 x1=      4.8 x2=      5.8 gain0=1.0000 gain x1=0.790 dead1=0.00
+    s0 e10 S0B0 regr  +17 s*=0.5       fan0=1.863e-02 x1=     10.7 x2=     12.8 gain0=1.0000 gain x1=0.899 dead1=0.00
+    s0 e11 S2B0 first +32 s*=1         fan0=1.389e-01 x1=      3.5 x2=      4.1 gain0=1.0000 gain x1=0.736 dead1=0.00
+    s0 e12 S2B0 regr  +32 s*=0.25      fan0=2.477e-02 x1=     10.7 x2=     12.3 gain0=1.0000 gain x1=0.831 dead1=0.00
+    s0 e13 S2B0 regr  +32 s*=0.5       fan0=4.747e-02 x1=      4.8 x2=      5.3 gain0=1.0000 gain x1=0.881 dead1=0.00
+    s0 e14 S2B0 regr  +32 s*=0.5       fan0=3.831e-02 x1=      4.6 x2=      5.1 gain0=1.0000 gain x1=0.918 dead1=0.00
+    s0 e15 S2B0 regr  +32 s*=0.5       fan0=3.430e-02 x1=      4.4 x2=      4.8 gain0=1.0000 gain x1=0.940 dead1=0.00
+    s0 e16 S2B0 regr  +32 s*=0.5       fan0=3.545e-02 x1=      3.5 x2=      3.9 gain0=1.0000 gain x1=0.956 dead1=0.00
+    s0 e17 S2B0 regr  +32 s*=0.5       fan0=3.642e-02 x1=      2.8 x2=      3.1 gain0=1.0000 gain x1=0.969 dead1=0.00
+    s0 e18 S2B0 regr  +32 s*=0.5       fan0=3.281e-02 x1=      2.6 x2=      2.8 gain0=1.0000 gain x1=0.979 dead1=0.00
+    s0 e19 S2B0 regr  +32 s*=0.5       fan0=3.091e-02 x1=      2.1 x2=      2.2 gain0=1.0000 gain x1=0.988 dead1=0.00
+    s1 e 0 S0B0 first +32 s*=4         fan0=2.235e-01 x1=      3.4 x2=      4.5 gain0=1.0000 gain x1=0.818 dead1=0.00
+    s1 e 1 S0B0 regr  +21 s*=0.5       fan0=1.959e-02 x1=     16.7 x2=     22.9 gain0=1.0000 gain x1=0.826 dead1=0.00
+    s1 e 2 S0B0 regr  +23 s*=0.5       fan0=2.028e-02 x1=     14.0 x2=     18.6 gain0=1.0000 gain x1=0.839 dead1=0.00
+    s1 e 3 S0B0 regr  +19 s*=0.5       fan0=1.967e-02 x1=     14.0 x2=     16.7 gain0=1.0000 gain x1=0.837 dead1=0.00
+    s1 e 4 S0B0 regr  +18 s*=0.5       fan0=1.902e-02 x1=     13.6 x2=     15.9 gain0=1.0000 gain x1=0.845 dead1=0.00
+    s1 e 5 S0B0 regr  +14 s*=0.5       fan0=1.873e-02 x1=     14.0 x2=     16.1 gain0=1.0000 gain x1=0.851 dead1=0.00
+    s1 e 6 S0B0 regr  +14 s*=0.5       fan0=1.851e-02 x1=     13.9 x2=     16.0 gain0=1.0000 gain x1=0.858 dead1=0.00
+    s1 e 7 S0B0 regr  +17 s*=0.5       fan0=1.891e-02 x1=     13.1 x2=     15.2 gain0=1.0000 gain x1=0.864 dead1=0.00
+    s1 e 8 S0B0 regr  +14 s*=0.5       fan0=1.857e-02 x1=     12.4 x2=     14.3 gain0=1.0000 gain x1=0.875 dead1=0.00
+    s1 e 9 S0B0 regr  +17 s*=0.5       fan0=1.826e-02 x1=     12.5 x2=     14.2 gain0=1.0000 gain x1=0.887 dead1=0.00
+    s1 e10 S0B0 regr  +15 s*=0.5       fan0=1.827e-02 x1=     11.9 x2=     13.1 gain0=1.0000 gain x1=0.896 dead1=0.00
+    s1 e11 S0B0 regr  +15 s*=1         fan0=3.780e-02 x1=      5.6 x2=      6.2 gain0=1.0000 gain x1=0.910 dead1=0.00
+    s1 e12 S0B0 regr  +16 s*=0.5       fan0=1.774e-02 x1=      9.8 x2=     11.8 gain0=1.0000 gain x1=0.923 dead1=0.00
+    s1 e13 S2B1 first +32 s*=1         fan0=1.774e-01 x1=      3.6 x2=      4.3 gain0=1.0000 gain x1=0.835 dead1=0.00
+    s1 e14 S2B1 regr  +32 s*=0.25      fan0=1.769e-02 x1=     12.3 x2=     16.4 gain0=1.0000 gain x1=0.927 dead1=0.00
+    s1 e15 S2B1 regr  +32 s*=0.5       fan0=3.056e-02 x1=      4.9 x2=      5.9 gain0=1.0000 gain x1=0.953 dead1=0.00
+    s1 e16 S2B0 first +32 s*=0.5       fan0=7.373e-02 x1=      4.2 x2=      4.8 gain0=1.0000 gain x1=0.879 dead1=0.00
+    s1 e17 S2B0 regr  +32 s*=0.25      fan0=2.317e-02 x1=      5.9 x2=      6.8 gain0=1.0000 gain x1=0.949 dead1=0.00
+    s1 e18 S2B0 regr  +32 s*=0.5       fan0=4.073e-02 x1=      3.0 x2=      3.3 gain0=1.0000 gain x1=0.966 dead1=0.00
+    s1 e19 S2B0 regr  +32 s*=0.5       fan0=3.623e-02 x1=      2.3 x2=      2.5 gain0=1.0000 gain x1=0.982 dead1=0.00
+    s2 e 0 S0B0 first +32 s*=2         fan0=1.127e-01 x1=      6.5 x2=      8.9 gain0=1.0000 gain x1=0.824 dead1=0.00
+    s2 e 1 S0B0 regr  +32 s*=0.5       fan0=2.135e-02 x1=     16.0 x2=     21.8 gain0=1.0000 gain x1=0.828 dead1=0.00
+    s2 e 2 S0B0 regr  +16 s*=0.5       fan0=1.877e-02 x1=     15.9 x2=     20.0 gain0=1.0000 gain x1=0.828 dead1=0.00
+    s2 e 3 S0B0 regr  +16 s*=0.5       fan0=1.830e-02 x1=     14.9 x2=     18.3 gain0=1.0000 gain x1=0.833 dead1=0.00
+    s2 e 4 S0B0 regr  +13 s*=0.5       fan0=1.842e-02 x1=     15.0 x2=     17.3 gain0=1.0000 gain x1=0.844 dead1=0.00
+    s2 e 5 S0B0 regr  +14 s*=0.5       fan0=1.796e-02 x1=     15.3 x2=     17.3 gain0=1.0000 gain x1=0.843 dead1=0.00
+    s2 e 6 S0B0 regr  +20 s*=0.5       fan0=1.895e-02 x1=     13.3 x2=     15.4 gain0=1.0000 gain x1=0.857 dead1=0.00
+    s2 e 7 S0B1 first +32 s*=4         fan0=2.142e-01 x1=      2.1 x2=      2.7 gain0=1.0000 gain x1=0.872 dead1=0.00
+    s2 e 8 S0B1 regr  +26 s*=1         fan0=3.883e-02 x1=      5.1 x2=      6.7 gain0=1.0000 gain x1=0.886 dead1=0.00
+    s2 e 9 S0B0 regr  + 9 s*=0.5       fan0=1.832e-02 x1=     11.7 x2=     13.8 gain0=1.0000 gain x1=0.886 dead1=0.00
+    s2 e10 S0B0 regr  +14 s*=0.5       fan0=1.835e-02 x1=     11.5 x2=     13.0 gain0=1.0000 gain x1=0.884 dead1=0.00
+    s2 e11 S0B0 regr  +15 s*=0.5       fan0=1.920e-02 x1=     10.8 x2=     12.0 gain0=1.0000 gain x1=0.896 dead1=0.00
+    s2 e12 S0B0 regr  +10 s*=0.5       fan0=1.830e-02 x1=      9.6 x2=     10.8 gain0=1.0000 gain x1=0.910 dead1=0.00
+    s2 e13 S0B0 regr  +15 s*=0.5       fan0=1.896e-02 x1=      9.2 x2=     10.5 gain0=1.0000 gain x1=0.922 dead1=0.00
+    s2 e14 S0B0 regr  +31 s*=0.5       fan0=2.026e-02 x1=      7.3 x2=      8.2 gain0=1.0000 gain x1=0.938 dead1=0.00
+    s2 e15 S0B0 regr  +17 s*=0.5       fan0=1.943e-02 x1=      6.8 x2=      7.8 gain0=1.0000 gain x1=0.950 dead1=0.00
+    s2 e16 S0B0 regr  +13 s*=0.5       fan0=1.808e-02 x1=      6.2 x2=      7.4 gain0=1.0000 gain x1=0.961 dead1=0.00
+    s2 e17 S0B0 regr  +12 s*=0.5       fan0=1.814e-02 x1=      5.5 x2=      6.1 gain0=1.0000 gain x1=0.971 dead1=0.00
+    s2 e18 S0B0 regr  +13 s*=0.5       fan0=1.798e-02 x1=      4.7 x2=      5.2 gain0=1.0000 gain x1=0.979 dead1=0.00
+    s2 e19 S0B0 regr  +15 s*=0.5       fan0=1.785e-02 x1=      3.7 x2=      4.1 gain0=1.0000 gain x1=0.986 dead1=0.00
+
+----------------------------------------------------------------------------------------------------
+4. Score lead per event (forced sequence: about scores, not choices)
+----------------------------------------------------------------------------------------------------
+  SGD gf1        seed 0: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.492; max 0.492 at e0; median e1-19 0.007
+  SGD gf1        seed 1: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.479; max 0.479 at e0; median e1-19 0.008
+  SGD gf1        seed 2: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.393; max 0.393 at e0; median e1-19 0.010
+  SGD V3         seed 0: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.492; max 0.492 at e0; median e1-19 0.006
+  SGD V3         seed 1: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.479; max 0.479 at e0; median e1-19 0.005
+  SGD V3         seed 2: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.393; max 0.393 at e0; median e1-19 0.006
+  SGD baseline   seed 0: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.492; max 0.492 at e0; median e1-19 0.007
+  SGD baseline   seed 1: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.479; max 0.479 at e0; median e1-19 0.008
+  SGD baseline   seed 2: lead > 1 at  0/20 (events 1-19:  0/19) events []; event 0 0.393; max 0.393 at e0; median e1-19 0.009
+  Adam gf1       seed 0: lead > 1 at  2/20 (events 1-19:  1/19) events [0, 1]; event 0 3.183; max 3.183 at e0; median e1-19 0.191
+  Adam gf1       seed 1: lead > 1 at  2/20 (events 1-19:  1/19) events [0, 1]; event 0 3.578; max 3.578 at e0; median e1-19 0.317
+  Adam gf1       seed 2: lead > 1 at  2/20 (events 1-19:  1/19) events [0, 1]; event 0 3.576; max 3.576 at e0; median e1-19 0.430
+  Adam V3        seed 0: lead > 1 at 10/20 (events 1-19:  9/19) events [0, 1, 2, 3, 4, 5, 6, 7, 8, 10]; event 0 3.183; max 3.376 at e2; median e1-19 0.986
+  Adam V3        seed 1: lead > 1 at 13/20 (events 1-19: 12/19) events [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; event 0 3.578; max 3.578 at e0; median e1-19 1.293
+  Adam V3        seed 2: lead > 1 at 20/20 (events 1-19: 19/19) events [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; event 0 3.576; max 3.576 at e0; median e1-19 1.385
+  Adam baseline  seed 0: lead > 1 at  2/20 (events 1-19:  1/19) events [0, 1]; event 0 3.183; max 3.183 at e0; median e1-19 0.271
+  Adam baseline  seed 1: lead > 1 at  2/20 (events 1-19:  1/19) events [0, 1]; event 0 3.578; max 3.578 at e0; median e1-19 0.380
+  Adam baseline  seed 2: lead > 1 at  1/20 (events 1-19:  0/19) events [0]; event 0 3.576; max 3.576 at e0; median e1-19 0.403
+
+Per-event score leads, SGD arms:
+  seed 0, sequence 00000000060222222222
+    SGD gf1       0.49 0.13 0.07 0.03 0.02 0.02 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+    SGD V3        0.49 0.21 0.10 0.04 0.02 0.02 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+    SGD baseline  0.49 0.11 0.06 0.04 0.02 0.02 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  seed 1, sequence 00000000000006662222
+    SGD gf1       0.48 0.09 0.05 0.03 0.02 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.00 0.00 0.00
+    SGD V3        0.48 0.16 0.09 0.04 0.02 0.01 0.01 0.01 0.00 0.00 0.01 0.00 0.00 0.01 0.00 0.00 0.00 0.00 0.00 0.00
+    SGD baseline  0.48 0.09 0.06 0.03 0.02 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.00 0.00
+  seed 2, sequence 00000004400000000000
+    SGD gf1       0.39 0.12 0.05 0.04 0.03 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01
+    SGD V3        0.39 0.17 0.09 0.04 0.02 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.00 0.01 0.01 0.01 0.00 0.00 0.01
+    SGD baseline  0.39 0.11 0.06 0.04 0.02 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01
+
+Events 1-19: median over the three seeds of each arm's per-seed median score lead:
+  SGD gf1       : per seed 0.007 / 0.008 / 0.010
+  SGD V3        : per seed 0.006 / 0.005 / 0.006
+  SGD baseline  : per seed 0.007 / 0.008 / 0.009
+  Adam gf1      : per seed 0.191 / 0.317 / 0.430
+  Adam V3       : per seed 0.986 / 1.293 / 1.385
+  Adam baseline : per seed 0.271 / 0.380 / 0.403
+
+SGD V3 / SGD gf1 score-lead ratio at events 1-3 (both identity init; differ in install gain):
+  seed 0: SGD 1.59 1.40 1.26; Adam (V3 / gf1) 2.52 5.16 4.84
+  seed 1: SGD 1.79 1.94 1.38; Adam (V3 / gf1) 2.63 4.13 4.73
+  seed 2: SGD 1.39 1.78 1.07; Adam (V3 / gf1) 2.53 3.62 4.08
+
+SGD gf1 realised lead (line_search_all), eval and installed-train mode, and top-1 agreement with the score:
+  seed 0: eval  realised lead > 1 at  6/20: 0.52 0.56 0.98 0.95 1.14 0.92 0.90 0.87 1.02 0.65 0.95 1.00 0.98 1.05 0.94 1.03 1.07 1.09 0.99 0.68
+          train realised lead > 1 at  3/20: 0.21 0.49 0.37 0.63 0.30 0.46 0.70 0.81 1.20 0.53 0.87 0.88 2.01 0.56 0.47 0.84 0.94 0.91 1.14 0.41
+          score's top layer differs from the realised top layer at 18/20 (eval), 13/20 (train)
+  seed 1: eval  realised lead > 1 at  6/20: 0.85 0.85 1.16 0.96 0.85 0.84 1.03 0.90 0.77 0.74 0.87 0.90 0.84 0.78 1.05 0.96 1.00 1.21 0.96 1.07
+          train realised lead > 1 at  7/20: 0.68 0.49 1.12 1.04 0.69 0.68 0.58 0.48 0.54 0.46 0.47 0.85 0.48 0.42 1.21 1.35 1.30 1.13 0.84 1.05
+          score's top layer differs from the realised top layer at 17/20 (eval), 15/20 (train)
+  seed 2: eval  realised lead > 1 at 13/20: 0.61 1.03 0.86 0.98 1.21 1.05 0.90 1.16 0.93 0.94 1.03 0.96 1.30 1.36 1.04 1.37 1.27 1.01 1.41 1.41
+          train realised lead > 1 at  4/20: 0.21 0.26 0.34 0.68 0.56 0.81 0.53 0.76 0.63 0.82 nan 0.70 5.44 1.36 0.54 2.46 0.95 0.91 1.71 0.88
+          score's top layer differs from the realised top layer at 18/20 (eval), 15/20 (train)
+
+Spread across the 8 layers at each SGD gf1 event: max/min of the score against max/min of the
+realised drop (only events where every drop is positive), median over events:
+  seed 0: score max/min median 220.5 (n=20); eval drop max/min median 1.83 (n=20); train drop max/min median 3.68 (n=18)
+  seed 1: score max/min median 238.4 (n=20); eval drop max/min median 1.86 (n=20); train drop max/min median 3.12 (n=17)
+  seed 2: score max/min median 285.6 (n=20); eval drop max/min median 1.81 (n=20); train drop max/min median 3.41 (n=17)
+
+SGD V3 realised lead at events 0-3 (A1 probe, twin of round-3 SGD V3), for comparison:
+  seed 0: score 0.49 0.21 0.10 0.04; eval 0.52 0.64 0.93 0.85; train 0.21 0.49 0.49 0.66
+  seed 1: score 0.48 0.16 0.09 0.04; eval 0.85 1.05 0.87 0.93; train 0.68 0.43 0.67 0.50
+  seed 2: score 0.39 0.17 0.09 0.04; eval 0.61 0.93 0.92 0.89; train 0.21 0.40 0.52 0.51

@@ -1,0 +1,6 @@
+round-4 stage B adam (6 runs) Spearman(score, train drop): median -0.048 over 120 events
+round-4 stage B adam (6 runs) Spearman(score, eval drop): median -0.024 over 120 events
+round-4 stage B sgd (3 runs) Spearman(score, train drop): median +0.214 over 60 events
+round-4 stage B sgd (3 runs) Spearman(score, eval drop): median -0.310 over 60 events
+round-4 stage B all (9 runs) Spearman(score, train drop): median +0.036 over 180 events
+round-4 stage B all (9 runs) Spearman(score, eval drop): median -0.071 over 180 events

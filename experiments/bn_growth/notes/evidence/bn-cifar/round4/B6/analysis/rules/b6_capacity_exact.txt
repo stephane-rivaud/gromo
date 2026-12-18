@@ -1,0 +1,12 @@
+V3       drop-train seed 0: 2877048 / 1696458 - 1 = +0.6959  |diff| > 0.15: True
+V3       drop-train seed 1: 1871010 / 1549002 - 1 = +0.2079  |diff| > 0.15: True
+V3       drop-train seed 2: 2500318 / 922314 - 1 = +1.7109  |diff| > 0.15: True
+baseline drop-train seed 0: 2414008 / 2079976 - 1 = +0.1606  |diff| > 0.15: True
+baseline drop-train seed 1: 2456324 / 2059228 - 1 = +0.1928  |diff| > 0.15: True
+baseline drop-train seed 2: 2384540 / 2198658 - 1 = +0.0845  |diff| > 0.15: False
+V3       drop-eval  seed 0: 1530570 / 1696458 - 1 = -0.0978  |diff| > 0.15: False
+V3       drop-eval  seed 1: 2396842 / 1549002 - 1 = +0.5473  |diff| > 0.15: True
+V3       drop-eval  seed 2: 3138364 / 922314 - 1 = +2.4027  |diff| > 0.15: True
+baseline drop-eval  seed 0: 1565894 / 2079976 - 1 = -0.2472  |diff| > 0.15: True
+baseline drop-eval  seed 1: 1891988 / 2059228 - 1 = -0.0812  |diff| > 0.15: False
+baseline drop-eval  seed 2: 1870010 / 2198658 - 1 = -0.1495  |diff| > 0.15: False

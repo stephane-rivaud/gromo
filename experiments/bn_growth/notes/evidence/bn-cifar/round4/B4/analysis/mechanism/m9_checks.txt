@@ -1,0 +1,15 @@
+1. Train-loss gap V3 - baseline over epochs 1-50
+   lr0.005 s0: max +0.3339 at ep12; min +0.0000; final train loss V3 0.2819 base 0.0998
+   lr0.005 s1: max +0.2659 at ep8; min +0.0000; final train loss V3 0.2735 base 0.0999
+   lr0.005 s2: max +0.3383 at ep12; min +0.0000; final train loss V3 0.2730 base 0.0906
+   lr0.05 s0: max +0.0437 at ep3; min +0.0000; final train loss V3 0.0635 base 0.0480
+   lr0.05 s1: max +0.0349 at ep22; min -0.0043; final train loss V3 0.0632 base 0.0588
+   lr0.05 s2: max +0.0757 at ep3; min +0.0000; final train loss V3 0.0681 base 0.0287
+
+2. Output-scale budget proxy at epoch 50 (first / regrowths / total; alive-weighted total)
+   lr0.005 s0: V3 31.3 / 1.2 / 32.5 (alive 32.4);  base 66.8 / 74.4 / 141.2 (alive 141.2);  V3/base total 0.23, first 0.47, regrowths 0.016
+   lr0.005 s1: V3 30.4 / 4.2 / 34.7 (alive 33.6);  base 65.5 / 82.1 / 147.6 (alive 147.6);  V3/base total 0.23, first 0.46, regrowths 0.052
+   lr0.005 s2: V3 34.3 / 1.0 / 35.3 (alive 35.2);  base 64.7 / 70.0 / 134.7 (alive 134.7);  V3/base total 0.26, first 0.53, regrowths 0.015
+   lr0.05 s0: V3 46.4 / 10.1 / 56.6 (alive 53.7);  base 72.3 / 116.4 / 188.7 (alive 188.7);  V3/base total 0.30, first 0.64, regrowths 0.087
+   lr0.05 s1: V3 31.1 / 14.8 / 45.9 (alive 43.6);  base 61.2 / 177.2 / 238.4 (alive 238.4);  V3/base total 0.19, first 0.51, regrowths 0.083
+   lr0.05 s2: V3 49.4 / 7.7 / 57.0 (alive 52.9);  base 60.4 / 93.0 / 153.3 (alive 153.3);  V3/base total 0.37, first 0.82, regrowths 0.082

@@ -1,0 +1,74 @@
+== Identity check: eval_gain_new at install vs s* (V3 arms, B6) ==
+  V3-train: max relative |eval_gain - s*| = 3.55e-08
+  V3-eval: max relative |eval_gain - s*| = 2.18e-08
+
+== C5: median g@inst / s* by kind and stage ==
+  V3-train  first : S0 0.0397 (n=1); S1 0.0566 (n=4); S2 0.1519 (n=5); S3 0.4211 (n=5)
+  V3-train  regrow: S1 0.0435 (n=7); S2 0.1332 (n=10); S3 0.8809 (n=28)
+  V3-eval   first : S0 0.0380 (n=2); S1 0.0548 (n=5); S2 0.1486 (n=3); S3 0.4027 (n=3)
+  V3-eval   regrow: S0 0.0349 (n=11); S1 0.0569 (n=7); S2 0.0978 (n=14); S3 0.5518 (n=15)
+  V3        first : S0 0.0374 (n=4); S2 0.1501 (n=4)
+  V3        regrow: S0 0.0265 (n=39); S2 0.0337 (n=13)
+  gf1       first : S0 0.5000 (n=3); S1 0.5000 (n=3); S2 0.5000 (n=6)
+  gf1       regrow: S0 2.0000 (n=3); S2 2.0000 (n=45)
+
+== C6/C7: pooled regrowths per arm ==
+  V3-train   regrowths n=45: median gain inst 0.1446 +2 0.1080 ep50 0.1508; inst>=0.05 31/45; dead pc +2 1/45 50 8/45; proxy +2 1/45 50 8/45; first installs n=15 median inst 0.3039
+      s0: regrowths 14, inst<0.05 2, dead50 pc 0/14 px 0/14, dead+2 pc 0/14 px 0/14
+      s1: regrowths 15, inst<0.05 3, dead50 pc 1/15 px 1/15, dead+2 pc 0/15 px 0/15
+      s2: regrowths 16, inst<0.05 9, dead50 pc 7/16 px 7/16, dead+2 pc 1/16 px 1/16
+  V3-eval    regrowths n=47: median gain inst 0.0252 +2 0.0068 ep50 0.0047; inst>=0.05 17/47; dead pc +2 14/47 50 27/47; proxy +2 17/47 50 26/47; first installs n=13 median inst 0.2204
+      s0: regrowths 15, inst<0.05 15, dead50 pc 13/15 px 13/15, dead+2 pc 10/15 px 11/15
+      s1: regrowths 16, inst<0.05 14, dead50 pc 13/16 px 13/16, dead+2 pc 4/16 px 6/16
+      s2: regrowths 16, inst<0.05 1, dead50 pc 1/16 px 0/16, dead+2 pc 0/16 px 0/16
+  base-train regrowths n=47: median gain inst 1.0000 +2 0.8576 ep50 0.6750; inst>=0.05 47/47; dead pc +2 0/47 50 0/47; proxy +2 0/47 50 0/47; first installs n=13 median inst 1.0000
+      s0: regrowths 16, inst<0.05 0, dead50 pc 0/16 px 0/16, dead+2 pc 0/16 px 0/16
+      s1: regrowths 17, inst<0.05 0, dead50 pc 0/17 px 0/17, dead+2 pc 0/17 px 0/17
+      s2: regrowths 14, inst<0.05 0, dead50 pc 0/14 px 0/14, dead+2 pc 0/14 px 0/14
+  base-eval  regrowths n=40: median gain inst 1.0000 +2 0.8445 ep50 0.7408; inst>=0.05 40/40; dead pc +2 0/40 50 0/40; proxy +2 0/40 50 0/40; first installs n=20 median inst 1.0000
+      s0: regrowths 14, inst<0.05 0, dead50 pc 0/14 px 0/14, dead+2 pc 0/14 px 0/14
+      s1: regrowths 13, inst<0.05 0, dead50 pc 0/13 px 0/13, dead+2 pc 0/13 px 0/13
+      s2: regrowths 13, inst<0.05 0, dead50 pc 0/13 px 0/13, dead+2 pc 0/13 px 0/13
+  V3         regrowths n=52: median gain inst 0.0087 +2 0.0014 ep50 0.0011; inst>=0.05 1/52; dead pc +2 0/0 50 0/0; proxy +2 39/52 50 50/52; first installs n=8 median inst 0.1151
+      s0: regrowths 17, inst<0.05 17, dead50 pc 0/0 px 17/17, dead+2 pc 0/0 px 11/17
+      s1: regrowths 17, inst<0.05 16, dead50 pc 0/0 px 15/17, dead+2 pc 0/0 px 10/17
+      s2: regrowths 18, inst<0.05 18, dead50 pc 0/0 px 18/18, dead+2 pc 0/0 px 18/18
+  base       regrowths n=48: median gain inst 1.0000 +2 0.8548 ep50 0.6900; inst>=0.05 48/48; dead pc +2 0/0 50 0/0; proxy +2 0/48 50 0/48; first installs n=12 median inst 1.0000
+      s0: regrowths 16, inst<0.05 0, dead50 pc 0/0 px 0/16, dead+2 pc 0/0 px 0/16
+      s1: regrowths 16, inst<0.05 0, dead50 pc 0/0 px 0/16, dead+2 pc 0/0 px 0/16
+      s2: regrowths 16, inst<0.05 0, dead50 pc 0/0 px 0/16, dead+2 pc 0/0 px 0/16
+  gf1        regrowths n=48: median gain inst 1.0000 +2 0.8643 ep50 0.7641; inst>=0.05 48/48; dead pc +2 0/48 50 0/48; proxy +2 0/48 50 0/48; first installs n=12 median inst 1.0000
+      s0: regrowths 16, inst<0.05 0, dead50 pc 0/16 px 0/16, dead+2 pc 0/16 px 0/16
+      s1: regrowths 16, inst<0.05 0, dead50 pc 0/16 px 0/16, dead+2 pc 0/16 px 0/16
+      s2: regrowths 16, inst<0.05 0, dead50 pc 0/16 px 0/16, dead+2 pc 0/16 px 0/16
+
+== C6/C7: V3-train regrowths by stage ==
+  S1 n=7: inst 0.0435 +2 0.0146 50 0.0107; dead50 pc 3/7 px 3/7
+  S2 n=10: inst 0.0321 +2 0.0088 50 0.0062; dead50 pc 5/10 px 5/10
+  S3 n=28: inst 0.2814 +2 0.2288 50 0.2821; dead50 pc 0/28 px 0/28
+  dead at 50 (pc): [(1, 10, 'S2B1', 0.0304), (2, 3, 'S2B1', 0.0393), (2, 5, 'S2B1', 0.0337), (2, 8, 'S1B0', 0.0295), (2, 9, 'S1B0', 0.0435), (2, 10, 'S1B0', 0.052), (2, 14, 'S2B1', 0.0188), (2, 15, 'S2B1', 0.0164)]
+  of which inst < 0.05: 7
+  dead at +2 (pc): [(2, 8, 'S1B0', 0.0295)]
+  proxy dead 50 equal to pc dead 50 per event: True
+  V3 partner regrowths gain inst >= 0.05: [(1, 1, 'S0B0', 0.1199)]
+  V3 partner regrowths by stage: {0: (39, 0.006919077131897211, 0.0010617547668516636, 0.0008819330250844359), 2: (13, 0.009028173983097076, 0.0028394083492457867, 0.002332786563783884)}
+
+== C14/C15: V3-eval seeds ==
+  s0: stage0 first installs gain [0.0739, 0.0781]; stage0 regrowths n=11
+      st0 regrow inst median 0.0157 range 0.0076-0.0242; +2 0.0029; 50 0.0012; dead pc +2 10/11 50 10/11
+      all regrowths n=15: inst<0.05 15; dead50 pc 13/15; layers of dead: ['S0B0', 'S0B1', 'S2B1']; final 88.73
+  s1: stage0 first installs gain []; stage0 regrowths n=0
+      all regrowths n=16: inst<0.05 14; dead50 pc 13/16; layers of dead: ['S1B1', 'S2B1']; final 88.84
+  s2: stage0 first installs gain []; stage0 regrowths n=0
+      all regrowths n=16: inst<0.05 1; dead50 pc 1/16; layers of dead: ['S2B1']; final 90.46
+  V3 partner stage-0 regrowths n=39: inst median 0.0069; proxy dead +2 36/39 50 38/39
+
+== C10: per V3-by-drop run ==
+  V3-train s0: acc 90.73 dead regrowth ch 0 channel-level dead (all events) 52.0 (regrowths 32.0) stage3 ch 281 params 2877048
+  V3-train s1: acc 89.39 dead regrowth ch 32 channel-level dead (all events) 52.0 (regrowths 52.0) stage3 ch 140 params 1871010
+  V3-train s2: acc 89.35 dead regrowth ch 224 channel-level dead (all events) 213.0 (regrowths 213.0) stage3 ch 138 params 2500318
+  V3-eval s0: acc 88.73 dead regrowth ch 416 channel-level dead (all events) 400.0 (regrowths 400.0) stage3 ch 0 params 1530570
+  V3-eval s1: acc 88.84 dead regrowth ch 416 channel-level dead (all events) 386.0 (regrowths 385.0) stage3 ch 16 params 2396842
+  V3-eval s2: acc 90.46 dead regrowth ch 32 channel-level dead (all events) 22.0 (regrowths 22.0) stage3 ch 345 params 3138364
+  Spearman acc~deadch -0.971; acc~chlevel(all) -0.899; acc~chlevel(regrowths) -0.943; acc~stage3 +0.943; acc~params +0.771; params~deadch -0.618
+  acc - baseline partner: ['V3-train s0 +0.19', 'V3-train s1 -1.56', 'V3-train s2 -1.60', 'V3-eval s0 -1.81', 'V3-eval s1 -2.11', 'V3-eval s2 -0.49']

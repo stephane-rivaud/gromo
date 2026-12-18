@@ -1,0 +1,48 @@
+#!/bin/bash
+# One task of the BatchNorm growth follow-up grid (see cifar_growth.py
+# followup_configurations). Submitted with margaret.sh, which exports
+# UV_PROJECT_ENVIRONMENT, MARGARET_JOB_DIR, PYTHONPATH and the [datasets]
+# variables (CIFAR10_ROOT). Extra arguments go to cifar_growth.py. Stage A is
+# --array=0-31; stage B (the placement replay, --array=32-37) is submitted with
+# --dependency=afterany:<stage A job> and --force-source-dir <stage A job dir>/results.
+# Round 3 is --array=38-71 with --force-source-dir <stage A job dir>/results (its
+# replays read stage A's finished runs, so it needs no dependency). Round 4 is
+# --array=72-152 with the same --force-source-dir: 72-143 are probes of 1-8
+# minutes, 144-152 full runs that replay stage A's V3 runs.
+#
+# Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
+# until their first different growth decision (initialisation depends on the GPU
+# type). The exclusion keeps margpu017-019 and 021-023: margpu020 has a GPU slot
+# torch cannot use, and --require-gpu stops a task on any node not listed here.
+#SBATCH --job-name=bn-followup
+#SBATCH --output=slurm_logs/bn-followup-%A_%a.out
+#SBATCH --error=slurm_logs/bn-followup-%A_%a.err
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32G
+#SBATCH --time=05:00:00
+#SBATCH --exclude=margpu00[1-9],margpu01[0-6],margpu020,margpu02[4-9]
+# SIGTERM two minutes before the time limit; python (exec'd below) records it.
+#SBATCH --signal=B:TERM@120
+set -euo pipefail
+
+PYTHON="${UV_PROJECT_ENVIRONMENT:?UV_PROJECT_ENVIRONMENT is not set}/bin/python"
+# Growth statistics on a widened 32x32 stage allocate large, varying blocks.
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+DATA_ROOT="${CIFAR10_ROOT:-/scratch/${USER}/datasets/cifar10}"
+
+echo "host=$(hostname) task=${SLURM_ARRAY_TASK_ID:-0} sha=${MARGARET_SHA:-unknown}"
+echo "gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader | head -1) data=${DATA_ROOT}"
+echo "job_dir=${MARGARET_JOB_DIR:-unset}"
+
+# A test batch of 250 instead of 1000: the first grid's widest runs peaked at
+# 12.8-15 GiB per epoch with batch-1000 test evaluation, above a 2080 Ti's 10.6
+# GiB (two of its three out-of-memory failures were 1000 MiB test-batch
+# allocations, on the 8 GiB RTX 2080).
+exec "${PYTHON}" -u experiments/bn_growth/cifar_growth.py \
+  --device cuda \
+  --data-root "${DATA_ROOT}" \
+  --followup-index "${SLURM_ARRAY_TASK_ID:-0}" \
+  --require-gpu "RTX 2080 Ti" \
+  --eval-batch-size 250 \
+  "$@"

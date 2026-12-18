@@ -1,0 +1,151 @@
+index map 72-143: 72 names
+missing: [] extra: []
+data problems: none
+probe-events: 225
+
+Edge cases
+  score: denominator <= 0 at 0; numerator < 0 at 0; best set mixing stages at 0
+  drop_eval: denominator <= 0 at 0; numerator < 0 at 0; best set mixing stages at 0
+  drop_train: denominator <= 0 at 0; numerator < 0 at 14; best set mixing stages at 0
+    negative numerators: ['resnet18_adam_baseline_eval_seed0_lsall_stop2', 'resnet18_adam_baseline_eval_seed1_lsall_stop2', 'resnet18_adam_baseline_eval_seed2_lr0.0001_lsall_stop2', 'resnet18_adam_baseline_eval_seed2_lsall_stop2', 'resnet18_adamw_baseline_eval_seed0_wd0.25_lsall_stop2', 'resnet18_adamw_baseline_eval_seed1_wd0.25_lsall_stop2', 'resnet18_adamw_baseline_eval_seed2_wd0.25_lsall_stop2', 'resnet18_sgd_baseline_eval_seed0_lr0.005_lsall_stop2', 'resnet18_sgd_baseline_eval_seed0_lr0.005_wd0_lsall_stop2', 'resnet18_sgd_baseline_eval_seed0_wd0_lsall_stop2', 'resnet18_sgd_baseline_eval_seed1_lr0.005_lsall_stop2', 'resnet18_sgd_baseline_eval_seed1_lr0.005_wd0_lsall_stop2', 'resnet18_sgd_baseline_eval_seed2_lr0.005_lsall_stop2', 'resnet18_sgd_baseline_eval_seed2_lr0.005_wd0_lsall_stop2'] events [0]
+  non-positive scores: 0
+  exact ties in best sets: {('score', (0, 4), 0): 51, ('drop_eval', (0, 4), 0): 12}
+  event 0, score: layer 0 == layer 4 at 72/72; max rel diff 0
+  event 0, drop_eval: layer 0 == layer 4 at 72/72; max rel diff 0
+  event 0, drop_train: layer 0 == layer 4 at 72/72; max rel diff 0
+  event-0 probes whose score of 0 and 4 differ: 0 []
+  max |drop from loss_best_eval - drop from min(curve)| = 0
+  best_amplitude != argmin(curve): 0
+
+RULE 1: A1 Adam V3 probes, events 1-3
+  eval seed 0: qualifying 3, below 1 2 -> holds; e1:score 2.825 real 1.023 (stage0 best L[4] other best L[1]; L0-only 0.885) e2:score 3.376 real 0.781 (stage0 best L[4] other best L[7]; L0-only 0.696) e3:score 2.355 real 0.917 (stage0 best L[4] other best L[6]; L0-only 0.802)
+  eval seed 1: qualifying 3, below 1 3 -> holds; e1:score 3.245 real 0.877 (stage0 best L[0] other best L[6]; L0-only 0.877) e2:score 2.956 real 0.990 (stage0 best L[4] other best L[1]; L0-only 0.929) e3:score 2.363 real 0.927 (stage0 best L[0] other best L[6]; L0-only 0.927)
+  eval seed 2: qualifying 3, below 1 2 -> holds; e1:score 2.973 real 0.860 (stage0 best L[4] other best L[3]; L0-only 0.760) e2:score 2.479 real 1.036 (stage0 best L[4] other best L[2]; L0-only 0.885) e3:score 2.644 real 0.881 (stage0 best L[4] other best L[6]; L0-only 0.630)
+  eval: 3/3 seeds -> rule HOLDS
+  train seed 0: qualifying 3, below 1 3 -> holds; e1:score 2.825 real 0.367 (stage0 best L[4] other best L[3]; L0-only 0.299) e2:score 3.376 real 0.343 (stage0 best L[4] other best L[6]; L0-only 0.212) e3:score 2.355 real 0.578 (stage0 best L[0] other best L[6]; L0-only 0.578)
+  train seed 1: qualifying 3, below 1 3 -> holds; e1:score 3.245 real 0.773 (stage0 best L[0] other best L[7]; L0-only 0.773) e2:score 2.956 real 0.678 (stage0 best L[4] other best L[5]; L0-only 0.632) e3:score 2.363 real 0.523 (stage0 best L[0] other best L[3]; L0-only 0.523)
+  train seed 2: qualifying 3, below 1 3 -> holds; e1:score 2.973 real 0.461 (stage0 best L[4] other best L[6]; L0-only 0.347) e2:score 2.479 real 0.759 (stage0 best L[4] other best L[2]; L0-only 0.583) e3:score 2.644 real 0.738 (stage0 best L[4] other best L[6]; L0-only 0.387)
+  train: 3/3 seeds -> rule HOLDS
+    s0 e1 drops eval 0.0589 0.0666 0.0485 0.0615 0.0681 0.0650 0.0521 0.0619
+    s0 e1 drops train 0.0070 0.0083 0.0110 0.0233 0.0086 0.0092 0.0084 0.0131
+    s0 e1 score 7.921e-03 2.124e-03 2.247e-03 5.332e-04 7.433e-03 2.202e-03 2.804e-03 5.070e-04
+    s0 e2 drops eval 0.0262 0.0264 0.0232 0.0353 0.0294 0.0302 0.0305 0.0377
+    s0 e2 drops train 0.0013 0.0041 0.0036 0.0029 0.0021 0.0012 0.0062 0.0037
+    s0 e2 score 4.302e-03 9.125e-04 9.930e-04 2.856e-04 3.706e-03 9.969e-04 1.274e-03 2.386e-04
+    s0 e3 drops eval 0.0893 0.0768 0.1009 0.0775 0.1021 0.0778 0.1114 0.0732
+    s0 e3 drops train 0.0104 0.0090 0.0094 0.0096 0.0094 0.0088 0.0181 0.0062
+    s0 e3 score 6.564e-03 1.679e-03 2.142e-03 5.933e-04 6.238e-03 1.738e-03 2.788e-03 5.762e-04
+    s1 e1 drops eval 0.0715 0.0618 0.0331 0.0602 0.0543 0.0656 0.0815 0.0646
+    s1 e1 drops train 0.0109 0.0100 0.0069 0.0115 0.0057 0.0063 0.0129 0.0141
+    s1 e1 score 5.763e-03 1.204e-03 1.429e-03 4.193e-04 4.836e-03 1.262e-03 1.776e-03 4.087e-04
+    s1 e2 drops eval 0.1402 0.1509 0.1362 0.1298 0.1494 0.1079 0.0873 0.1210
+    s1 e2 drops train 0.0122 0.0173 0.0176 0.0156 0.0130 0.0192 0.0183 0.0107
+    s1 e2 score 1.416e-02 3.480e-03 4.125e-03 1.008e-03 1.318e-02 3.671e-03 4.791e-03 1.046e-03
+    s1 e3 drops eval 0.1457 0.1229 0.1304 0.0928 0.1186 0.1323 0.1571 0.1185
+    s1 e3 drops train 0.0085 0.0043 0.0133 0.0162 0.0048 0.0055 0.0092 0.0059
+    s1 e3 score 9.327e-03 2.887e-03 3.256e-03 7.322e-04 8.362e-03 3.156e-03 3.947e-03 7.372e-04
+    s2 e1 drops eval 0.0854 0.1087 0.1066 0.1124 0.0967 0.1087 0.0994 0.1119
+    s2 e1 drops train 0.0104 0.0129 0.0161 0.0163 0.0138 0.0125 0.0299 0.0184
+    s2 e1 score 1.301e-02 3.182e-03 3.619e-03 8.590e-04 1.257e-02 3.242e-03 4.374e-03 8.520e-04
+    s2 e2 drops eval 0.0672 0.0655 0.0759 0.0564 0.0787 0.0656 0.0412 0.0547
+    s2 e2 drops train 0.0074 0.0076 0.0126 0.0071 0.0096 0.0077 0.0104 0.0098
+    s2 e2 score 5.465e-03 1.386e-03 1.752e-03 4.317e-04 4.921e-03 1.438e-03 2.205e-03 4.123e-04
+    s2 e3 drops eval 0.0249 0.0332 0.0324 0.0331 0.0349 0.0151 0.0396 0.0303
+    s2 e3 drops train 0.0065 0.0081 0.0051 0.0075 0.0123 0.0049 0.0167 0.0097
+    s2 e3 score 3.871e-03 9.346e-04 1.194e-03 3.001e-04 3.448e-03 9.394e-04 1.464e-03 2.597e-04
+
+RULE 2: A0 Adam reference, event 0
+  eval: above 1 in 1/3 -> FAILS; s0 score 3.183 real 1.057 (num 0.1009 L0 0.1009 L4 0.1009, den 0.0954 L[7]); s1 score 3.578 real 0.592 (num 0.0292 L0 0.0292 L4 0.0292, den 0.0494 L[5]); s2 score 3.576 real 0.854 (num 0.0531 L0 0.0531 L4 0.0531, den 0.0622 L[3])
+  train: above 1 in 0/3 -> FAILS; s0 score 3.183 real -12.019 (num -0.3278 L0 -0.3278 L4 -0.3278, den 0.0273 L[6]); s1 score 3.578 real -0.672 (num -0.0254 L0 -0.0254 L4 -0.0254, den 0.0377 L[6]); s2 score 3.576 real -6.651 (num -0.2134 L0 -0.2134 L4 -0.2134, den 0.0321 L[6])
+  train_pass: above 1 in 0/3 -> FAILS; s0 score 3.183 real -3.145 (num -0.0697 L0 -0.0697 L4 -0.0697, den 0.0222 L[6]); s1 score 3.578 real 0.022 (num 0.0007 L0 0.0007 L4 0.0007, den 0.0299 L[6]); s2 score 3.576 real -1.365 (num -0.0447 L0 -0.0447 L4 -0.0447, den 0.0328 L[6])
+  V3 install (A1 V3 event 0) eval: 1.057/0.592/0.854
+  V3 install (A1 V3 event 0) train: 0.262/0.106/0.521
+  event-0 identity across Adam-reference probes (lr 1e-3, no decay):
+    seed 0: 11 probes (1 baseline, 10 V3); scores identical True; V3 copies identical in all ls fields True; baseline vs V3: curves max rel 6.6e-08, loss_best_eval max |d| 1.5e-08, best_amp same True, loss_before same True, eval lead base 1.0573 V3 1.0573; stage0 train loss base 1.6609 V3 1.3270 before 1.3331
+    seed 1: 11 probes (1 baseline, 10 V3); scores identical True; V3 copies identical in all ls fields True; baseline vs V3: curves max rel 4.1e-08, loss_best_eval max |d| 1.5e-08, best_amp same True, loss_before same True, eval lead base 0.5923 V3 0.5923; stage0 train loss base 1.4107 V3 1.3821 before 1.3853
+    seed 2: 11 probes (1 baseline, 10 V3); scores identical True; V3 copies identical in all ls fields True; baseline vs V3: curves max rel 5.2e-08, loss_best_eval max |d| 3e-08, best_amp same True, loss_before same True, eval lead base 0.8537 V3 0.8537; stage0 train loss base 1.6023 V3 1.3807 before 1.3889
+  A0 settings, event 0 (score / eval / train):
+    A0 adam_baseline_eval: s0 3.183/1.057/-12.019 | s1 3.578/0.592/-0.672 | s2 3.576/0.854/-6.651
+    A0 adam_baseline_eval_lr0.0001: s0 1.328/0.466/0.294 | s1 1.537/0.020/0.186 | s2 1.612/0.338/-0.162
+    A0 adamw_baseline_eval_wd0.25: s0 2.343/0.741/-6.303 | s1 2.653/0.631/-0.771 | s2 2.698/0.724/-8.972
+    A0 sgd_baseline_eval: s0 0.492/0.523/0.190 | s1 0.479/0.848/0.768 | s2 0.393/0.614/0.642
+    A0 sgd_baseline_eval_lr0.005: s0 1.377/0.451/-1.039 | s1 1.932/0.631/-1.013 | s2 1.989/1.107/-2.798
+    A0 sgd_baseline_eval_lr0.005_wd0: s0 1.496/0.527/-0.004 | s1 1.871/0.712/-1.199 | s2 2.086/0.928/-1.717
+    A0 sgd_baseline_eval_wd0: s0 0.645/0.746/-0.522 | s1 0.640/0.432/0.391 | s2 0.635/0.694/0.742
+  A0 probe-events with score lead > 1: 15; of them eval lead > 1: [('resnet18_adam_baseline_eval_seed0_lsall_stop2', 1.057), ('resnet18_sgd_baseline_eval_seed2_lr0.005_lsall_stop2', 1.107)]
+  A0 probe-events with negative stage-0 train drop: 14/21
+
+B6: disagreement fractions
+  all stage-A probe-events                 n=225 layer eval 189/225 (84%), train 189/225 (84%); stage eval 110/225 (49%), train 133/225 (59%); layer(0~4 at e0) eval 189/225 (84%), train 189/225 (84%)
+  events 1-3 only                          n=153 layer eval 129/153 (84%), train 123/153 (80%); stage eval 71/153 (46%), train 82/153 (54%); layer(0~4 at e0) eval 129/153 (84%), train 123/153 (80%)
+  event 0 only                             n= 72 layer eval 60/72 (83%), train 66/72 (92%); stage eval 39/72 (54%), train 51/72 (71%); layer(0~4 at e0) eval 60/72 (83%), train 66/72 (92%)
+  Adam lr 1e-3 (adam+adamw) events         n=150 layer eval 123/150 (82%), train 137/150 (91%); stage eval 95/150 (63%), train 120/150 (80%); layer(0~4 at e0) eval 123/150 (82%), train 137/150 (91%)
+  A0 adam_baseline_eval                    n=  3 layer eval 2/3 (67%), train 3/3 (100%); stage eval 2/3 (67%), train 3/3 (100%); layer(0~4 at e0) eval 2/3 (67%), train 3/3 (100%)
+  A0 adam_baseline_eval_lr0.0001           n=  3 layer eval 3/3 (100%), train 3/3 (100%); stage eval 3/3 (100%), train 3/3 (100%); layer(0~4 at e0) eval 3/3 (100%), train 3/3 (100%)
+  A0 adamw_baseline_eval_wd0.25            n=  3 layer eval 3/3 (100%), train 3/3 (100%); stage eval 3/3 (100%), train 3/3 (100%); layer(0~4 at e0) eval 3/3 (100%), train 3/3 (100%)
+  A0 sgd_baseline_eval                     n=  3 layer eval 3/3 (100%), train 1/3 (33%); stage eval 0/3 (0%), train 0/3 (0%); layer(0~4 at e0) eval 3/3 (100%), train 1/3 (33%)
+  A0 sgd_baseline_eval_lr0.005             n=  3 layer eval 2/3 (67%), train 3/3 (100%); stage eval 2/3 (67%), train 3/3 (100%); layer(0~4 at e0) eval 2/3 (67%), train 3/3 (100%)
+  A0 sgd_baseline_eval_lr0.005_wd0         n=  3 layer eval 3/3 (100%), train 3/3 (100%); stage eval 3/3 (100%), train 3/3 (100%); layer(0~4 at e0) eval 3/3 (100%), train 3/3 (100%)
+  A0 sgd_baseline_eval_wd0                 n=  3 layer eval 3/3 (100%), train 2/3 (67%); stage eval 0/3 (0%), train 0/3 (0%); layer(0~4 at e0) eval 3/3 (100%), train 2/3 (67%)
+  A1 adam_V3_eval                          n= 12 layer eval 11/12 (92%), train 12/12 (100%); stage eval 9/12 (75%), train 12/12 (100%); layer(0~4 at e0) eval 11/12 (92%), train 12/12 (100%)
+  A1 adam_V3_eval_gf1                      n= 12 layer eval 8/12 (67%), train 7/12 (58%); stage eval 7/12 (58%), train 5/12 (42%); layer(0~4 at e0) eval 8/12 (67%), train 7/12 (58%)
+  A1 adamw_V3_eval_wd0.25                  n= 12 layer eval 10/12 (83%), train 9/12 (75%); stage eval 7/12 (58%), train 9/12 (75%); layer(0~4 at e0) eval 10/12 (83%), train 9/12 (75%)
+  A1 adamw_V3_eval_wd0.25_gf1              n= 12 layer eval 11/12 (92%), train 12/12 (100%); stage eval 6/12 (50%), train 3/12 (25%); layer(0~4 at e0) eval 11/12 (92%), train 12/12 (100%)
+  A1 sgd_V3_eval                           n= 12 layer eval 12/12 (100%), train 9/12 (75%); stage eval 1/12 (8%), train 0/12 (0%); layer(0~4 at e0) eval 12/12 (100%), train 9/12 (75%)
+  A1 sgd_V3_eval_gf1                       n= 12 layer eval 9/12 (75%), train 7/12 (58%); stage eval 2/12 (17%), train 2/12 (17%); layer(0~4 at e0) eval 9/12 (75%), train 7/12 (58%)
+  A1 sgd_V3_eval_wd0                       n= 12 layer eval 11/12 (92%), train 7/12 (58%); stage eval 1/12 (8%), train 0/12 (0%); layer(0~4 at e0) eval 11/12 (92%), train 7/12 (58%)
+  A1 sgd_V3_eval_wd0_gf1                   n= 12 layer eval 10/12 (83%), train 8/12 (67%); stage eval 2/12 (17%), train 1/12 (8%); layer(0~4 at e0) eval 10/12 (83%), train 8/12 (67%)
+  A2                                       n= 72 layer eval 56/72 (78%), train 67/72 (93%); stage eval 46/72 (64%), train 62/72 (86%); layer(0~4 at e0) eval 56/72 (78%), train 67/72 (93%)
+  A3                                       n= 36 layer eval 32/36 (89%), train 33/36 (92%); stage eval 16/36 (44%), train 24/36 (67%); layer(0~4 at e0) eval 32/36 (89%), train 33/36 (92%)
+  dedup:
+    eval: 168 unique decisions; layer disagree 142 (85%), stage disagree 81 (48%)
+    train: 168 unique decisions; layer disagree 137 (82%), stage disagree 92 (55%)
+    eval: 156 unique score vectors (event 0 merged across variants)
+    train: 156 unique score vectors (event 0 merged across variants)
+    eval: median shortfall 0.206; layer disagreement beyond 5%: 180/225
+    eval: median Spearman(score, drop) +0.060
+    train: median shortfall 0.467; layer disagreement beyond 5%: 182/225
+    train: median Spearman(score, drop) -0.190
+
+SANITY
+  protected events: 12: [('seed0', 2), ('seed0', 3), ('seed1', 2), ('seed1', 3), ('seed2', 2), ('seed2', 3)]
+  max |inst-search| eval 0.1055 at ('resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8', 3); train 0.008522 at ('resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8', 3)
+  without protected events: eval 5.96e-07 at ('resnet18_sgd_baseline_eval_seed1_lsall_stop2', 0); train 5.96e-08 at ('resnet18_adam_V3_eval_seed0_forced_lsall_stop8', 1)
+  line_search == curves[chosen] (20 amplitudes): 225/225; s* == best_amplitude[chosen]: 225/225
+  loss_before equal: 225/225; every curve's s=0 value == loss_before_eval: 225/225
+    resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 e2: inst-search eval 0.0025 (0.11 of search drop), train 0.0022 (0.35); protected 32
+    resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 e3: inst-search eval 0.0266 (0.29 of search drop), train 0.0031 (0.46); protected 64
+    resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 e2: inst-search eval 0.0113 (0.09 of search drop), train 0.0022 (0.21); protected 32
+    resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 e3: inst-search eval 0.0165 (0.18 of search drop), train 0.0030 (0.41); protected 64
+    resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 e2: inst-search eval 0.0114 (0.22 of search drop), train 0.0015 (0.24); protected 32
+    resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 e3: inst-search eval 0.0206 (0.77 of search drop), train 0.0085 (0.53); protected 64
+    resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 e2: inst-search eval 0.0224 (0.10 of search drop), train -0.0008 (-0.41); protected 30
+    resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 e3: inst-search eval 0.0138 (0.24 of search drop), train 0.0043 (0.48); protected 56
+    resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 e2: inst-search eval 0.0417 (0.39 of search drop), train 0.0064 (0.54); protected 32
+    resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 e3: inst-search eval 0.1055 (0.38 of search drop), train 0.0066 (1.06); protected 53
+    resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 e2: inst-search eval 0.0189 (0.25 of search drop), train 0.0016 (0.29); protected 32
+    resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 e3: inst-search eval 0.0359 (0.48 of search drop), train 0.0005 (0.08); protected 51
+
+WHAT CHANGED: V3's lock-in decisions
+  seed 0: decision at event 2; free grows 0, replay grows 6; scores identical True; probe scores identical True
+    round 2 (installed, two runs): score 0/6 3.376, eval 0.860, train 0.212
+    probe 0 vs 6: score 3.376, eval 0.860, train 0.212
+    probe all 8: score 3.376, eval 0.781, train 0.343; best other eval L[7], train L[6]; best overall eval L[7], train L[6]
+  seed 1: decision at event 2; free grows 0, replay grows 6; scores identical True; probe scores identical True
+    round 2 (installed, two runs): score 0/6 2.956, eval 1.606, train 0.663
+    probe 0 vs 6: score 2.956, eval 1.606, train 0.663
+    probe all 8: score 2.956, eval 0.990, train 0.678; best other eval L[1], train L[5]; best overall eval L[1], train L[5]
+  seed 2: decision at event 1; free grows 0, replay grows 6; scores identical True; probe scores identical True
+    round 2 (installed, two runs): score 0/6 2.973, eval 0.859, train 0.347
+    probe 0 vs 6: score 2.973, eval 0.859, train 0.347
+    probe all 8: score 2.973, eval 0.860, train 0.461; best other eval L[3], train L[6]; best overall eval L[3], train L[6]
+  probe events 1-3, A1 Adam V3, layer 0 vs layer 6:
+    s0 e1: score 2.825, eval 1.130, train 0.827; all 8: 2.825/1.023/0.367; score best L[0], drop best eval L[4] train L[3]
+    s0 e2: score 3.376, eval 0.860, train 0.212; all 8: 3.376/0.781/0.343; score best L[0], drop best eval L[7] train L[6]
+    s0 e3: score 2.355, eval 0.802, train 0.578; all 8: 2.355/0.917/0.578; score best L[0], drop best eval L[6] train L[6]
+    s1 e1: score 3.245, eval 0.877, train 0.847; all 8: 3.245/0.877/0.773; score best L[0], drop best eval L[6] train L[7]
+    s1 e2: score 2.956, eval 1.606, train 0.663; all 8: 2.956/0.990/0.678; score best L[0], drop best eval L[1] train L[5]
+    s1 e3: score 2.363, eval 0.927, train 0.926; all 8: 2.363/0.927/0.523; score best L[0], drop best eval L[6] train L[3]
+    s2 e1: score 2.973, eval 0.859, train 0.347; all 8: 2.973/0.860/0.461; score best L[0], drop best eval L[3] train L[6]
+    s2 e2: score 2.479, eval 1.631, train 0.708; all 8: 2.479/1.036/0.759; score best L[0], drop best eval L[4] train L[2]
+    s2 e3: score 2.644, eval 0.630, train 0.387; all 8: 2.644/0.881/0.738; score best L[0], drop best eval L[6] train L[6]

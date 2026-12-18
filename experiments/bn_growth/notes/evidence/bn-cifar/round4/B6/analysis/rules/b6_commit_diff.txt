@@ -1,0 +1,5 @@
+ experiments/bn_growth/checks/b6_compare.py          | 17 ++++++++++++-----
+ experiments/bn_growth/checks/b6_precheck_compare.py |  5 ++++-
+ 2 files changed, 16 insertions(+), 6 deletions(-)
+harness diff lines:        0
+src/gromo diff lines:        0

@@ -1,0 +1,4 @@
+train exclusive h/d IQR 0.651-1.125 | V3 share q 0.575-0.909 | baseline share q 6.444-27.899
+train inclusive h/d IQR 0.660-1.117 | V3 share q 0.591-0.901 | baseline share q 6.497-25.783
+eval exclusive h/d IQR 0.828-1.152 | V3 share q 0.146-0.428 | baseline share q 0.155-0.380
+eval inclusive h/d IQR 0.834-1.148 | V3 share q 0.154-0.425 | baseline share q 0.160-0.376

@@ -1,0 +1,12 @@
+/scratch/strivaud/venvs/gromo-bn-proto/6c4760f91246/bin/python -u /scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/experiments/bn_growth/cifar_growth.py --device cpu --smoke --followup-index 168 --eval-batch-size 100 --data-root /scratch/strivaud/datasets/cifar10 --output-dir /scratch/strivaud/jobs/gromo-bn-proto/4dba1c21-20261218T111855Z/results/b6-checks/k5_index168
+resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval: None on marg021
+/scratch/strivaud/worktrees/gromo-bn-proto/4dba1c21a0c3e57af061f5e3003167d37cba9c1b/src/gromo/modules/growing_module.py:1335: UserWarning: The computation of the activation gradient does not work necessarily with <class 'gromo.modules.growing_dropout.GrowingDropout2d'> in a Sequential. We will try to compute it numerically.
+  warnings.warn(
+/scratch/strivaud/venvs/gromo-bn-proto/6c4760f91246/lib/python3.13/site-packages/torch/nn/modules/dropout.py:176: UserWarning: dropout2d: Received a 0-D input to dropout2d, which is deprecated and will result in an error in a future release. To retain the behavior and silence this warning, please use dropout instead. Note that dropout2d exists to provide channel-wise dropout on inputs with 2 spatial dimensions, a channel dimension, and an optional batch dimension (i.e. 3D or 4D inputs).
+  return F.dropout2d(input, self.p, self.training, self.inplace)
+epoch 1: grew RestrictedConv2dGrowingModule(Stage 1 Block 0(second_layer)) +4 s*=32 rejected=False gap_train=-0.145 test 0.1100->0.1325
+epoch 1/3 lr=0.001 train=2.1543 test_acc=0.1100 params=183754 (4.9s)
+epoch 2: grew RestrictedConv2dGrowingModule(Stage 2 Block 1(second_layer)) +4 s*=8 rejected=False gap_train=-0.06724 test 0.2225->0.2775
+epoch 2/3 lr=0.00075 train=2.0130 test_acc=0.2225 params=190674 (4.8s)
+epoch 3/3 lr=0.00025 train=1.9891 test_acc=0.2825 params=209114 (5.7s)
+done resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval: test accuracy 0.2713

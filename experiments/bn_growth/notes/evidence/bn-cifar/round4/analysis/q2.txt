@@ -1,0 +1,498 @@
+Round 4, question 2: kill mechanism (A3 probes and controls)
+dead: dead_fraction_new >= 0.5 (dead_fraction_new = share of the event's channels with beta/|gamma| < -3)
+
+====================================================================================================
+0. Checks
+====================================================================================================
+config resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8: ok
+config resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8: ok
+config resnet18_sgd_V3_eval_seed0_forced_lsall_stop8: ok
+config resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8: ok
+config resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8: ok
+config resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8: ok
+config resnet18_sgd_V3_eval_seed1_forced_lsall_stop8: ok
+config resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8: ok
+config resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8: ok
+config resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8: ok
+config resnet18_sgd_V3_eval_seed2_forced_lsall_stop8: ok
+config resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8: ok
+
+Control vs round-3 twin, exact equality of the fields used here, epochs 1-8, growth 0-3:
+  resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed0_keepopt_replay-V3: SAME
+  resnet18_sgd_V3_eval_seed0_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed0_replay-adam-V3: SAME
+  resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed1_keepopt_replay-V3: SAME
+  resnet18_sgd_V3_eval_seed1_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed1_replay-adam-V3: SAME
+  resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed2_keepopt_replay-V3: SAME
+  resnet18_sgd_V3_eval_seed2_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed2_replay-adam-V3: SAME
+
+Protected vs control, exact equality, epochs 1-6, growth 0-1, and event 2's search (before apply_change):
+  adam-keep seed 0: SAME (incl. protected channels_before_protection[event 1] == control channels_after_growth[event 1])
+  sgd seed 0: SAME (incl. protected channels_before_protection[event 1] == control channels_after_growth[event 1])
+  adam-keep seed 1: SAME (incl. protected channels_before_protection[event 1] == control channels_after_growth[event 1])
+  sgd seed 1: SAME (incl. protected channels_before_protection[event 1] == control channels_after_growth[event 1])
+  adam-keep seed 2: SAME (incl. protected channels_before_protection[event 1] == control channels_after_growth[event 1])
+  sgd seed 2: SAME (incl. protected channels_before_protection[event 1] == control channels_after_growth[event 1])
+
+====================================================================================================
+1. Event 1's channels (first regrowth of Stage0Block0): state at each point
+====================================================================================================
+points: inst = growth[1].channels_installed (epoch 4, right after install); ep6/ep7/ep8 = epoch records;
+        g2/g3 = growth[2|3].channels_after_growth; pre2/pre3 = protection.channels_before_protection
+        (protected arms only: after apply_change, before the restore)
+
+resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8  [adam-keep control seed 0]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01411    0.04008        0.5   -0.01581         0
+  ep6       0.01288    0.07333     0.1489    -0.2492         0
+  g2        0.01288      1.218     0.1489    -0.2492         0
+  ep7      0.002349      1.217   0.007833     -7.105     0.875
+  ep8      0.001954      1.217   0.007031     -8.278    0.9375
+  g3       0.001954      1.217   0.007031     -8.278    0.9375
+
+resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8  [adam-keep control seed 1]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst       0.0153    0.03821        0.5   -0.00649         0
+  ep6       0.01254    0.07736     0.1242    -0.3417         0
+  g2        0.01254      1.346     0.1242    -0.3417         0
+  ep7      0.001908      1.345   0.006215     -8.579    0.9062
+  ep8       0.00186      1.345   0.006434     -8.826    0.9062
+  g3        0.00186      1.345   0.006434     -8.826    0.9062
+
+resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8  [adam-keep control seed 2]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01464    0.04171        0.5 -5.646e-04         0
+  ep6       0.01241    0.07166     0.1351    -0.2859         0
+  g2        0.01241       1.34     0.1351    -0.2859         0
+  ep7      0.002538      1.338   0.007809     -7.334    0.9375
+  ep8      0.002172      1.338    0.00764     -8.298    0.9375
+  g3       0.002172      1.338    0.00764     -8.298    0.9375
+
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8  [adam-keep protected seed 0]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01411    0.04008        0.5   -0.01581         0
+  ep6       0.01288    0.07333     0.1489    -0.2492         0
+  pre2      0.01288      1.218     0.1489    -0.2492         0
+  g2        0.01288    0.07333     0.1489    -0.2492         0
+  ep7       0.01477      0.102     0.1191    -0.2697         0
+  ep8        0.0203     0.1551     0.1146    -0.3229         0
+  pre3       0.0203      1.035     0.1146    -0.3229         0
+  g3         0.0203     0.1551     0.1146    -0.3229         0
+
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8  [adam-keep protected seed 1]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst       0.0153    0.03821        0.5   -0.00649         0
+  ep6       0.01254    0.07736     0.1242    -0.3417         0
+  pre2      0.01254      1.346     0.1242    -0.3417         0
+  g2        0.01254    0.07736     0.1242    -0.3417         0
+  ep7       0.01472     0.1028     0.1119    -0.3564         0
+  ep8       0.01656     0.1477    0.09332    -0.4982         0
+  pre3      0.01656      1.242    0.09332    -0.4982         0
+  g3        0.01656     0.1477    0.09332    -0.4982         0
+
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8  [adam-keep protected seed 2]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01464    0.04171        0.5 -5.646e-04         0
+  ep6       0.01241    0.07166     0.1351    -0.2859         0
+  pre2      0.01241       1.34     0.1351    -0.2859         0
+  g2        0.01241    0.07166     0.1351    -0.2859         0
+  ep7       0.01462     0.1047     0.1167    -0.3436         0
+  ep8       0.01765     0.1373    0.09212    -0.3314         0
+  pre3      0.01765       4.57    0.09212    -0.3314         0
+  g3        0.01765     0.1373    0.09212    -0.3314         0
+
+resnet18_adam_V3_eval_seed0_keepopt_replay-V3  [adam-keep twin seed 0]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01411    0.04008        0.5   -0.01581         0
+  ep6       0.01288    0.07333     0.1489    -0.2492         0
+  ep7      0.002349      1.217   0.007833     -7.105     0.875
+  ep8      0.001954      1.217   0.007031     -8.278    0.9375
+
+resnet18_adam_V3_eval_seed1_keepopt_replay-V3  [adam-keep twin seed 1]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst       0.0153    0.03821        0.5   -0.00649         0
+  ep6       0.01254    0.07736     0.1242    -0.3417         0
+  ep7      0.001908      1.345   0.006215     -8.579    0.9062
+  ep8       0.00186      1.345   0.006434     -8.826    0.9062
+
+resnet18_adam_V3_eval_seed2_keepopt_replay-V3  [adam-keep twin seed 2]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01464    0.04171        0.5 -5.646e-04         0
+  ep6       0.01241    0.07166     0.1351    -0.2859         0
+  ep7      0.002538      1.338   0.007809     -7.334    0.9375
+  ep8      0.002172      1.338    0.00764     -8.298    0.9375
+
+resnet18_sgd_V3_eval_seed0_forced_lsall_stop8  [sgd control seed 0]  event-1 channels [32, 62]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01135    0.02036        0.5   0.006885         0
+  ep6       0.01189    0.02357     0.3954     0.1033         0
+  g2        0.01189      4.003     0.3954     0.1033         0
+  ep7      0.005157       3.65    0.02544     -9.906       0.9
+  ep8      0.004699      3.326    0.02781     -9.932       0.9
+  g3       0.004699      3.326    0.02781     -9.932       0.9
+
+resnet18_sgd_V3_eval_seed1_forced_lsall_stop8  [sgd control seed 1]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst       0.0119    0.02062        0.5   0.001825         0
+  ep6       0.01128    0.02302     0.3793    0.03178         0
+  g2        0.01128      3.871     0.3793    0.03178         0
+  ep7      0.005566      3.529    0.02642     -9.389         1
+  ep8      0.004949      3.215    0.02868     -10.18         1
+  g3       0.004949      3.215    0.02868     -10.18         1
+
+resnet18_sgd_V3_eval_seed2_forced_lsall_stop8  [sgd control seed 2]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01106    0.02581        0.5  -0.004079         0
+  ep6       0.01193    0.02817      0.402    0.05558         0
+  g2        0.01193      3.962      0.402    0.05558         0
+  ep7      0.006975      3.612     0.0251     -7.826    0.8438
+  ep8      0.006287      3.291    0.02662     -9.081     0.875
+  g3       0.006287      3.291    0.02662     -9.081     0.875
+
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8  [sgd protected seed 0]  event-1 channels [32, 62]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01135    0.02036        0.5   0.006885         0
+  ep6       0.01189    0.02357     0.3954     0.1033         0
+  pre2      0.01189      4.003     0.3954     0.1033         0
+  g2        0.01189    0.02357     0.3954     0.1033         0
+  ep7       0.01374    0.02665     0.5358     0.1533         0
+  ep8       0.01637    0.03157     0.6654     0.1918         0
+  pre3      0.01637       4.24     0.6654     0.1918         0
+  g3        0.01637    0.03157     0.6654     0.1918         0
+
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8  [sgd protected seed 1]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst       0.0119    0.02062        0.5   0.001825         0
+  ep6       0.01128    0.02302     0.3793    0.03178         0
+  pre2      0.01128      3.871     0.3793    0.03178         0
+  g2        0.01128    0.02302     0.3793    0.03178         0
+  ep7       0.01329    0.02604     0.5128     0.1059         0
+  ep8       0.01691    0.03171     0.7154     0.1355         0
+  pre3      0.01691      4.232     0.7154     0.1355         0
+  g3        0.01691    0.03171     0.7154     0.1355         0
+
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8  [sgd protected seed 2]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01106    0.02581        0.5  -0.004079         0
+  ep6       0.01193    0.02817      0.402    0.05558         0
+  pre2      0.01193      3.962      0.402    0.05558         0
+  g2        0.01193    0.02817      0.402    0.05558         0
+  ep7       0.01364    0.03018     0.5409     0.1365         0
+  ep8       0.01793    0.03421     0.7133     0.1767         0
+  pre3      0.01793      4.418     0.7133     0.1767         0
+  g3        0.01793    0.03421     0.7133     0.1767         0
+
+resnet18_sgd_V3_eval_seed0_replay-adam-V3  [sgd twin seed 0]  event-1 channels [32, 62]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01135    0.02036        0.5   0.006885         0
+  ep6       0.01189    0.02357     0.3954     0.1033         0
+  ep7      0.005157       3.65    0.02544     -9.906       0.9
+  ep8      0.004699      3.326    0.02781     -9.932       0.9
+
+resnet18_sgd_V3_eval_seed1_replay-adam-V3  [sgd twin seed 1]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst       0.0119    0.02062        0.5   0.001825         0
+  ep6       0.01128    0.02302     0.3793    0.03178         0
+  ep7      0.005566      3.529    0.02642     -9.389         1
+  ep8      0.004949      3.215    0.02868     -10.18         1
+
+resnet18_sgd_V3_eval_seed2_replay-adam-V3  [sgd twin seed 2]  event-1 channels [32, 64]
+  point        gain    fan_out  eval_gain   beta/|g| dead_frac
+  inst      0.01106    0.02581        0.5  -0.004079         0
+  ep6       0.01193    0.02817      0.402    0.05558         0
+  ep7      0.006975      3.612     0.0251     -7.826    0.8438
+  ep8      0.006287      3.291    0.02662     -9.081     0.875
+
+====================================================================================================
+2. Event 2 (epoch 6) and event 3 (epoch 8): s*, s*^2/|gamma| of event 1, fan-out jump
+====================================================================================================
+jump2 = fan_out(event 1) after event 2 / at ep6 (controls: g2; protected: pre2, the unprotected state)
+jump3 = fan_out(event 1) after event 3 / at ep8 (controls: g3; protected: pre3)
+|gamma| = event 1's median gain at ep6 (ep8 for event 3); col_change = protection.column_change_ratio_median (||dW_c||/||W_c||, protected channels)
+run                                                              s*2   |g|ep6 s*2^2/|g|   jump2 jump2/(s^2/|g|) col_ch2   s*3 s*3^2/|g|   jump3 col_ch3
+resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8             1  0.01288     77.62   16.61           0.214       -  0.25     31.98       1       -
+resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8             1  0.01254     79.74    17.4          0.2182       -  0.25      33.6       1       -
+resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8             1  0.01241     80.59   18.71          0.2321       -  0.25     28.78       1       -
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8     1  0.01288     77.62   16.61           0.214   15.46     1     49.27   6.675   8.503
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8     1  0.01254     79.74    17.4          0.2182   18.04     1      60.4    8.41   8.519
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8     1  0.01241     80.59   18.71          0.2321   19.04     2     226.6   33.28   33.39
+resnet18_sgd_V3_eval_seed0_forced_lsall_stop8                      2  0.01189     336.3   169.8          0.5049       -  0.25      13.3       1       -
+resnet18_sgd_V3_eval_seed1_forced_lsall_stop8                      2  0.01128     354.6   168.1          0.4741       -  0.25     12.63       1       -
+resnet18_sgd_V3_eval_seed2_forced_lsall_stop8                      2  0.01193     335.2   140.6          0.4195       -  0.25      9.94       1       -
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8             2  0.01189     336.3   169.8          0.5049   174.5     2     244.3   134.3   55.56
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8             2  0.01128     354.6   168.1          0.4741     154     2     236.6   133.4   65.41
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8             2  0.01193     335.2   140.6          0.4195   140.6     2     223.1   129.1   49.56
+
+Absolute fan-out of event 1 right after the growth (unprotected state), against s*^2 and s*^2/|gamma|:
+  run                                                             s*2 fo_after2  fo/s*^2 fo/(s^2/|g|)  s*3 fo_after3  fo/s*^2 fo/(s^2/|g|)
+  resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8            1     1.218    1.218      0.01569 0.25     1.217    19.47      0.03805
+  resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8            1     1.346    1.346      0.01688 0.25     1.345    21.52      0.04004
+  resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8            1      1.34     1.34      0.01663 0.25     1.338    21.41       0.0465
+  resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8    1     1.218    1.218      0.01569    1     1.035    1.035      0.02101
+  resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8    1     1.346    1.346      0.01688    1     1.242    1.242      0.02057
+  resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8    1      1.34     1.34      0.01663    2      4.57    1.143      0.02017
+  resnet18_sgd_V3_eval_seed0_forced_lsall_stop8                     2     4.003    1.001       0.0119 0.25     3.326    53.21         0.25
+  resnet18_sgd_V3_eval_seed1_forced_lsall_stop8                     2     3.871   0.9677      0.01091 0.25     3.215    51.44       0.2546
+  resnet18_sgd_V3_eval_seed2_forced_lsall_stop8                     2     3.962   0.9905      0.01182 0.25     3.291    52.65       0.3311
+  resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8            2     4.003    1.001       0.0119    2      4.24     1.06      0.01735
+  resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8            2     3.871   0.9677      0.01091    2     4.232    1.058      0.01789
+  resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8            2     3.962   0.9905      0.01182    2     4.418    1.104       0.0198
+  (controls' event 3 at s*=0.25 hits already-dead channels; fo_after3 there is mostly the old fan-out)
+
+Twins (round 3), event 1 between the epoch-6 and epoch-7 / epoch-8 records (the plan's x17-19 / x128-155):
+  resnet18_adam_V3_eval_seed0_keepopt_replay-V3           s*2=1 gain ep6=0.01288 fan_out ep7/ep6=16.59 ep8/ep6=16.59 dead_frac ep7=0.875 dead_frac ep8=0.9375
+  resnet18_adam_V3_eval_seed1_keepopt_replay-V3           s*2=1 gain ep6=0.01254 fan_out ep7/ep6=17.39 ep8/ep6=17.39 dead_frac ep7=0.9062 dead_frac ep8=0.9062
+  resnet18_adam_V3_eval_seed2_keepopt_replay-V3           s*2=1 gain ep6=0.01241 fan_out ep7/ep6=18.68 ep8/ep6=18.68 dead_frac ep7=0.9375 dead_frac ep8=0.9375
+  resnet18_sgd_V3_eval_seed0_replay-adam-V3               s*2=2 gain ep6=0.01189 fan_out ep7/ep6=154.8 ep8/ep6=141.1 dead_frac ep7=0.9 dead_frac ep8=0.9
+  resnet18_sgd_V3_eval_seed1_replay-adam-V3               s*2=2 gain ep6=0.01128 fan_out ep7/ep6=153.3 ep8/ep6=139.7 dead_frac ep7=1 dead_frac ep8=1
+  resnet18_sgd_V3_eval_seed2_replay-adam-V3               s*2=2 gain ep6=0.01193 fan_out ep7/ep6=128.2 ep8/ep6=116.8 dead_frac ep7=0.8438 dead_frac ep8=0.875
+
+====================================================================================================
+3. Rule (a): fan-out jump at event 2 >= x5 in at least 5 of the 6 controls
+====================================================================================================
+  adam-keep seed 0: jump 16.61 -> >= x5
+  adam-keep seed 1: jump 17.4 -> >= x5
+  adam-keep seed 2: jump 18.71 -> >= x5
+  sgd       seed 0: jump 169.8 -> >= x5
+  sgd       seed 1: jump 168.1 -> >= x5
+  sgd       seed 2: jump 140.6 -> >= x5
+  controls with jump >= x5: 6 of 6
+  rule (a): HOLDS
+  (the protected arms' unprotected state pre2 gives the same jump: they equal the controls through event 2's apply_change)
+
+====================================================================================================
+4. Condition: the controls reproduce their twins, with all 6 first regrowths dead
+====================================================================================================
+run                                                     dead ep6 dead ep7 dead ep8  dead g3 twin ep8
+resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8         0    0.875   0.9375   0.9375   0.9375
+resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8         0   0.9062   0.9062   0.9062   0.9062
+resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8         0   0.9375   0.9375   0.9375   0.9375
+resnet18_sgd_V3_eval_seed0_forced_lsall_stop8                  0      0.9      0.9      0.9      0.9
+resnet18_sgd_V3_eval_seed1_forced_lsall_stop8                  0        1        1        1        1
+resnet18_sgd_V3_eval_seed2_forced_lsall_stop8                  0   0.8438    0.875    0.875    0.875
+  controls dead at epoch 8: 6 of 6; twins dead at epoch 8: 6 of 6
+
+====================================================================================================
+5. Rule (b): protected arms, first regrowth dead at epoch 8 in at most 1 of 6 (2-4 partial)
+====================================================================================================
+run                                                            prot2 prot3 dead ep6 dead ep7 dead ep8  dead g3 gain ep8/ep6 ctrl gain ep8/ep6
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8    32    64        0        0        0        0        1.576            0.1517
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8    32    64        0        0        0        0         1.32            0.1483
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8    32    64        0        0        0        0        1.422             0.175
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8            30    56        0        0        0        0        1.377            0.3951
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8            32    53        0        0        0        0        1.499            0.4387
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8            32    51        0        0        0        0        1.502            0.5269
+  protected first regrowths dead at epoch 8: 0 of 6 -> rule (b): HOLDS (at most 1 of 6 dead)
+  Sensitivity: dead count at epoch 8 for other thresholds on dead_fraction_new:
+    >= 0.25: controls 6 of 6, protected 0 of 6
+    >= 0.50: controls 6 of 6, protected 0 of 6
+    >= 0.75: controls 6 of 6, protected 0 of 6
+    >= 0.90: controls 5 of 6, protected 0 of 6
+
+====================================================================================================
+6. Protection records, events 2 and 3 (protected arms)
+====================================================================================================
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8
+  event 0 (epoch 2, s*=2): tau=0.05 protected_channels=0 protected_events=[]
+  event 1 (epoch 4, s*=0.5): tau=0.05 protected_channels=0 protected_events=[]
+  event 2 (epoch 6, s*=1): tau=0.05 protected_channels=32 protected_events=[1] (event sizes [32], 32 channels in those events) column_change_ratio median=15.46 max=44.58
+      before restore, event 1 [32,64): gain 0.01288 fan_out 1.218 dead_frac 0
+  event 3 (epoch 8, s*=1): tau=0.05 protected_channels=64 protected_events=[1, 2] (event sizes [32, 32], 64 channels in those events) column_change_ratio median=8.503 max=28.03
+      before restore, event 1 [32,64): gain 0.0203 fan_out 1.035 dead_frac 0
+      before restore, event 2 [64,96): gain 0.02254 fan_out 1.023 dead_frac 0
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8
+  event 0 (epoch 2, s*=1): tau=0.05 protected_channels=0 protected_events=[]
+  event 1 (epoch 4, s*=0.5): tau=0.05 protected_channels=0 protected_events=[]
+  event 2 (epoch 6, s*=1): tau=0.05 protected_channels=32 protected_events=[1] (event sizes [32], 32 channels in those events) column_change_ratio median=18.04 max=42.69
+      before restore, event 1 [32,64): gain 0.01254 fan_out 1.346 dead_frac 0
+  event 3 (epoch 8, s*=1): tau=0.05 protected_channels=64 protected_events=[1, 2] (event sizes [32, 32], 64 channels in those events) column_change_ratio median=8.519 max=20.98
+      before restore, event 1 [32,64): gain 0.01656 fan_out 1.242 dead_frac 0
+      before restore, event 2 [64,96): gain 0.02255 fan_out 1.06 dead_frac 0
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8
+  event 0 (epoch 2, s*=2): tau=0.05 protected_channels=0 protected_events=[]
+  event 1 (epoch 4, s*=0.5): tau=0.05 protected_channels=0 protected_events=[]
+  event 2 (epoch 6, s*=1): tau=0.05 protected_channels=32 protected_events=[1] (event sizes [32], 32 channels in those events) column_change_ratio median=19.04 max=38.47
+      before restore, event 1 [32,64): gain 0.01241 fan_out 1.34 dead_frac 0
+  event 3 (epoch 8, s*=2): tau=0.05 protected_channels=64 protected_events=[1, 2] (event sizes [32, 32], 64 channels in those events) column_change_ratio median=33.39 max=117.7
+      before restore, event 1 [32,64): gain 0.01765 fan_out 4.57 dead_frac 0
+      before restore, event 2 [64,96): gain 0.02354 fan_out 4.108 dead_frac 0
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8
+  event 0 (epoch 2, s*=2): tau=0.05 protected_channels=0 protected_events=[]
+  event 1 (epoch 4, s*=0.5): tau=0.05 protected_channels=0 protected_events=[]
+  event 2 (epoch 6, s*=2): tau=0.05 protected_channels=30 protected_events=[1] (event sizes [30], 30 channels in those events) column_change_ratio median=174.5 max=407.7
+      before restore, event 1 [32,62): gain 0.01189 fan_out 4.003 dead_frac 0
+  event 3 (epoch 8, s*=2): tau=0.05 protected_channels=56 protected_events=[1, 2] (event sizes [30, 32], 62 channels in those events) column_change_ratio median=55.56 max=523.3
+      before restore, event 1 [32,62): gain 0.01637 fan_out 4.24 dead_frac 0
+      before restore, event 2 [62,94): gain 0.03509 fan_out 2.585 dead_frac 0
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8
+  event 0 (epoch 2, s*=4): tau=0.05 protected_channels=0 protected_events=[]
+  event 1 (epoch 4, s*=0.5): tau=0.05 protected_channels=0 protected_events=[]
+  event 2 (epoch 6, s*=2): tau=0.05 protected_channels=32 protected_events=[1] (event sizes [32], 32 channels in those events) column_change_ratio median=154 max=684.4
+      before restore, event 1 [32,64): gain 0.01128 fan_out 3.871 dead_frac 0
+  event 3 (epoch 8, s*=2): tau=0.05 protected_channels=53 protected_events=[1, 2] (event sizes [32, 23], 55 channels in those events) column_change_ratio median=65.41 max=521.8
+      before restore, event 1 [32,64): gain 0.01691 fan_out 4.232 dead_frac 0
+      before restore, event 2 [64,87): gain 0.03509 fan_out 2.751 dead_frac 0
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8
+  event 0 (epoch 2, s*=2): tau=0.05 protected_channels=0 protected_events=[]
+  event 1 (epoch 4, s*=0.5): tau=0.05 protected_channels=0 protected_events=[]
+  event 2 (epoch 6, s*=2): tau=0.05 protected_channels=32 protected_events=[1] (event sizes [32], 32 channels in those events) column_change_ratio median=140.6 max=459.2
+      before restore, event 1 [32,64): gain 0.01193 fan_out 3.962 dead_frac 0
+  event 3 (epoch 8, s*=2): tau=0.05 protected_channels=51 protected_events=[1, 2] (event sizes [32, 21], 53 channels in those events) column_change_ratio median=49.56 max=389
+      before restore, event 1 [32,64): gain 0.01793 fan_out 4.418 dead_frac 0
+      before restore, event 2 [64,85): gain 0.0354 fan_out 2.502 dead_frac 0
+
+====================================================================================================
+7. Check: does protection give up more than half the scored loss drop? (events 2 and 3, both modes)
+====================================================================================================
+given_up = loss_installed (with protection) - protection.loss_unprotected; scored_drop = loss_before - loss_scored;
+unprot_drop = loss_before - loss_unprotected (the drop the unprotected install delivers)
+run                                                            ev  mode   before   scored   unprot installed scored_drop   given_up given/scored unprot_drop given/unprot
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8  2  eval  1.01551  0.99232  0.99232   0.99480     0.02320    0.00248       0.1071     0.02320       0.1071
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8  2 train  1.01758  1.01140  1.01140   1.01358     0.00618    0.00218       0.3531     0.00618       0.3531
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8  3  eval  1.07127  0.97939  0.97939   1.00595     0.09189    0.02656       0.2891     0.09189       0.2891
+resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8  3 train  0.96435  0.95767  0.95767   0.96075     0.00667    0.00307       0.4607     0.00667       0.4607
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8  2  eval  1.21451  1.08226  1.08226   1.09357     0.13225    0.01132      0.08556     0.13225      0.08556
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8  2 train  1.01979  1.00962  1.00962   1.01180     0.01017    0.00218       0.2143     0.01017       0.2143
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8  3  eval  1.06157  0.97216  0.97216   0.98866     0.08941    0.01650       0.1845     0.08941       0.1845
+resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8  3 train  0.93660  0.92945  0.92945   0.93240     0.00716    0.00295       0.4122     0.00716       0.4122
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8  2  eval  1.07710  1.02469  1.02469   1.03605     0.05240    0.01135       0.2167     0.05240       0.2167
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8  2 train  1.01680  1.01051  1.01051   1.01204     0.00629    0.00153       0.2434     0.00629       0.2434
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8  3  eval  0.92705  0.90031  0.90031   0.92086     0.02674    0.02055       0.7687     0.02674       0.7687
+resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8  3 train  0.90960  0.89362  0.89362   0.90214     0.01598    0.00852       0.5332     0.01598       0.5332
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8          2  eval  1.30401  1.08661  1.08661   1.10901     0.21740    0.02240        0.103     0.21740        0.103
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8          2 train  1.03308  1.03117  1.03117   1.03038     0.00192   -0.00079      -0.4122     0.00192      -0.4122
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8          3  eval  1.04236  0.98600  0.98600   0.99979     0.05635    0.01378       0.2446     0.05635       0.2446
+resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8          3 train  0.98666  0.97787  0.97787   0.98212     0.00879    0.00425       0.4839     0.00879       0.4839
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8          2  eval  1.15066  1.04336  1.04336   1.08510     0.10731    0.04174        0.389     0.10731        0.389
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8          2 train  1.02101  1.00905  1.00905   1.01546     0.01196    0.00641        0.536     0.01196        0.536
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8          3  eval  1.23818  0.95958  0.95958   1.06509     0.27860    0.10551       0.3787     0.27860       0.3787
+resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8          3 train  0.95824  0.95206  0.95206   0.95861     0.00619    0.00655        1.059     0.00619        1.059
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8          2  eval  1.13085  1.05558  1.05558   1.07452     0.07527    0.01893       0.2515     0.07527       0.2515
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8          2 train  1.04788  1.04219  1.04219   1.04383     0.00570    0.00164       0.2878     0.00570       0.2878
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8          3  eval  1.01376  0.93856  0.93856   0.97446     0.07520    0.03590       0.4774     0.07520       0.4774
+resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8          3 train  0.93815  0.93092  0.93092   0.93147     0.00723    0.00054      0.07534     0.00723      0.07534
+  max |loss_unprotected - loss_scored| over the 24 cases: 4.470e-08 (the unprotected V3 install is exact in both modes, so given/unprot equals given/scored)
+  cases with given_up > half the scored drop (or scored drop <= 0): 4 of 24
+    ('resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8', 3, 'eval', 0.7686846624111949)
+    ('resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8', 3, 'train', 0.5331925496530522)
+    ('resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8', 2, 'train', 0.5359531095675264)
+    ('resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8', 3, 'train', 1.0592615433536734)
+  at event 2 (the growth before the epoch-8 death test): 1 of 12
+  at event 3 the protected arms grow at a different s* than the controls (see section 9), so event 3 is not paired
+
+====================================================================================================
+8. Protected vs control at epoch 8 (epoch-8 record, before event 3) and after event 3
+====================================================================================================
+setting   seed ctrl train_loss prot train_loss     diff ctrl test_acc prot test_acc diff(pt) ctrl test_loss prot test_loss ctrl acc g3 prot acc g3
+adam-keep    0         0.98868         0.98816 -0.00053        0.6305        0.6291    -0.14        1.04204        1.04672      0.6584      0.6555
+adam-keep    1         0.98554         0.98558 +0.00004        0.6207        0.6302    +0.95        1.09199        1.06128      0.6519      0.6510
+adam-keep    2         0.98111         0.98032 -0.00080        0.6603        0.6594    -0.09        0.97377        0.97356      0.6639      0.6640
+sgd          0         1.01126         1.01184 +0.00058        0.6434        0.6354    -0.80        1.00201        1.01683      0.6632      0.6539
+sgd          1         1.00063         0.99896 -0.00167        0.5870        0.5854    -0.16        1.23479        1.23740      0.6557      0.6305
+sgd          2         1.00083         1.00087 +0.00004        0.6361        0.6394    +0.33        1.04627        1.02421      0.6676      0.6533
+
+Epoch 7 as well (one epoch after event 2):
+  adam-keep seed 0: train_loss ctrl 1.02854 prot 1.02843 (-0.00011); test_acc ctrl 0.6231 prot 0.6167 (-0.64 pt)
+  adam-keep seed 1: train_loss ctrl 1.02982 prot 1.03026 (+0.00044); test_acc ctrl 0.6469 prot 0.6451 (-0.18 pt)
+  adam-keep seed 2: train_loss ctrl 1.01756 prot 1.01777 (+0.00021); test_acc ctrl 0.6315 prot 0.6229 (-0.86 pt)
+  sgd       seed 0: train_loss ctrl 1.04518 prot 1.04522 (+0.00004); test_acc ctrl 0.5587 prot 0.6002 (+4.15 pt)
+  sgd       seed 1: train_loss ctrl 1.03150 prot 1.03081 (-0.00069); test_acc ctrl 0.6146 prot 0.6064 (-0.82 pt)
+  sgd       seed 2: train_loss ctrl 1.03285 prot 1.03364 (+0.00079); test_acc ctrl 0.6330 prot 0.6322 (-0.08 pt)
+
+Event 2's growth, test accuracy right after it (identical networks before it):
+  adam-keep seed 0: before 0.6319; after ctrl 0.6428, prot 0.6413
+  adam-keep seed 1: before 0.5630; after ctrl 0.6096, prot 0.6041
+  adam-keep seed 2: before 0.6127; after ctrl 0.6300, prot 0.6258
+  sgd       seed 0: before 0.5340; after ctrl 0.6149, prot 0.6084
+  sgd       seed 1: before 0.5928; after ctrl 0.6318, prot 0.6161
+  sgd       seed 2: before 0.5986; after ctrl 0.6214, prot 0.6157
+
+====================================================================================================
+9. Context: event 3's s*, the first install's (event 0) and event 2's channels at epoch 8 and after event 3
+====================================================================================================
+  adam-keep seed 0: event 3 s* ctrl 0.25 (added 32), prot 1 (added 32)
+  adam-keep seed 1: event 3 s* ctrl 0.25 (added 32), prot 1 (added 32)
+  adam-keep seed 2: event 3 s* ctrl 0.25 (added 32), prot 2 (added 32)
+  sgd       seed 0: event 3 s* ctrl 0.25 (added 22), prot 2 (added 15)
+  sgd       seed 1: event 3 s* ctrl 0.25 (added 32), prot 2 (added 22)
+  sgd       seed 2: event 3 s* ctrl 0.25 (added 28), prot 2 (added 17)
+  event 0 (first install, never protected) at ep6 -> ep8:
+    resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8         gain 0.1913 -> 0.2223, fan_out 1.395 -> 1.648, dead 0 -> 0
+    resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8         gain 0.1773 -> 0.1975, fan_out 1.449 -> 1.706, dead 0 -> 0
+    resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8         gain 0.197 -> 0.216, fan_out 1.412 -> 1.633, dead 0 -> 0
+    resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 gain 0.1913 -> 0.2236, fan_out 1.395 -> 1.649, dead 0 -> 0
+    resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 gain 0.1773 -> 0.1957, fan_out 1.449 -> 1.708, dead 0 -> 0
+    resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 gain 0.197 -> 0.2153, fan_out 1.412 -> 1.641, dead 0 -> 0
+    resnet18_sgd_V3_eval_seed0_forced_lsall_stop8                  gain 0.5417 -> 0.612, fan_out 1.104 -> 1.302, dead 0 -> 0
+    resnet18_sgd_V3_eval_seed1_forced_lsall_stop8                  gain 0.5693 -> 0.6704, fan_out 1.122 -> 1.333, dead 0 -> 0
+    resnet18_sgd_V3_eval_seed2_forced_lsall_stop8                  gain 0.5189 -> 0.6392, fan_out 1.033 -> 1.328, dead 0 -> 0
+    resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8         gain 0.5417 -> 0.6106, fan_out 1.104 -> 1.301, dead 0 -> 0
+    resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8         gain 0.5693 -> 0.6547, fan_out 1.122 -> 1.351, dead 0 -> 0
+    resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8         gain 0.5189 -> 0.6275, fan_out 1.033 -> 1.307, dead 0 -> 0
+  event 2's channels:
+  resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8         install gain 0.02909 fan_out 0.06666; ep8 gain 0.02235 fan_out 0.105 dead 0; g3 fan_out 0.1198 dead 0; s*3=0.25
+  resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8         install gain 0.03006 fan_out 0.07935; ep8 gain 0.02373 fan_out 0.1224 dead 0; g3 fan_out 0.1363 dead 0; s*3=0.25
+  resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8         install gain 0.02943 fan_out 0.06904; ep8 gain 0.02337 fan_out 0.1093 dead 0; g3 fan_out 0.1192 dead 0; s*3=0.25
+  resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 install gain 0.02909 fan_out 0.06666; ep8 gain 0.02254 fan_out 0.1064 dead 0; g3 fan_out 0.1064 dead 0; s*3=1
+  resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 install gain 0.03006 fan_out 0.07935; ep8 gain 0.02255 fan_out 0.1185 dead 0; g3 fan_out 0.1185 dead 0; s*3=1
+  resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 install gain 0.02943 fan_out 0.06904; ep8 gain 0.02354 fan_out 0.1089 dead 0; g3 fan_out 0.1089 dead 0; s*3=2
+  resnet18_sgd_V3_eval_seed0_forced_lsall_stop8                  install gain 0.04634 fan_out 0.08259; ep8 gain 0.03604 fan_out 0.08084 dead 0; g3 fan_out 0.08233 dead 0; s*3=0.25
+  resnet18_sgd_V3_eval_seed1_forced_lsall_stop8                  install gain 0.04893 fan_out 0.07889; ep8 gain 0.03466 fan_out 0.07474 dead 0; g3 fan_out 0.07631 dead 0; s*3=0.25
+  resnet18_sgd_V3_eval_seed2_forced_lsall_stop8                  install gain 0.04963 fan_out 0.07889; ep8 gain 0.03647 fan_out 0.08231 dead 0; g3 fan_out 0.08313 dead 0; s*3=0.25
+  resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8         install gain 0.04634 fan_out 0.08259; ep8 gain 0.03509 fan_out 0.08097 dead 0; g3 fan_out 0.08097 dead 0; s*3=2
+  resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8         install gain 0.04893 fan_out 0.07889; ep8 gain 0.03509 fan_out 0.07488 dead 0; g3 fan_out 0.07488 dead 0; s*3=2
+  resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8         install gain 0.04963 fan_out 0.07889; ep8 gain 0.0354 fan_out 0.08274 dead 0; g3 fan_out 0.08274 dead 0; s*3=2
+
+====================================================================================================
+10. Summary
+====================================================================================================
+  rule (a) fan-out jump >= x5 at event 2: 6 of 6 controls -> HOLDS
+  condition: controls dead at epoch 8: 6 of 6; twins dead at epoch 8: 6 of 6
+  rule (b) protected first regrowths dead at epoch 8: 0 of 6 -> HOLDS (at most 1 of 6 dead)
+  loss-given-up check: 4 of 24 (run, event, mode) cases above half the scored drop; 1 of 12 at event 2
+  A3 is read as ambiguous if (a) fails, (b) is partial or fails, or the controls are not 6 of 6 dead;
+  the loss-given-up cases are reported as caveats (the plan says 'say so', not 'ambiguous').
+  A3 ambiguous: False
+
+====================================================================================================
+11. Markdown tables (same numbers as above)
+====================================================================================================
+Event 1's channels (medians; dead = fraction with beta/|gamma| < -3). ep = epoch record, g2/g3 = right after event 2/3 (after protection).
+
+| arm | seed | gain ep6 | gain g2 | gain ep8 | gain g3 | fan-out ep6 | fan-out g2 | fan-out ep8 | fan-out g3 | dead ep6 | dead g2 | dead ep7 | dead ep8 | dead g3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Adam keep ctrl | 0 | 0.0129 | 0.0129 | 0.00195 | 0.00195 | 0.0733 | 1.22 | 1.22 | 1.22 | 0 | 0 | 0.875 | 0.938 | 0.938 |
+| Adam keep ctrl | 1 | 0.0125 | 0.0125 | 0.00186 | 0.00186 | 0.0774 | 1.35 | 1.35 | 1.35 | 0 | 0 | 0.906 | 0.906 | 0.906 |
+| Adam keep ctrl | 2 | 0.0124 | 0.0124 | 0.00217 | 0.00217 | 0.0717 | 1.34 | 1.34 | 1.34 | 0 | 0 | 0.938 | 0.938 | 0.938 |
+| Adam keep prot | 0 | 0.0129 | 0.0129 | 0.0203 | 0.0203 | 0.0733 | 0.0733 | 0.155 | 0.155 | 0 | 0 | 0 | 0 | 0 |
+| Adam keep prot | 1 | 0.0125 | 0.0125 | 0.0166 | 0.0166 | 0.0774 | 0.0774 | 0.148 | 0.148 | 0 | 0 | 0 | 0 | 0 |
+| Adam keep prot | 2 | 0.0124 | 0.0124 | 0.0177 | 0.0177 | 0.0717 | 0.0717 | 0.137 | 0.137 | 0 | 0 | 0 | 0 | 0 |
+| SGD ctrl | 0 | 0.0119 | 0.0119 | 0.0047 | 0.0047 | 0.0236 | 4 | 3.33 | 3.33 | 0 | 0 | 0.9 | 0.9 | 0.9 |
+| SGD ctrl | 1 | 0.0113 | 0.0113 | 0.00495 | 0.00495 | 0.023 | 3.87 | 3.22 | 3.22 | 0 | 0 | 1 | 1 | 1 |
+| SGD ctrl | 2 | 0.0119 | 0.0119 | 0.00629 | 0.00629 | 0.0282 | 3.96 | 3.29 | 3.29 | 0 | 0 | 0.844 | 0.875 | 0.875 |
+| SGD prot | 0 | 0.0119 | 0.0119 | 0.0164 | 0.0164 | 0.0236 | 0.0236 | 0.0316 | 0.0316 | 0 | 0 | 0 | 0 | 0 |
+| SGD prot | 1 | 0.0113 | 0.0113 | 0.0169 | 0.0169 | 0.023 | 0.023 | 0.0317 | 0.0317 | 0 | 0 | 0 | 0 | 0 |
+| SGD prot | 2 | 0.0119 | 0.0119 | 0.0179 | 0.0179 | 0.0282 | 0.0282 | 0.0342 | 0.0342 | 0 | 0 | 0 | 0 | 0 |
+
+| arm | seed | s* ev2 | s*^2/gain | jump ev2 | jump/(s*^2/gain) | s* ev3 | prot ch ev2 | prot ch ev3 | given/scored ev2 eval | ev2 train | ev3 eval | ev3 train |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Adam keep ctrl | 0 | 1 | 77.6 | 16.6 | 0.214 | 0.25 | - | - | - | - | - | - |
+| Adam keep ctrl | 1 | 1 | 79.7 | 17.4 | 0.218 | 0.25 | - | - | - | - | - | - |
+| Adam keep ctrl | 2 | 1 | 80.6 | 18.7 | 0.232 | 0.25 | - | - | - | - | - | - |
+| Adam keep prot | 0 | 1 | 77.6 | 16.6 | 0.214 | 1 | 32 | 64 | 0.11 | 0.35 | 0.29 | 0.46 |
+| Adam keep prot | 1 | 1 | 79.7 | 17.4 | 0.218 | 1 | 32 | 64 | 0.086 | 0.21 | 0.18 | 0.41 |
+| Adam keep prot | 2 | 1 | 80.6 | 18.7 | 0.232 | 2 | 32 | 64 | 0.22 | 0.24 | 0.77 | 0.53 |
+| SGD ctrl | 0 | 2 | 336 | 170 | 0.505 | 0.25 | - | - | - | - | - | - |
+| SGD ctrl | 1 | 2 | 355 | 168 | 0.474 | 0.25 | - | - | - | - | - | - |
+| SGD ctrl | 2 | 2 | 335 | 141 | 0.42 | 0.25 | - | - | - | - | - | - |
+| SGD prot | 0 | 2 | 336 | 170 | 0.505 | 2 | 30 | 56 | 0.1 | -0.41 | 0.24 | 0.48 |
+| SGD prot | 1 | 2 | 355 | 168 | 0.474 | 2 | 32 | 53 | 0.39 | 0.54 | 0.38 | 1.1 |
+| SGD prot | 2 | 2 | 335 | 141 | 0.42 | 2 | 32 | 51 | 0.25 | 0.29 | 0.48 | 0.075 |
+
+| arm | seed | train_loss ep8 ctrl | prot | diff | test_acc ep8 ctrl | prot | diff (pt) | gain ep8/ep6 ctrl | prot |
+|---|---|---|---|---|---|---|---|---|---|
+| Adam keep | 0 | 0.9887 | 0.9882 | -0.0005 | 63.05 | 62.91 | -0.14 | 0.15 | 1.58 |
+| Adam keep | 1 | 0.9855 | 0.9856 | +0.0000 | 62.07 | 63.02 | +0.95 | 0.15 | 1.32 |
+| Adam keep | 2 | 0.9811 | 0.9803 | -0.0008 | 66.03 | 65.94 | -0.09 | 0.18 | 1.42 |
+| SGD | 0 | 1.0113 | 1.0118 | +0.0006 | 64.34 | 63.54 | -0.80 | 0.40 | 1.38 |
+| SGD | 1 | 1.0006 | 0.9990 | -0.0017 | 58.70 | 58.54 | -0.16 | 0.44 | 1.50 |
+| SGD | 2 | 1.0008 | 1.0009 | +0.0000 | 63.61 | 63.94 | +0.33 | 0.53 | 1.50 |

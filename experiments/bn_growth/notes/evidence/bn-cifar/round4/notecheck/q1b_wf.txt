@@ -1,0 +1,124 @@
+VERDICTS
+- {'rule': 'B6 trigger: score and realised rankings disagree at 30% of events or more (full stage-B runs, 9 runs x 20 events)', 'verdict': 'TRIGGERED under 3 of 4 readings in both windows. Not triggered under the stage-level train-mode reading (pooled).', 'evidence': "Pooled over the 9 runs, events 0-19 / events 1-19:\n- layer level, eval: 152/180 = 84% / 145/171 = 85%;\n- layer level, train: 135/180 = 75% / 127/171 = 74%;\n- stage level, eval: 66/180 = 37% / 62/171 = 36%;\n- stage level, train: 42/180 = 23% / 36/171 = 21%.\n\nRuns at 30% or more (events 0-19): layer eval 9/9, layer train 9/9, stage eval 7/9, stage train 4/9. Stage train per arm: rgf1 21/60 = 35%, first1 7/60 = 12%, SGD gf1 14/60 = 23%.\n\nWith first1 and rgf1's shared event 0 counted once (177 unique decisions) the fractions are the same within a point: 85 / 75 / 36 / 22%.\n\nRobustness: counting only misses where the best-scored layer loses more than 25% of the best drop still gives 93/180 = 52% (eval) and 96/180 = 53% (train)."}
+- {'rule': "'The lock-in is a selection artefact', extended to first1 and rgf1 at events 1-19 (an extension, not the rule's verdict; the rule itself is defined on V3 at events 1-3)", 'verdict': 'rgf1: the condition is met in 3/3 seeds in both modes, but it rests on two events per seed and is fragile. first1: not applicable, no event qualifies.', 'evidence': "rgf1: the score lead is above 1.5 only at events 1 and 2 in every seed:\n- seed 0: 2.825, 2.072;\n- seed 1: 3.245, 1.654;\n- seed 2: 2.973, 1.667.\n\nRealised eval leads at events 1/2: s0 1.023/0.988, s1 0.877/1.029, s2 0.860/1.038. So exactly 1 of 2 is below 1 in each seed, which just meets 'half or more'.\n\nRealised train leads at events 1/2: s0 0.367/0.681, s1 0.773/0.741, s2 0.461/1.117. That is 2, 2 and 1 of 2 below 1.\n\nrgf1's event 1 is bit-identical to the stage-A Adam V3 probe's event 1, which the original rule already counts. The only new qualifying decision is event 2, whose eval lead is below 1 in 1/3 seeds and whose train lead is below 1 in 2/3.\n\nfirst1: the score lead is above 1 only at event 1 (1.122 / 1.234 / 1.176) and never above 1.5 at events 1-19."}
+- {'rule': 'Systematic direction of the misses (descriptive; no plan rule)', 'verdict': 'No single-direction bias. Early on, the score over-rates stage 0 against both drops. Later it under-rates stage 0 against the eval drop. Against the train drop, the best layer is deeper under Adam and shallower under SGD. The stable pattern is that the score stays on one layer while the best-drop layer moves around.', 'evidence': 'Adam event 0 (shared by first1 and rgf1; 3 unique decisions):\n- score lead 3.183 / 3.578 / 3.576;\n- realised eval lead 1.057 / 0.592 / 0.854, best eval layer 0/4, S1B1, S3B0;\n- realised train lead 0.262 / 0.106 / 0.521, best train layer S3B0, S3B0, S2B1.\n\nrgf1 events 1-4, train mode: the best-drop layer is deeper than the best-scored layer at 8 of 10 disagreements.\n\nEval mode, all 9 runs, events 0-19:\n- the drop puts stage 0 first where the score does not at 56 events, against 10 the other way (SGD gf1 25 vs 0, first1 16 vs 4, rgf1 15 vs 6);\n- at layer-level disagreements the best-drop layer is shallower at 108 of 152.\n\nTrain mode, best-drop layer deeper vs shallower than the best-scored layer:\n- first1 33 vs 14 (S3B0 or S3B1 at 28 of 47);\n- rgf1 25 vs 20;\n- SGD gf1 5 vs 38.\n\nThe best-scored layer is the same layer at 9-18 of 20 events per run (S2B1 or S2B0 under Adam, S3B0 under SGD). The most frequent best-drop layer covers only 4-12 of 20.'}
+- {'rule': "Sanity: the chosen layer's installed loss equals the search's prediction", 'verdict': 'Passes: they agree to float32 precision.', 'evidence': "Over all 180 events:\n- max |chosen_installed_minus_search_eval| = 7.45e-08 (SGD gf1 seed 1, event 3);\n- max |chosen_installed_minus_search_train| = 7.08e-08 (rgf1 seed 0, event 10).\n\nAt the 60 events where no floor raised channels, the maxima are 5.96e-08 and 4.47e-08. Relative to the grown layer's drop, the gap is at most 2.1e-05 (eval) and 4.6e-05 (train).\n\nOther checks: all 9 runs have status done, 20 events, none rejected, all forced, and grown sequences equal to the round-2 V3 sequences. The grown layer's curve and s* equal the search's, and the curve at s = 0 equals loss_before_eval exactly."}
+TABLES
+Disagreement (best-scored layer vs best-drop layer). Each cell gives the per-seed counts for seeds 0/1/2, then the pooled percentage. A run has 20 events (e0-19) or 19 (e1-19).
+
+| arm | window | layer eval | layer train | stage eval | stage train |
+|---|---|---|---|---|---|
+| first1 | e0-19 | 15/15/19 (82%) | 15/16/16 (78%) | 5/7/8 (33%) | 2/2/3 (12%) |
+| first1 | e1-19 | 15/14/18 (82%) | 14/15/15 (77%) | 5/6/7 (32%) | 1/1/2 (7%) |
+| rgf1 | e0-19 | 17/17/16 (83%) | 16/16/13 (75%) | 5/8/8 (35%) | 7/8/6 (35%) |
+| rgf1 | e1-19 | 17/16/15 (84%) | 15/15/12 (74%) | 5/7/7 (33%) | 6/7/5 (32%) |
+| SGD gf1 | e0-19 | 18/17/18 (88%) | 13/15/15 (72%) | 6/6/13 (42%) | 3/7/4 (23%) |
+| SGD gf1 | e1-19 | 17/16/17 (88%) | 13/14/14 (72%) | 6/6/13 (44%) | 3/7/4 (25%) |
+| all 9 | e0-19 | 152/180 (84%) | 135/180 (75%) | 66/180 (37%) | 42/180 (23%) |
+| all 9 | e1-19 | 145/171 (85%) | 127/171 (74%) | 62/171 (36%) | 36/171 (21%) |
+
+Disagreement by event bin, all 9 runs pooled:
+
+| bin | layer e | layer t | stage e | stage t |
+|---|---|---|---|---|
+| e0 | 7/9 | 8/9 | 4/9 | 6/9 |
+| e1-4 | 24/36 | 26/36 | 12/36 | 15/36 |
+| e5-9 | 39/45 | 29/45 | 17/45 | 2/45 |
+| e10-14 | 43/45 | 37/45 | 18/45 | 8/45 |
+| e15-19 | 39/45 | 35/45 | 15/45 | 11/45 |
+
+Where the best drop goes at layer-level disagreements (e0-19). Depth is the block's position in the forward pass.
+
+| mode | arm | best-scored layer | best-drop layer | drop deeper/shallower | stage 0 first: drop only / score only |
+|---|---|---|---|---|---|
+| eval | first1 | S2B1 33, S2B0 12, S0B0 4 | S0B0 10, S1B1 8, S3B0 8, S0B1 6, others 17 | 17/32 | 16/4 |
+| eval | rgf1 | S2B1 32, S2B0 11, S0B0 7 | S0B0 11, S3B0 9, S1B1 7, S2B1 7, others 16 | 23/27 | 15/6 |
+| eval | SGD gf1 | S3B0 43, S2B1 9 | S0B0 22, S1B0 6, S1B1 6, S2B1 6, others 13 | 4/49 | 25/0 |
+| train | first1 | S2B1 30, S2B0 12, S0B0 5 | S3B0 17, S3B1 11, S1B1 8, others 11 | 33/14 | 2/5 |
+| train | rgf1 | S2B1 23, S0B0 11, S2B0 11 | S3B0 12, S0B0 9, S2B1 8, S1B0 7, others 9 | 25/20 | 10/11 |
+| train | SGD gf1 | S3B0 35, S2B1 7 | S2B1 12, S0B0 11, S2B0 8, others 12 | 5/38 | 14/0 |
+
+Score lead (S) against realised lead (R), events 1-19, pooled over 57 events per arm:
+
+| arm | mode | S>1 | R>1 | both | P(R>1 given S>1) | P(S>1 given R>1) |
+|---|---|---|---|---|---|---|
+| first1 | eval | 3 | 17 | 1 | 1/3 | 1/17 |
+| first1 | train | 3 | 3 | 1 | 1/3 | 1/3 |
+| rgf1 | eval | 9 | 20 | 5 | 5/9 | 5/20 |
+| rgf1 | train | 9 | 11 | 1 | 1/9 | 1/11 |
+
+In first1, S>1 only at event 1 in each seed; in rgf1, only at events 1-3 in each seed. SGD gf1 has S>1 at 0/57 events, against R>1 at 25 (eval) and 14 (train).
+
+Miss size at layer-level disagreements: (best drop - best-scored layer's drop) / best drop.
+
+| mode | arm | n | median (IQR) | max (run, event) | median absolute (nats) |
+|---|---|---|---|---|---|
+| eval | first1 | 49 | 28.0% | 85.3% (s2 e18) | 0.0106 |
+| eval | rgf1 | 50 | 25.2% | 57.7% (s0 e6) | 0.0092 |
+| eval | SGD gf1 | 53 | 33.6% | 88.0% (s2 e18) | 0.0263 |
+| eval | all | 152 | 28.4% (16.8-39.2%) | 88.0% | 0.0122 |
+| train | first1 | 47 | 44.1% | 89.4% (s1 e0) | 0.0036 |
+| train | rgf1 | 45 | 36.3% | 319% (s2 e10); 89.4% without negative chosen drops | 0.0032 |
+| train | SGD gf1 | 42 (+1 undefined) | 48.7% | 238% (s1 e16); 77.5% without | 0.0064 |
+| train | all | 134 | 44.0% (22.7-63.4%) | 319%; 89.4% without | 0.0045 |
+
+The eval-best and train-best layers coincide at 48/180 events (27%), and give the same stage-0 verdict at 118/180 (66%).
+TRIGGERS
+**B6 (question 1).** The trigger is met in the full runs, as it was in stage A (stage A gave 84% layer-level disagreement in both modes, from the existing q1.txt). Three of the four readings cross 30% in both windows: layer level in eval and train mode, and stage level in eval mode. Only the stage-level train-mode reading stays below (23%, or 21% at events 1-19).
+
+Two findings matter for how B6 is designed:
+- **The two realised modes rank layers almost as differently from each other as from the score.** The eval-best and train-best layers coincide at only 48/180 events (27%). Eval drops are flat at the top: in each run, the median gap between the best and second-best layer is 4-8% of the best drop.
+- **The choice of mode changes the selector's first step.** B6 as planned selects by train-mode drop. At the two decisions these runs share bit for bit with free V3 (events 0 and 1, via rgf1), the train-mode best layer is outside stage 0 in 3/3 seeds at both. So a train-drop selector would not start V3's lock-in at those two decisions. An eval-drop selector would pick stage 0 at both in seed 0 only (layers 0/4 tied at event 0, S0B1 at event 1). What a drop selector does after event 1 is not observed in any of these runs.
+
+So if B6 runs, its result will depend on the mode it selects by; that choice should be fixed and justified first.
+
+**B4.** This question gives no new trigger information. SGD gf1's event-0 score lead (0.492 / 0.479 / 0.393) is SGD's reference. It does add a caution: at event 0, Adam's score lead of 3.2-3.6 corresponds to a realised lead above 1 in 1/3 seeds (eval) and 0/3 (train). A B4 setting chosen by its event-0 score lead would test how the score drives selection, not a measured gain.
+
+**B1.** Nothing here bears on the kill mechanism.
+CAVEATS
+- All 9 runs replay Adam V3's layer sequence (forced). From the first event where the forced layer differs from TINY's free choice (event 2 in first1, event 4 in rgf1, event 0 in SGD gf1), the networks are off TINY's own path. The fractions describe decisions on V3's trajectory, not on a free run's.
+- Decisions are shared:
+- first1 and rgf1 share event 0 within each seed, so there are 177 unique decisions among the 180 events;
+- first1 events 0-1 and rgf1 events 0-1 are bit-identical to the stage-A gf1 and V3 probes;
+- SGD gf1 events 0-3 equal its stage-A probe.
+Events within a run are not independent, and there are only 3 seeds per arm.
+- The train-mode drop is taken at each layer's eval-optimal amplitude (the search picks s on the eval curve), not at a train-optimal amplitude. It is negative for 54 layer-events, and the best-scored layer's train drop is negative at 7 events. That is why relative train misses exceed 100% (max 319%, rgf1 s2 e10); the max without those events is 89.4%.
+- Leads with a zero or negative denominator:
+- Score lead: never, since all 1440 first-order scores are positive (min 8.0e-5).
+- Eval lead: never, since s = 0 is on the grid and the curve at s = 0 equals loss_before_eval exactly, so eval drops are at least 0.
+- Train lead: once, SGD gf1 seed 2 event 10. All 8 train drops are negative: best stage-0 drop -0.00195, best other -0.00127.
+Convention, as in the stage-A script: no ratio is formed (printed n/a). 'Above 1' is read as num > den, so this event counts as realised lead below 1. It counts as a layer-level disagreement (best-scored S3B0 against the least-negative S2B0) and as a stage-level agreement. It is excluded from the relative miss sizes, where its best drop is not positive.
+- With den > 0 and a negative numerator, the ratio is formed and is negative, and counts as below 1. This occurs only at the event above, and that event has den <= 0, so it does not arise.
+- Ties: only layers 0 and 4 tie, at event 0, in the score (6 runs) and in the eval drop (2 runs, seed 0). A tie counts as agreement if either tied layer is the best one. No best set straddles stages.
+- The drops come from one measurement on 8 x 256 scoring images; the score is computed on separate statistics batches. Sampling noise of the drop ranking cannot be estimated from the JSON. Given the 4-8% median top-2 gap in eval mode, many layer-level eval disagreements may be within noise. The reading 'more than 25% of the best drop lost' still gives 52% (eval) and 53% (train).
+- The rule extension for rgf1 depends on two qualifying events per seed. Event 1 is V3's own decision, already counted by the rule. In eval mode each seed sits at exactly half. Event 2's realised eval leads (0.988 / 1.029 / 1.038) are within 4% of 1.
+- The round-2/3 comparator runs have no line_search_all. They were used only to confirm the forced sequences; no question-1 number comes from them.
+CHECKS
+- {"claim": "B6 trigger verdict: met under 3 of 4 readings in both windows (layer eval, layer train, stage eval); not met under stage-level train (23% / 21%)", "agrees": true, "recomputed": "Pooled over 9 runs, e0-19 / e1-19: layer eval 152/180 = 84.4% / 145/171 = 84.8%; layer train 135/180 = 75.0% / 127/171 = 74.3%; stage eval 66/180 = 36.7% / 62/171 = 36.3%; stage train 42/180 = 23.3% / 36/171 = 21.1%.", "note": "The numbers match. 'Stage level' here means the binary stage-0 verdict: S>1 against R>1, i.e. num > den. Under a literal same-stage reading (best-scored layer's stage = best-drop layer's stage, 4 stages), disagreement is 135/180 = 75.0% eval and 128/180 = 71.1% train (e1-19: 75.4% / 70.2%), so all four readings trigger. The 'not triggered' part holds only under the binary reading, and the verdict does not state that definition."}
+- {"claim": "Per-arm and per-seed disagreement table (first1, rgf1, SGD gf1, e0-19 and e1-19, 4 readings)", "agrees": true, "recomputed": "e0-19: first1 15/15/19, 15/16/16, 5/7/8, 2/2/3; rgf1 17/17/16, 16/16/13, 5/8/8, 7/8/6; SGD gf1 18/17/18, 13/15/15, 6/6/13, 3/7/4. e1-19: first1 15/14/18, 14/15/15, 5/6/7, 1/1/2; rgf1 17/16/15, 15/15/12, 5/7/7, 6/7/5; SGD gf1 17/16/17, 13/14/14, 6/6/13, 3/7/4.", "note": "Every cell and percentage matches. Seed mapping checked through config.seed in each JSON."}
+- {"claim": "Runs at >=30% (e0-19): layer eval 9/9, layer train 9/9, stage eval 7/9, stage train 4/9; stage train per arm rgf1 21/60, first1 7/60, SGD gf1 14/60", "agrees": true, "recomputed": "9/9, 9/9, 7/9, 4/9; 21/60 = 35.0%, 7/60 = 11.7%, 14/60 = 23.3%. At e1-19, stage train is 3/9 runs (not reported).", "note": ""}
+- {"claim": "177 unique decisions (first1/rgf1 event 0 counted once): 85 / 75 / 36 / 22%", "agrees": true, "recomputed": "150/177 = 84.7%, 132/177 = 74.6%, 64/177 = 36.2%, 39/177 = 22.0%. first1 and rgf1 event 0 are identical in FO and in every line_search_all loss in all 3 seeds. Event 1 FO differ.", "note": ""}
+- {"claim": "Robustness: misses losing more than 25% of the best drop give 93/180 = 52% (eval) and 96/180 = 53% (train)", "agrees": true, "recomputed": "93/180 = 51.7%, 96/180 = 53.3%.", "note": ""}
+- {"claim": "Disagreement by event bin (e0, e1-4, e5-9, e10-14, e15-19)", "agrees": true, "recomputed": "e0 7/9, 8/9, 4/9, 6/9; e1-4 24/36, 26/36, 12/36, 15/36; e5-9 39/45, 29/45, 17/45, 2/45; e10-14 43/45, 37/45, 18/45, 8/45; e15-19 39/45, 35/45, 15/45, 11/45.", "note": ""}
+- {"claim": "Selection-artefact extension: rgf1 meets it in 3/3 seeds in both modes on events 1 and 2 only; first1 has no qualifying event", "agrees": true, "recomputed": "rgf1, S>1.5 at e1-19 only at events 1 and 2: s0 2.825, 2.072; s1 3.245, 1.654; s2 2.973, 1.667. Eval R: s0 1.023/0.988, s1 0.877/1.029, s2 0.860/1.038, so 1/2 below 1 in each seed (meets 'half or more'). Train R: s0 0.367/0.681, s1 0.773/0.741, s2 0.461/1.117, so 2, 2, 1 of 2. first1: S>1.5 never at e1-19; S>1 only at e1 (1.122 / 1.234 / 1.176).", "note": "Reported as an extension, as required. The verdict's fragility comment is right: the eval result rests on exactly half in every seed."}
+- {"claim": "rgf1 events 0-1 equal V3's decisions (stage-A V3 probe and round-2 free V3); first1 e0-1 equal the stage-A gf1 probe; SGD gf1 e0-3 equal its stage-A probe", "agrees": true, "recomputed": "FO, loss_before_* and loss_best_eval / loss_best_train_installed are bitwise equal: rgf1 vs V3 probe at e0-1 (and FO vs round-2 resnet18_adam_V3_eval_seed{s}); first1 vs gf1 probe at e0-1; SGD gf1 vs probe at e0-3. B2 runs equal their A2 probes (fgf1, rgf1) at e0-3. All 3 seeds.", "note": ""}
+- {"claim": "S>1 against R>1 at e1-19: first1 eval 3/17/1, train 3/3/1; rgf1 eval 9/20/5, train 9/11/1; SGD gf1 S>1 0, R>1 25 (eval), 14 (train)", "agrees": true, "recomputed": "Identical counts. S>1 only at e1 in first1 and e1-3 in rgf1, every seed.", "note": ""}
+- {"claim": "Direction of misses: the score over-rates stage 0 early, under-rates it against the eval drop later; train-best is deeper under Adam and shallower under SGD; eval drop-only/score-only stage-0 first 56 vs 10; eval best-drop shallower at 108/152", "agrees": true, "recomputed": "Eval drop-only/score-only: first1 16/4, rgf1 15/6, SGD 25/0 (56/10). Score-only events are all at e0-3, drop-only mostly at e4+. Eval shallower 108 of 152. Train deeper/shallower: first1 33/14 (S3B0 17 + S3B1 11 = 28), rgf1 25/20, SGD 5/38. rgf1 e1-4 train: 8 deeper of 10 disagreements. Layer tallies in the table match, with 0/4 ties assigned to S0B0.", "note": "Holds as stated. 'Deeper under Adam' rests mostly on first1; rgf1's 25 vs 20 is near even."}
+- {"claim": "Adam event 0: score lead 3.183/3.578/3.576; eval R 1.057/0.592/0.854 (best 0/4, S1B1, S3B0); train R 0.262/0.106/0.521 (best S3B0, S3B0, S2B1); SGD gf1 event-0 score lead 0.492/0.479/0.393", "agrees": true, "recomputed": "Same values and the same best layers.", "note": ""}
+- {"claim": "Best-scored layer is the same at 9-18 of 20 events per run; the modal best-drop layer covers 4-12 of 20", "agrees": true, "recomputed": "Score modal counts 10, 14, 18, 9, 12, 16, 15, 16, 16. Eval modal 5, 4, 5, 4, 6, 6, 5, 5, 12. Train modal 5, 7, 6, 6, 8, 8, 5, 6, 8.", "note": ""}
+- {"claim": "Miss sizes: eval all median 28.4% (IQR 16.8-39.2%), max 88.0% (SGD s2 e18); train all median 44.0% (22.7-63.4%), max 319% (rgf1 s2 e10), 89.4% without negative chosen drops; per-arm n, medians, maxima; median absolute eval 0.0122, train 0.0045", "agrees": true, "recomputed": "All relative values match: eval n 49/50/53, medians 28.0/25.2/33.6%; train n 47/45/42 (+1 undefined), medians 44.1/36.3/48.7%, maxima 89.4% (first1 s1 e0), 319.3%, 237.9% (SGD s1 e16), 77.5%. Pooled train median absolute is 0.00443 over the 134 defined misses.", "note": "Nit: the analyst's 0.0045 (0.00449 in q1b.txt) includes the undefined event (SGD s2 e10, n = 135), while the relative median excludes it. Per-arm absolute medians match."}
+- {"claim": "Sanity: max |chosen_installed_minus_search_eval| = 7.45e-08 (SGD gf1 s1 e3), |..._train| = 7.08e-08 (rgf1 s0 e10); no-floor maxima 5.96e-08 and 4.47e-08 over 60 events; relative <= 2.1e-05 / 4.6e-05", "agrees": true, "recomputed": "7.45e-08 at SGD gf1 s1 e3; 7.08e-08 at rgf1 s0 e10; 60 no-floor events, maxima 5.96e-08 and 4.47e-08; relative 2.1e-05 and 4.6e-05. The chosen curve equals line_search and s* equals amplitude at every event; curve[0] equals loss_before_eval and loss_best_eval equals min(curve) for every layer; loss_best_train_installed equals loss_best_train (V3).", "note": ""}
+- {"claim": "Data checks: 9 runs status done, 20 events, none rejected, all forced, grown sequences equal round-2 V3; first forced != free at e2 (first1), e4 (rgf1), e0 (SGD gf1)", "agrees": true, "recomputed": "Confirmed for all 9 runs. free_choice_index is always in the FO argmax set.", "note": ""}
+- {"claim": "Edge cases: score denominator never <= 0 (min FO 8.0e-5); eval denominator never <= 0; train denominator <= 0 once (SGD gf1 s2 e10, all 8 drops negative, best stage-0 -0.00195, best other -0.00127), counted as R<1, layer disagreement (S3B0 against S2B0), stage agreement, excluded from miss sizes; only ties are 0/4 at e0 (score in 6 runs, eval drop in seed 0 of first1/rgf1)", "agrees": true, "recomputed": "Same. Min FO 8.01e-05. One eval drop is exactly 0 (first1 s0 e18, S3B1, s* = 0). The score-tied layers 0/4 always have equal drops, so the tie never changes a miss size.", "note": ""}
+- {"claim": "Caveat: the train drop is negative for 54 layer-events; the best-scored layer's train drop is negative at 7 events", "agrees": false, "recomputed": "Negative train drops: 39 layer-events (first1 3, rgf1 15, SGD gf1 21); the per-(arm, layer) counter in the analyst's own q1b.txt also sums to 39. Best-scored layer negative at 7 events: confirmed.", "note": "The 54 is wrong. It changes no verdict."}
+- {"claim": "Eval-best and train-best coincide at 48/180 (27%), same stage-0 verdict at 118/180 (66%); median eval top-2 gap is 4-8% of the best drop per run", "agrees": true, "recomputed": "48/180 and 118/180. Per-run median top-2 eval gap: 4.74, 4.88, 6.09, 5.62, 4.81, 4.27, 5.63, 3.90, 8.54%.", "note": "Nit: the range is 3.9-8.5%, so '4-8%' slightly understates the top end."}
+- {"claim": "Stage A gave 84% layer-level disagreement in both modes", "agrees": true, "recomputed": "72 probes, 225 events: layer eval 189/225 = 84.0%, layer train 189/225 = 84.0%. Stage level (binary) in stage A: eval 110/225 = 48.9%, train 133/225 = 59.1%.", "note": "Correct, but incomplete. The plan decides B6 after stage A, and in stage A all four readings cross 30%, including stage-level train. The analyst cited only the layer-level figure."}
+- {"claim": "B6 design point: at rgf1 events 0 and 1 (= free V3's decisions) the train-best layer is outside stage 0 in 3/3 seeds; an eval-drop selector picks stage 0 at both only in seed 0", "agrees": true, "recomputed": "Train-best e0: S3B0, S3B0, S2B1; e1: S3B0, S3B1, S2B1. Eval-best e0: 0/4 tie, S1B1, S3B0; e1: S0B1, S2B1, S3B0.", "note": "Nit: the event-1 network depends on V3 having grown layer 0 at event 0, which a train-drop selector would not do. So a drop selector's behaviour is unobserved after event 0, not 'after event 1'. The same applies to the eval selector in seed 0 if it broke the 0/4 tie towards layer 4."}
+NEW ISSUES
+- "Caveat error: negative train-mode drops occur at 39 layer-events, not 54 (first1 3, rgf1 15, SGD gf1 21). The analyst's own q1b.txt counter sums to 39."
+- "The stage-level reading is binary (stage 0 first or not), but the B6 verdict does not say so. Under the literal same-stage reading (stage of the best-scored layer = stage of the best-drop layer), disagreement is 75.0% eval and 71.1% train at e0-19 (75.4% / 70.2% at e1-19), so all four readings trigger. The 'not triggered under stage-level train' verdict depends on the definition."
+- "Chance baselines are missing, and they change how the stage-level figures read. Eval layer-level agreement is 28/180, against 22.8 expected from a uniformly random layer; train is 45/180 against 22.5. At stage level, the observed disagreement (36.7% eval, 23.3% train) matches what independent stage-0 verdicts would give (38.4%, 22.4%; P(S>1) = 0.100, P(R>1) = 0.356 eval and 0.156 train). A selector that never picks stage 0 would disagree less (35.6%, 15.6%). The median Kendall tau between the score and drop rankings is -0.21 to 0.14 per arm. So the 23% stage-train figure staying under 30% is not evidence that the score tracks the train drop: both rarely put stage 0 first."
+- "Stage A, where the plan decides B6, triggers under all four readings: binary stage-level disagreement is 48.9% eval and 59.1% train over 225 events. The analyst cited only stage A's 84% layer-level figure."
+- "Nit: the pooled train-mode absolute miss median 0.0045 includes the undefined event (n = 135). Over the 134 defined misses used for the relative figures it is 0.00443."
+- "Nit: the per-run median eval top-2 gap is 3.9-8.5%, not 4-8%."
+- "Nit: a drop-based selector's behaviour is unobserved after event 0, not after event 1. Event 1's network presupposes V3's stage-0 choice at event 0, which a train-drop selector would not make."

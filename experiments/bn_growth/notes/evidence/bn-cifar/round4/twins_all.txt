@@ -1,0 +1,42 @@
+SAME A0 adam baseline vs round 2 | resnet18_adam_baseline_eval_seed0_lsall_stop2 vs resnet18_adam_baseline_eval_seed0 through epoch 2
+SAME A0 sgd baseline vs round 2 | resnet18_sgd_baseline_eval_seed0_lsall_stop2 vs resnet18_sgd_baseline_eval_seed0 through epoch 2
+SAME A1 adam V3 vs round 2 | resnet18_adam_V3_eval_seed0_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed0 through epoch 8
+SAME A1 adam gf1 vs round 3 | resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed0_gf1_replay-V3 through epoch 8
+SAME A1 sgd V3 vs round 3 | resnet18_sgd_V3_eval_seed0_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed0_replay-adam-V3 through epoch 8
+SAME A3 adam keep vs round 3 | resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed0_keepopt_replay-V3 through epoch 8
+SAME A3 adam keep protected vs control | resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8 through epoch 6
+SAME A3 sgd protected vs A1 sgd V3 | resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed0_forced_lsall_stop8 through epoch 6
+SAME A2 fgf1 vs A1 gf1 (event 0) | resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8 through epoch 4
+SAME A2 rgf1 vs A1 V3 (event 0) | resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed0_forced_lsall_stop8 through epoch 4
+SAME B2 fgf1 vs A2 fgf1 | resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall vs resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8 through epoch 8
+SAME B2 rgf1 vs A2 rgf1 | resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall vs resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8 through epoch 8
+SAME B3 sgd gf1 vs A1 sgd gf1 | resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall vs resnet18_sgd_V3_eval_seed0_gf1_forced_lsall_stop8 through epoch 8
+SAME A0 adam baseline vs round 2 | resnet18_adam_baseline_eval_seed1_lsall_stop2 vs resnet18_adam_baseline_eval_seed1 through epoch 2
+SAME A0 sgd baseline vs round 2 | resnet18_sgd_baseline_eval_seed1_lsall_stop2 vs resnet18_sgd_baseline_eval_seed1 through epoch 2
+SAME A1 adam V3 vs round 2 | resnet18_adam_V3_eval_seed1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed1 through epoch 8
+SAME A1 adam gf1 vs round 3 | resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed1_gf1_replay-V3 through epoch 8
+SAME A1 sgd V3 vs round 3 | resnet18_sgd_V3_eval_seed1_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed1_replay-adam-V3 through epoch 8
+SAME A3 adam keep vs round 3 | resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed1_keepopt_replay-V3 through epoch 8
+SAME A3 adam keep protected vs control | resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8 through epoch 6
+SAME A3 sgd protected vs A1 sgd V3 | resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed1_forced_lsall_stop8 through epoch 6
+SAME A2 fgf1 vs A1 gf1 (event 0) | resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8 through epoch 4
+SAME A2 rgf1 vs A1 V3 (event 0) | resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed1_forced_lsall_stop8 through epoch 4
+SAME B2 fgf1 vs A2 fgf1 | resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall vs resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8 through epoch 8
+SAME B2 rgf1 vs A2 rgf1 | resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall vs resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8 through epoch 8
+SAME B3 sgd gf1 vs A1 sgd gf1 | resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall vs resnet18_sgd_V3_eval_seed1_gf1_forced_lsall_stop8 through epoch 8
+SAME A0 adam baseline vs round 2 | resnet18_adam_baseline_eval_seed2_lsall_stop2 vs resnet18_adam_baseline_eval_seed2 through epoch 2
+SAME A0 sgd baseline vs round 2 | resnet18_sgd_baseline_eval_seed2_lsall_stop2 vs resnet18_sgd_baseline_eval_seed2 through epoch 2
+SAME A1 adam V3 vs round 2 | resnet18_adam_V3_eval_seed2_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed2 through epoch 8
+SAME A1 adam gf1 vs round 3 | resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed2_gf1_replay-V3 through epoch 8
+SAME A1 sgd V3 vs round 3 | resnet18_sgd_V3_eval_seed2_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed2_replay-adam-V3 through epoch 8
+SAME A3 adam keep vs round 3 | resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed2_keepopt_replay-V3 through epoch 8
+SAME A3 adam keep protected vs control | resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8 through epoch 6
+SAME A3 sgd protected vs A1 sgd V3 | resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 vs resnet18_sgd_V3_eval_seed2_forced_lsall_stop8 through epoch 6
+SAME A2 fgf1 vs A1 gf1 (event 0) | resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8 through epoch 4
+SAME A2 rgf1 vs A1 V3 (event 0) | resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8 vs resnet18_adam_V3_eval_seed2_forced_lsall_stop8 through epoch 4
+SAME B2 fgf1 vs A2 fgf1 | resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall vs resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8 through epoch 8
+SAME B2 rgf1 vs A2 rgf1 | resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall vs resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8 through epoch 8
+SAME B3 sgd gf1 vs A1 sgd gf1 | resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall vs resnet18_sgd_V3_eval_seed2_gf1_forced_lsall_stop8 through epoch 8
+
+0 differ, 0 missing or pending
+keys only in the newer run (not compared): .bias_over_gain_new, .bias_over_gain_other, .channels_installed.bias_over_gain_new, .channels_installed.bias_over_gain_other, .channels_installed.dead_fraction_new, .channels_installed.dead_fraction_other, .dead_fraction_new, .dead_fraction_other, .gain_floor

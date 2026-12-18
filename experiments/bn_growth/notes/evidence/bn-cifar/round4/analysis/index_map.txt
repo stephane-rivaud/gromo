@@ -1,0 +1,81 @@
+72 resnet18_adam_baseline_eval_seed0_lsall_stop2 | force None | stop 2 | lr 0.001 wd None | floor None  | prot None | keep False | abl False | lsall True
+73 resnet18_adam_baseline_eval_seed1_lsall_stop2 | force None | stop 2 | lr 0.001 wd None | floor None  | prot None | keep False | abl False | lsall True
+74 resnet18_adam_baseline_eval_seed2_lsall_stop2 | force None | stop 2 | lr 0.001 wd None | floor None  | prot None | keep False | abl False | lsall True
+75 resnet18_adamw_baseline_eval_seed0_wd0.25_lsall_stop2 | force None | stop 2 | lr 0.001 wd 0.25 | floor None  | prot None | keep False | abl False | lsall True
+76 resnet18_adamw_baseline_eval_seed1_wd0.25_lsall_stop2 | force None | stop 2 | lr 0.001 wd 0.25 | floor None  | prot None | keep False | abl False | lsall True
+77 resnet18_adamw_baseline_eval_seed2_wd0.25_lsall_stop2 | force None | stop 2 | lr 0.001 wd 0.25 | floor None  | prot None | keep False | abl False | lsall True
+78 resnet18_sgd_baseline_eval_seed0_lsall_stop2 | force None | stop 2 | lr 0.05 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+79 resnet18_sgd_baseline_eval_seed1_lsall_stop2 | force None | stop 2 | lr 0.05 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+80 resnet18_sgd_baseline_eval_seed2_lsall_stop2 | force None | stop 2 | lr 0.05 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+81 resnet18_sgd_baseline_eval_seed0_wd0_lsall_stop2 | force None | stop 2 | lr 0.05 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+82 resnet18_sgd_baseline_eval_seed1_wd0_lsall_stop2 | force None | stop 2 | lr 0.05 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+83 resnet18_sgd_baseline_eval_seed2_wd0_lsall_stop2 | force None | stop 2 | lr 0.05 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+84 resnet18_adam_baseline_eval_seed0_lr0.0001_lsall_stop2 | force None | stop 2 | lr 0.0001 wd None | floor None  | prot None | keep False | abl False | lsall True
+85 resnet18_adam_baseline_eval_seed1_lr0.0001_lsall_stop2 | force None | stop 2 | lr 0.0001 wd None | floor None  | prot None | keep False | abl False | lsall True
+86 resnet18_adam_baseline_eval_seed2_lr0.0001_lsall_stop2 | force None | stop 2 | lr 0.0001 wd None | floor None  | prot None | keep False | abl False | lsall True
+87 resnet18_sgd_baseline_eval_seed0_lr0.005_lsall_stop2 | force None | stop 2 | lr 0.005 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+88 resnet18_sgd_baseline_eval_seed1_lr0.005_lsall_stop2 | force None | stop 2 | lr 0.005 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+89 resnet18_sgd_baseline_eval_seed2_lr0.005_lsall_stop2 | force None | stop 2 | lr 0.005 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+90 resnet18_sgd_baseline_eval_seed0_lr0.005_wd0_lsall_stop2 | force None | stop 2 | lr 0.005 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+91 resnet18_sgd_baseline_eval_seed1_lr0.005_wd0_lsall_stop2 | force None | stop 2 | lr 0.005 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+92 resnet18_sgd_baseline_eval_seed2_lr0.005_wd0_lsall_stop2 | force None | stop 2 | lr 0.005 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+93 resnet18_adam_V3_eval_seed0_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot None | keep False | abl False | lsall True
+94 resnet18_adam_V3_eval_seed1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot None | keep False | abl False | lsall True
+95 resnet18_adam_V3_eval_seed2_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot None | keep False | abl False | lsall True
+96 resnet18_adam_V3_eval_seed0_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 all | prot None | keep False | abl False | lsall True
+97 resnet18_adam_V3_eval_seed1_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 all | prot None | keep False | abl False | lsall True
+98 resnet18_adam_V3_eval_seed2_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 all | prot None | keep False | abl False | lsall True
+99 resnet18_sgd_V3_eval_seed0_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+100 resnet18_sgd_V3_eval_seed1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+101 resnet18_sgd_V3_eval_seed2_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor None  | prot None | keep False | abl False | lsall True
+102 resnet18_sgd_V3_eval_seed0_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor 1.0 all | prot None | keep False | abl False | lsall True
+103 resnet18_sgd_V3_eval_seed1_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor 1.0 all | prot None | keep False | abl False | lsall True
+104 resnet18_sgd_V3_eval_seed2_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor 1.0 all | prot None | keep False | abl False | lsall True
+105 resnet18_adamw_V3_eval_seed0_wd0.25_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd 0.25 | floor None  | prot None | keep False | abl False | lsall True
+106 resnet18_adamw_V3_eval_seed1_wd0.25_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd 0.25 | floor None  | prot None | keep False | abl False | lsall True
+107 resnet18_adamw_V3_eval_seed2_wd0.25_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd 0.25 | floor None  | prot None | keep False | abl False | lsall True
+108 resnet18_adamw_V3_eval_seed0_wd0.25_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd 0.25 | floor 1.0 all | prot None | keep False | abl False | lsall True
+109 resnet18_adamw_V3_eval_seed1_wd0.25_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd 0.25 | floor 1.0 all | prot None | keep False | abl False | lsall True
+110 resnet18_adamw_V3_eval_seed2_wd0.25_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd 0.25 | floor 1.0 all | prot None | keep False | abl False | lsall True
+111 resnet18_sgd_V3_eval_seed0_wd0_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+112 resnet18_sgd_V3_eval_seed1_wd0_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+113 resnet18_sgd_V3_eval_seed2_wd0_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0 | floor None  | prot None | keep False | abl False | lsall True
+114 resnet18_sgd_V3_eval_seed0_wd0_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0 | floor 1.0 all | prot None | keep False | abl False | lsall True
+115 resnet18_sgd_V3_eval_seed1_wd0_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0 | floor 1.0 all | prot None | keep False | abl False | lsall True
+116 resnet18_sgd_V3_eval_seed2_wd0_gf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0 | floor 1.0 all | prot None | keep False | abl False | lsall True
+117 resnet18_adam_V3_eval_seed0_fgf0.2_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.2 first | prot None | keep False | abl False | lsall True
+118 resnet18_adam_V3_eval_seed1_fgf0.2_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.2 first | prot None | keep False | abl False | lsall True
+119 resnet18_adam_V3_eval_seed2_fgf0.2_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.2 first | prot None | keep False | abl False | lsall True
+120 resnet18_adam_V3_eval_seed0_fgf0.3_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.3 first | prot None | keep False | abl False | lsall True
+121 resnet18_adam_V3_eval_seed1_fgf0.3_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.3 first | prot None | keep False | abl False | lsall True
+122 resnet18_adam_V3_eval_seed2_fgf0.3_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.3 first | prot None | keep False | abl False | lsall True
+123 resnet18_adam_V3_eval_seed0_fgf0.5_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.5 first | prot None | keep False | abl False | lsall True
+124 resnet18_adam_V3_eval_seed1_fgf0.5_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.5 first | prot None | keep False | abl False | lsall True
+125 resnet18_adam_V3_eval_seed2_fgf0.5_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.5 first | prot None | keep False | abl False | lsall True
+126 resnet18_adam_V3_eval_seed0_fgf0.7_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.7 first | prot None | keep False | abl False | lsall True
+127 resnet18_adam_V3_eval_seed1_fgf0.7_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.7 first | prot None | keep False | abl False | lsall True
+128 resnet18_adam_V3_eval_seed2_fgf0.7_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 0.7 first | prot None | keep False | abl False | lsall True
+129 resnet18_adam_V3_eval_seed0_fgf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 first | prot None | keep False | abl False | lsall True
+130 resnet18_adam_V3_eval_seed1_fgf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 first | prot None | keep False | abl False | lsall True
+131 resnet18_adam_V3_eval_seed2_fgf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 first | prot None | keep False | abl False | lsall True
+132 resnet18_adam_V3_eval_seed0_rgf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 regrowth | prot None | keep False | abl False | lsall True
+133 resnet18_adam_V3_eval_seed1_rgf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 regrowth | prot None | keep False | abl False | lsall True
+134 resnet18_adam_V3_eval_seed2_rgf1_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor 1.0 regrowth | prot None | keep False | abl False | lsall True
+135 resnet18_adam_V3_eval_seed0_keepopt_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot None | keep True | abl False | lsall True
+136 resnet18_adam_V3_eval_seed1_keepopt_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot None | keep True | abl False | lsall True
+137 resnet18_adam_V3_eval_seed2_keepopt_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot None | keep True | abl False | lsall True
+138 resnet18_adam_V3_eval_seed0_keepopt_prot0.05_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot 0.05 | keep True | abl False | lsall True
+139 resnet18_adam_V3_eval_seed1_keepopt_prot0.05_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot 0.05 | keep True | abl False | lsall True
+140 resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.001 wd None | floor None  | prot 0.05 | keep True | abl False | lsall True
+141 resnet18_sgd_V3_eval_seed0_prot0.05_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor None  | prot 0.05 | keep False | abl False | lsall True
+142 resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor None  | prot 0.05 | keep False | abl False | lsall True
+143 resnet18_sgd_V3_eval_seed2_prot0.05_forced_lsall_stop8 | force 0,0,0,0 | stop 8 | lr 0.05 wd 0.0005 | floor None  | prot 0.05 | keep False | abl False | lsall True
+144 resnet18_adam_V3_eval_seed0_fgf1_replay-V3_lsall | force resnet18_adam_V3_eval_seed0 | stop None | lr 0.001 wd None | floor 1.0 first | prot None | keep False | abl True | lsall True
+145 resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall | force resnet18_adam_V3_eval_seed1 | stop None | lr 0.001 wd None | floor 1.0 first | prot None | keep False | abl True | lsall True
+146 resnet18_adam_V3_eval_seed2_fgf1_replay-V3_lsall | force resnet18_adam_V3_eval_seed2 | stop None | lr 0.001 wd None | floor 1.0 first | prot None | keep False | abl True | lsall True
+147 resnet18_adam_V3_eval_seed0_rgf1_replay-V3_lsall | force resnet18_adam_V3_eval_seed0 | stop None | lr 0.001 wd None | floor 1.0 regrowth | prot None | keep False | abl True | lsall True
+148 resnet18_adam_V3_eval_seed1_rgf1_replay-V3_lsall | force resnet18_adam_V3_eval_seed1 | stop None | lr 0.001 wd None | floor 1.0 regrowth | prot None | keep False | abl True | lsall True
+149 resnet18_adam_V3_eval_seed2_rgf1_replay-V3_lsall | force resnet18_adam_V3_eval_seed2 | stop None | lr 0.001 wd None | floor 1.0 regrowth | prot None | keep False | abl True | lsall True
+150 resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall | force resnet18_adam_V3_eval_seed0 | stop None | lr 0.05 wd 0.0005 | floor 1.0 all | prot None | keep False | abl True | lsall True
+151 resnet18_sgd_V3_eval_seed1_gf1_replay-adam-V3_lsall | force resnet18_adam_V3_eval_seed1 | stop None | lr 0.05 wd 0.0005 | floor 1.0 all | prot None | keep False | abl True | lsall True
+152 resnet18_sgd_V3_eval_seed2_gf1_replay-adam-V3_lsall | force resnet18_adam_V3_eval_seed2 | stop None | lr 0.05 wd 0.0005 | floor 1.0 all | prot None | keep False | abl True | lsall True

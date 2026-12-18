@@ -1,0 +1,68 @@
+1. Recovered fraction (V3-by-drop - V3) / (base - V3), score-selection partners
+  V3-train: 1.05 / 0.69 / 0.82  mean 0.85
+  V3-eval: 0.55 / 0.58 / 0.94  mean 0.69
+
+2. Train loss at epoch 50, minus the baseline partner's (nats)
+  V3-train  : +0.030 / +0.130 / +0.094
+  V3-eval   : +0.090 / +0.112 / +0.053
+  V3        : +0.217 / +0.277 / +0.391
+  gf1       : -0.003 / -0.001 / -0.002
+  base-train: +0.001 / +0.016 / -0.005
+  base-eval : +0.013 / +0.010 / +0.047
+
+3. TINY's own choice inside the B6 runs: events whose free_choice_index is in stage 0 (of 20), and events 4-19
+| arm | seed | TINY choice in stage 0, ev 0-19 | ev 4-19 |
+|---|---|---|---|
+| V3-train | 0 | 20 | 16 |
+| V3-train | 1 | 20 | 16 |
+| V3-train | 2 | 20 | 16 |
+| V3-eval | 0 | 19 | 15 |
+| V3-eval | 1 | 19 | 15 |
+| V3-eval | 2 | 20 | 16 |
+| base-train | 0 | 20 | 16 |
+| base-train | 1 | 20 | 16 |
+| base-train | 2 | 20 | 16 |
+| base-eval | 0 | 2 | 0 |
+| base-eval | 1 | 17 | 13 |
+| base-eval | 2 | 6 | 2 |
+
+4. The 6 V3-by-drop runs (descriptive)
+| run | final % | params | stage-3 ch | stage-0 ch | dead regrowth ch (event flag) | dead ch (channel level) |
+|---|---|---|---|---|---|---|
+| V3-train s0 | 90.73 | 2877048 | 281 | 32 | 0 | 52 |
+| V3-train s1 | 89.39 | 1871010 | 140 | 0 | 32 | 52 |
+| V3-train s2 | 89.35 | 2500318 | 138 | 0 | 224 | 213 |
+| V3-eval s0 | 88.73 | 1530570 | 0 | 416 | 416 | 400 |
+| V3-eval s1 | 88.84 | 2396842 | 16 | 0 | 416 | 386 |
+| V3-eval s2 | 90.46 | 3138364 | 345 | 0 | 32 | 22 |
+  Spearman(final acc, params) = +0.77
+  Spearman(final acc, stage-3 channels) = +0.94
+  Spearman(final acc, dead regrowth channels) = -0.97
+  Spearman(final acc, channel-level dead count) = -0.90
+  Spearman(params, channel-level dead count) = -0.75
+
+5. Parameter attribution: initial + sum(added x per-channel cost) against final_parameters, and grown
+   parameters per stage (k = thousands)
+| arm | seed | final params | reconstruction - final | S0 grown | S1 grown | S2 grown | S3 grown |
+|---|---|---|---|---|---|---|---|
+| V3-train | 0 | 2877048 | 0 | 37k | 163k | 516k | 1977k |
+| V3-train | 1 | 1871010 | 0 | 0k | 203k | 516k | 968k |
+| V3-train | 2 | 2500318 | 0 | 0k | 277k | 1033k | 1007k |
+| V3-eval | 0 | 1530570 | 0 | 480k | 129k | 738k | 0k |
+| V3-eval | 1 | 2396842 | 0 | 0k | 590k | 1475k | 147k |
+| V3-eval | 2 | 3138364 | 0 | 0k | 74k | 295k | 2586k |
+| base-train | 0 | 2414008 | 0 | 0k | 74k | 1811k | 346k |
+| base-train | 1 | 2456324 | 0 | 0k | 0k | 1314k | 959k |
+| base-train | 2 | 2384540 | 0 | 0k | 207k | 1217k | 777k |
+| base-eval | 0 | 1565894 | 0 | 144k | 238k | 881k | 120k |
+| base-eval | 1 | 1891988 | 0 | 111k | 258k | 1033k | 307k |
+| base-eval | 2 | 1870010 | 0 | 144k | 196k | 221k | 1125k |
+| V3 | 0 | 1696458 | 0 | 369k | 0k | 1143k | 0k |
+| V3 | 1 | 1549002 | 0 | 480k | 0k | 885k | 0k |
+| V3 | 2 | 922314 | 0 | 739k | 0k | 0k | 0k |
+| base | 0 | 2079976 | 0 | 74k | 74k | 1749k | 0k |
+| base | 1 | 2059228 | 0 | 74k | 74k | 1728k | 0k |
+| base | 2 | 2198658 | 0 | 37k | 74k | 1904k | 0k |
+| gf1 | 0 | 2069602 | 0 | 74k | 74k | 1738k | 0k |
+| gf1 | 1 | 2055770 | 0 | 74k | 74k | 1724k | 0k |
+| gf1 | 2 | 2124930 | 0 | 74k | 74k | 1794k | 0k |

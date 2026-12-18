@@ -1,0 +1,171 @@
+## verdicts
+[
+ {
+  "rule": "\"The lock-in is a selection artefact\" (A1 Adam V3 probes resnet18_adam_V3_eval_seed{0,1,2}_forced_lsall_stop8, events 1-3; holds if, in at least 2 of 3 seeds, the realised lead is below 1 at half or more of the events whose score lead is above 1.5)",
+  "verdict": "HOLDS in eval mode (3 of 3 seeds) and in train mode (3 of 3 seeds). The two modes agree.",
+  "evidence": "All 9 events qualify: score lead 2.355-3.376. Eval-mode realised lead, events 1/2/3: seed 0 1.023/0.781/0.917 (below 1 at 2 of 3); seed 1 0.877/0.990/0.927 (3 of 3); seed 2 0.860/1.036/0.881 (2 of 3). Train mode (installed): seed 0 0.367/0.343/0.578; seed 1 0.773/0.678/0.523; seed 2 0.461/0.759/0.738 (3 of 3 in every seed). The only two eval leads above 1 (s0 e1 at 1.023, s2 e2 at 1.036) come from the never-grown, still-empty Stage0Block1 (layer 4: drops 0.0681 and 0.0787). The layer V3 actually grows (layer 0) has an eval lead of 0.885 at both events. Taking layer 0 alone, the eval lead is 0.630-0.929, so below 1 at 9 of 9 events, and the train lead is 0.212-0.773. The eval margins are small, though: stage 0's best drop is within 22% of the best drop elsewhere at every event."
+ },
+ {
+  "rule": "\"Adam's first-growth lead is real\" (A0 Adam reference resnet18_adam_baseline_eval_seed{s}_lsall_stop2, event 0; holds if the realised lead is above 1 in 3 of 3 seeds)",
+  "verdict": "DOES NOT HOLD, in eval mode (1 of 3 seeds) or in train mode (0 of 3). The two modes agree.",
+  "evidence": "Score lead 3.183/3.578/3.576. Eval-mode realised lead 1.057/0.592/0.854: stage-0 drop 0.1009/0.0292/0.0531 against the best other drop, 0.0954 (layer 7) / 0.0494 (layer 5) / 0.0622 (layer 3). Train mode with the baseline's installed (V1) loss: -12.019/-0.672/-6.651. Under the baseline install, stage 0 raises the train loss (stage-0 drop -0.3278/-0.0254/-0.2134), and layer 6 gives the best train drop in all 3 seeds. Under V3's install (the A1 V3 probes' event 0), the train lead is 0.262/0.106/0.521, so 0 of 3 either way. Event-0 identity: first_order_improvements are bit-identical across all 11 Adam-reference probes of each seed. The 10 V3-variant probes (A1 V3, A1 gf1, A2 x6, A3 x2) are bit-identical to each other in every line_search_all field. The A0 baseline differs from them only at float level in the eval curves (max relative difference 6.6e-8; loss_best_eval max |diff| 1.5e-8/1.5e-8/3.0e-8 for seeds 0/1/2), with the same best amplitudes and loss_before, so its eval leads are equal to 3 decimals. Train-mode losses differ by construction: seed 0 stage-0 train loss is 1.6609 under the baseline install against 1.3270 under V3, from 1.3331 before. Across all A0 settings where the score puts stage 0 first (15 probe-events), the eval lead exceeds 1 only twice: Adam reference seed 0 (1.057) and SGD lr 0.005 wd 5e-4 seed 2 (1.107)."
+ },
+ {
+  "rule": "B6 trigger: score and realised rankings disagree at 30% of events or more",
+  "verdict": "TRIGGERED under every reading: layer level or stage level, eval or train, raw or deduplicated.",
+  "evidence": "Raw, 225 stage-A probe-events: layer-level disagreement 189/225 (84%) eval and 189/225 (84%) train; stage-level 110/225 (49%) eval and 133/225 (59%) train. Counting each bit-identical decision once (168 unique decisions per mode): layer 142/168 (85%) eval and 137/168 (82%) train; stage 81/168 (48%) eval and 92/168 (55%) train. Counting a layer disagreement only when the score-best layer's drop is more than 5% below the best drop: 180/225 (80%) eval and 182/225 (81%) train. Adam lr 1e-3 events only (123): layer 80% eval and 92% train; stage 64% and 85%. Per arm, the stage level falls below 30% only in the SGD lr 0.05 arms (0-17% in both modes) and in A1 AdamW gf1 train mode (3/12, 25%). The median Spearman correlation between score and drop over all events is +0.06 in eval mode and -0.19 in train mode."
+ },
+ {
+  "rule": "Sanity: the chosen layer's installed losses against the search, and the chosen layer's curve against line_search_all",
+  "verdict": "PASS. Every non-zero difference is the protection, which changes the installed network by design.",
+  "evidence": "Over all 225 events, the largest |chosen_installed_minus_search_eval| is 0.1055 (resnet18_sgd_V3_eval_seed1_prot0.05_forced_lsall_stop8, event 3). The largest |..._train| is 8.52e-3 (resnet18_adam_V3_eval_seed2_keepopt_prot0.05_forced_lsall_stop8, event 3). Both come from the 12 events where protection was active. Without them, the largest eval value is 5.96e-7 (resnet18_sgd_baseline_eval_seed1_lsall_stop2, event 0) and the largest train value is 5.96e-8 (resnet18_adam_V3_eval_seed0_forced_lsall_stop8, event 1), including the floored events. The chosen layer's growth[k].line_search equals line_search_all.curves[chosen] exactly, on the same 20 amplitudes, at 225 of 225 events, and s* equals best_amplitude[chosen] at 225 of 225. In every event, loss_before_* in the search matches the growth record, and every curve's s=0 value equals loss_before_eval. No ratio had a denominator of zero or below. 14 events have a negative stage-0 train drop as the numerator, all of them A0 baseline probes."
+ }
+]
+## triggers
+"**B6: triggered.** It triggers under every reading. Pooled over stage A, layer-level disagreement is 84% in eval mode and 84% in train mode, and stage-level disagreement is 49% and 59%. Counting each bit-identical decision once gives 85%/82% at layer level and 48%/55% at stage level. Even the weakest pooled reading (stage level, eval, unique decisions) is 48%, well above 30%. Per arm, the stage level stays under 30% only in the SGD lr 0.05 arms, where score and drop both say \"not stage 0\", and in AdamW gf1 train mode (25%). Every Adam lr 1e-3 arm is at 33% or more in both modes. Q1 also supports B6's premise:\n- the score's stage-0 lead (2.4-3.6) is not matched by the realised drop at V3's lock-in;\n- the realised stage-0 lead at events 1-3 is 0.78-1.04 in eval mode and 0.34-0.77 in train mode;\n- the eval margins are small, so selecting by realised drop could still pick stage 0 at some events. That is what B6's \"at most 3 stage-0 events per seed\" rule will measure.\n- B6 selects by the train-mode drop. Here that drop is measured at the eval-mode best amplitude, and B6's own implementation should say which amplitude it uses.\n\n**B4: Q1 cannot decide it.** Its trigger belongs to question 4. For reference, from the A0 score leads at event 0:\n- both SGD lr 0.005 settings cross above 1, against the SGD reference's 0.39-0.49: 1.38/1.93/1.99 with wd 5e-4 and 1.50/1.87/2.09 with wd 0;\n- no Adam-family setting falls below 1: Adam lr 1e-4 is at 1.33-1.61 and AdamW 0.25 at 2.34-2.70;\n- in those two SGD lr 0.005 settings, the realised eval lead is below 1 at 5 of 6 events, and the installed train lead is negative at 6 of 6. A B4 run there would test a score lead that the drop does not support.\n\n**B1: no direct bearing from Q1.** A by-product for question 2: at the 12 protected events, the installed-minus-search difference (which is the protection's effect) is 0.09-0.77 of the chosen layer's eval search drop. The maximum, 0.77, is resnet18_adam_V3_eval_seed2_keepopt_prot0.05 event 3. In train mode it is up to 1.06, at resnet18_sgd_V3_eval_seed1_prot0.05 event 3. That bears on question 2's clause \"protection gives up more than half the scored loss drop\". The plan's own measure for that clause is the logged loss_unprotected, so the Q2 analysis should decide it."
+## caveats
+[
+ "How I count a lead whose denominator is zero or negative: the ratio num/den (num = max(d0, d4), den = the best of the other six) is formed only when den > 0. Otherwise \"lead above 1\" means num > den and \"below 1\" means num < den. For den > 0 that is exactly ratio > 1 or < 1. The printed value would be '+inf' if num > 0 >= den, and 'n/a' if both are <= 0. In practice no score or drop denominator was <= 0 in any of the 225 events. 14 numerators were negative: the stage-0 train drop in A0 baseline probes. Each gives a negative ratio, which counts as below 1.",
+ "Ties: a best-layer set contains every layer whose value is exactly the maximum. Layer-level agreement means the score's set and the drop's set intersect. The only ties are layers 0 and 4 at event 0: 51 score ties and 12 eval-drop ties, and none elsewhere. No best set mixes stage-0 and other layers.",
+ "The train-mode drop is measured at each layer's eval-mode best amplitude, because the probes score and search in eval mode. It is not train mode's own optimum. Under the baseline install this makes stage 0 raise the train loss at event 0 in 14 of the 21 A0 probes, for example seed 0 going from 1.3331 to 1.6609. Under V3's install, the same Adam event gives train leads of 0.262/0.106/0.521. The train-mode reading at event 0 therefore depends on the install variant. It fails the rule under both installs.",
+ "\"Rankings disagree\" is read as disagreement on the top choice, at layer level or at stage level. Layer-level disagreement among 8 close candidates is high even when the margin is small. The median shortfall of the score-best layer's drop against the best drop is 21% in eval mode and 47% in train mode, and disagreement beyond a 5% margin is still 80%/81%. The Spearman correlations are a supplementary reading.",
+ "Drops are in-sample: they come from the 8x256 scoring images that the amplitude is chosen on, over a power-of-2 grid of amplitudes. Scores come from the 16 statistics batches. Several eval margins are small, for example s1 e2: layer 1 0.1509 against layer 4 0.1494.",
+ "The stage-level realised lead credits stage 0 with layer 4 (Stage0Block1, empty and never grown). Layer 4 gives the best stage-0 drop at 6 of the 9 Adam V3 lock-in events in both modes, even though the score ranks layer 0 above layer 4 at all 9. Both eval leads above 1 in rule 1 come from layer 4.",
+ "Event 0 is repeated across probes: 72 records but 21 distinct networks. The V3-variant copies differ from the A0 baseline at float level in eval (relative difference up to 6.6e-8) and by construction in train. The raw fractions therefore weight event 0 at 72/225, and a deduplicated count (168 unique decisions) is given beside them. Events 1-3 also repeat: fgf1 e1 = gf1 e1, rgf1 e1 = V3 e1, and the protected arms' e1-e2 equal their controls'.",
+ "Events 1-3 come from runs forced onto layer 0. For the gf1, SGD and AdamW arms this is not the sequence those arms would choose, so their rankings describe V3's forced path, not their free paths.",
+ "3 seeds per arm, and every probe stops by epoch 8. Stage B results were not used."
+]
+## tables
+**Rule 1: A1 Adam V3, events 1-3.** Lead = best stage-0 drop / best drop among the six other layers; the layer giving that best other drop is in brackets. "Layer 0 only" uses d[0] as the numerator.
+
+| seed, event | score lead | eval lead | train lead | layer 0 only, eval / train | best stage-0 layer, eval / train |
+|---|---|---|---|---|---|
+| s0 e1 | 2.825 | 1.023 (1) | 0.367 (3) | 0.885 / 0.299 | 4 / 4 |
+| s0 e2 | 3.376 | 0.781 (7) | 0.343 (6) | 0.696 / 0.212 | 4 / 4 |
+| s0 e3 | 2.355 | 0.917 (6) | 0.578 (6) | 0.802 / 0.578 | 4 / 0 |
+| s1 e1 | 3.245 | 0.877 (6) | 0.773 (7) | 0.877 / 0.773 | 0 / 0 |
+| s1 e2 | 2.956 | 0.990 (1) | 0.678 (5) | 0.929 / 0.632 | 4 / 4 |
+| s1 e3 | 2.363 | 0.927 (6) | 0.523 (3) | 0.927 / 0.523 | 0 / 0 |
+| s2 e1 | 2.973 | 0.860 (3) | 0.461 (6) | 0.760 / 0.347 | 4 / 4 |
+| s2 e2 | 2.479 | 1.036 (2) | 0.759 (2) | 0.885 / 0.583 | 4 / 4 |
+| s2 e3 | 2.644 | 0.881 (6) | 0.738 (6) | 0.630 / 0.387 | 4 / 4 |
+
+**Event 0 by setting (A0 baseline probes, seeds 0/1/2).** Train mode uses the installed (V1-forward) loss.
+
+| setting | score lead | eval lead | train lead |
+|---|---|---|---|
+| Adam lr 1e-3 (reference) | 3.183/3.578/3.576 | 1.057/0.592/0.854 | -12.02/-0.672/-6.651 |
+| same event, V3 install (A1) | same | same | 0.262/0.106/0.521 |
+| AdamW wd 0.25 | 2.343/2.653/2.698 | 0.741/0.631/0.724 | -6.303/-0.771/-8.972 |
+| Adam lr 1e-4 | 1.328/1.537/1.612 | 0.466/0.020/0.338 | 0.294/0.186/-0.162 |
+| SGD lr 0.05 wd 5e-4 (reference) | 0.492/0.479/0.393 | 0.523/0.848/0.614 | 0.190/0.768/0.642 |
+| SGD lr 0.05 wd 0 | 0.645/0.640/0.635 | 0.746/0.432/0.694 | -0.522/0.391/0.742 |
+| SGD lr 0.005 wd 5e-4 | 1.377/1.932/1.989 | 0.451/0.631/1.107 | -1.039/-1.013/-2.798 |
+| SGD lr 0.005 wd 0 | 1.496/1.871/2.086 | 0.527/0.712/0.928 | -0.004/-1.199/-1.717 |
+
+**B6: events where the score-best and drop-best layers disagree.**
+
+| subset | n | layer, eval | layer, train | stage, eval | stage, train |
+|---|---|---|---|---|---|
+| all stage-A events (raw) | 225 | 84% | 84% | 49% | 59% |
+| unique decisions | 168 | 85% | 82% | 48% | 55% |
+| A0 Adam reference / AdamW / Adam lr 1e-4 | 3 each | 2/3, 3/3, 3/3 | 3/3, 3/3, 3/3 | 2/3, 3/3, 3/3 | 3/3, 3/3, 3/3 |
+| A0 SGD reference / SGD wd 0 | 3 each | 3/3, 3/3 | 1/3, 2/3 | 0/3, 0/3 | 0/3, 0/3 |
+| A0 SGD lr 0.005 wd 5e-4 / lr 0.005 wd 0 | 3 each | 2/3, 3/3 | 3/3, 3/3 | 2/3, 3/3 | 3/3, 3/3 |
+| A1 Adam V3 / gf1 | 12 each | 11, 8 | 12, 7 | 9, 7 | 12, 5 |
+| A1 AdamW V3 / gf1 | 12 each | 10, 11 | 9, 12 | 7, 6 | 9, 3 |
+| A1 SGD V3 / gf1 | 12 each | 12, 9 | 9, 7 | 1, 2 | 0, 2 |
+| A1 SGD wd 0 V3 / gf1 | 12 each | 11, 10 | 7, 8 | 1, 2 | 0, 1 |
+| A2 (fgf0.2-1, rgf1) | 72 | 56 (78%) | 67 (93%) | 46 (64%) | 62 (86%) |
+| A3 (Adam keep, Adam keep prot, SGD prot) | 36 | 32 (89%) | 33 (92%) | 16 (44%) | 24 (67%) |
+
+**Plan's "What changed" decisions: layer 0 vs layer 6 (what the plan compared) against all 8 layers (A1 Adam V3 probes)**
+
+| decision | 0 vs 6: score / eval / train | all 8: score / eval / train | best other layer, eval / train |
+|---|---|---|---|
+| s0 e2 | 3.376 / 0.860 / 0.212 | 3.376 / 0.781 / 0.343 | 7 / 6 |
+| s1 e2 | 2.956 / 1.606 / 0.663 | 2.956 / 0.990 / 0.678 | 1 / 5 |
+| s2 e1 | 2.973 / 0.859 / 0.347 | 2.973 / 0.860 / 0.461 | 3 / 6 |
+## checks
+[
+ {
+  "claim": "Rule 1 ('lock-in is a selection artefact'), A1 Adam V3 probes resnet18_adam_V3_eval_seed{0,1,2}_forced_lsall_stop8, events 1-3: HOLDS in eval mode (3/3 seeds) and in train mode (3/3 seeds); the two modes agree.",
+  "agrees": true,
+  "recomputed": "All 9 events qualify (score lead 2.355-3.376). Eval realised lead e1/e2/e3: s0 1.023/0.781/0.917 (2 of 3 below 1), s1 0.877/0.990/0.927 (3 of 3), s2 0.860/1.036/0.881 (2 of 3), so 3/3 seeds hold. Train (installed): s0 0.367/0.343/0.578, s1 0.773/0.678/0.523, s2 0.461/0.759/0.738, all below 1, so 3/3 seeds hold.",
+  "note": "Seeds 0 and 2 hold in eval mode with exactly the minimum (2 of 3), but the rule would fail only if both seeds flipped one more event. Layer 0 alone over the best other layer: eval 0.630-0.929 (9/9 below 1), train 0.212-0.773, as the analyst reported. The rule's threshold, 'half or more', is applied correctly: 2 of 3 counts."
+ },
+ {
+  "claim": "Rule 1 detail: the two eval leads above 1 (s0 e1 1.023, s2 e2 1.036) come from layer 4 (drops 0.0681, 0.0787); the layer-0 eval lead is 0.885 at both events; stage 0's best eval drop is within 22% of the best other drop at every event.",
+  "agrees": true,
+  "recomputed": "s0 e1: L4 0.0681 vs L1 0.0666. s2 e2: L4 0.0787 vs L2 0.0759. L0-only 0.885 at both events. Minimum eval lead 0.781 (s0 e2).",
+  "note": "Exact match."
+ },
+ {
+  "claim": "Caveat: 'Layer 4 gives the best stage-0 drop at 6 of the 9 Adam V3 lock-in events in both modes'; the score ranks layer 0 above layer 4 at all 9.",
+  "agrees": false,
+  "recomputed": "Eval mode: layer 4 is the stage-0 best at 7 of 9 events (s0 e1, e2, e3; s1 e2; s2 e1, e2, e3). Train mode: 6 of 9 (at s0 e3 it is layer 0). Score L0 > L4 at 9/9 is correct.",
+  "note": "The analyst's own table, and line 531 of q1.txt, show eval = 4 at s0 e3, which makes 7. The caveat text is a transcription slip and does not change any verdict."
+ },
+ {
+  "claim": "Rule 2 ('Adam's first-growth lead is real'), A0 resnet18_adam_baseline_eval_seed{s}_lsall_stop2, event 0: DOES NOT HOLD in eval mode (1/3) or train mode (0/3); score lead 3.183/3.578/3.576; eval lead 1.057/0.592/0.854; train (installed) -12.019/-0.672/-6.651.",
+  "agrees": true,
+  "recomputed": "Score lead 3.183/3.578/3.576. Eval: stage-0 drop 0.1009/0.0292/0.0531 against the best other drop 0.0954 (L7) / 0.0494 (L5) / 0.0622 (L3), giving 1.057/0.592/0.854, so 1/3. Train installed: stage-0 drop -0.3278/-0.0254/-0.2134 against L6 0.0273/0.0377/0.0321, giving -12.019/-0.672/-6.651, so 0/3. Under V3's install (A1 V3 event 0) the train lead is 0.262/0.106/0.521, so 0/3 again. The pass-around loss_best_train reading (-3.145/0.022/-1.365) also gives 0/3.",
+  "note": "The verdict fails under every train-mode reading. The verdict is 'the rule's condition is not met'. The plan has no converse rule, and seed 0 is above 1 in eval mode."
+ },
+ {
+  "claim": "Event-0 identity: first_order_improvements are bit-identical across all 11 Adam-reference probes per seed; the 10 V3-variant copies are bit-identical in every line_search_all field; the A0 baseline differs only at float level (curves max rel 6.6e-8; loss_best_eval max |diff| 1.5e-8/1.5e-8/3.0e-8), with the same best amplitudes and loss_before; seed-0 stage-0 train loss 1.6609 (baseline) vs 1.3270 (V3), from 1.3331.",
+  "agrees": true,
+  "recomputed": "11 probes per seed (1 baseline, 10 V3); scores identical; V3 copies identical in all fields. Baseline vs V3 curves max rel 6.6e-8 / 4.1e-8 / 5.2e-8; loss_best_eval max |d| 1.5e-8 / 1.5e-8 / 3.0e-8; same best_amplitude and loss_before; eval lead 1.0573 both. Seed 0 train: 1.6609 vs 1.3270, before 1.3331.",
+  "note": "Exact match. At event 0, layers 0 and 4 are bit-equal in score, eval drop and train drop in 72/72 records, so the 0/4 tie handling creates no spurious disagreement."
+ },
+ {
+  "claim": "A0 by setting (score/eval/train leads), e.g. AdamW 2.343/2.653/2.698, Adam lr1e-4 eval 0.466/0.020/0.338, SGD lr0.005 eval 0.451/0.631/1.107; 15 A0 probe-events with score lead > 1, of which only 2 have eval lead > 1 (Adam ref s0 1.057, SGD lr0.005 wd5e-4 s2 1.107); 14 negative stage-0 train drops, all A0 baseline.",
+  "agrees": true,
+  "recomputed": "Every value in the analyst's A0 table matches to 3 decimals. 15 score-first probe-events, eval > 1 at exactly those 2. Negative stage-0 train drop in 14/21 A0 probes, at event 0 only.",
+  "note": "The B4 side remarks also match: both SGD lr 0.005 settings have score leads above 1 (1.377-2.086), eval below 1 at 5/6, train negative at 6/6."
+ },
+ {
+  "claim": "B6 pooled, 225 probe-events: layer-level disagreement 189/225 (84%) eval and 189/225 (84%) train; stage-level 110/225 (49%) eval and 133/225 (59%) train; TRIGGERED under every reading.",
+  "agrees": true,
+  "recomputed": "Layer 189/225 eval, 189/225 train; stage 110/225 eval, 133/225 train. Events 1-3 only: layer 129/153 and 123/153; stage 71/153 (46%) and 82/153 (54%).",
+  "note": "Every reading is above 30%. Top-choice disagreement among 8 candidates is close to the 87.5% a random score would give. The median Spearman of +0.06 (eval) agrees with that."
+ },
+ {
+  "claim": "B6 deduplicated: 168 unique decisions per mode; layer 142/168 (85%) eval and 137/168 (82%) train; stage 81/168 (48%) and 92/168 (55%). Beyond a 5% margin: 180/225 and 182/225. Median shortfall 21%/47%. Median Spearman +0.06 eval, -0.19 train.",
+  "agrees": true,
+  "recomputed": "168 unique (score, loss_before, loss_best) signatures per mode; 142/137 layer, 81/92 stage. 180/225 and 182/225. Shortfall medians 0.206 and 0.467. Spearman +0.060 and -0.190.",
+  "note": "The 168 keeps the A0 baseline's event 0 apart from its V3 copies (33 event-0 records), not 21 networks. Merging event 0 by network gives 156 decisions: eval layer 131/156 (84%), stage 76/156 (49%). The conclusion does not change."
+ },
+ {
+  "claim": "B6 per arm (A0 settings; A1 Adam V3/gf1 11,8|12,7|9,7|12,5; AdamW 10,11|9,12|7,6|9,3; SGD 12,9|9,7|1,2|0,2; SGD wd0 11,10|7,8|1,2|0,1; A2 56/67/46/62 of 72; A3 32/33/16/24 of 36); stage level below 30% only in the SGD lr 0.05 arms and in AdamW gf1 train (3/12); Adam lr 1e-3 (123 events) layer 80%/92%, stage 64%/85%; every Adam lr 1e-3 arm at 33% or more.",
+  "agrees": true,
+  "recomputed": "Every per-arm count matches. Adam-only (optimizer adam, lr 1e-3, n=123): layer 99 (80%) and 113 (92%), stage 79 (64%) and 105 (85%). The lowest Adam sub-arm is fgf1 at stage eval 4/12 = 33%. SGD prot0.05 stage is 1/12 in both modes, and AdamW gf1 train is 3/12.",
+  "note": "The label 'Adam lr 1e-3' means optimizer adam only. AdamW, also at lr 1e-3, is excluded, which is why AdamW gf1 (25%) is listed as an exception."
+ },
+ {
+  "claim": "Sanity: max |chosen_installed_minus_search_eval| = 0.1055 (resnet18_sgd_V3_eval_seed1_prot0.05, event 3); max |..._train| = 8.52e-3 (resnet18_adam_V3_eval_seed2_keepopt_prot0.05, event 3); both from the 12 protected events. Without them: eval 5.96e-7 (resnet18_sgd_baseline_eval_seed1_lsall_stop2, e0), train 5.96e-8, including floored events. line_search == curves[chosen] at 225/225; s* == best_amplitude[chosen] at 225/225; loss_before matches; every curve's s=0 value equals loss_before_eval.",
+  "agrees": true,
+  "recomputed": "Same maxima, at the same runs and events. There are exactly 12 protected events (events 2 and 3 of the 6 prot arms). Unprotected maxima are 5.96e-7 and 5.96e-8. The 72 floored events with raised channels reach at most 7.45e-8 eval and 4.47e-8 train. All 225/225 equalities hold, and I recomputed the logged differences from loss_installed and loss_best and they match.",
+  "note": "Confirmed that the gap at protected events is entirely the protection: loss_unprotected_* minus the search value is at most 4.5e-8 at all 12. Protected fraction of the search drop: eval 0.09-0.77 (max at adam seed2 keepopt_prot e3), train up to 1.06 (sgd seed1 prot e3). One train value is negative (-0.41 at sgd seed0 prot e2, where protection lowered the train loss), which the analyst did not mention."
+ },
+ {
+  "claim": "Plan's 'What changed' decisions are s0 e2, s1 e2, s2 e1. Layer 0 vs 6: score 3.376/2.956/2.973, eval 0.860/1.606/0.859, train 0.212/0.663/0.347. All 8 layers: eval 0.781/0.990/0.860 (best other L7/L1/L3), train 0.343/0.678/0.461 (L6/L5/L6).",
+  "agrees": true,
+  "recomputed": "I identified the decisions independently as the first divergence between round-2 resnet18_adam_V3_eval_seed{s} and _replay-baseline: s0 e2, s1 e2, s2 e1, where the replay grows layer 6. Scores at those events are bit-identical to the probes'. The round-2 installed ratios (3.376/0.860/0.212, 2.956/1.606/0.663, 2.973/0.859/0.347) equal the probe's line-search ratios to 3 decimals. The all-8 values match the analyst's.",
+  "note": "With all 8 layers, the eval lead at the plan's three decisions is 0.78-0.99, not 0.86-1.61. Over all 9 lock-in events it is 0.781-1.036 in eval and 0.343-0.773 in train. The all-8 train leads are higher than the 0-vs-6 ones at s0 e2 and s2 e1 because layer 4 (empty Stage0Block1) supplies the stage-0 numerator there."
+ },
+ {
+  "claim": "Edge cases: no score or drop denominator <= 0 in any of the 225 events; 14 negative train numerators counted as below 1; ties only layers 0/4 at event 0 (51 score ties, 12 eval-drop ties); no best set mixes stages.",
+  "agrees": true,
+  "recomputed": "Denominator <= 0: 0 for score, eval and train. Negative numerators: 14, all A0 at event 0. Exact ties: score (0,4) at e0 51 times; drop_eval (0,4) at e0 12 times; none in train. No mixed-stage best sets. No non-positive scores. No zero-added-neuron layers. Best amplitudes range 0.125-8, so none sit at a grid edge. free_choice_index is in the score argmax set at 225/225. Config seed matches the run name in 72/72; every probe is 'stopped' with 1 or 4 events at epochs 2(k+1); forced probes grew layer 0 at every event.",
+  "note": "The 51 vs 72 gap is not float noise: layers 0 and 4 are bit-equal at every event 0. The remaining 21 event-0 records are SGD lr 0.05 probes, where another layer scores higher."
+ }
+]
+## new_issues
+[
+ "Transcription slip in the caveats: layer 4 (the empty Stage0Block1) gives the best stage-0 drop at 7 of 9 Adam V3 lock-in events in eval mode (s0 e1, e2, e3; s1 e2; s2 e1, e2, e3) and 6 of 9 in train mode, not '6 of 9 in both modes'. The analyst's own table and q1.txt line 531 show 7 in eval. No verdict changes.",
+ "The '168 unique decisions' count keeps the A0 baseline's event 0 apart from its bit-identical-network V3 copies, giving 33 event-0 records. This sits awkwardly with the caveat's '21 distinct networks'. Merging event 0 by network gives 156 decisions: eval layer 131/156 (84%), stage 76/156 (49%). B6 still triggers.",
+ "The 'Adam lr 1e-3 (123 events)' subset is optimizer adam only. AdamW also runs at lr 1e-3 (150 events with it: layer 82%/91%, stage 63%/80%). The label should say Adam without decay.",
+ "Not stated by the analyst, now confirmed: the installed-minus-search gap at the 12 protected events is entirely the protection, since loss_unprotected minus the search value is at most 4.5e-8 at every one. One protected train-mode difference is negative (resnet18_sgd_V3_eval_seed0_prot0.05, event 2: -0.0008, -0.41 of the search drop), so 'up to 1.06' hides a sign change.",
+ "Robustness of rule 1 in eval mode: seeds 0 and 2 pass with exactly the minimum (2 of 3 events below 1). Their margins are 0.917 and 0.860/0.881, on in-sample drops over 8x256 images. The verdict holds, but in eval mode it rests on small margins. The train-mode verdict (9/9 below 1, max 0.773) is the robust one."
+]

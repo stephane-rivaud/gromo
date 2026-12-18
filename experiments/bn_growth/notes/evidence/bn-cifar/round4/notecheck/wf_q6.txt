@@ -1,0 +1,202 @@
+## verdicts
+[
+ {
+  "rule": "Q6 'dead capacity', RAW costs (plan: zeroing first1's group regrowths_tiny costs < 0.5 pt AND < 20% of zeroing rgf1's group regrowths_floored, same seed and sequence)",
+  "verdict": "'Dead capacity' HOLDS in 3 of 3 seeds",
+  "evidence": "first1 regrowths_tiny is stored as same_as 'regrowths' (17/17/18 events, 544/544/576 channels). Raw cost +0.00 / +0.01 / +0.00 pt: resnet18_adam_V3_eval_seed{0,1,2}_fgf1_replay-V3_lsall go 87.69->87.69, 86.41->86.40, 83.15->83.15; loss changes +2.2e-7 / -8.2e-5 / -4.8e-5 nats. rgf1 regrowths_floored is stored as same_as 'regrowths' (17/17/18 events, 529/514/480 channels, every regrowth raised). Raw cost +76.58 / +73.63 / +66.64 pt: resnet18_adam_V3_eval_seed{0,1,2}_rgf1_replay-V3_lsall go 88.63->12.05, 87.86->14.23, 85.68->19.04. The 20% thresholds are 15.32 / 14.73 / 13.33 pt; the ratios are 0.0000 / 0.0001 / 0.0000. Means: +0.00 +- 0.01 against +72.28 +- 5.11 pt."
+ },
+ {
+  "rule": "Q6 'dead capacity', RECALIBRATED costs (same rule, BatchNorm statistics re-estimated on 50 training batches, against the recalibrated reference)",
+  "verdict": "'Dead capacity' HOLDS in 3 of 3 seeds",
+  "evidence": "first1 regrowths_tiny: +0.00 / -0.04 / +0.01 pt (87.59->87.59, 86.23->86.27, 83.25->83.24). rgf1 regrowths_floored: +23.72 / +28.48 / +29.22 pt (88.66->64.94, 87.84->59.36, 85.70->56.48). The 20% thresholds are 4.74 / 5.70 / 5.84 pt; the ratios are 0.0000 / -0.0014 / 0.0003. Means: -0.01 +- 0.03 against +27.14 +- 2.98 pt. At epoch 50 all 52 first1 regrowths are dead (dead_fraction >= 0.5), and 44 of 52 single-event ablations leave the raw loss and accuracy bitwise equal to the reference. The largest single-regrowth effect is 0.01 pt raw and 0.04 pt recalibrated (seed 1, event 15, S2B1, recalibrated -0.04)."
+ },
+ {
+  "rule": "Check (not a plan rule): reference and restoration",
+  "verdict": "PASS in 9 of 9 runs",
+  "evidence": "In every run the raw reference equals final_test bitwise (loss and accuracy), and the end-of-ablation check equals final_test bitwise. The recalibration alone moves the intact network by: first1 -0.10 / -0.18 / +0.10 pt; rgf1 +0.03 / -0.02 / +0.02; SGD gf1 -0.07 / +0.03 / +0.11. Over all 9 runs: -0.01 +- 0.09 pt (range -0.18 to +0.11), loss within 0.0022 nats. In all 44 null ablations (first1), the recalibrated values equal the recalibrated reference bitwise, so the recalibration is deterministic within a run. Group membership recomputed from the growth records matches the recorded groups in all 9 runs. Layer sequences equal Adam V3's for the same seed (stage 0 at 10 / 13 / 20 events). No event was rejected."
+ },
+ {
+  "rule": "Finding (no plan rule): which events carry the accuracy (Q6.2)",
+  "verdict": "first1: only the first installs, almost all of it in S0B0's. rgf1 and SGD gf1: the first installs plus each block's first 1-3 regrowths. Later regrowths add about 0 each.",
+  "evidence": "first1, event 0 (S0B0 first install) alone, recalibrated: +59.86 / +62.74 / +61.11 pt, i.e. 1.87 / 1.96 / 1.91 pt per channel. Other first installs: seed 0 e9 S2B1 +17.83 and e11 S2B0 +4.42; seed 1 e13 +10.72 and e16 +1.77; seed 2 e7 S0B1 +14.16. rgf1 event 0: +14.95 / +14.01 / +17.66; its first regrowth, event 1: +7.08 / +8.52 / +9.46. SGD gf1 event 0: +10.25 / +13.67 / +16.87; event 1: +2.40 / +3.12 / +7.29. Pooled median recalibrated cost by a regrowth's order in its block, 1st / 2nd / 3rd / 4th+: rgf1 +2.71 / +1.56 / +1.00 / +0.01; SGD gf1 +2.30 / +0.68 / +0.25 / +0.03; first1 0 throughout. By stage, as the sum of single-event recalibrated costs: rgf1 stage 0 12.63 / 13.66 / 18.94 pt (0.046 / 0.039 / 0.040 pt per channel), stage 2 1.74 / 3.06 / none (0.007 / 0.019). Stage is confounded with timing: the stage-2 regrowths are events 12-19. For the gain-1 regrowths, the recalibrated group cost is larger than the sum of the single-event costs: rgf1 23.72 vs 14.37, 28.48 vs 16.72, 29.22 vs 18.94; SGD gf1 21.96 vs 6.20, 27.43 vs 11.35, 29.86 vs 12.20."
+ },
+ {
+  "rule": "Finding (no plan rule): cost of zeroing the first installs (Q6.3)",
+  "verdict": "Large in every arm, largest when the first install was floored at 1 and the regrowths are dead (first1)",
+  "evidence": "Group first_installs (3/3/2 events; 96/96/64 channels). first1: raw +77.69 / +76.40 / +71.98 (75.36 +- 2.99), with seed 0 at 10.00% (chance); recalibrated +60.12 / +61.18 / +58.60 (59.97 +- 1.30). rgf1: raw +69.49 / +65.48 / +67.88 (67.62 +- 2.02); recalibrated +34.40 / +22.34 / +29.48 (28.74 +- 6.06). SGD gf1: raw +77.92 / +68.34 / +70.02 (72.09 +- 5.12); recalibrated +45.76 / +32.28 / +32.02 (36.69 +- 7.86). The S0B0 first install in rgf1, tiny at install, grew from gain 0.074 / 0.038 / 0.072 to 0.343 / 0.335 / 0.345 by epoch 50."
+ },
+ {
+  "rule": "Finding (no plan rule): SGD gf1's gain-1 regrowths against Adam rgf1's (Q6.4)",
+  "verdict": "Same recalibrated cost within noise, about 1.3-1.7x higher per channel under SGD because SGD adds fewer regrowth channels",
+  "evidence": "SGD gf1 regrowths_floored (same_as regrowths; 404 / 354 / 294 channels): raw +64.28 / +68.55 / +72.74, recalibrated +21.96 / +27.43 / +29.86. Minus rgf1, raw: -12.30 / -5.08 / +6.10 (-3.76 +- 9.27 pt). Minus rgf1, recalibrated: -1.76 / -1.05 / +0.64 (-0.72 +- 1.23 pt); ratio 0.93 / 0.96 / 1.02. Recalibrated pt per channel: SGD 0.054 / 0.078 / 0.102, rgf1 0.045 / 0.055 / 0.061."
+ }
+]
+## triggers
+"Question 6 feeds none of the conditional triggers. B6 depends on whether score and realised rankings disagree (Q1), B4 on the event-0 lead crossing 1 (Q4), and B1 on A3 being ambiguous (Q2). This analysis does not trigger or veto any of them. One indirect point for B1: in a full 50-epoch Adam run with the optimiser reset, tiny-gain regrowths that are not protected end dead and contribute nothing (first1: 52 of 52 dead, 44 exact nulls, |cost| <= 0.04 pt). If B1 runs, it should keep --final-ablation on so its protected regrowths can be set against that zero. The comparison would only be partial, because B1's arms (kept state, protection) differ from first1 (reset optimiser, first install floored). For B6 and B4, an ablation would only say whether the regrowths those runs make are dead weight. It cannot speak to selection or to the optimiser lead."
+## caveats
+[
+ "Only 3 seeds. The plan's rule gives no seed count, but it holds in 3 of 3 seeds in both modes, so the outcome is not ambiguous.",
+ "Resolution is 0.01 pt (1 test image in 10,000). first1's regrowth costs are within +-4 images. That is below the recalibration's own effect on the intact network (up to 0.18 pt) and far below the 0.5 pt threshold.",
+ "The ablation measures only the end state. 'Dead capacity' means the tiny regrowths contribute nothing at epoch 50. It cannot tell whether they helped or hurt during training. On the same sequence, first1 still ends 1.78 +- 0.58 pt below gf1 (round 3), so the capacity is wasted, not harmless.",
+ "Raw costs include the mismatch with the stale running statistics of later BatchNorms, and they saturate near chance (first1 seed 0 first installs fall to 10.00%). Single-event raw costs are therefore not additive: their sums exceed the group costs. The recalibrated costs measure the function better, but they rest on 50 augmented training batches. Within a run the recalibration is deterministic: all 44 null ablations reproduce the recalibrated reference bitwise.",
+ "For gain-1 regrowths, the recalibrated group cost is 1.4-3.5x the sum of single-event costs (rgf1 23.72 vs 14.37 in seed 0; SGD gf1 21.96 vs 6.20). The regrowths overlap in function, so single-event costs understate their joint contribution.",
+ "rgf1's gain-1 regrowths are alive (0 of 52 dead), but each block's 4th and later regrowths each contribute about 0 (pooled median +0.01 pt recalibrated). The rule's denominator rests mostly on each block's first 1-3 regrowths and the event-1 regrowth of S0B0. The ratio has orders of magnitude of margin either way.",
+ "SGD gf1 against rgf1 mixes three differences: optimiser, first-install gain (SGD gf1 floors its first installs, rgf1 does not) and the number of channels added (294-404 regrowth channels for SGD gf1 against 480-529 for rgf1). The matching Adam comparator, gf1 from round 3, has no final ablation. Nor do V3, the baseline, SGD V3 or the SGD baseline, because the ablation is new in round 4. So there are no ablation numbers for V3 itself.",
+ "Stage effects are confounded with timing. Only stages 0 and 2 are grown on V3's sequence (seed 2 grows stage 0 only), and the stage-2 regrowths come late (events 12-19), at a small learning rate.",
+ "Channel-state values (gain, fan-out) are medians over each event's channels. 'Dead' means beta/|gamma| < -3 per channel from the trained parameters (dead_fraction >= 0.5). The exact-null ablations confirm that the channels are silent in eval mode.",
+ "SD is the sample SD (ddof = 1). I used the twin checks as given and did not re-verify them here."
+]
+## tables
+**Rule (cost = reference - ablated test accuracy, pt; first1 = fgf1_replay-V3_lsall, rgf1 = rgf1_replay-V3_lsall)**
+
+| seed | first1 tiny regrowths raw | first1 recal | rgf1 gain-1 regrowths raw | rgf1 recal | 20% of rgf1 raw / recal | holds raw / recal |
+|---|---|---|---|---|---|---|
+| 0 | +0.00 (87.69->87.69) | +0.00 (87.59->87.59) | +76.58 (88.63->12.05) | +23.72 (88.66->64.94) | 15.32 / 4.74 | yes / yes |
+| 1 | +0.01 (86.41->86.40) | -0.04 (86.23->86.27) | +73.63 (87.86->14.23) | +28.48 (87.84->59.36) | 14.73 / 5.70 | yes / yes |
+| 2 | +0.00 (83.15->83.15) | +0.01 (83.25->83.24) | +66.64 (85.68->19.04) | +29.22 (85.70->56.48) | 13.33 / 5.84 | yes / yes |
+| mean +- SD | +0.00 +- 0.01 | -0.01 +- 0.03 | +72.28 +- 5.11 | +27.14 +- 2.98 | | 3/3 / 3/3 |
+
+**Group costs, seeds 0/1/2 (mean +- SD), pt**
+
+| arm | group (channels) | raw | recal | recal pt/ch |
+|---|---|---|---|---|
+| first1 | first_installs (96/96/64) | +77.69/+76.40/+71.98 (75.36 +- 2.99) | +60.12/+61.18/+58.60 (59.97 +- 1.30) | 0.63/0.64/0.92 |
+| first1 | regrowths = tiny (544/544/576) | +0.00/+0.01/+0.00 | +0.00/-0.04/+0.01 | 0.0000 |
+| rgf1 | first_installs (96/96/64) | +69.49/+65.48/+67.88 (67.62 +- 2.02) | +34.40/+22.34/+29.48 (28.74 +- 6.06) | 0.36/0.23/0.46 |
+| rgf1 | regrowths = floored (529/514/480) | +76.58/+73.63/+66.64 (72.28 +- 5.11) | +23.72/+28.48/+29.22 (27.14 +- 2.98) | 0.045/0.055/0.061 |
+| SGD gf1 | first_installs (96/96/64) | +77.92/+68.34/+70.02 (72.09 +- 5.12) | +45.76/+32.28/+32.02 (36.69 +- 7.86) | 0.48/0.34/0.50 |
+| SGD gf1 | regrowths = floored (404/354/294) | +64.28/+68.55/+72.74 (68.52 +- 4.23) | +21.96/+27.43/+29.86 (26.42 +- 4.05) | 0.054/0.078/0.102 |
+
+Regrowths are 85.0/85.0/90.0% of first1's 640 grown channels; all 52 are dead at epoch 50, 44 are exact nulls, and the largest |cost| is 0.01 raw / 0.04 recal.
+
+**Regrowths by order in their block, pooled over 3 seeds (median recal pt; median pt/ch)**
+
+| order | n | first1 | rgf1 | SGD gf1 |
+|---|---|---|---|---|
+| 1st | 7 | +0.00 | +2.71 (0.085) | +2.30 (0.084) |
+| 2nd | 6 | +0.00 | +1.56 (0.049) | +0.68 (0.039) |
+| 3rd | 5 | +0.00 | +1.00 (0.031) | +0.25 (0.016) |
+| 4th+ | 34 | +0.00 | +0.01 (0.0007) | +0.03 (0.0013) |
+
+**SGD gf1 - rgf1, gain-1 regrowths:** raw -12.30/-5.08/+6.10 (-3.76 +- 9.27); recal -1.76/-1.05/+0.64 (-0.72 +- 1.23) pt.
+
+**Reference:** raw ref == final_test and check == final_test bitwise in 9/9 runs. Recal - raw on the intact network: first1 -0.10/-0.18/+0.10, rgf1 +0.03/-0.02/+0.02, SGD gf1 -0.07/+0.03/+0.11; all 9: -0.01 +- 0.09 pt (range -0.18 to +0.11).
+
+**Context (final_test, %, s0/s1/s2):** first1 87.69/86.41/83.15; rgf1 88.63/87.86/85.68; SGD gf1 90.64/89.84/87.01; gf1 (r3) 89.11/87.89/85.60. first1 - gf1 = -1.42/-1.48/-2.45 (-1.78 +- 0.58); rgf1 - gf1 = -0.48/-0.03/+0.08 (-0.14 +- 0.30).
+## checks
+[
+ {
+  "claim": "Rule, RAW: 'dead capacity' holds in 3 of 3 seeds. first1 regrowths_tiny costs +0.00 / +0.01 / +0.00 pt (87.69->87.69, 86.41->86.40, 83.15->83.15). rgf1 regrowths_floored costs +76.58 / +73.63 / +66.64 pt (88.63->12.05, 87.86->14.23, 85.68->19.04). 20% thresholds 15.32 / 14.73 / 13.33. Means +0.00 +- 0.01 against +72.28 +- 5.11.",
+  "agrees": true,
+  "recomputed": "first1 (resnet18_adam_V3_eval_seed{0,1,2}_fgf1_replay-V3_lsall), regrowths_tiny (same_as regrowths): +0.00 / +0.01 / +0.00 pt, raw loss change +2.22e-7 / -8.21e-5 / -4.80e-5. rgf1 (resnet18_adam_V3_eval_seed{0,1,2}_rgf1_replay-V3_lsall), regrowths_floored (same_as regrowths): +76.58 / +73.63 / +66.64. 20% thresholds 15.32 / 14.73 / 13.33. Ratios 0.0000 / 0.0001 / 0.0000. Both conditions (< 0.5 pt and < 20%) hold in every seed. Means +0.00 +- 0.01 and +72.28 +- 5.11 (ddof 1).",
+  "note": "All denominators are positive, so the edge cases do not arise. Both runs replay resnet18_adam_V3_eval_seed{s}, and their layer sequences equal V3's. The raw denominator is near chance (12-19%), but it is still 13-15 pt above the threshold."
+ },
+ {
+  "claim": "Rule, RECALIBRATED: holds in 3 of 3 seeds. first1 +0.00 / -0.04 / +0.01 pt (87.59->87.59, 86.23->86.27, 83.25->83.24). rgf1 +23.72 / +28.48 / +29.22 (88.66->64.94, 87.84->59.36, 85.70->56.48). Thresholds 4.74 / 5.70 / 5.84. Means -0.01 +- 0.03 against +27.14 +- 2.98.",
+  "agrees": true,
+  "recomputed": "first1 recal +0.00 / -0.04 / +0.01, measured against the recalibrated reference. rgf1 recal +23.72 / +28.48 / +29.22. Thresholds 4.744 / 5.696 / 5.844. Ratios 0.0000 / -0.0014 / 0.0003. Means -0.01 +- 0.03 and +27.14 +- 2.98.",
+  "note": "A negative numerator (seed 1) satisfies both conditions. The recalibrated cost uses reference.recalibrated_accuracy, as final_ablation's docstring specifies."
+ },
+ {
+  "claim": "Group structure: first1 regrowths_tiny = same_as regrowths, 17/17/18 events, 544/544/576 channels. rgf1 regrowths_floored = same_as regrowths, 17/17/18 events, 529/514/480 channels, every regrowth raised. Recomputed membership matches the recorded groups in 9 of 9 runs. 20 events tracked, none rejected.",
+  "agrees": true,
+  "recomputed": "I re-derived kind() from growth[k].channel_range and gain_floor.raised. The groups match in 9 of 9 runs, all 20 events are tracked, and rejected_events = 0 in every run. In rgf1 and SGD gf1, raised equals the number of added channels for every floored regrowth, so none is partially raised. first1 regrowths have gain_floor.raised = 0 (scope first), with install gain_new median 0.0045-0.0048 (range 0.0010-0.0131), so they are genuinely tiny.",
+  "note": "Note: kind 'floored' requires only raised > 0, so a partially raised event would count as floored. That does not occur here."
+ },
+ {
+  "claim": "Reference and restoration: raw reference == final_test and check == final_test bitwise in 9 of 9 runs. Recalibration alone moves the intact network by first1 -0.10/-0.18/+0.10, rgf1 +0.03/-0.02/+0.02, SGD gf1 -0.07/+0.03/+0.11 pt. Over all 9: -0.01 +- 0.09 (range -0.18 to +0.11). Loss within 0.0022 nats.",
+  "agrees": true,
+  "recomputed": "Bitwise equal in all 9 runs, for loss and accuracy, in both the reference and the check. Recal minus raw: first1 -0.10/-0.18/+0.10, rgf1 +0.03/-0.02/+0.02, SGD gf1 -0.07/+0.03/+0.11. Mean -0.01 +- 0.09, range -0.18..+0.11. Max |loss shift| 0.00215 (first1 s2).",
+  "note": ""
+ },
+ {
+  "claim": "first1 single-event regrowth ablations: 44 of 52 are bitwise null (raw), and all 44 are also bitwise null after recalibration. The largest effect is 0.01 pt raw and 0.04 pt recal (seed 1, event 15, S2B1, recal -0.04). All 52 regrowths are dead at epoch 50 (dead_fraction >= 0.5).",
+  "agrees": true,
+  "recomputed": "Null raw: 16 + 13 + 15 = 44, and all 44 are null in both modes. Max |raw| 0.00 / 0.01 / 0.00 and max |recal| 0.00 / 0.04 / 0.01 by seed. Seed 1 e15 (S2B1): raw +0.01, recal -0.04. Dead at epoch 50 (dead_fraction_new >= 0.5): 17 + 17 + 18 = 52. rgf1 and SGD gf1 floored regrowths have 0 dead in every seed.",
+  "note": "Borderline: seed 1 event 19 has dead_fraction_new exactly 0.500, so the count is 51 of 52 under a strict-majority rule. The note defines a regrowth as dead when at least half its channels are (line 261), so 52 follows the convention."
+ },
+ {
+  "claim": "Q6.2 first1: event 0 (S0B0 first install), recal +59.86 / +62.74 / +61.11 pt, i.e. 1.87 / 1.96 / 1.91 pt per channel. Other first installs: s0 e9 S2B1 +17.83 and e11 S2B0 +4.42; s1 e13 +10.72 and e16 +1.77; s2 e7 S0B1 +14.16. Verdict: only the first installs, almost all of it in S0B0's.",
+  "agrees": true,
+  "recomputed": "All values match: 1.8706 / 1.9606 / 1.9097 pt/ch, plus the five other first installs. Raw single costs: e0 78.47 / 76.41 / 73.13; s0 e9 62.88, e11 23.91; s1 e13 30.12, e16 6.92; s2 e7 49.13.",
+  "note": "'Almost all in S0B0' is right only in the sense that zeroing e0 alone roughly equals zeroing every first install (recal 59.86 vs group 60.12; 62.74 vs 61.18; 61.11 vs 58.60). The other first installs are not small on their own: raw 62.88 pt for s0 e9, 49.13 for s2 e7."
+ },
+ {
+  "claim": "rgf1 event 0 recal +14.95 / +14.01 / +17.66, event 1 +7.08 / +8.52 / +9.46. SGD gf1 event 0 +10.25 / +13.67 / +16.87, event 1 +2.40 / +3.12 / +7.29.",
+  "agrees": true,
+  "recomputed": "Identical. Note: in rgf1 s0, the S2B1 first install (e9, +15.12) costs slightly more than e0.",
+  "note": ""
+ },
+ {
+  "claim": "Pooled median recal cost by regrowth order in the block (1st/2nd/3rd/4th+; n = 7/6/5/34): rgf1 +2.71 / +1.56 / +1.00 / +0.01. SGD gf1 +2.30 / +0.68 / +0.25 / +0.03. first1 0 throughout.",
+  "agrees": true,
+  "recomputed": "Same n and medians. Per-channel medians: rgf1 0.0847 / 0.0488 / 0.0313 / 0.0007, SGD 0.0843 / 0.0390 / 0.0156 / 0.0013.",
+  "note": ""
+ },
+ {
+  "claim": "Stage sums of single-event recal costs: rgf1 stage 0 12.63 / 13.66 / 18.94 (0.046 / 0.039 / 0.040 pt/ch), stage 2 1.74 / 3.06 / none (0.007 / 0.019).",
+  "agrees": true,
+  "recomputed": "Stage 0 12.63 / 13.66 / 18.94 pt over 273 / 354 / 480 channels = 0.0463 / 0.0386 / 0.0395. Stage 2 1.74 / 3.06 over 256 / 160 channels = 0.0068 / 0.0191.",
+  "note": "Rounding nit: seed 2's 18.94/480 = 0.03946, which is 0.039 at 3 decimals. The analyst's 0.040 comes from double rounding (0.0395 -> 0.040). The confounding of stage with timing is correctly flagged."
+ },
+ {
+  "claim": "For gain-1 regrowths, the recal group cost exceeds the sum of single-event costs: rgf1 23.72 vs 14.37, 28.48 vs 16.72, 29.22 vs 18.94; SGD gf1 21.96 vs 6.20, 27.43 vs 11.35, 29.86 vs 12.20. A caveat calls this '1.4-3.5x'.",
+  "agrees": false,
+  "recomputed": "The pairs are identical. The ratios are 1.65 / 1.70 / 1.54 (rgf1) and 3.54 / 2.42 / 2.45 (SGD gf1), so the range is 1.54-3.54x, not 1.4-3.5x.",
+  "note": "The numbers agree but the stated range is wrong at the low end. It does not affect any verdict."
+ },
+ {
+  "claim": "Caveat: raw single-event costs are not additive; 'their sums exceed the group costs'.",
+  "agrees": false,
+  "recomputed": "This holds for first installs in 9 of 9 runs (e.g. first1 s0 165.26 vs 77.69) and for rgf1 s1/s2 regrowths (92.59 vs 73.63; 68.12 vs 66.64). It fails for the gain-1 regrowths in 4 of 6 runs, where the sum is below the group cost: rgf1 s0 65.72 vs 76.58; SGD gf1 s0 43.85 vs 64.28, s1 58.13 vs 68.55, s2 64.35 vs 72.74.",
+  "note": "Over-generalised. Raw non-additivity runs in both directions. The sum exceeds the group cost only where the group saturates near chance (the first installs)."
+ },
+ {
+  "claim": "Q6.3 group first_installs (3/3/2 events; 96/96/64 ch). first1 raw +77.69/+76.40/+71.98 (75.36 +- 2.99), recal +60.12/+61.18/+58.60 (59.97 +- 1.30). rgf1 raw +69.49/+65.48/+67.88 (67.62 +- 2.02), recal +34.40/+22.34/+29.48 (28.74 +- 6.06). SGD gf1 raw +77.92/+68.34/+70.02 (72.09 +- 5.12), recal +45.76/+32.28/+32.02 (36.69 +- 7.86). first1 s0 at 10.00%. Verdict: largest in first1.",
+  "agrees": true,
+  "recomputed": "All values match. Ablated raw accuracy: first1 10.00 / 10.01 / 11.17%, rgf1 19.14 / 22.38 / 17.80%, SGD 12.72 / 21.50 / 16.99%.",
+  "note": "'Largest in first1' holds in the means and in recal for every seed. In raw, seed 0, SGD gf1 (77.92) slightly exceeds first1 (77.69)."
+ },
+ {
+  "claim": "The rgf1 S0B0 first install grew from gain 0.074 / 0.038 / 0.072 at install to 0.343 / 0.335 / 0.345 at epoch 50.",
+  "agrees": true,
+  "recomputed": "growth[0].channels_installed.gain_new 0.0739 / 0.0381 / 0.0717, and epoch-50 gain_new 0.3432 / 0.3354 / 0.3449. These are medians of |gamma|.",
+  "note": ""
+ },
+ {
+  "claim": "Q6.4: SGD gf1 regrowths_floored (404/354/294 ch) raw +64.28/+68.55/+72.74, recal +21.96/+27.43/+29.86. SGD minus rgf1: raw -12.30/-5.08/+6.10 (-3.76 +- 9.27), recal -1.76/-1.05/+0.64 (-0.72 +- 1.23), ratio 0.93/0.96/1.02. Verdict: same recal cost within noise, 'about 1.3-1.7x higher per channel' under SGD. Per-channel values: SGD 0.054/0.078/0.102, rgf1 0.045/0.055/0.061.",
+  "agrees": false,
+  "recomputed": "Group costs, differences, mean +- SD and cost ratios all match. Per channel: SGD 0.05436 / 0.07749 / 0.10156 and rgf1 0.04484 / 0.05541 / 0.06088, so the per-channel ratio is 1.21 / 1.40 / 1.67.",
+  "note": "The main verdict (same recalibrated cost within noise) holds. Two details are off: the per-channel ratio range is 1.2-1.7x, not 1.3-1.7x, and SGD s1 is 0.077, not 0.078 (double rounding of 0.0775)."
+ },
+ {
+  "claim": "Context: final_test first1 87.69/86.41/83.15, rgf1 88.63/87.86/85.68, SGD gf1 90.64/89.84/87.01, gf1 (r3) 89.11/87.89/85.60. first1 - gf1 = -1.42/-1.48/-2.45 (-1.78 +- 0.58). rgf1 - gf1 = -0.48/-0.03/+0.08 (-0.14 +- 0.30). V3, gf1, baseline, SGD V3 and SGD baseline have no final ablation.",
+  "agrees": true,
+  "recomputed": "All match. has_final_ablation is False in all 15 comparator runs.",
+  "note": ""
+ },
+ {
+  "claim": "Layer sequences equal Adam V3's for the same seed (stage 0 at 10/13/20 events). All events are forced, and none is rejected.",
+  "agrees": true,
+  "recomputed": "In all 9 runs the sequence equals resnet18_adam_V3_eval_seed{s}'s and every event is forced. Stage-0 counts are 10/13/20, and rejected_events = 0.",
+  "note": "The plan's memory remark says '18 events' for seed 2. The data show 20 stage-0 events: 2 first installs plus 18 regrowths."
+ },
+ {
+  "claim": "Triggers: Q6 feeds none of B6/B4/B1.",
+  "agrees": true,
+  "recomputed": "Plan: B6 is triggered by Q1 disagreement >= 30%, B4 by an event-0 lead crossing 1, and B1 by A3 being ambiguous. None depends on the final ablation.",
+  "note": ""
+ }
+]
+## new_issues
+[
+ "Caveat error: the analyst says raw single-event costs over-sum ('their sums exceed the group costs'). That is false for the gain-1 regrowths in 4 of 6 runs, where the sum is below the group cost: rgf1 s0 65.72 vs 76.58; SGD gf1 s0 43.85 vs 64.28, s1 58.13 vs 68.55, s2 64.35 vs 72.74. Raw over-summing holds only for the first installs (9 of 9 runs).",
+ "Recalibrated costs are also non-additive, and in first1 not even monotone. Zeroing first1's event 0 alone costs more than zeroing all first installs in seeds 1 and 2 (recal 62.74 vs 61.18; 61.11 vs 58.60). For first1's first installs the recal group / sum of singles ratio is 0.73 / 0.81 / 0.78. So 'recalibrated costs measure the function better' does not make them additive. The analyst mentions only the super-additivity of gain-1 regrowths.",
+ "Wrong ranges: the recal group / sum-of-singles ratio for gain-1 regrowths is 1.54-3.54x (rgf1 1.65 / 1.70 / 1.54; SGD gf1 3.54 / 2.42 / 2.45), not '1.4-3.5x'. The SGD / rgf1 per-channel recal ratio is 1.21 / 1.40 / 1.67, not 'about 1.3-1.7x'.",
+ "Double-rounding nits: rgf1 seed 2 stage-0 cost per channel is 18.94/480 = 0.0395, which rounds to 0.039, not the reported 0.040. SGD gf1 seed 1 recal pt/ch is 27.43/354 = 0.0775, which rounds to 0.077, not the reported 0.078.",
+ "The 'all 52 first1 regrowths dead' count is at the threshold: resnet18_adam_V3_eval_seed1_fgf1_replay-V3_lsall event 19 has dead_fraction_new exactly 0.500. That fits the note's 'at least half' definition, but under a strict majority the count is 51 of 52. The ablation (cost 0.00 raw and recal) makes the point moot for the verdict.",
+ "Q6.3 'largest in first1' holds for the means and for recal in every seed. Per seed in raw it does not: seed 0 SGD gf1 first_installs costs +77.92 against first1's +77.69.",
+ "Q6.2 'almost all of it in S0B0's' needs qualifying. Single first installs outside S0B0 are large on their own: first1 s0 e9 (S2B1) costs 62.88 pt raw and 17.83 pt recal, and s2 e7 (S0B1) costs 49.13 raw and 14.16 recal. The claim holds only because zeroing e0 alone roughly equals zeroing the whole first-install group.",
+ "In rgf1 and SGD gf1, many late gain-1 regrowths have small negative recal single-event costs, as low as -0.08 pt (e.g. resnet18_sgd_V3_eval_seed0_gf1_replay-adam-V3_lsall e18, rgf1 s0 e19 -0.05). This fits the noise floor set by the recalibration's own effect on the intact network (|shift| up to 0.18 pt). 'About 0' is right, but the sign carries no meaning.",
+ "Completeness: the JSON answer never states the harness semantics the question asked for, although its evidence covers raw/recal/same_as/reference. Missing are: 'first' means channel start == 0 whatever the floor did; 'floored' means gain_floor.raised > 0 for any channel; same_as groups are not re-evaluated; recalibration uses a fixed generator (20000 + seed), so every ablation and every arm of a seed see the same 50 augmented batches, averaged cumulatively (momentum None); all buffers and zeroed columns are restored after each ablation."
+]

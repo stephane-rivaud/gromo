@@ -1,0 +1,40 @@
+######## v6 extra ########
+B4 V3: first installs 10; dead (>=0.5 or proxy) at any epoch after install: []
+B4 bl: first installs 9; dead (>=0.5 or proxy) at any epoch after install: []
+05 V3: first installs 8; dead (>=0.5 or proxy) at any epoch after install: []
+05 bl: first installs 9; dead (>=0.5 or proxy) at any epoch after install: []
+
+first1 zeroing cost of all regrowths (raw and recalibrated, pt)
+s0: reference {'loss': 0.3664056289672852, 'accuracy': 0.8769, 'recalibrated_loss': 0.3667653991699219, 'recalibrated_accuracy': 0.8759}; final_test {'loss': 0.3664056289672852, 'accuracy': 0.8769}; regrowths ablated acc 0.8769 recal 0.8759; raw cost +0.00 pt; recal cost +0.00 pt
+s1: reference {'loss': 0.4073961036682129, 'accuracy': 0.8641, 'recalibrated_loss': 0.4071914421081543, 'recalibrated_accuracy': 0.8623}; final_test {'loss': 0.4073961036682129, 'accuracy': 0.8641}; regrowths ablated acc 0.864 recal 0.8627; raw cost +0.01 pt; recal cost -0.04 pt
+s2: reference {'loss': 0.5000279823303223, 'accuracy': 0.8315, 'recalibrated_loss': 0.497873291015625, 'recalibrated_accuracy': 0.8325}; final_test {'loss': 0.5000279823303223, 'accuracy': 0.8315}; regrowths ablated acc 0.8315 recal 0.8324; raw cost +0.00 pt; recal cost +0.01 pt
+
+lr0.05 V3 S2B0 regrowths reaching 0.1 at ep50
+  s0 ev2 S2B0 regrowth #1 s*=0.5 install 0.0202 ep50 0.2139
+  s0 ev3 S2B0 regrowth #2 s*=2.0 install 0.0870 ep50 0.1919
+  s0 ev14 S2B0 regrowth #3 s*=0.25 install 0.0193 ep50 0.0271
+  s0 ev15 S2B0 regrowth #4 s*=0.25 install 0.0166 ep50 0.0181
+  s0 ev17 S2B0 regrowth #5 s*=0.25 install 0.0145 ep50 0.0136
+  s0 ev18 S2B0 regrowth #6 s*=0.25 install 0.0132 ep50 0.0127
+  s0 ev19 S2B0 regrowth #7 s*=0.25 install 0.0122 ep50 0.0119
+  s2 ev2 S2B0 regrowth #1 s*=0.5 install 0.0176 ep50 0.2481
+  s2 ev3 S2B0 regrowth #2 s*=0.25 install 0.0106 ep50 0.0391
+  s2 ev16 S2B0 regrowth #3 s*=0.25 install 0.0171 ep50 0.0193
+  s2 ev17 S2B0 regrowth #4 s*=0.25 install 0.0150 ep50 0.0161
+  s2 ev18 S2B0 regrowth #5 s*=0.25 install 0.0133 ep50 0.0131
+  s2 ev19 S2B0 regrowth #6 s*=0.125 install 0.0059 ep50 0.0058
+
+runs at lr 0.005 anywhere in the evidence tree:
+   round4/B4/resnet18_sgd_V3_eval_seed0_lr0.005_lsall.json
+   round4/B4/resnet18_sgd_V3_eval_seed1_lr0.005_lsall.json
+   round4/B4/resnet18_sgd_V3_eval_seed2_lr0.005_lsall.json
+   round4/B4/resnet18_sgd_baseline_eval_seed0_lr0.005_lsall.json
+   round4/B4/resnet18_sgd_baseline_eval_seed1_lr0.005_lsall.json
+   round4/B4/resnet18_sgd_baseline_eval_seed2_lr0.005_lsall.json
+   round4/stageA/resnet18_sgd_baseline_eval_seed0_lr0.005_lsall_stop2.json
+   round4/stageA/resnet18_sgd_baseline_eval_seed0_lr0.005_wd0_lsall_stop2.json
+   round4/stageA/resnet18_sgd_baseline_eval_seed1_lr0.005_lsall_stop2.json
+   round4/stageA/resnet18_sgd_baseline_eval_seed1_lr0.005_wd0_lsall_stop2.json
+   round4/stageA/resnet18_sgd_baseline_eval_seed2_lr0.005_lsall_stop2.json
+   round4/stageA/resnet18_sgd_baseline_eval_seed2_lr0.005_wd0_lsall_stop2.json
+gf1 runs with sgd_lr 0.005: []
