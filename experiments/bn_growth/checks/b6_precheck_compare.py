@@ -21,6 +21,8 @@ PAIRS = {
     "resnet18_adam_V3_eval_seed0_lsall_seldrop-eval_stop2": "resnet18_adam_V3_eval_seed0_forced_lsall_stop8",
     "resnet18_adam_baseline_eval_seed0_lsall_seldrop-eval_stop2": "resnet18_adam_baseline_eval_seed0_lsall_stop2",
 }
+#: Written into the search record after the install, for the layer actually grown.
+POST_INSTALL = frozenset({"chosen_installed_minus_search_eval", "chosen_installed_minus_search_train"})
 NAMES = ["S0B0", "S1B0", "S2B0", "S3B0", "S0B1", "S1B1", "S2B1", "S3B1"]
 
 
@@ -67,7 +69,8 @@ def main() -> int:
         d += diffs(probe["epochs"][1], run["epochs"][1], "/epochs[1]", frozenset({"parameters_after_growth"}))
         keys = ("line_search_all", "first_order_improvements", "free_choice_index",
                 "parameter_update_decreases", "new_neuron_improvements")
-        d += diffs({k: p[k] for k in keys}, {k: g[k] for k in keys}, "/growth[0]")
+        ignore = frozenset() if g["layer_index"] == p["layer_index"] else POST_INSTALL
+        d += diffs({k: p[k] for k in keys}, {k: g[k] for k in keys}, "/growth[0]", ignore)
         s = g["line_search_all"]
         gaps = (s["chosen_installed_minus_search_eval"], s["chosen_installed_minus_search_train"])
         ok = run["status"] == "stopped" and not d and max(abs(x) for x in gaps) < 1e-5

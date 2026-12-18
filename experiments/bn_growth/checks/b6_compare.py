@@ -22,6 +22,8 @@ from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent.parent / "cifar_growth.py"
 VOLATILE = {"seconds", "peak_memory_gib", "peak_memory_train_gib", "environment", "config", "run"}
+#: Written into the search record after the install, for the layer actually grown.
+POST_INSTALL = frozenset({"chosen_installed_minus_search_eval", "chosen_installed_minus_search_train"})
 HELD_OUT_KEYS = ("held_out_loss_before_eval", "held_out_loss_before_train", "held_out_loss_best_eval",
                  "held_out_loss_best_train_installed", "held_out_images")
 OUT = Path(".")
@@ -115,6 +117,10 @@ def k1_k2() -> None:
                 problems.append(f"e{event} non-finite")
             if s["held_out_loss_before_eval"] == s["loss_before_eval"]:
                 problems.append(f"e{event} held-out loss equals the scoring loss")
+            moved = [i for i in range(n) if s["best_amplitude"][i] > 0
+                     and s["held_out_loss_best_eval"][i] == s["held_out_loss_before_eval"]]
+            if moved:
+                problems.append(f"e{event} held-out loss at s* > 0 equals the loss before growth for {moved}")
         check(f"K2 held-out values present, finite, on other images ({pair})", not problems,
               "; ".join(problems[:5]) or f"{len(held['growth'])} events")
 
@@ -161,7 +167,7 @@ def k3() -> None:
                 keys = ("line_search_all", "first_order_improvements", "free_choice_index",
                         "parameter_update_decreases", "new_neuron_improvements")
                 d += diffs({k: twin["growth"][first][k] for k in keys},
-                           {k: run["growth"][first][k] for k in keys}, f"/growth[{first}]")
+                           {k: run["growth"][first][k] for k in keys}, f"/growth[{first}]", POST_INSTALL)
                 detail = f"first different choice at event {first}"
             check(f"K3 equal to the score twin until the choices differ ({name})", not d,
                   "; ".join(d[:5]) or detail)
@@ -181,15 +187,16 @@ def k4() -> None:
 
 def k5() -> None:
     """The B6 indices run end to end."""
-    for directory in sorted(OUT.glob("k5_index*")):
-        files = list(directory.glob("*.json"))
+    for index in (159, 162, 165, 168, 171, 172, 173, 174):
+        directory = OUT / f"k5_index{index}"
+        files = list(directory.glob("*.json")) if directory.exists() else []
         run = json.loads(files[0].read_text()) if files else {}
-        index = int(directory.name.removeprefix("k5_index"))
         expected = "stopped" if index >= 171 else "done"
         selected = {g.get("selection", {}).get("selected_by") for g in run.get("growth", [])}
         held = all("held_out_loss_best_eval" in g["line_search_all"] for g in run.get("growth", []))
         ok = run.get("status") == expected and run.get("growth") and len(selected) == 1 and None not in selected and held
-        log = (directory / "log.txt").read_text().strip().splitlines()
+        log_path = directory / "log.txt"
+        log = log_path.read_text().strip().splitlines() if log_path.exists() else ["missing"]
         check(f"K5 index {index} end to end ({files[0].stem if files else '-'})", ok,
               f"status {run.get('status')}, selected_by {selected}, held-out {held}"
               + ("" if ok else " | " + (log[-1] if log else "")))
