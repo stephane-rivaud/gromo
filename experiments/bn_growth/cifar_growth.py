@@ -51,6 +51,16 @@ Round-4 options, none of which changes training unless named so:
 * ``--final-ablation``: after training, the test accuracy with the channels of
   each growth event, and of groups of events, removed (see ``final_ablation``).
 
+Round-4 conditional run B6:
+
+* ``--select-by drop-train`` or ``drop-eval``: grow the layer whose growth, at
+  its own best amplitude, lowers the train-mode (installed) or eval-mode loss on
+  the scoring batches the most, instead of the layer with the best first-order
+  score (changes training; needs ``--line-search-all``; see ``choose_by_drop``);
+* ``--held-out-search``: the all-candidate search also measures every
+  candidate's losses on a second set of training images, disjoint from the
+  scoring images (logging only; ``--select-by drop-*`` turns it on).
+
 Every growth record also holds the channel state of every tracked event right
 after the growth (``channels_after_growth``).
 
@@ -213,6 +223,13 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                         "regrowth channels of the grown block whose gain is below TAU")
     parser.add_argument("--final-ablation", action="store_true",
                         help="after training, evaluate with each growth event's channels removed")
+    parser.add_argument("--select-by", choices=("score", "drop-train", "drop-eval"), default="score",
+                        help="grow the layer with the best first-order score (TINY), or the one "
+                        "whose growth lowers the train-mode (installed) or eval-mode loss on the "
+                        "scoring batches the most (needs --line-search-all)")
+    parser.add_argument("--held-out-search", action="store_true",
+                        help="with --line-search-all, also measure every candidate's losses on "
+                        "training images disjoint from the scoring images")
     parser.add_argument("--ablation-recalibration-batches", type=int, default=50,
                         help="training batches that re-estimate the BatchNorm statistics "
                         "in the final ablation")
@@ -227,6 +244,16 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         apply_followup_index(arguments)
     if arguments.force_from_run is not None and arguments.force_layers is not None:
         parser.error("--force-from-run and --force-layers are exclusive")
+    if arguments.select_by != "score":
+        if not arguments.line_search_all:
+            parser.error("--select-by drop-* needs --line-search-all")
+        if arguments.force_layers is not None or arguments.force_from_run is not None:
+            parser.error("--select-by drop-* excludes --force-layers and --force-from-run")
+        if arguments.select_by == "drop-train" and arguments.variant == "V2":
+            parser.error("--select-by drop-train: V2's installed train-mode loss is not measured")
+        arguments.held_out_search = True
+    if arguments.held_out_search and not arguments.line_search_all:
+        parser.error("--held-out-search needs --line-search-all")
     if arguments.identity_gain_floor is not None:
         if arguments.variant not in ("V2", "V3"):
             parser.error("--identity-gain-floor needs identity init (--variant V2 or V3)")
@@ -325,7 +352,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     * 66-71: V3 with a gain floor of 0.2 on regrowths only (installs into a
       block that already has channels), free choice, then replaying V3's sequence.
 
-    Round 4 (indices 72-158, eval scoring, seeds 0-2 per item; plan in
+    Round 4 (indices 72-174, eval scoring, seeds 0-2 per item; plan in
     ``docs/plans/2026-12-bn-growth-round4-plan.md`` of the analysis). Every run
     logs the line search of every candidate layer. Probes (72-143) stop early;
     "forced" probes grow Stage 0 Block 0 (layer 0) at events 0-3, which is where
@@ -355,7 +382,14 @@ def followup_configurations() -> list[dict[str, Any]]:
       gain floored at 1, with the final ablation (partners: indices 42-47);
     * 153-158 (B4, conditional): V3, then the baseline, with SGD at lr 0.005
       (decay 5e-4), free choice, 50 epochs. Stage A found a stage-0 score lead
-      at event 0 under this setting (references at lr 0.05: indices 38-40 and 25-27).
+      at event 0 under this setting (references at lr 0.05: indices 38-40 and 25-27);
+    * 159-170 (B6, conditional): Adam, free choice, 50 epochs, growing the layer
+      with the largest realised loss drop: V3 then the baseline selecting by the
+      train-mode drop (159-164), then by the eval-mode drop (165-170), with the
+      held-out search (partners: indices 1, 7, 13 and 0, 6, 12);
+    * 171-174 (B6 GPU precheck): seed 0, stopped after epoch 2: V3 then the
+      baseline by the train-mode drop, then by the eval-mode drop. Their event-0
+      search must equal that of indices 93 (V3) and 72 (baseline).
 
     Returns
     -------
@@ -371,7 +405,7 @@ def followup_configurations() -> list[dict[str, Any]]:
             "weight_decay": DEFAULT_WEIGHT_DECAY, "adamw_weight_decay": None,
             "force_layers": None, "stop_after_epoch": None,
             "protect_regrowth_fanout": None, "line_search_all": False,
-            "final_ablation": False}
+            "final_ablation": False, "select_by": "score", "held_out_search": False}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -498,6 +532,16 @@ def followup_configurations() -> list[dict[str, Any]]:
             configurations.append(
                 logged | settings["sgd_lr0.005"] | {"seed": seed, "variant": variant}
             )
+    by_drop = logged | {"optimizer": "adam", "held_out_search": True}
+    for mode in ("drop-train", "drop-eval"):
+        for variant in ("V3", "baseline"):
+            for seed in GRID_SEEDS:
+                configurations.append(by_drop | {"seed": seed, "variant": variant, "select_by": mode})
+    for mode in ("drop-train", "drop-eval"):
+        for variant in ("V3", "baseline"):
+            configurations.append(
+                by_drop | {"seed": 0, "variant": variant, "select_by": mode, "stop_after_epoch": 2}
+            )
     return configurations
 
 
@@ -554,6 +598,10 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += "_forced"
     if arguments.line_search_all:
         name += "_lsall"
+    if arguments.select_by != "score":
+        name += f"_sel{arguments.select_by}"
+    elif arguments.held_out_search:
+        name += "_heldout"
     if arguments.stop_after_epoch is not None:
         name += f"_stop{arguments.stop_after_epoch}"
     return name
@@ -1083,6 +1131,7 @@ def line_search_all_candidates(
     arguments: argparse.Namespace,
     scoring_batches: list[tuple[torch.Tensor, torch.Tensor]],
     amplitudes: tuple[float, ...],
+    held_out_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
 ) -> dict[str, Any]:
     """Line search of every candidate layer, each alone, before selection.
 
@@ -1105,6 +1154,12 @@ def line_search_all_candidates(
     that install does, so ``loss_best_train_installed`` is measured under V1
     for the baseline (and equals ``loss_best_train`` for V1 and V3; V2 has no
     faithful extended forward in train mode and gets None).
+
+    With ``held_out_batches`` (``--held-out-search``), the same quantities that
+    ``choose_by_drop`` uses are measured again on those batches, at each
+    candidate's best amplitude (chosen on the scoring batches): the losses
+    before growth in both modes, the eval-mode loss and the installed train-mode
+    loss (``held_out_*`` keys).
 
     Returns
     -------
@@ -1135,6 +1190,14 @@ def line_search_all_candidates(
     for evaluation_mode in ("eval", "train"):
         with growth_mode(model, evaluation_mode):
             record[f"loss_before_{evaluation_mode}"] = mean_loss(model, scoring_batches, extended=False)
+    held_out_best_eval: list[float] = []
+    held_out_installed_train: list[float | None] = []
+    if held_out_batches is not None:
+        for evaluation_mode in ("eval", "train"):
+            with growth_mode(model, evaluation_mode):
+                record[f"held_out_loss_before_{evaluation_mode}"] = mean_loss(
+                    model, held_out_batches, extended=False
+                )
     curves, best, added_neurons, best_losses = [], [], [], {"eval": [], "train": []}
     installed_train: list[float | None] = []
     for index, layer in enumerate(model._growing_layers):
@@ -1174,6 +1237,10 @@ def line_search_all_candidates(
             installed_train.append(best_losses["train"][-1])
         else:
             installed_train.append(None)
+        if held_out_batches is not None:
+            with growth_mode(model, "eval"):
+                held_out_best_eval.append(mean_loss(model, held_out_batches, extended=True))
+            held_out_installed_train.append(installed_train_loss(model, held_out_batches, variant))
         model.set_scaling_factor(0.0)
         for tensor, value in saved_tensors:
             tensor.copy_(value)
@@ -1191,7 +1258,79 @@ def line_search_all_candidates(
         loss_best_eval=best_losses["eval"], loss_best_train=best_losses["train"],
         loss_best_train_installed=installed_train, seconds=time.time() - started,
     )
+    if held_out_batches is not None:
+        record.update(
+            held_out_images=sum(int(labels.shape[0]) for _inputs, labels in held_out_batches),
+            held_out_loss_best_eval=held_out_best_eval,
+            held_out_loss_best_train_installed=held_out_installed_train,
+        )
     return record
+
+
+def installed_train_loss(
+    model: nn.Module, batches: list[tuple[torch.Tensor, torch.Tensor]], variant: str
+) -> float | None:
+    """Train-mode loss of the install at the current scaling factors.
+
+    The baseline's extended forward passes the new channels around the
+    BatchNorm, which its install does not, so its installed loss is measured
+    under V1, whose extended forward normalises them as that install does (as
+    in ``line_search_all_candidates``). V1 and V3 install what their extended
+    forward computes. V2 has no faithful extended forward in train mode.
+
+    Returns
+    -------
+    float | None
+        mean train-mode loss, or None for V2
+    """
+    from gromo.modules.growing_normalisation import BN_GROWTH_ENVIRONMENT_VARIABLE
+
+    if variant == "baseline":
+        os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = "V1"
+        try:
+            with growth_mode(model, "train"):
+                return mean_loss(model, batches, extended=True)
+        finally:
+            os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = variant
+    if variant in ("V1", "V3"):
+        with growth_mode(model, "train"):
+            return mean_loss(model, batches, extended=True)
+    return None
+
+
+def choose_by_drop(search: dict[str, Any], select_by: str) -> tuple[int | None, dict[str, Any]]:
+    """Layer whose growth lowers the loss the most, from the all-candidate search.
+
+    A candidate's drop is its loss before growth minus its loss at its best
+    amplitude, on the scoring batches: in eval mode (``drop-eval``) or, for the
+    install in train mode (``drop-train``), ``loss_best_train_installed``. Only
+    candidates with a best amplitude above 0 are eligible (one at 0 would be
+    rejected). The largest drop wins, even if negative; ties go to the lowest
+    index, as in TINY's own argmax.
+
+    Returns
+    -------
+    tuple[int | None, dict[str, Any]]
+        the chosen index (None if no candidate is eligible: TINY's choice is
+        then kept, and rejected), and the selection record
+    """
+    mode = "train" if select_by == "drop-train" else "eval"
+    after = search["loss_best_train_installed"] if mode == "train" else search["loss_best_eval"]
+    before = search[f"loss_before_{mode}"]
+    drops = [
+        None if loss is None or not math.isfinite(loss) else before - loss for loss in after
+    ]
+    eligible = [
+        index for index, (amplitude, drop) in enumerate(zip(search["best_amplitude"], drops))
+        if amplitude > 0 and drop is not None
+    ]
+    selection: dict[str, Any] = {"mode": mode, "drops": drops, "eligible": eligible}
+    if not eligible:
+        selection["selected_by"] = "score-fallback"
+        return None, selection
+    chosen = max(eligible, key=lambda index: (drops[index], -index))
+    selection["selected_by"] = select_by
+    return chosen, selection
 
 
 def grow_once(
@@ -1203,11 +1342,15 @@ def grow_once(
     amplitudes: tuple[float, ...],
     forced_index: int | None = None,
     tracked_channels: list[tuple[int, nn.Module, int, int]] | None = None,
+    held_out_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
 ) -> tuple[dict[str, Any], nn.Module]:
     """One TINY growth event, scored and measured.
 
     ``forced_index`` grows that layer instead of the one with the largest
-    first-order improvement (the free choice is still recorded).
+    first-order improvement (the free choice is still recorded). With
+    ``--select-by drop-*``, the layer is chosen by ``choose_by_drop`` from the
+    all-candidate search instead (``forced`` stays false; the record's
+    ``selection`` holds the drops). ``held_out_batches`` go to the search.
 
     With ``--protect-regrowth-fanout TAU``, right after ``apply_change`` the
     outgoing weights (conv2 columns) of the channels of earlier regrowth events
@@ -1266,14 +1409,21 @@ def grow_once(
     free_choice = max(range(len(improvements)), key=improvements.__getitem__)
     if arguments.line_search_all:
         record["line_search_all"] = line_search_all_candidates(
-            model, arguments, scoring_batches, amplitudes
+            model, arguments, scoring_batches, amplitudes, held_out_batches
         )
-    if forced_index is None:
-        selected = model.select_best_update()
-    else:
+    chosen_by_drop = None
+    if arguments.select_by != "score" and forced_index is None:
+        chosen_by_drop, record["selection"] = choose_by_drop(
+            record["line_search_all"], arguments.select_by
+        )
+    if forced_index is not None:
         if not 0 <= forced_index < len(model._growing_layers):
             raise IndexError(f"forced layer {forced_index} outside 0..{len(model._growing_layers) - 1}")
         selected = model.select_update(forced_index)
+    elif chosen_by_drop is not None:
+        selected = model.select_update(chosen_by_drop)
+    else:
+        selected = model.select_best_update()
     layer = model.currently_updated_layer
     previous_module, second_layer = growth_target(layer)
     extension = previous_module.extended_output_layer
@@ -1861,6 +2011,9 @@ def main(argv: list[str] | None = None) -> int:
         generator.manual_seed(arguments.seed)
         probe_generator = torch.Generator(device=device)
         probe_generator.manual_seed(10_000 + arguments.seed)
+        # Its own stream, so the held-out draw changes no other random draw.
+        held_out_generator = torch.Generator(device=device)
+        held_out_generator.manual_seed(30_000 + arguments.seed)
         base_lr = arguments.sgd_lr if arguments.optimizer == "sgd" else arguments.adam_lr
         payload["initial_parameters"] = count_parameters(model)
         test_loss, test_accuracy = evaluate(
@@ -1925,6 +2078,23 @@ def main(argv: list[str] | None = None) -> int:
                 probe = torch.randperm(
                     data["test_x"].shape[0], generator=probe_generator, device=device
                 )[: arguments.scoring_batch_size]
+                held_out_batches = None
+                if arguments.held_out_search:
+                    # Training images disjoint from the scoring images, sliced
+                    # while the training images are still on the device.
+                    order = torch.randperm(
+                        data["train_x"].shape[0], generator=held_out_generator, device=device
+                    )
+                    held_out = order[~torch.isin(order, selection)][
+                        : arguments.scoring_batches * arguments.scoring_batch_size
+                    ]
+                    if torch.isin(held_out, selection).any():
+                        raise RuntimeError("held-out images overlap the scoring images")
+                    held_out_batches = [
+                        (data["train_x"][chunk], data["train_y"][chunk])
+                        for chunk in held_out.split(arguments.scoring_batch_size)
+                    ]
+                    del order, held_out
                 reset_peak_memory(device)
                 saved_state = (
                     optimizer_state_by_name(model, optimizer)
@@ -1945,6 +2115,7 @@ def main(argv: list[str] | None = None) -> int:
                 growth_record, grown_layer = grow_once(
                     model, arguments, statistics_batches, scoring_batches,
                     data["test_x"][probe], amplitudes, forced_index, tracked_channels,
+                    held_out_batches,
                 )
                 data["train_x"] = data["train_x"].to(training_device)
                 if "channel_range" in growth_record:
@@ -1957,7 +2128,7 @@ def main(argv: list[str] | None = None) -> int:
                 ]
                 growth_record["epoch"] = epoch + 1
                 growth_record["peak_memory_gib"] = peak_memory_gib(device)
-                del statistics_batches, scoring_batches
+                del statistics_batches, scoring_batches, held_out_batches
                 if device.type == "cuda":
                     torch.cuda.empty_cache()
                 test_after, accuracy_after = evaluate(

@@ -8,8 +8,9 @@
 # Round 3 is --array=38-71 with --force-source-dir <stage A job dir>/results (its
 # replays read stage A's finished runs, so it needs no dependency). Round 4 is
 # --array=72-152 with the same --force-source-dir: 72-143 are probes of 1-8
-# minutes, 144-152 full runs that replay stage A's V3 runs, and 153-158 (B4,
-# conditional) free full runs that need no --force-source-dir.
+# minutes, 144-152 full runs that replay stage A's V3 runs, and 153-158 (B4)
+# and 159-170 (B6) conditional free full runs that need no --force-source-dir;
+# 171-174 are B6's GPU precheck (stopped after epoch 2).
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
