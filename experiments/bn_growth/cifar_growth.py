@@ -61,6 +61,18 @@ Round-4 conditional run B6:
   candidate's losses on a second set of training images, disjoint from the
   scoring images (logging only; ``--select-by drop-*`` turns it on).
 
+Sign rule (follow-up indices 175-250):
+
+* ``--sign-rule``: after the SVD, orient every candidate's new neurons before
+  selection. ``svd`` keeps the SVD's signs and only measures them (logging
+  only); ``majority-active`` flips each new neuron whose unit-scale
+  pre-activation is positive on fewer than half of the statistics batches'
+  positions, and ``minority-active`` flips the others, a control (both change
+  training; see ``orient_new_neurons``);
+* ``--sign-search-all``: with ``--line-search-all``, also run the all-candidate
+  search under each other sign rule, on the same network (logging only; see
+  ``sign_pattern_searches``).
+
 Every growth record also holds the channel state of every tracked event right
 after the growth (``channels_after_growth``).
 
@@ -114,6 +126,8 @@ DEFAULT_SGD_LR = 0.05
 DEFAULT_ADAM_LR = 1e-3
 DEFAULT_WEIGHT_DECAY = 5e-4
 GRID_SEEDS = (0, 1, 2)
+#: Sign rules for new neurons (``--sign-rule``, see ``orient_new_neurons``).
+SIGN_RULES = ("svd", "majority-active", "minority-active")
 #: Arms of the ResNet-18 + Adam cell in the follow-up grid. With train scoring
 #: they form a 2x2 design: honest scoring (V1) x identity init (V2). With eval
 #: scoring two arms suffice: V1 normalises new channels with running mean 0 and
@@ -233,6 +247,15 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--ablation-recalibration-batches", type=int, default=50,
                         help="training batches that re-estimate the BatchNorm statistics "
                         "in the final ablation")
+    parser.add_argument("--sign-rule", choices=SIGN_RULES, default=None,
+                        help="orient every candidate's new neurons after the SVD: svd keeps "
+                        "the SVD's signs (measurement only), majority-active makes each new "
+                        "channel's unit-scale pre-activation positive on at least half of the "
+                        "statistics batches' positions, minority-active the opposite (a "
+                        "control); unset: no measurement")
+    parser.add_argument("--sign-search-all", action="store_true",
+                        help="with --line-search-all and --sign-rule, also run the "
+                        "all-candidate search under each other sign rule (logging only)")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -254,6 +277,8 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         arguments.held_out_search = True
     if arguments.held_out_search and not arguments.line_search_all:
         parser.error("--held-out-search needs --line-search-all")
+    if arguments.sign_search_all and (not arguments.line_search_all or arguments.sign_rule is None):
+        parser.error("--sign-search-all needs --line-search-all and --sign-rule")
     if arguments.identity_gain_floor is not None:
         if arguments.variant not in ("V2", "V3"):
             parser.error("--identity-gain-floor needs identity init (--variant V2 or V3)")
@@ -391,6 +416,23 @@ def followup_configurations() -> list[dict[str, Any]]:
       baseline by the train-mode drop, then by the eval-mode drop. Their event-0
       search must equal that of indices 93 (V3) and 72 (baseline).
 
+    Sign rule (indices 175-250, eval scoring, free choice, the zero-width fix on,
+    the all-candidate search logged; plan in ``docs/plans/2026-12-sign-rule-plan.md``
+    of the analysis). The installs are the baseline and V3 with every install's
+    gain floored at 1 (gf1):
+
+    * 175-214 (stage A, probes stopped after epoch 8, 4 events): SGD then Adam;
+      for each, the baseline then gf1; seeds 0-9. Each installs the SVD's signs
+      (``--sign-rule svd``) and also searches every candidate under the two other
+      rules (``--sign-search-all``), so the three sign patterns are compared on
+      the same network at every event;
+    * 215-250 (stage B, 50 epochs): Adam; the baseline then gf1; for each,
+      ``--sign-rule`` svd, majority-active, minority-active; seeds 0-5. TINY's
+      score does not depend on the signs, so a seed's rules choose the same layer
+      at event 0, and two rules' runs stay bit-identical until the first event
+      whose chosen layer one of them flips (installed or rejected), in practice
+      event 0's install.
+
     Returns
     -------
     list[dict[str, Any]]
@@ -405,7 +447,8 @@ def followup_configurations() -> list[dict[str, Any]]:
             "weight_decay": DEFAULT_WEIGHT_DECAY, "adamw_weight_decay": None,
             "force_layers": None, "stop_after_epoch": None,
             "protect_regrowth_fanout": None, "line_search_all": False,
-            "final_ablation": False, "select_by": "score", "held_out_search": False}
+            "final_ablation": False, "select_by": "score", "held_out_search": False,
+            "sign_rule": None, "sign_search_all": False}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -542,6 +585,24 @@ def followup_configurations() -> list[dict[str, Any]]:
             configurations.append(
                 by_drop | {"seed": 0, "variant": variant, "select_by": mode, "stop_after_epoch": 2}
             )
+    # Sign rule.
+    signed = logged | {"zero_width_bn_fix": True}
+    installs = (("baseline", None), ("V3", 1.0))
+    for optimizer in ("sgd", "adam"):
+        for variant, floor in installs:
+            for seed in range(10):
+                configurations.append(
+                    signed | {"optimizer": optimizer, "seed": seed, "variant": variant,
+                              "identity_gain_floor": floor, "sign_rule": "svd",
+                              "sign_search_all": True, "stop_after_epoch": 8}
+                )
+    for variant, floor in installs:
+        for rule in SIGN_RULES:
+            for seed in range(6):
+                configurations.append(
+                    signed | {"optimizer": "adam", "seed": seed, "variant": variant,
+                              "identity_gain_floor": floor, "sign_rule": rule}
+                )
     return configurations
 
 
@@ -588,6 +649,10 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_{prefix}{arguments.identity_gain_floor:g}"
     if arguments.protect_regrowth_fanout is not None:
         name += f"_prot{arguments.protect_regrowth_fanout:g}"
+    if arguments.sign_rule is not None:
+        name += f"_sign-{arguments.sign_rule}"
+    if arguments.sign_search_all:
+        name += "_signsearch"
     if arguments.force_from_run is not None:
         _model, source_optimizer, source_variant = arguments.force_from_run.split("_")[:3]
         if source_optimizer == arguments.optimizer:
@@ -1333,6 +1398,263 @@ def choose_by_drop(search: dict[str, Any], select_by: str) -> tuple[int | None, 
     return chosen, selection
 
 
+def sign_flips(fractions: torch.Tensor, rule: str) -> torch.Tensor:
+    """Indices of the new neurons that ``rule`` flips, from their active fractions under the SVD's signs.
+
+    Returns
+    -------
+    torch.Tensor
+        sorted indices (int64)
+
+    Raises
+    ------
+    ValueError
+        if ``rule`` is not one of ``SIGN_RULES``
+    """
+    if rule == "majority-active":
+        flip = fractions < 0.5
+    elif rule == "minority-active":
+        flip = fractions > 0.5
+    elif rule == "svd":
+        flip = torch.zeros_like(fractions, dtype=torch.bool)
+    else:
+        raise ValueError(f"unknown sign rule {rule!r}; expected one of {SIGN_RULES}")
+    return flip.nonzero().flatten()
+
+
+@torch.no_grad()
+def negate_new_neurons(extension: nn.Module, omega_layer: nn.Module, indices: torch.Tensor) -> None:
+    """Flip new neurons: negate their rows of ``extension`` (weight and bias) and columns of ``omega_layer``.
+
+    Negation is exact in floating point, so flipping the same neurons twice
+    restores the tensors bit for bit.
+    """
+    if indices.numel() == 0:
+        return
+    rows = indices.to(extension.weight.device)
+    extension.weight[rows] = -extension.weight[rows]
+    if extension.bias is not None:
+        extension.bias[rows] = -extension.bias[rows]
+    columns = indices.to(omega_layer.weight.device)
+    omega_layer.weight[:, columns] = -omega_layer.weight[:, columns]
+
+
+def _sign_targets(model: nn.Module) -> list[tuple[nn.Module, nn.Module] | None]:
+    """Per growing layer: (``extended_output_layer``, layer holding ``extended_input_layer``), or None.
+
+    Raises
+    ------
+    RuntimeError
+        if a layer has new neurons but no matching ``extended_input_layer``
+    """
+    targets: list[tuple[nn.Module, nn.Module] | None] = []
+    for index, layer in enumerate(model._growing_layers):
+        previous_module, second_layer = growth_target(layer)
+        extension = previous_module.extended_output_layer
+        if extension is None or int(extension.weight.shape[0]) == 0:
+            targets.append(None)
+            continue
+        omega_layer = getattr(second_layer, "extended_input_layer", None)
+        added = int(extension.weight.shape[0])
+        if omega_layer is None or int(omega_layer.weight.shape[1]) != added:
+            raise RuntimeError(f"sign rule: layer {index} has no extended input layer of width {added}")
+        targets.append((extension, omega_layer))
+    return targets
+
+
+@torch.no_grad()
+def orient_new_neurons(
+    model: nn.Module,
+    batches: list[tuple[torch.Tensor, torch.Tensor]],
+    mode: str,
+    rule: str,
+) -> dict[str, Any]:
+    """Measure, and per ``rule`` choose, the sign of every candidate's new neurons.
+
+    The SVD that builds a candidate fixes each new neuron's pair
+    ``(alpha_i, omega_i)`` only up to a joint sign: ``(-alpha_i, -omega_i)`` has
+    the same first-order improvement, which is all TINY's score sees. The ReLU
+    after the new channel tells them apart: ``relu(z) - relu(-z) = z``, so the two
+    signs split the neuron's linear gain between them. At one CIFAR-10 growth
+    event, the SVD's sign of the top neuron got under 1% of it in 4 of 7 blocks.
+
+    The unit-scale pre-activation ``z_i`` of each new channel (the output of
+    ``extended_output_layer``, before the amplitude and the norm) is measured on
+    ``batches`` in ``mode``. The measurement is an extended forward with every
+    scaling factor at 0, which equals the plain forward (as in
+    ``line_search_all_candidates``). The active fraction of a neuron is the
+    share of positions (samples times spatial positions) where ``z_i > 0``; the
+    centred fraction is the share where ``z_i`` exceeds its mean over the batch's
+    positions. The rule then flips neuron ``i`` (``negate_new_neurons``):
+
+    * ``svd``: never (measurement only);
+    * ``majority-active``: when its active fraction is below 1/2, so that the
+      channel passes the ReLU on at least half of the positions (a tie keeps the
+      SVD's sign);
+    * ``minority-active``: when its active fraction is above 1/2 (a control).
+
+    "Active" follows the scored extended forward. In eval mode the ReLU after the
+    new channel receives ``s z_i`` exactly, for the baseline, V2 and V3, and for
+    the baseline in train mode too; for V3 in train mode, approximately (batch
+    moments instead of the reference ones). After the install the baseline's
+    norm (gain 1, bias 0) batch-normalises the new channel in training, so the
+    ReLU there sees ``z_i`` minus its batch mean: the centred fraction, not the
+    active fraction, is that channel's activity in training, and a flip turns it
+    into one minus itself. Identity-init installs (V3, with or without a gain
+    floor) keep the active fraction.
+
+    Flips leave the first-order improvement unchanged, and
+    ``_current_extension_moments`` recomputes the channel means from the flipped
+    rows. Legacy normalisation is not exactly sign-invariant: it divides by the
+    standard deviation of all of ``extended_input_layer``'s entries, which a flip
+    of some (not all) of a layer's neurons changes slightly. Scaling factors are
+    left at 0: the line searches set them before use.
+
+    Returns
+    -------
+    dict[str, Any]
+        the rule, the mode, and per growing layer (in ``_growing_layers``
+        order) the positions measured, the active and centred fractions under
+        the SVD's signs, the flipped neurons and the singular values (None for a
+        layer without new neurons)
+
+    Raises
+    ------
+    ValueError
+        if ``rule`` is not one of ``SIGN_RULES``
+    RuntimeError
+        if an extension is not run exactly once per batch, or a layer has no
+        matching ``extended_input_layer``
+    """
+    if rule not in SIGN_RULES:
+        raise ValueError(f"unknown sign rule {rule!r}; expected one of {SIGN_RULES}")
+    started = time.time()
+    targets = _sign_targets(model)
+
+    def zeros(target: tuple[nn.Module, nn.Module] | None) -> torch.Tensor | None:
+        if target is None:
+            return None
+        weight = target[0].weight
+        return torch.zeros(weight.shape[0], dtype=torch.float64, device=weight.device)
+
+    counts = [zeros(target) for target in targets]
+    centred = [zeros(target) for target in targets]
+    positions = [0] * len(targets)
+    calls = [0] * len(targets)
+
+    def counter(index: int):
+        def hook(_module: nn.Module, _inputs: tuple[torch.Tensor, ...], output: torch.Tensor) -> None:
+            values = output.detach().transpose(0, 1).reshape(output.shape[1], -1)
+            counts[index] += (values > 0).sum(dim=1).to(torch.float64)
+            centred[index] += (values > values.mean(dim=1, keepdim=True)).sum(dim=1).to(torch.float64)
+            positions[index] += int(values.shape[1])
+            calls[index] += 1
+        return hook
+
+    handles = []
+    model.set_scaling_factor(0.0)
+    try:
+        for index, target in enumerate(targets):
+            if target is not None:
+                handles.append(target[0].register_forward_hook(counter(index)))
+        with growth_mode(model, mode):
+            for inputs, _labels in batches:
+                model.extended_forward(inputs)
+    finally:
+        for handle in handles:
+            handle.remove()
+
+    layers: list[dict[str, Any] | None] = []
+    for index, target in enumerate(targets):
+        if target is None:
+            layers.append(None)
+            continue
+        extension, omega_layer = target
+        added = int(extension.weight.shape[0])
+        if calls[index] != len(batches):
+            raise RuntimeError(
+                f"sign rule: the extension of layer {index} ran {calls[index]} times "
+                f"over {len(batches)} batches"
+            )
+        fraction = counts[index] / positions[index]
+        flipped = sign_flips(fraction, rule)
+        negate_new_neurons(extension, omega_layer, flipped)
+        second_layer = growth_target(model._growing_layers[index])[1]
+        singular_values = getattr(second_layer, "eigenvalues_extension", None)
+        if singular_values is not None and int(singular_values.numel()) == added:
+            singular_values = singular_values.detach().double().flatten().tolist()
+        else:
+            singular_values = None
+        layers.append({
+            "added": added,
+            "positions": positions[index],
+            "active_fraction_svd": fraction.tolist(),
+            "centred_fraction_svd": (centred[index] / positions[index]).tolist(),
+            "flipped": flipped.tolist(),
+            "singular_values": singular_values,
+        })
+    return {"rule": rule, "mode": mode, "layers": layers, "seconds": time.time() - started}
+
+
+@torch.no_grad()
+def sign_pattern_searches(
+    model: nn.Module,
+    arguments: argparse.Namespace,
+    scoring_batches: list[tuple[torch.Tensor, torch.Tensor]],
+    amplitudes: tuple[float, ...],
+    sign_record: dict[str, Any],
+) -> dict[str, Any]:
+    """The all-candidate search under each sign rule other than the run's (logging only).
+
+    For each other rule, every candidate's new neurons are switched from the
+    run's signs to that rule's (the neurons in the symmetric difference of the
+    two flip sets are negated), ``line_search_all_candidates`` runs, and the
+    same neurons are negated back, which restores the tensors bit for bit. So at
+    every event the three sign patterns are compared on the same network, the
+    same proposals and the same scoring batches as the run's own search.
+
+    Returns
+    -------
+    dict[str, Any]
+        rule -> that rule's search record (``line_search_all_candidates``'s format)
+
+    Raises
+    ------
+    RuntimeError
+        if a tensor differs from its value before the searches
+    """
+    targets = _sign_targets(model)
+    layers = sign_record["layers"]
+    if len(layers) != len(targets) or any((layer is None) != (target is None)
+                                          for layer, target in zip(layers, targets)):
+        raise RuntimeError("sign searches: the sign record does not match the candidates")
+    saved = _snapshot_tensors([module for target in targets if target is not None for module in target])
+    searches: dict[str, Any] = {}
+    for rule in SIGN_RULES:
+        if rule == sign_record["rule"]:
+            continue
+        toggles = []
+        for layer, target in zip(layers, targets):
+            if target is None:
+                toggles.append(None)
+                continue
+            fractions = torch.tensor(layer["active_fraction_svd"], dtype=torch.float64)
+            wanted = set(sign_flips(fractions, rule).tolist())
+            toggle = torch.tensor(sorted(wanted.symmetric_difference(layer["flipped"])), dtype=torch.int64)
+            negate_new_neurons(*target, toggle)
+            toggles.append(toggle)
+        try:
+            searches[rule] = line_search_all_candidates(model, arguments, scoring_batches, amplitudes)
+        finally:
+            for toggle, target in zip(toggles, targets):
+                if target is not None:
+                    negate_new_neurons(*target, toggle)
+    for tensor, value in saved:
+        if not torch.equal(tensor, value):
+            raise RuntimeError("sign searches: a tensor was not restored")
+    return searches
+
+
 def grow_once(
     model: nn.Module,
     arguments: argparse.Namespace,
@@ -1351,6 +1673,13 @@ def grow_once(
     ``--select-by drop-*``, the layer is chosen by ``choose_by_drop`` from the
     all-candidate search instead (``forced`` stays false; the record's
     ``selection`` holds the drops). ``held_out_batches`` go to the search.
+
+    With ``--sign-rule``, every candidate's new neurons are oriented by
+    ``orient_new_neurons`` on the statistics batches right after the statistics,
+    before the all-candidate search and selection (``sign_rule`` in the record).
+    With ``--sign-search-all`` too, the all-candidate search is repeated under
+    each other sign rule after the run's own (``sign_pattern_searches``;
+    ``sign_search_all`` in the record).
 
     With ``--protect-regrowth-fanout TAU``, right after ``apply_change`` the
     outgoing weights (conv2 columns) of the channels of earlier regrowth events
@@ -1395,6 +1724,9 @@ def grow_once(
         )
         model.reset_computation()
     model.zero_grad(set_to_none=True)
+    if arguments.sign_rule is not None:
+        # Before the all-candidate search and selection, so both see the chosen signs.
+        record["sign_rule"] = orient_new_neurons(model, statistics_batches, mode, arguments.sign_rule)
 
     improvements = [float(layer.first_order_improvement) for layer in model._growing_layers]
     # first_order_improvement = parameter_update_decrease + new_neurons_fo_improvement
@@ -1411,6 +1743,10 @@ def grow_once(
         record["line_search_all"] = line_search_all_candidates(
             model, arguments, scoring_batches, amplitudes, held_out_batches
         )
+        if arguments.sign_search_all:
+            record["sign_search_all"] = sign_pattern_searches(
+                model, arguments, scoring_batches, amplitudes, record["sign_rule"]
+            )
     chosen_by_drop = None
     if arguments.select_by != "score" and forced_index is None:
         chosen_by_drop, record["selection"] = choose_by_drop(

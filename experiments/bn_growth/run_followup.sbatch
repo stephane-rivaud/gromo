@@ -10,7 +10,9 @@
 # --array=72-152 with the same --force-source-dir: 72-143 are probes of 1-8
 # minutes, 144-152 full runs that replay stage A's V3 runs, and 153-158 (B4)
 # and 159-170 (B6) conditional free full runs that need no --force-source-dir;
-# 171-174 are B6's GPU precheck (stopped after epoch 2).
+# 171-174 are B6's GPU precheck (stopped after epoch 2). The sign rule needs no
+# --force-source-dir: stage A is --array=175-214 (probes stopped after epoch 8),
+# stage B --array=215-250 (full runs).
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
