@@ -73,6 +73,24 @@ Sign rule (follow-up indices 175-250):
   search under each other sign rule, on the same network (logging only; see
   ``sign_pattern_searches``).
 
+Pair install (follow-up indices from 251; plan in
+``docs/plans/2026-12-pair-install-plan.md`` of the analysis):
+
+* ``--pair-install``: install ``2k`` channels instead of ``k``, with input rows
+  ``[B; -B]`` and output columns ``[A, -A]``. Since ``relu(z) - relu(-z) = z``,
+  the new block computes exactly the linear map ``A B`` that TINY fitted, where a
+  single neuron ``A relu(B x)`` computes about half of it (changes training; see
+  ``mirror_new_neurons``). ``--max-added-neurons`` counts pairs, and TINY's
+  scores are those of the ``k`` directions;
+* ``--pair-control-half``: with ``--pair-install``, output columns ``[A, 0]``:
+  the channels of the pairs, but a single-neuron install (a control);
+* ``--pair-search-all``: also search single neurons (the SVD's signs, and
+  majority-active signs) and pairs (at half the cap and at the cap) on the same
+  network at every event (logging only; see ``pair_pattern_searches``);
+* ``--pair-records``: log the number of proposed directions, exact slopes and
+  curvatures of the loss at amplitude 0, and the state of the new neurons
+  through training (logging only; turned on by the other pair options).
+
 Every growth record also holds the channel state of every tracked event right
 after the growth (``channels_after_growth``).
 
@@ -128,6 +146,16 @@ DEFAULT_WEIGHT_DECAY = 5e-4
 GRID_SEEDS = (0, 1, 2)
 #: Sign rules for new neurons (``--sign-rule``, see ``orient_new_neurons``).
 SIGN_RULES = ("svd", "majority-active", "minority-active")
+#: Amplitudes of the pair-install runs: 0 and steps of sqrt(2) in s, so 2 in the
+#: step t = s^2 (the default grid steps by 4 in t).
+PAIR_AMPLITUDES = tuple([0.0] + [2.0 ** (j / 2) for j in range(-16, 21)])
+PAIR_AMPLITUDES_ARGUMENT = ",".join(repr(amplitude) for amplitude in PAIR_AMPLITUDES)
+#: Patterns searched by ``--pair-search-all`` (see ``pair_pattern_searches``).
+PAIR_PATTERNS = ("single-svd", "single-majority", "pairs-half", "pairs-full")
+#: Patterns whose searched step the four patterns are compared at (``at_common_step``).
+COMMON_STEP_REFERENCES = ("single-svd", "pairs-half")
+#: Optimizer steps after an install at which its new neurons' state is logged.
+NEURON_STATE_STEPS = (10, 50, 100, 200, 400)
 #: Arms of the ResNet-18 + Adam cell in the follow-up grid. With train scoring
 #: they form a 2x2 design: honest scoring (V1) x identity init (V2). With eval
 #: scoring two arms suffice: V1 normalises new channels with running mean 0 and
@@ -256,6 +284,20 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--sign-search-all", action="store_true",
                         help="with --line-search-all and --sign-rule, also run the "
                         "all-candidate search under each other sign rule (logging only)")
+    parser.add_argument("--pair-install", action="store_true",
+                        help="install every new neuron as a mirrored pair, rows [B; -B] and columns "
+                        "[A, -A], which is exactly linear at install; --max-added-neurons counts pairs")
+    parser.add_argument("--pair-control-half", action="store_true",
+                        help="with --pair-install, columns [A, 0]: a single-neuron install with the "
+                        "channels of the pairs (a control)")
+    parser.add_argument("--pair-search-all", action="store_true",
+                        help="with --line-search-all and --held-out-search, also search single and "
+                        "paired neurons on the same network at every event (logging only)")
+    parser.add_argument("--pair-search-cap", type=int, default=32,
+                        help="most directions of --pair-search-all's patterns (pairs-half: half of it)")
+    parser.add_argument("--pair-records", action="store_true",
+                        help="log the proposed directions, exact slopes and curvatures at amplitude 0 "
+                        "and the new neurons' state (turned on by the other pair options)")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -279,6 +321,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--held-out-search needs --line-search-all")
     if arguments.sign_search_all and (not arguments.line_search_all or arguments.sign_rule is None):
         parser.error("--sign-search-all needs --line-search-all and --sign-rule")
+    check_pair_arguments(parser, arguments)
     if arguments.identity_gain_floor is not None:
         if arguments.variant not in ("V2", "V3"):
             parser.error("--identity-gain-floor needs identity init (--variant V2 or V3)")
@@ -303,12 +346,46 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         arguments.batch_size = 64
         arguments.limit_train_batches = arguments.limit_train_batches or 10
         arguments.limit_test_batches = arguments.limit_test_batches or 4
+        if arguments.pair_records:
+            # Keep the installed cap's ratio to the searched one (1/2 or 1).
+            arguments.max_added_neurons = max(1, 4 * arguments.max_added_neurons // arguments.pair_search_cap)
+            arguments.pair_search_cap = 4
         arguments.max_added_neurons = min(arguments.max_added_neurons, 4)
         if arguments.stop_after_epoch is not None:
             arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
     if arguments.stop_after_epoch is not None and arguments.stop_after_epoch > arguments.epochs:
         parser.error("--stop-after-epoch is after the last epoch")
     return arguments
+
+
+def check_pair_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse the pair options' invalid combinations, and turn on ``pair_records`` with them.
+
+    A sign rule after the mirroring would flip one half of a pair onto the
+    other (``2 A relu(B x)``), and before it would only rename the halves, so
+    only ``--sign-rule svd``, which measures and flips nothing, is accepted.
+    """
+    if arguments.pair_control_half and not arguments.pair_install:
+        parser.error("--pair-control-half needs --pair-install")
+    if arguments.pair_install:
+        if arguments.sign_rule not in (None, "svd"):
+            parser.error("--pair-install excludes --sign-rule majority-active and minority-active")
+        if arguments.sign_search_all:
+            parser.error("--pair-install excludes --sign-search-all")
+    if arguments.pair_search_all:
+        if not arguments.line_search_all or not arguments.held_out_search:
+            parser.error("--pair-search-all needs --line-search-all and --held-out-search")
+        if arguments.pair_search_cap < 2:
+            parser.error("--pair-search-cap must be at least 2")
+    if arguments.pair_install or arguments.pair_search_all:
+        arguments.pair_records = True
+    if arguments.pair_records:
+        if arguments.model != "resnet18":
+            parser.error("the pair options need --model resnet18 (pre-activation blocks)")
+        if arguments.scoring != "eval":
+            parser.error("the pair options need --scoring eval")
+        if arguments.candidate_normalization not in ("legacy_normalization", "none"):
+            parser.error("the pair options need --candidate-normalization legacy_normalization or none")
 
 
 def apply_grid_index(arguments: argparse.Namespace) -> None:
@@ -433,6 +510,21 @@ def followup_configurations() -> list[dict[str, Any]]:
       whose chosen layer one of them flips (installed or rejected), in practice
       event 0's install.
 
+    Pair install (indices from 251; gf1 installs, eval scoring, free choice, the
+    zero-width fix on, the all-candidate search logged with held-out images, the
+    ``PAIR_AMPLITUDES`` grid; plan in ``docs/plans/2026-12-pair-install-plan.md``
+    of the analysis):
+
+    * 251-290 (stage PA, probes stopped after epoch 8, 4 events): SGD then Adam;
+      for each, single neurons with the SVD's signs (at most 32 per event), then
+      pairs (at most 16, so 32 channels); seeds 0-9. Each also searches the four
+      ``PAIR_PATTERNS`` at every event. A seed's two installs share the network,
+      the proposals and the pattern searches of event 0, but each scores the
+      layers with its own number of directions;
+    * 291-314 (stage PB, conditional, 50 epochs): Adam; single neurons (at most
+      32), pairs (16), pairs (32), the half control (16); seeds 0-5, with the
+      final ablation.
+
     Returns
     -------
     list[dict[str, Any]]
@@ -448,7 +540,9 @@ def followup_configurations() -> list[dict[str, Any]]:
             "force_layers": None, "stop_after_epoch": None,
             "protect_regrowth_fanout": None, "line_search_all": False,
             "final_ablation": False, "select_by": "score", "held_out_search": False,
-            "sign_rule": None, "sign_search_all": False}
+            "sign_rule": None, "sign_search_all": False,
+            "pair_install": False, "pair_control_half": False, "pair_search_all": False,
+            "pair_records": False}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -603,6 +697,25 @@ def followup_configurations() -> list[dict[str, Any]]:
                     signed | {"optimizer": "adam", "seed": seed, "variant": variant,
                               "identity_gain_floor": floor, "sign_rule": rule}
                 )
+    # Pair install. The cap and the amplitudes are set here only, so an earlier
+    # index still takes them from the command line.
+    paired = signed | {"variant": "V3", "identity_gain_floor": 1.0, "held_out_search": True,
+                       "pair_records": True, "amplitudes": PAIR_AMPLITUDES_ARGUMENT}
+    single = {"max_added_neurons": 32}
+    pairs = {"pair_install": True}
+    for optimizer in ("sgd", "adam"):
+        for install in (single, pairs | {"max_added_neurons": 16}):
+            for seed in range(10):
+                configurations.append(
+                    paired | install | {"optimizer": optimizer, "seed": seed, "pair_search_all": True,
+                                        "pair_search_cap": 32, "stop_after_epoch": 8}
+                )
+    for install in (single, pairs | {"max_added_neurons": 16}, pairs | {"max_added_neurons": 32},
+                    pairs | {"max_added_neurons": 16, "pair_control_half": True}):
+        for seed in range(6):
+            configurations.append(
+                paired | install | {"optimizer": "adam", "seed": seed, "final_ablation": True}
+            )
     return configurations
 
 
@@ -653,6 +766,13 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_sign-{arguments.sign_rule}"
     if arguments.sign_search_all:
         name += "_signsearch"
+    if arguments.pair_records:
+        kind = "pairhalf" if arguments.pair_control_half else "pair" if arguments.pair_install else "single"
+        name += f"_{kind}-k{arguments.max_added_neurons}"
+        if arguments.amplitudes == PAIR_AMPLITUDES_ARGUMENT:
+            name += "_sqrt2"
+    if arguments.pair_search_all:
+        name += "_pairsearch"
     if arguments.force_from_run is not None:
         _model, source_optimizer, source_variant = arguments.force_from_run.split("_")[:3]
         if source_optimizer == arguments.optimizer:
@@ -890,7 +1010,9 @@ def float_or_none(value: Any) -> float | None:
     return None if value is None else float(value)
 
 
-def channel_state(second_layer: nn.Module, start: int, end: int) -> dict[str, Any] | None:
+def channel_state(
+    second_layer: nn.Module, start: int, end: int, pair_count: int | None = None
+) -> dict[str, Any] | None:
     """BatchNorm gain and fan-out of channels ``[start, end)`` against the others.
 
     The channels are those of the BatchNorm between ``second_layer`` and its
@@ -899,6 +1021,18 @@ def channel_state(second_layer: nn.Module, start: int, end: int) -> dict[str, An
     scale per unit of input in eval mode; ``fan_out`` is the norm of the
     channel's outgoing weights in ``second_layer``; ``bias`` is ``beta``. Each is
     the median over the new channels and over the other channels of the norm.
+
+    With ``pair_count`` the new channels are that many mirrored pairs, first
+    halves then second halves (``--pair-install``). Their ``beta`` have opposite
+    signs at install, so a median over both halves of ``bias`` or
+    ``bias_over_gain`` is minus the smallest magnitude, and one half of every
+    off-centre pair counts as dead; the half control's second halves have no
+    fan-out. ``bias_new``, ``bias_over_gain_new``, ``dead_fraction_new`` and
+    ``fan_out_new`` are then None, replaced by medians over the pairs of the
+    halves' mean ``|beta|`` and ``|beta| / |gamma|``, by the shares of pairs with
+    exactly one dead half and with two, and by each half's own median fan-out
+    (``pair_fan_out``, first then second). The ``other`` medians still mix the
+    halves of earlier pairs.
 
     Returns
     -------
@@ -938,6 +1072,19 @@ def channel_state(second_layer: nn.Module, start: int, end: int) -> dict[str, An
             dead = ratio < -3
             state["dead_fraction_new"] = dead[new].double().mean().item()
             state["dead_fraction_other"] = dead[~new].double().mean().item() if (~new).any() else None
+        if pair_count is not None and ratio is not None:
+            halves = (slice(start, start + pair_count), slice(start + pair_count, end))
+            bias = quantities["bias"].abs()
+            dead_halves = sum(dead[half].long() for half in halves)
+            state.update(
+                bias_new=None, bias_over_gain_new=None, dead_fraction_new=None, fan_out_new=None,
+                pairs=pair_count,
+                pair_fan_out=[quantities["fan_out"][half].median().item() for half in halves],
+                pair_abs_bias=((bias[halves[0]] + bias[halves[1]]) / 2).median().item(),
+                pair_abs_bias_over_gain=((ratio[halves[0]].abs() + ratio[halves[1]].abs()) / 2).median().item(),
+                pair_one_half_dead_fraction=(dead_halves == 1).double().mean().item(),
+                pair_both_halves_dead_fraction=(dead_halves == 2).double().mean().item(),
+            )
     return state
 
 
@@ -1190,6 +1337,105 @@ def _restore_update_scalars(second_layer: nn.Module, saved: dict[str, Any]) -> N
             setattr(second_layer, key, value)
 
 
+def _norm_ratio(after: torch.Tensor, before: torch.Tensor) -> float:
+    """``||after|| / ||before||`` in double precision (contiguous, so the memory layout cannot change its rounding)."""
+    return (after.detach().contiguous().double().norm() / before.contiguous().double().norm()).item()
+
+
+@torch.no_grad()
+def normalize_candidate(layer: nn.Module, arguments: argparse.Namespace) -> dict[str, float | None]:
+    """Normalise a candidate's update with ``--candidate-normalization``.
+
+    Legacy normalisation multiplies the new input rows by ``target /
+    std(extended_input_layer)``. For mirrored pairs that kernel has twice the
+    columns, so an empty block's target, ``1 / sqrt(fan-in)``, and the standard
+    deviation would differ from those of the ``k`` single neurons (about 0.70x at
+    width 0). The factor is therefore computed on the pairs' first ``k`` columns,
+    TINY's own proposal: a pair's rows get exactly a single neuron's scale, and an
+    amplitude means the same for both at equal ``k``. It does not at different
+    ``k``: the factor depends on the directions that are kept.
+
+    Returns
+    -------
+    dict[str, float | None]
+        with ``--pair-records``, the factors applied to the new rows (``new``)
+        and to the update of the existing weights (``delta``, None without one);
+        empty otherwise
+    """
+    previous_module, second_layer = growth_target(layer)
+    extension, omega_layer = previous_module.extended_output_layer, second_layer.extended_input_layer
+    delta_layer = getattr(second_layer, "optimal_delta_layer", None)
+    pair_count = getattr(omega_layer, "pair_count", None)
+    if arguments.pair_records:
+        # The first half of the pairs' rows, so the factor is the single neurons' bit for bit.
+        rows = extension.weight.detach()[:pair_count].clone()
+        delta = None if delta_layer is None else delta_layer.weight.detach().clone()
+    if pair_count is not None:
+        second_layer.extended_input_layer = second_layer.layer_of_tensor(
+            omega_layer.weight.detach()[:, :pair_count].clone()
+        )
+    try:
+        layer.normalize_optimal_updates(normalization_type=arguments.candidate_normalization)
+    finally:
+        if pair_count is not None:
+            second_layer.extended_input_layer = omega_layer
+    if not arguments.pair_records:
+        return {}
+    return {"new": _norm_ratio(extension.weight[:pair_count], rows),
+            "delta": None if delta is None else _norm_ratio(delta_layer.weight, delta)}
+
+
+@contextlib.contextmanager
+def candidate_alone(
+    model: nn.Module, arguments: argparse.Namespace, index: int
+) -> Iterator[tuple[nn.Module, int, dict[str, float | None]]]:
+    """Growing layer ``index`` as if it were chosen: normalised, every other layer's update off.
+
+    Every scaling factor is 0 on entry (the caller sets the layer's own), and on
+    exit everything the normalisation changed is restored and checked.
+
+    Yields
+    ------
+    tuple[nn.Module, int, dict[str, float | None]]
+        the layer, its number of new channels, and ``normalize_candidate``'s factors
+
+    Raises
+    ------
+    RuntimeError
+        if a restored tensor or the first-order improvement differs from its
+        value on entry
+    """
+    layer = model._growing_layers[index]
+    previous_module, second_layer = growth_target(layer)
+    improvement = float(layer.first_order_improvement)
+    saved_tensors = _snapshot_tensors([
+        layer, previous_module, second_layer,
+        getattr(second_layer, "optimal_delta_layer", None),
+        getattr(second_layer, "extended_input_layer", None),
+        getattr(previous_module, "extended_output_layer", None),
+    ])
+    saved_scalars = _update_scalars(second_layer)
+    extension = previous_module.extended_output_layer
+    added = 0 if extension is None else int(extension.weight.shape[0])
+    factors: dict[str, float | None] = {}
+    if arguments.candidate_normalization != "none" and added > 0:
+        factors = normalize_candidate(layer, arguments)
+    model.set_scaling_factor(0.0)
+    try:
+        yield layer, added, factors
+    finally:
+        with torch.no_grad():
+            model.set_scaling_factor(0.0)
+            for tensor, value in saved_tensors:
+                tensor.copy_(value)
+            _restore_update_scalars(second_layer, saved_scalars)
+    if float(layer.first_order_improvement) != improvement:
+        raise RuntimeError(f"line search of layer {index}: first-order improvement changed")
+    for tensor, value in saved_tensors:
+        if not torch.equal(tensor, value):
+            raise RuntimeError(f"line search of layer {index}: a tensor was not restored")
+
+
 @torch.no_grad()
 def line_search_all_candidates(
     model: nn.Module,
@@ -1225,6 +1471,10 @@ def line_search_all_candidates(
     candidate's best amplitude (chosen on the scoring batches): the losses
     before growth in both modes, the eval-mode loss and the installed train-mode
     loss (``held_out_*`` keys).
+
+    With ``--pair-records`` the record also holds, per layer, the directions its
+    new channels come from (``neurons``: half of ``added_neurons`` for pairs) and
+    the normalisation factors (``normalization_factors``).
 
     Returns
     -------
@@ -1265,59 +1515,39 @@ def line_search_all_candidates(
                 )
     curves, best, added_neurons, best_losses = [], [], [], {"eval": [], "train": []}
     installed_train: list[float | None] = []
-    for index, layer in enumerate(model._growing_layers):
-        previous_module, second_layer = growth_target(layer)
-        improvement = float(layer.first_order_improvement)
-        saved_tensors = _snapshot_tensors([
-            layer, previous_module, second_layer,
-            getattr(second_layer, "optimal_delta_layer", None),
-            getattr(second_layer, "extended_input_layer", None),
-            getattr(previous_module, "extended_output_layer", None),
-        ])
-        saved_scalars = _update_scalars(second_layer)
-        extension = previous_module.extended_output_layer
-        added = 0 if extension is None else int(extension.weight.shape[0])
-        if arguments.candidate_normalization != "none" and added > 0:
-            layer.normalize_optimal_updates(normalization_type=arguments.candidate_normalization)
-        model.set_scaling_factor(0.0)
-        curve = []
-        with growth_mode(model, mode):
-            for amplitude in amplitudes:
-                layer.set_scaling_factor(amplitude)
-                curve.append(mean_loss(model, scoring_batches, extended=True))
-        finite = [(loss, amplitude) for loss, amplitude in zip(curve, amplitudes) if math.isfinite(loss)]
-        best_amplitude = min(finite)[1] if finite else 0.0
-        layer.set_scaling_factor(best_amplitude)
-        for evaluation_mode in ("eval", "train"):
-            with growth_mode(model, evaluation_mode):
-                best_losses[evaluation_mode].append(mean_loss(model, scoring_batches, extended=True))
-        if variant == "baseline":
-            os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = "V1"
-            try:
-                with growth_mode(model, "train"):
-                    installed_train.append(mean_loss(model, scoring_batches, extended=True))
-            finally:
-                os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = variant
-        elif variant in ("V1", "V3"):
-            installed_train.append(best_losses["train"][-1])
-        else:
-            installed_train.append(None)
-        if held_out_batches is not None:
-            with growth_mode(model, "eval"):
-                held_out_best_eval.append(mean_loss(model, held_out_batches, extended=True))
-            held_out_installed_train.append(installed_train_loss(model, held_out_batches, variant))
-        model.set_scaling_factor(0.0)
-        for tensor, value in saved_tensors:
-            tensor.copy_(value)
-        _restore_update_scalars(second_layer, saved_scalars)
-        if float(layer.first_order_improvement) != improvement:
-            raise RuntimeError(f"line search of layer {index}: first-order improvement changed")
-        for tensor, value in saved_tensors:
-            if not torch.equal(tensor, value):
-                raise RuntimeError(f"line search of layer {index}: a tensor was not restored")
+    all_factors: list[dict[str, float | None]] = []
+    for index in range(len(model._growing_layers)):
+        with candidate_alone(model, arguments, index) as (layer, added, factors):
+            curve = []
+            with growth_mode(model, mode):
+                for amplitude in amplitudes:
+                    layer.set_scaling_factor(amplitude)
+                    curve.append(mean_loss(model, scoring_batches, extended=True))
+            finite = [(loss, amplitude) for loss, amplitude in zip(curve, amplitudes) if math.isfinite(loss)]
+            best_amplitude = min(finite)[1] if finite else 0.0
+            layer.set_scaling_factor(best_amplitude)
+            for evaluation_mode in ("eval", "train"):
+                with growth_mode(model, evaluation_mode):
+                    best_losses[evaluation_mode].append(mean_loss(model, scoring_batches, extended=True))
+            if variant == "baseline":
+                os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = "V1"
+                try:
+                    with growth_mode(model, "train"):
+                        installed_train.append(mean_loss(model, scoring_batches, extended=True))
+                finally:
+                    os.environ[BN_GROWTH_ENVIRONMENT_VARIABLE] = variant
+            elif variant in ("V1", "V3"):
+                installed_train.append(best_losses["train"][-1])
+            else:
+                installed_train.append(None)
+            if held_out_batches is not None:
+                with growth_mode(model, "eval"):
+                    held_out_best_eval.append(mean_loss(model, held_out_batches, extended=True))
+                held_out_installed_train.append(installed_train_loss(model, held_out_batches, variant))
         curves.append(curve)
         best.append(best_amplitude)
         added_neurons.append(added)
+        all_factors.append(factors)
     record.update(
         curves=curves, best_amplitude=best, added_neurons=added_neurons,
         loss_best_eval=best_losses["eval"], loss_best_train=best_losses["train"],
@@ -1329,6 +1559,9 @@ def line_search_all_candidates(
             held_out_loss_best_eval=held_out_best_eval,
             held_out_loss_best_train_installed=held_out_installed_train,
         )
+    if arguments.pair_records:
+        record.update(neurons=[new_neuron_count(layer) for layer in model._growing_layers],
+                      normalization_factors=all_factors)
     return record
 
 
@@ -1655,6 +1888,588 @@ def sign_pattern_searches(
     return searches
 
 
+def new_neuron_count(layer: nn.Module) -> int:
+    """Directions of a candidate's proposal: its new channels, or half of them for pairs."""
+    omega_layer = getattr(growth_target(layer)[1], "extended_input_layer", None)
+    if omega_layer is None:
+        return 0
+    return int(getattr(omega_layer, "pair_count", None) or omega_layer.weight.shape[1])
+
+
+def require_no_dropout(model: nn.Module) -> None:
+    """Refuse a model with an active dropout: it would drop a pair's halves independently.
+
+    Raises
+    ------
+    ValueError
+        if a dropout module has a positive rate
+    """
+    active = [name for name, module in model.named_modules()
+              if isinstance(module, nn.modules.dropout._DropoutNd) and module.p > 0]
+    if active:
+        raise ValueError(f"--pair-install: dropout breaks the pairs ({active[0]}, {len(active)} modules)")
+
+
+@torch.no_grad()
+def paired_modules(
+    previous_module: nn.Module,
+    second_layer: nn.Module,
+    alpha: torch.Tensor,
+    omega: torch.Tensor,
+    control_half: bool = False,
+) -> tuple[nn.Module, nn.Module]:
+    """Extension modules of the mirrored pairs of ``k`` proposed neurons.
+
+    Rows ``[alpha; -alpha]`` and columns ``[omega, -omega]``, or ``[omega, 0]``
+    with ``control_half``. The second module carries ``pair_count = k``.
+
+    Returns
+    -------
+    tuple[nn.Module, nn.Module]
+        the ``extended_output_layer`` and the ``extended_input_layer``
+    """
+    extension = previous_module.layer_of_tensor(torch.cat((alpha, -alpha), dim=0))
+    second_half = torch.zeros_like(omega) if control_half else -omega
+    omega_layer = second_layer.layer_of_tensor(torch.cat((omega, second_half), dim=1))
+    omega_layer.pair_count = int(alpha.shape[0])
+    return extension, omega_layer
+
+
+@torch.no_grad()
+def mirror_new_neurons(model: nn.Module, control_half: bool = False) -> list[int | None]:
+    """Replace every candidate's ``k`` new neurons by ``k`` mirrored pairs (``2k`` channels).
+
+    TINY factors its best linear map as ``A B`` and installs ``A relu(B x)``, half
+    of that map plus an even term. With rows ``[B; -B]`` and columns ``[A, -A]``
+    the new channels compute ``A relu(B x) - A relu(-B x) = A B x`` exactly. This
+    is not gromo's ``vv_z_negz`` pairing, a zero function with equal rows.
+
+    ``eigenvalues_extension`` keeps the ``k`` singular values, so TINY's scores do
+    not change; ``apply_change`` must be given the number of channels, which it
+    would otherwise read from there. The moments of the new pre-activations come
+    from the rows, so they are ``[m; -m]`` and ``[v; v]`` (checked): the identity
+    init then gives the halves equal gains and opposite biases, and the gain
+    floor equal factors.
+
+    Returns
+    -------
+    list[int | None]
+        pairs per growing layer (None without new neurons)
+
+    Raises
+    ------
+    RuntimeError
+        if the moments of the mirrored rows are not mirrored
+    """
+    counts: list[int | None] = []
+    for index, (layer, target) in enumerate(zip(model._growing_layers, _sign_targets(model))):
+        if target is None:
+            counts.append(None)
+            continue
+        previous_module, second_layer = growth_target(layer)
+        extension, omega_layer = target
+        single = previous_module._current_extension_moments()
+        previous_module.extended_output_layer, second_layer.extended_input_layer = paired_modules(
+            previous_module, second_layer, extension.weight.detach(), omega_layer.weight.detach(), control_half
+        )
+        mirrored = previous_module._current_extension_moments()
+        if single is not None:
+            scale = torch.sqrt(single["var"] + single["mean"] ** 2).clamp_min(1e-30).repeat(2)
+            mean_error = (mirrored["mean"] - torch.cat((single["mean"], -single["mean"]))).abs() / scale
+            variance_error = (mirrored["var"] - single["var"].repeat(2)).abs() / scale**2
+            error = max(mean_error.max().item(), variance_error.max().item())
+            if not error < 1e-9:
+                raise RuntimeError(f"pair install: the moments of layer {index} are not mirrored ({error:.1e})")
+        counts.append(int(extension.weight.shape[0]))
+    return counts
+
+
+@torch.no_grad()
+def installed_pair_symmetry(norm: nn.Module, start: int, pair_count: int) -> dict[str, Any]:
+    """Check that the halves of just-installed pairs have mirrored BatchNorm entries.
+
+    Gains and running variances must be equal, biases and running means
+    opposite. They come out equal bit for bit wherever the moments do; the
+    check tolerates rounding, which a GPU's matrix products may add.
+
+    Returns
+    -------
+    dict[str, Any]
+        whether the mirror is exact, and the largest relative difference
+
+    Raises
+    ------
+    RuntimeError
+        if a difference exceeds 1e-5 of the entry's scale
+    """
+    bitwise, largest = True, 0.0
+    first, second = slice(start, start + pair_count), slice(start + pair_count, start + 2 * pair_count)
+    scale = norm.running_var[first].double().sqrt() + norm.running_mean[first].double().abs()
+    gain = norm.weight[first].double().abs()
+    for values, sign, reference in ((norm.weight, 1, gain), (norm.bias, -1, gain + norm.bias[first].double().abs()),
+                                    (norm.running_mean, -1, scale), (norm.running_var, 1, scale**2)):
+        bitwise &= torch.equal(values[first], sign * values[second])
+        difference = (values[first].double() - sign * values[second].double()).abs()
+        largest = max(largest, (difference / reference).max().item())
+    if not largest < 1e-5:
+        raise RuntimeError(f"pair install: the halves' BatchNorm entries differ by {largest:.1e}")
+    return {"bitwise": bitwise, "largest_relative_difference": largest}
+
+
+@contextlib.contextmanager
+def extensions_replaced(
+    model: nn.Module, modules: list[tuple[nn.Module, nn.Module] | None]
+) -> Iterator[None]:
+    """Every candidate's extension modules replaced by ``modules``, then put back.
+
+    Entry ``i`` is growing layer ``i``'s (``extended_output_layer``,
+    ``extended_input_layer``). The statistics must have been reset
+    (``reset_computation``), so that the input moments of the proposals stay.
+
+    Yields
+    ------
+    None
+
+    Raises
+    ------
+    RuntimeError
+        if a module put back is not the original one with its original values
+    """
+    targets = _sign_targets(model)
+    saved = _snapshot_tensors([module for target in targets if target is not None for module in target])
+
+    def install(entries: list[tuple[nn.Module, nn.Module] | None]) -> None:
+        for layer, entry in zip(model._growing_layers, entries):
+            if entry is not None:
+                previous_module, second_layer = growth_target(layer)
+                previous_module.extended_output_layer, second_layer.extended_input_layer = entry
+
+    install(modules)
+    try:
+        yield
+    finally:
+        install(targets)
+    restored = _sign_targets(model)
+    same = all((a is None and b is None) or (a is not None and b is not None and a[0] is b[0] and a[1] is b[1])
+               for a, b in zip(targets, restored))
+    if not same or not all(torch.equal(tensor, value) for tensor, value in saved):
+        raise RuntimeError("pattern searches: an extension was not restored")
+
+
+@torch.no_grad()
+def current_proposals(model: nn.Module) -> dict[str, list[Any]]:
+    """Copies of every candidate's proposal: ``factors`` (rows, columns) and ``singular_values``."""
+    targets = _sign_targets(model)
+    return {
+        "factors": [None if target is None else tuple(module.weight.detach().clone() for module in target)
+                    for target in targets],
+        "singular_values": [
+            None if target is None
+            else growth_target(layer)[1].eigenvalues_extension.detach().double().flatten().tolist()
+            for layer, target in zip(model._growing_layers, targets)
+        ],
+    }
+
+
+def installed_pattern(arguments: argparse.Namespace) -> str | None:
+    """The ``PAIR_PATTERNS`` entry that the run itself installs, or None."""
+    cap, full = arguments.max_added_neurons, arguments.pair_search_cap
+    if arguments.pair_install:
+        if arguments.pair_control_half:
+            return None
+        return {full: "pairs-full", full // 2: "pairs-half"}.get(cap)
+    if cap != full:
+        return None
+    return {None: "single-svd", "svd": "single-svd", "majority-active": "single-majority"}.get(arguments.sign_rule)
+
+
+def exact_slopes(
+    model: nn.Module,
+    patterns: dict[str, list[tuple[nn.Module, nn.Module] | None]],
+    datasets: dict[str, list[tuple[torch.Tensor, torch.Tensor]]],
+    indices: list[int],
+) -> dict[str, Any]:
+    """Exact slope and curvature of the loss at amplitude 0, in the step ``t = s^2``.
+
+    In eval mode an update adds ``t D`` to its block's output, with ``D`` constant
+    in ``t``: ``A relu(B h)`` for new neurons (``h`` the pre-activated block input;
+    the norm passes a scored channel through, and the ReLU is positively
+    homogeneous), and minus ``optimal_delta_layer`` applied to the second layer's
+    input for the update of the existing weights. With ``J`` the Jacobian of the
+    logits with respect to the block's output, ``u = J D``, ``p`` the softmax and
+    ``y`` the one-hot label, per image::
+
+        dL/dt = (p - y) . u,    d2L/dt2 = p . u^2 - (p . u)^2,
+
+    where the second derivative is autograd's: it takes the later ReLUs' active
+    sets as fixed, so it leaves out the kinks a finite step crosses. One forward
+    and one backward pass per class give ``J`` for every block at once, so all the
+    layers and patterns share them.
+
+    The units are those of the unnormalised proposals. The searched curve's
+    ``t`` multiplies the new neurons by the layer's normalisation factor ``new``
+    and the existing weights' update by ``delta``.
+
+    Returns
+    -------
+    dict[str, Any]
+        per dataset: images, loss, and lists over ``indices`` of the slopes and
+        curvatures of the existing weights' update (``delta``) and, per pattern,
+        of the new neurons, with the mixed second derivative (``cross``)
+
+    Raises
+    ------
+    ValueError
+        if a layer is not a pre-activation growing block
+    """
+    from gromo.containers.growing_block import GrowingBlock
+
+    started = time.time()
+    blocks = [model._growing_layers[index] for index in indices]
+    for block in blocks:
+        if not isinstance(block, GrowingBlock) or not isinstance(
+            block.second_layer.post_layer_function, nn.Identity
+        ):
+            raise ValueError("exact slopes need pre-activation growing blocks")
+    captured: list[dict[str, torch.Tensor]] = [{} for _ in blocks]
+    handles = []
+    for block, store in zip(blocks, captured):
+        def keep_block(_module: nn.Module, inputs: tuple[torch.Tensor, ...], output: torch.Tensor,
+                       store: dict[str, torch.Tensor] = store) -> None:
+            store["input"], store["output"] = inputs[0].detach(), output
+
+        def keep_activity(_module: nn.Module, inputs: tuple[torch.Tensor, ...],
+                          store: dict[str, torch.Tensor] = store) -> None:
+            store["activity"] = inputs[0].detach()
+
+        handles.append(block.register_forward_hook(keep_block))
+        handles.append(block.second_layer.register_forward_pre_hook(keep_activity))
+
+    @torch.no_grad()
+    def directions(position: int) -> dict[str, torch.Tensor]:
+        block, store = blocks[position], captured[position]
+        found = {}
+        delta_layer = block.second_layer.optimal_delta_layer
+        if delta_layer is not None and "activity" in store:
+            found["delta"] = -delta_layer(store["activity"])
+        activation = nn.Sequential(*list(block.first_layer.post_layer_function)[1:])
+        activation.eval()
+        pre_activated = block.pre_activation(store["input"])
+        for pattern, modules in patterns.items():
+            entry = modules[indices[position]]
+            if entry is not None:
+                found[pattern] = entry[1](activation(entry[0](pre_activated)))
+        return found
+
+    results: dict[str, Any] = {}
+    names = ["delta", *patterns]
+    try:
+        with growth_mode(model, "eval"):
+            for dataset, batches in datasets.items():
+                images, total = 0, 0.0
+                first = [dict.fromkeys(names, 0.0) for _ in blocks]
+                second = [dict.fromkeys(names, 0.0) for _ in blocks]
+                cross = [dict.fromkeys(patterns, 0.0) for _ in blocks]
+                present = [set() for _ in blocks]
+                for inputs, labels in batches:
+                    for store in captured:
+                        store.clear()
+                    with torch.enable_grad():
+                        logits = model(inputs)
+                        class_sums = logits.sum(dim=0).unbind()
+                    total += F.cross_entropy(logits.detach().double(), labels, reduction="sum").item()
+                    images += int(labels.shape[0])
+                    moved = [directions(position) for position in range(len(blocks))]
+                    outputs = [store["output"] for store in captured]
+                    classes = len(class_sums)
+                    changes = [{name: [] for name in found} for found in moved]
+                    for column, class_sum in enumerate(class_sums):
+                        gradients = torch.autograd.grad(
+                            class_sum, outputs, retain_graph=column < classes - 1
+                        )
+                        for gradient, found, change in zip(gradients, moved, changes):
+                            for name, direction in found.items():
+                                change[name].append((gradient * direction).flatten(1).sum(1).double())
+                    probabilities = logits.detach().double().softmax(1)
+                    residual = probabilities - F.one_hot(labels, classes)
+                    for position, change in enumerate(changes):
+                        moved_logits = {name: torch.stack(values, dim=1) for name, values in change.items()}
+                        present[position] |= set(moved_logits)
+
+                        def curvature(one: torch.Tensor, other: torch.Tensor) -> float:
+                            mean_one = (probabilities * one).sum(1)
+                            mean_other = (probabilities * other).sum(1)
+                            return ((probabilities * one * other).sum(1) - mean_one * mean_other).sum().item()
+
+                        for name, change_of_logits in moved_logits.items():
+                            first[position][name] += (residual * change_of_logits).sum().item()
+                            second[position][name] += curvature(change_of_logits, change_of_logits)
+                            if name != "delta" and "delta" in moved_logits:
+                                cross[position][name] += curvature(change_of_logits, moved_logits["delta"])
+
+                def per_layer(sums: list[dict[str, float]], name: str) -> list[float | None]:
+                    return [sums[position][name] / images if name in present[position] else None
+                            for position in range(len(blocks))]
+
+                results[dataset] = {
+                    "images": images, "loss": total / images,
+                    "delta": {"slope": per_layer(first, "delta"), "curvature": per_layer(second, "delta")},
+                    "patterns": {
+                        pattern: {"slope": per_layer(first, pattern), "curvature": per_layer(second, pattern),
+                                  "cross": per_layer(cross, pattern)}
+                        for pattern in patterns
+                    },
+                }
+    finally:
+        for handle in handles:
+            handle.remove()
+    return {"layers": list(indices), "datasets": results, "seconds": time.time() - started}
+
+
+@torch.no_grad()
+def pair_pattern_searches(
+    model: nn.Module,
+    arguments: argparse.Namespace,
+    statistics_batches: list[tuple[torch.Tensor, torch.Tensor]],
+    scoring_batches: list[tuple[torch.Tensor, torch.Tensor]],
+    held_out_batches: list[tuple[torch.Tensor, torch.Tensor]],
+    amplitudes: tuple[float, ...],
+    proposals: dict[str, list[Any]],
+    own_search: dict[str, Any],
+    slope_batches: dict[str, list[tuple[torch.Tensor, torch.Tensor]]],
+) -> dict[str, Any]:
+    """The all-candidate search of single and of paired neurons on the same network (logging only).
+
+    From the same ``proposals`` (at most ``--pair-search-cap`` directions per
+    layer), four patterns: single neurons with the SVD's signs, single neurons
+    with majority-active signs, pairs of the top half of the directions
+    (``pairs-half``, as many channels as the singles) and pairs of all of them
+    (``pairs-full``, as many directions). Each goes through
+    ``line_search_all_candidates`` with the held-out batches; the pattern that
+    the run installs is ``own_search``, not searched again. Then:
+
+    - ``at_common_step``: each pattern's train-mode and held-out losses at a
+      common step, for each reference pattern of ``COMMON_STEP_REFERENCES``: that
+      pattern's best amplitude for the layer, and its normalisation factor of the
+      new rows. The factor depends on the directions kept, so at the same
+      amplitude pairs-half and the singles would take different steps. The best
+      amplitudes of the two references differ, so one of them alone would favour
+      the pattern it belongs to.
+    - ``test_loss_best_eval``: each pattern's eval-mode test loss at its own best
+      amplitude (logging only: nothing is chosen on it).
+    - ``slopes``: ``exact_slopes`` of all four.
+
+    The extension modules are swapped, since the patterns' shapes differ, and put
+    back and checked by ``extensions_replaced``.
+
+    Returns
+    -------
+    dict[str, Any]
+        the cap, the run's own pattern, the proposals' singular values, the
+        active fractions behind the majority signs, and per pattern the search,
+        the losses at the common steps and the test losses; the slopes
+    """
+    from gromo.modules.growing_normalisation import bn_growth_variant
+
+    started = time.time()
+    cap, own, variant = arguments.pair_search_cap, installed_pattern(arguments), bn_growth_variant()
+    targets = _sign_targets(model)
+
+    def modules_of(pattern: str) -> list[tuple[nn.Module, nn.Module] | None]:
+        modules: list[tuple[nn.Module, nn.Module] | None] = []
+        for layer, factors in zip(model._growing_layers, proposals["factors"]):
+            if factors is None:
+                modules.append(None)
+                continue
+            previous_module, second_layer = growth_target(layer)
+            alpha, omega = factors
+            if pattern.startswith("pairs"):
+                limit = cap // 2 if pattern == "pairs-half" else cap
+                modules.append(paired_modules(previous_module, second_layer, alpha[:limit], omega[:, :limit]))
+            else:
+                modules.append((previous_module.layer_of_tensor(alpha.clone()),
+                                second_layer.layer_of_tensor(omega.clone())))
+        return modules
+
+    patterns = {pattern: targets if pattern == own else modules_of(pattern) for pattern in PAIR_PATTERNS}
+    record: dict[str, Any] = {"cap": cap, "own_pattern": own, "singular_values": proposals["singular_values"]}
+    if own != "single-majority":
+        with extensions_replaced(model, patterns["single-majority"]):
+            signs = orient_new_neurons(model, statistics_batches, "eval", "majority-active")
+        record["majority_signs"] = [
+            None if layer is None else {key: layer[key] for key in ("active_fraction_svd", "flipped")}
+            for layer in signs["layers"]
+        ]
+    searches: dict[str, Any] = {}
+    for pattern, modules in patterns.items():
+        if pattern == own:
+            searches[pattern] = own_search
+            continue
+        with extensions_replaced(model, modules):
+            searches[pattern] = line_search_all_candidates(
+                model, arguments, scoring_batches, amplitudes, held_out_batches
+            )
+    at_common: dict[str, Any] = {
+        reference: {"amplitude": searches[reference]["best_amplitude"], "patterns": {}}
+        for reference in COMMON_STEP_REFERENCES
+    }
+    test_losses: dict[str, list[float]] = {}
+    layer_indices = range(len(model._growing_layers))
+    for pattern, modules in patterns.items():
+        with extensions_replaced(model, modules):
+            for reference, common in at_common.items():
+                losses: dict[str, list[float | None]] = {
+                    "loss_train_installed": [], "held_out_loss_eval": [], "held_out_loss_train_installed": []
+                }
+                for index in layer_indices:
+                    with candidate_alone(model, arguments, index) as (layer, _added, factors):
+                        target = searches[reference]["normalization_factors"][index].get("new")
+                        if target is not None and factors["new"] != target:
+                            growth_target(layer)[0].extended_output_layer.weight.mul_(target / factors["new"])
+                        layer.set_scaling_factor(common["amplitude"][index])
+                        losses["loss_train_installed"].append(installed_train_loss(model, scoring_batches, variant))
+                        with growth_mode(model, "eval"):
+                            losses["held_out_loss_eval"].append(mean_loss(model, held_out_batches, extended=True))
+                        losses["held_out_loss_train_installed"].append(
+                            installed_train_loss(model, held_out_batches, variant)
+                        )
+                common["patterns"][pattern] = losses
+            if "test" in slope_batches:
+                test_losses[pattern] = []
+                for index in layer_indices:
+                    with candidate_alone(model, arguments, index) as (layer, _added, _factors), \
+                            growth_mode(model, "eval"):
+                        layer.set_scaling_factor(searches[pattern]["best_amplitude"][index])
+                        test_losses[pattern].append(mean_loss(model, slope_batches["test"], extended=True))
+    record.update(
+        searches=searches, at_common_step=at_common, test_loss_best_eval=test_losses,
+        slopes=exact_slopes(model, patterns, slope_batches, list(range(len(model._growing_layers)))),
+        seconds=time.time() - started,
+    )
+    return record
+
+
+def _compact(values: torch.Tensor) -> list[float]:
+    """Values as floats with 5 significant digits (these lists are logged at every epoch)."""
+    return [float(f"{value:.5g}") for value in values.double().tolist()]
+
+
+@torch.no_grad()
+def neuron_state(
+    second_layer: nn.Module, normalised: torch.Tensor, start: int, end: int, pair_count: int | None
+) -> dict[str, Any]:
+    """State of the channels ``[start, end)`` of one growth event, on a probe batch.
+
+    ``normalised`` is the output of their BatchNorm, ``u``. The event's
+    contribution to the block's output is ``conv(relu(u), A)``, ``A`` its columns
+    of ``second_layer``. ``affine_residual`` is what is left of it after replacing
+    ``relu(u)`` by its least-squares fit by an affine function of ``u`` (over the
+    images and positions), as a share of the contribution's norm: 0 for a pair at
+    install. It is an upper bound of the residual of the best affine function of
+    the block's input, and equals the best affine fit in ``u`` while ``A`` acts at
+    the kernel's centre only. ``affine_residual_centred`` divides by the norm of
+    the contribution minus its mean per output channel.
+
+    For pairs (first halves, then second halves), per pair: the active fraction
+    (``u > 0``) of each half, the fractions of positions where both and neither
+    are active, ``rho_in = ||b+ + b-|| / ||b+ - b-||`` over the input rows and
+    ``rho_out`` over the output columns (0 at install; ``rho_out`` is 1 for the
+    half control), and the asymmetries ``|g+ - g-| / (|g+| + |g-|)`` of the gains
+    and ``|b+ + b-| / (|b+| + |b-|)`` of the biases.
+
+    Returns
+    -------
+    dict[str, Any]
+        the quantities above
+    """
+    channels = end - start
+    values = normalised[:, start:end].detach().double()
+    active = (values > 0).transpose(0, 1).reshape(channels, -1)
+    flat = values.transpose(0, 1).reshape(channels, -1)
+    rectified = flat.clamp_min(0.0)
+    centred = flat - flat.mean(dim=1, keepdim=True)
+    target = rectified - rectified.mean(dim=1, keepdim=True)
+    fit = target @ centred.T @ torch.linalg.pinv(centred @ centred.T, rtol=1e-10, hermitian=True)
+    columns = second_layer.weight.detach()[:, start:end].double()
+
+    def contribution(activity: torch.Tensor) -> torch.Tensor:
+        maps = activity.reshape(channels, values.shape[0], *values.shape[2:]).transpose(0, 1)
+        return F.conv2d(maps, columns, stride=second_layer.stride, padding=second_layer.padding,
+                        dilation=second_layer.dilation)
+
+    residual = contribution(target - fit @ centred).norm().item()
+    full = contribution(rectified)
+    centred_norm = (full - full.mean(dim=(0, 2, 3), keepdim=True)).norm().item()
+    state: dict[str, Any] = {
+        "affine_residual": residual / full.norm().item() if full.any() else None,
+        "affine_residual_centred": residual / centred_norm if centred_norm > 0 else None,
+    }
+    fraction = active.double().mean(dim=1)
+    if pair_count is None:
+        state["active"] = _compact(fraction)
+        return state
+    first, second = slice(0, pair_count), slice(pair_count, channels)
+    norm = second_layer.previous_module._leading_growing_batch_norm()
+    gain, bias = norm.weight.detach()[start:end].double(), norm.bias.detach()[start:end].double()
+    rows = second_layer.previous_module.weight.detach()[start:end].double().flatten(1)
+    fan_out = columns.transpose(0, 1).flatten(1)
+
+    def rho(vectors: torch.Tensor) -> torch.Tensor:
+        return (vectors[first] + vectors[second]).norm(dim=1) / (vectors[first] - vectors[second]).norm(dim=1)
+
+    state.update(
+        active_first=_compact(fraction[first]), active_second=_compact(fraction[second]),
+        both_active=_compact((active[first] & active[second]).double().mean(dim=1)),
+        neither_active=_compact((~active[first] & ~active[second]).double().mean(dim=1)),
+        rho_in=_compact(rho(rows)), rho_out=_compact(rho(fan_out)),
+        gain_asymmetry=_compact((gain[first] - gain[second]).abs() / (gain[first].abs() + gain[second].abs())),
+        bias_asymmetry=_compact((bias[first] + bias[second]).abs() / (bias[first].abs() + bias[second].abs())),
+    )
+    return state
+
+
+@torch.no_grad()
+def new_neuron_states(
+    model: nn.Module,
+    tracked_channels: list[tuple[int, nn.Module, int, int]],
+    pair_counts: dict[int, int],
+    probe: torch.Tensor,
+) -> list[dict[str, Any]]:
+    """``neuron_state`` of every tracked event's channels, in eval mode on ``probe``.
+
+    One forward pass; it changes nothing in the model and draws no random
+    number, so training is the same with or without it.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict per entry of ``tracked_channels``
+    """
+    states: list[dict[str, Any]] = [{"event": event} for event, _layer, _start, _end in tracked_channels]
+    by_layer: dict[int, list[int]] = {}
+    for position, (_event, layer, _start, _end) in enumerate(tracked_channels):
+        by_layer.setdefault(id(layer), []).append(position)
+
+    def measure(positions: list[int]):
+        def hook(_module: nn.Module, _inputs: tuple[torch.Tensor, ...], output: torch.Tensor) -> None:
+            for position in positions:
+                event, layer, start, end = tracked_channels[position]
+                states[position].update(neuron_state(layer, output, start, end, pair_counts.get(event)))
+        return hook
+
+    handles = []
+    try:
+        for positions in by_layer.values():
+            norm = tracked_channels[positions[0]][1].previous_module._leading_growing_batch_norm()
+            handles.append(norm.register_forward_hook(measure(positions)))
+        with growth_mode(model, "eval"):
+            model(probe)
+    finally:
+        for handle in handles:
+            handle.remove()
+    return states
+
+
 def grow_once(
     model: nn.Module,
     arguments: argparse.Namespace,
@@ -1665,6 +2480,8 @@ def grow_once(
     forced_index: int | None = None,
     tracked_channels: list[tuple[int, nn.Module, int, int]] | None = None,
     held_out_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
+    test_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
+    pair_counts: dict[int, int] | None = None,
 ) -> tuple[dict[str, Any], nn.Module]:
     """One TINY growth event, scored and measured.
 
@@ -1680,6 +2497,18 @@ def grow_once(
     With ``--sign-search-all`` too, the all-candidate search is repeated under
     each other sign rule after the run's own (``sign_pattern_searches``;
     ``sign_search_all`` in the record).
+
+    With ``--pair-install``, every candidate's new neurons are then mirrored
+    (``mirror_new_neurons``), before the scores (which do not change), the searches
+    and selection; ``added_neurons`` counts channels and ``neurons`` the pairs.
+    With ``--pair-search-all``, ``pair_pattern_searches`` follows the run's own
+    all-candidate search (``pair_search_all`` in the record). Its proposals have
+    up to ``--pair-search-cap`` directions; when the run installs fewer, they
+    are computed first and the run's own afterwards, from the same statistics,
+    so the run is the same with and without this logging. With ``--pair-records``,
+    the record holds exact slopes at amplitude 0: of every candidate with
+    ``--pair-search-all`` (inside it), of the chosen layer otherwise
+    (``slopes``), on the statistics, held-out and ``test_batches`` images.
 
     With ``--protect-regrowth-fanout TAU``, right after ``apply_change`` the
     outgoing weights (conv2 columns) of the channels of earlier regrowth events
@@ -1717,16 +2546,32 @@ def grow_once(
             loss = F.cross_entropy(model(inputs), labels, reduction="sum")
             loss.backward()
             model.update_computation()
-        model.compute_optimal_updates(
-            maximum_added_neurons=arguments.max_added_neurons,
-            statistical_threshold=arguments.statistical_threshold,
-            dtype=dtype,
-        )
+
+        def propose(cap: int) -> None:
+            model.compute_optimal_updates(
+                maximum_added_neurons=cap,
+                statistical_threshold=arguments.statistical_threshold,
+                dtype=dtype,
+            )
+
+        proposals = None
+        if arguments.pair_search_all and arguments.pair_search_cap != arguments.max_added_neurons:
+            propose(arguments.pair_search_cap)
+            proposals = current_proposals(model)
+        propose(arguments.max_added_neurons)
+        if arguments.pair_search_all and proposals is None:
+            proposals = current_proposals(model)
         model.reset_computation()
     model.zero_grad(set_to_none=True)
     if arguments.sign_rule is not None:
         # Before the all-candidate search and selection, so both see the chosen signs.
         record["sign_rule"] = orient_new_neurons(model, statistics_batches, mode, arguments.sign_rule)
+    if arguments.pair_install:
+        mirror_new_neurons(model, arguments.pair_control_half)
+    slope_batches: dict[str, list[tuple[torch.Tensor, torch.Tensor]]] = {}
+    if arguments.pair_records:
+        named = {"statistics": statistics_batches, "held_out": held_out_batches, "test": test_batches}
+        slope_batches = {name: batches for name, batches in named.items() if batches is not None}
 
     improvements = [float(layer.first_order_improvement) for layer in model._growing_layers]
     # first_order_improvement = parameter_update_decrease + new_neurons_fo_improvement
@@ -1746,6 +2591,11 @@ def grow_once(
         if arguments.sign_search_all:
             record["sign_search_all"] = sign_pattern_searches(
                 model, arguments, scoring_batches, amplitudes, record["sign_rule"]
+            )
+        if arguments.pair_search_all:
+            record["pair_search_all"] = pair_pattern_searches(
+                model, arguments, statistics_batches, scoring_batches, held_out_batches, amplitudes,
+                proposals, record["line_search_all"], slope_batches,
             )
     chosen_by_drop = None
     if arguments.select_by != "score" and forced_index is None:
@@ -1774,8 +2624,23 @@ def grow_once(
         new_neuron_improvements=neuron_parts,
         added_neurons=added,
     )
+    pair_count = None
+    if arguments.pair_records:
+        pair_count = getattr(getattr(second_layer, "extended_input_layer", None), "pair_count", None)
+        record["neurons"] = new_neuron_count(layer)
+        record["install"] = ("single" if pair_count is None
+                             else "pairs-control-half" if arguments.pair_control_half else "pairs")
+        if not arguments.pair_search_all:
+            installed_modules = [None] * len(model._growing_layers)
+            if added > 0:
+                installed_modules[int(selected)] = (extension, second_layer.extended_input_layer)
+            record["slopes"] = exact_slopes(
+                model, {"installed": installed_modules}, slope_batches, [int(selected)]
+            )
     if arguments.candidate_normalization != "none" and added > 0:
-        layer.normalize_optimal_updates(normalization_type=arguments.candidate_normalization)
+        factors = normalize_candidate(layer, arguments)
+        if arguments.pair_records:
+            record["normalization_factors"] = factors
 
     with growth_mode(model, mode):
         curve = []
@@ -1837,7 +2702,9 @@ def grow_once(
         if protected:
             saved_columns = second_layer.weight.detach()[:, protected].clone()
 
-    model.apply_change()
+    # The number of channels: gromo would read it from the k singular values,
+    # and grow the norm by k where pairs grow the convolutions by 2k.
+    model.apply_change(extension_size=added)
     layer.delete_update()
     model.currently_updated_layer_index = None
 
@@ -1848,7 +2715,8 @@ def grow_once(
         }
         if saved_columns is not None:
             protection["channels_before_protection"] = [
-                {"event": event, **(channel_state(second_layer, start, end) or {})}
+                {"event": event,
+                 **(channel_state(second_layer, start, end, (pair_counts or {}).get(event)) or {})}
                 for event, start, end in protected_events
             ]
             for evaluation_mode in ("eval", "train"):
@@ -1920,7 +2788,11 @@ def grow_once(
     if added > 0 and installed_norm is not None and installed_norm.weight is not None:
         width = int(installed_norm.weight.shape[0])
         record["channel_range"] = [width - added, width]
-        record["channels_installed"] = channel_state(second_layer, width - added, width)
+        record["channels_installed"] = channel_state(second_layer, width - added, width, pair_count)
+        if pair_count is not None:
+            if added != 2 * pair_count or second_layer.weight.shape[1] != width:
+                raise RuntimeError(f"pair install: {pair_count} pairs grew {added} channels to width {width}")
+            record["pair_symmetry"] = installed_pair_symmetry(installed_norm, width - added, pair_count)
     record["parameters"] = count_parameters(model)
     record["seconds"] = time.time() - started
     return record, second_layer
@@ -2175,6 +3047,7 @@ def final_ablation(
     arguments: argparse.Namespace,
     final_test: dict[str, float],
     device: torch.device,
+    pair_counts: dict[int, int] | None = None,
 ) -> dict[str, Any]:
     """Test accuracy with the channels of growth events removed.
 
@@ -2189,6 +3062,12 @@ def final_ablation(
     reference for it is the intact network recalibrated the same way). Zeroed
     weights and all buffers are restored after each, and the intact network
     is evaluated again at the end, which must give ``final_test`` exactly.
+
+    With ``pair_counts`` (event to number of pairs), also ``pair_halves``: each
+    pair event with its first halves removed, then its second halves, and all
+    pair events with one half of every pair removed: the first, the second, the
+    less active and the more active one (on a probe batch of test images; which
+    half is the first is the SVD's arbitrary choice).
 
     Returns
     -------
@@ -2261,6 +3140,37 @@ def final_ablation(
             continue
         same = next((other for other, result in record["groups"].items() if result["events"] == events), None)
         record["groups"][group] = {"same_as": same, "events": events} if same else ablate(events)
+    if pair_counts:
+        def ablate_channels(removed: list[tuple[nn.Module, list[int]]]) -> dict[str, Any]:
+            saved = [(layer, channels, layer.weight.detach()[:, channels].clone()) for layer, channels in removed]
+            for layer, channels, _value in saved:
+                layer.weight[:, channels] = 0.0
+            result = evaluate_both()
+            for layer, channels, value in saved:
+                layer.weight[:, channels] = value
+            return result | {"channels": sum(len(channels) for _layer, channels, _value in saved)}
+
+        paired = [entry for entry in tracked_channels if entry[0] in pair_counts]
+        states = new_neuron_states(model, paired, pair_counts, data["test_x"][: arguments.scoring_batch_size])
+        halves: dict[str, list[tuple[nn.Module, list[int]]]] = {
+            "first": [], "second": [], "less_active": [], "more_active": []
+        }
+        for (event, layer, start, _end), state in zip(paired, states):
+            count = pair_counts[event]
+            pairs = list(zip(range(start, start + count), range(start + count, start + 2 * count)))
+            first_less = [f <= s for f, s in zip(state["active_first"], state["active_second"])]
+            halves["first"].append((layer, [f for f, _s in pairs]))
+            halves["second"].append((layer, [s for _f, s in pairs]))
+            halves["less_active"].append((layer, [f if less else s for (f, s), less in zip(pairs, first_less)]))
+            halves["more_active"].append((layer, [s if less else f for (f, s), less in zip(pairs, first_less)]))
+        record["pair_halves"] = {
+            "events": [
+                {"event": entry[0], "first": ablate_channels([halves["first"][position]]),
+                 "second": ablate_channels([halves["second"][position]])}
+                for position, entry in enumerate(paired)
+            ],
+            "all": {name: ablate_channels(removed) for name, removed in halves.items()},
+        }
     check_loss, check_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
     record["check"] = {"loss": check_loss, "accuracy": check_accuracy}
     record["seconds"] = time.time() - started
@@ -2335,6 +3245,8 @@ def main(argv: list[str] | None = None) -> int:
     started = time.time()
     try:
         model = build_model(arguments.model, device)
+        if arguments.pair_install:
+            require_no_dropout(model)
         if arguments.zero_width_bn_fix:
             payload["zero_width_bn_fix_blocks"] = install_zero_width_bn_fix(model)
             if payload["zero_width_bn_fix_blocks"] == 0:
@@ -2342,7 +3254,11 @@ def main(argv: list[str] | None = None) -> int:
         forced_layers, payload["force_source"] = resolve_forced_layers(arguments)
         payload["forced_layers"] = forced_layers
         tracked_channels: list[tuple[int, nn.Module, int, int]] = []
+        pair_counts: dict[int, int] = {}
+        steps_since_install: int | None = None
         data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
+        # The same test images at every logging step, taken without a random draw.
+        neuron_probe = data["test_x"][: arguments.scoring_batch_size]
         generator = torch.Generator(device=device)
         generator.manual_seed(arguments.seed)
         probe_generator = torch.Generator(device=device)
@@ -2379,6 +3295,13 @@ def main(argv: list[str] | None = None) -> int:
                 total += loss.item() * labels.shape[0]
                 correct += (outputs.argmax(1) == labels).sum().item()
                 count += labels.shape[0]
+                if steps_since_install is not None:
+                    steps_since_install += 1
+                    if steps_since_install in NEURON_STATE_STEPS:
+                        payload["growth"][-1]["neuron_steps"].append(
+                            {"step": steps_since_install,
+                             **new_neuron_states(model, tracked_channels[-1:], pair_counts, neuron_probe)[0]}
+                        )
             train_peak = peak_memory_gib(device)
             test_loss, test_accuracy = evaluate(
                 model, data, arguments.limit_test_batches, arguments.eval_batch_size
@@ -2395,10 +3318,12 @@ def main(argv: list[str] | None = None) -> int:
                 "peak_memory_gib": peak_memory_gib(device),
                 "peak_memory_train_gib": train_peak,
                 "channels": [
-                    {"event": event, **(channel_state(layer, start, end) or {})}
+                    {"event": event, **(channel_state(layer, start, end, pair_counts.get(event)) or {})}
                     for event, layer, start, end in tracked_channels
                 ],
             }
+            if arguments.pair_records:
+                epoch_record["neurons"] = new_neuron_states(model, tracked_channels, pair_counts, neuron_probe)
             grows = (epoch + 1) % arguments.growth_every == 0 and epoch + 1 <= arguments.last_growth_epoch
             if grows:
                 statistics_batches = list(
@@ -2431,6 +3356,11 @@ def main(argv: list[str] | None = None) -> int:
                         for chunk in held_out.split(arguments.scoring_batch_size)
                     ]
                     del order, held_out
+                test_batches = None
+                if arguments.pair_records:
+                    limit = arguments.limit_test_batches or len(data["test_x"])
+                    test_batches = list(zip(data["test_x"].split(arguments.eval_batch_size),
+                                            data["test_y"].split(arguments.eval_batch_size)))[:limit]
                 reset_peak_memory(device)
                 saved_state = (
                     optimizer_state_by_name(model, optimizer)
@@ -2451,20 +3381,30 @@ def main(argv: list[str] | None = None) -> int:
                 growth_record, grown_layer = grow_once(
                     model, arguments, statistics_batches, scoring_batches,
                     data["test_x"][probe], amplitudes, forced_index, tracked_channels,
-                    held_out_batches,
+                    held_out_batches, test_batches, pair_counts,
                 )
                 data["train_x"] = data["train_x"].to(training_device)
                 if "channel_range" in growth_record:
                     tracked_channels.append((event, grown_layer, *growth_record["channel_range"]))
+                    if growth_record.get("install", "single") != "single":
+                        pair_counts[event] = growth_record["neurons"]
+                steps_since_install = None
+                if arguments.pair_records and "channel_range" in growth_record:
+                    growth_record["neurons_installed"] = new_neuron_states(
+                        model, tracked_channels[-1:], pair_counts, neuron_probe
+                    )[0]
+                    growth_record["neuron_steps"] = []
+                    steps_since_install = 0
                 # The state right after growth (after any floor or protection);
                 # epoch_record["channels"] is the state just before it.
                 growth_record["channels_after_growth"] = [
-                    {"event": tracked_event, **(channel_state(tracked_layer, start, end) or {})}
+                    {"event": tracked_event,
+                     **(channel_state(tracked_layer, start, end, pair_counts.get(tracked_event)) or {})}
                     for tracked_event, tracked_layer, start, end in tracked_channels
                 ]
                 growth_record["epoch"] = epoch + 1
                 growth_record["peak_memory_gib"] = peak_memory_gib(device)
-                del statistics_batches, scoring_batches, held_out_batches
+                del statistics_batches, scoring_batches, held_out_batches, test_batches
                 if device.type == "cuda":
                     torch.cuda.empty_cache()
                 test_after, accuracy_after = evaluate(
@@ -2513,7 +3453,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 payload["final_ablation"] = final_ablation(
                     model, data, tracked_channels, payload["growth"], arguments,
-                    payload["final_test"], device,
+                    payload["final_test"], device, pair_counts,
                 )
             except (RuntimeError, ValueError, torch.cuda.OutOfMemoryError) as error:
                 # Training and final_test are complete; keep them and record why

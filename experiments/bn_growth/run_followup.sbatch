@@ -12,7 +12,9 @@
 # and 159-170 (B6) conditional free full runs that need no --force-source-dir;
 # 171-174 are B6's GPU precheck (stopped after epoch 2). The sign rule needs no
 # --force-source-dir: stage A is --array=175-214 (probes stopped after epoch 8),
-# stage B --array=215-250 (full runs).
+# stage B --array=215-250 (full runs). Nor does the pair install: stage PA is
+# --array=251-290 (probes stopped after epoch 8, with four pattern searches per
+# event), stage PB --array=291-314 (full runs, only if stage PA's rule says so).
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
