@@ -89,7 +89,13 @@ Pair install (follow-up indices from 251; plan in
   network at every event (logging only; see ``pair_pattern_searches``);
 * ``--pair-records``: log the number of proposed directions, exact slopes and
   curvatures of the loss at amplitude 0, and the state of the new neurons
-  through training (logging only; turned on by the other pair options).
+  through training (logging only; turned on by the other pair options);
+* ``--selection-cap``: choose the layer by TINY's score with at most this many
+  new directions, whatever the number installed (changes training; see
+  ``capped_scores``). A smaller cap lowers the new-neuron part of a score but
+  not its existing-weight part, which favours regrowths: arms that install
+  different numbers of directions then grow different layers for a reason other
+  than the install, unless they share this cap.
 
 Every growth record also holds the channel state of every tracked event right
 after the growth (``channels_after_growth``).
@@ -298,6 +304,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--pair-records", action="store_true",
                         help="log the proposed directions, exact slopes and curvatures at amplitude 0 "
                         "and the new neurons' state (turned on by the other pair options)")
+    parser.add_argument("--selection-cap", type=int, default=None,
+                        help="choose the layer by TINY's score with at most this many new directions "
+                        "(at most --max-added-neurons, which still sets how many are installed)")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -322,6 +331,13 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     if arguments.sign_search_all and (not arguments.line_search_all or arguments.sign_rule is None):
         parser.error("--sign-search-all needs --line-search-all and --sign-rule")
     check_pair_arguments(parser, arguments)
+    if arguments.selection_cap is not None:
+        if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
+            parser.error("--selection-cap must be between 1 and --max-added-neurons")
+        if arguments.select_by != "score":
+            parser.error("--selection-cap excludes --select-by drop-*")
+        if arguments.force_layers is not None or arguments.force_from_run is not None:
+            parser.error("--selection-cap excludes --force-layers and --force-from-run")
     if arguments.identity_gain_floor is not None:
         if arguments.variant not in ("V2", "V3"):
             parser.error("--identity-gain-floor needs identity init (--variant V2 or V3)")
@@ -346,11 +362,15 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         arguments.batch_size = 64
         arguments.limit_train_batches = arguments.limit_train_batches or 10
         arguments.limit_test_batches = arguments.limit_test_batches or 4
+        installed_cap = arguments.max_added_neurons
         if arguments.pair_records:
             # Keep the installed cap's ratio to the searched one (1/2 or 1).
             arguments.max_added_neurons = max(1, 4 * arguments.max_added_neurons // arguments.pair_search_cap)
             arguments.pair_search_cap = 4
         arguments.max_added_neurons = min(arguments.max_added_neurons, 4)
+        if arguments.selection_cap is not None:
+            # Keep the selection cap's ratio to the installed one.
+            arguments.selection_cap = max(1, arguments.max_added_neurons * arguments.selection_cap // installed_cap)
         if arguments.stop_after_epoch is not None:
             arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
     if arguments.stop_after_epoch is not None and arguments.stop_after_epoch > arguments.epochs:
@@ -521,9 +541,13 @@ def followup_configurations() -> list[dict[str, Any]]:
       ``PAIR_PATTERNS`` at every event. A seed's two installs share the network,
       the proposals and the pattern searches of event 0, but each scores the
       layers with its own number of directions;
-    * 291-314 (stage PB, conditional, 50 epochs): Adam; single neurons (at most
-      32), pairs (16), pairs (32), the half control (16); seeds 0-5, with the
-      final ablation.
+    * 291-314 (first design of stage PB, replaced by 315-344 and not run):
+      Adam, 50 epochs; single neurons (at most 32), pairs (16), pairs (32), the
+      half control (16); seeds 0-5, with the final ablation;
+    * 315-344 (stage PB, 50 epochs): Adam; single neurons (at most 32), pairs
+      (16), the half control (16); seeds 0-9, with the final ablation. Every arm
+      chooses its layer with 16 directions (``--selection-cap 16``). That is the
+      pairs' own cap, so up to epoch 8 the pairs' runs repeat 281-290.
 
     Returns
     -------
@@ -542,7 +566,7 @@ def followup_configurations() -> list[dict[str, Any]]:
             "final_ablation": False, "select_by": "score", "held_out_search": False,
             "sign_rule": None, "sign_search_all": False,
             "pair_install": False, "pair_control_half": False, "pair_search_all": False,
-            "pair_records": False}
+            "pair_records": False, "selection_cap": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -716,6 +740,13 @@ def followup_configurations() -> list[dict[str, Any]]:
             configurations.append(
                 paired | install | {"optimizer": "adam", "seed": seed, "final_ablation": True}
             )
+    for install in (single, pairs | {"max_added_neurons": 16},
+                    pairs | {"max_added_neurons": 16, "pair_control_half": True}):
+        for seed in range(10):
+            configurations.append(
+                paired | install | {"optimizer": "adam", "seed": seed, "final_ablation": True,
+                                    "selection_cap": 16}
+            )
     return configurations
 
 
@@ -771,6 +802,8 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_{kind}-k{arguments.max_added_neurons}"
         if arguments.amplitudes == PAIR_AMPLITUDES_ARGUMENT:
             name += "_sqrt2"
+    if arguments.selection_cap is not None:
+        name += f"_selcap{arguments.selection_cap}"
     if arguments.pair_search_all:
         name += "_pairsearch"
     if arguments.force_from_run is not None:
@@ -1629,6 +1662,37 @@ def choose_by_drop(search: dict[str, Any], select_by: str) -> tuple[int | None, 
     chosen = max(eligible, key=lambda index: (drops[index], -index))
     selection["selected_by"] = select_by
     return chosen, selection
+
+
+def capped_scores(model: nn.Module, cap: int) -> torch.Tensor:
+    """TINY's score of every growing layer with at most ``cap`` new directions.
+
+    gromo keeps the largest singular values up to the installed cap, so the score
+    with a smaller cap is its own ``first_order_improvement`` read with the first
+    ``cap`` values: what the same statistics would give with
+    ``--max-added-neurons cap``. The existing-weight part does not depend on the
+    cap. Nothing is changed on exit.
+
+    Raises
+    ------
+    RuntimeError
+        if a layer's singular values are not in decreasing order
+    """
+    scores = []
+    for index, layer in enumerate(model._growing_layers):
+        second_layer = growth_target(layer)[1]
+        singular_values = second_layer.eigenvalues_extension
+        if singular_values is None:
+            scores.append(layer.first_order_improvement)
+            continue
+        if bool((singular_values[1:] > singular_values[:-1]).any()):
+            raise RuntimeError(f"selection cap: the singular values of layer {index} are not sorted")
+        second_layer.eigenvalues_extension = singular_values[:cap]
+        try:
+            scores.append(layer.first_order_improvement)
+        finally:
+            second_layer.eigenvalues_extension = singular_values
+    return torch.stack(scores)
 
 
 def sign_flips(fractions: torch.Tensor, rule: str) -> torch.Tensor:
@@ -2495,6 +2559,9 @@ def grow_once(
     ``--select-by drop-*``, the layer is chosen by ``choose_by_drop`` from the
     all-candidate search instead (``forced`` stays false; the record's
     ``selection`` holds the drops). ``held_out_batches`` go to the search.
+    With ``--selection-cap``, the layer is the best one by ``capped_scores``
+    (``capped_selection`` in the record); ``first_order_improvements`` and
+    ``free_choice_index`` stay those of the installed cap.
 
     With ``--sign-rule``, every candidate's new neurons are oriented by
     ``orient_new_neurons`` on the statistics batches right after the statistics,
@@ -2589,6 +2656,13 @@ def grow_once(
         for layer in model._growing_layers
     ]
     free_choice = max(range(len(improvements)), key=improvements.__getitem__)
+    chosen_by_cap = None
+    if arguments.selection_cap is not None and forced_index is None:
+        scores = capped_scores(model, arguments.selection_cap)
+        # The argmax of select_best_update, so equal scores are settled the same way.
+        chosen_by_cap = int(torch.argmax(scores).item())
+        record["capped_selection"] = {"cap": arguments.selection_cap, "scores": scores.tolist(),
+                                      "index": chosen_by_cap}
     if arguments.line_search_all:
         record["line_search_all"] = line_search_all_candidates(
             model, arguments, scoring_batches, amplitudes, held_out_batches
@@ -2613,6 +2687,8 @@ def grow_once(
         selected = model.select_update(forced_index)
     elif chosen_by_drop is not None:
         selected = model.select_update(chosen_by_drop)
+    elif chosen_by_cap is not None:
+        selected = model.select_update(chosen_by_cap)
     else:
         selected = model.select_best_update()
     layer = model.currently_updated_layer

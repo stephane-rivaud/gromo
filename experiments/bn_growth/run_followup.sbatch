@@ -14,12 +14,13 @@
 # --force-source-dir: stage A is --array=175-214 (probes stopped after epoch 8),
 # stage B --array=215-250 (full runs). Nor does the pair install: stage PA is
 # --array=251-290 (probes stopped after epoch 8, with four pattern searches per
-# event), stage PB --array=291-314 (full runs, only if stage PA's rule says so).
+# event), stage PB --array=315-344 (full runs; 291-314 is its first design, not run).
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
-# type). The exclusion keeps margpu017-019 and 021-023: margpu020 has a GPU slot
-# torch cannot use, and --require-gpu stops a task on any node not listed here.
+# type). The exclusion keeps margpu017-019 and 021-023: one GPU of margpu020
+# corrupts data now and then (two runs of stage PA were lost to it), and
+# --require-gpu stops a task on any node not listed here.
 #SBATCH --job-name=bn-followup
 #SBATCH --output=slurm_logs/bn-followup-%A_%a.out
 #SBATCH --error=slurm_logs/bn-followup-%A_%a.err
