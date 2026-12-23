@@ -515,9 +515,11 @@ def slope_label_problems(record: dict[str, Any], install: str, images: dict[str,
     if found != images:
         problems.append(f"slopes on {found}")
     # The image counts can agree between data sets; the losses before growth do not.
-    before = {"held_out": record["line_search_all"]["held_out_loss_before_eval"], "test": record["test_loss_before"]}
+    before = {"test": record["test_loss_before"]}
+    if "held_out" in images:
+        before["held_out"] = record["line_search_all"]["held_out_loss_before_eval"]
     for name, loss in before.items():
-        if not abs(slopes["datasets"][name]["loss"] - loss) < TOLERANCE:
+        if name in found and not abs(slopes["datasets"][name]["loss"] - loss) < TOLERANCE:
             problems.append(f"{name} slopes at loss {slopes['datasets'][name]['loss']}, not {loss}")
     # The run's own directions, as pairs.
     pattern = "installed" if searched is None else "pairs-half" if install == "pairs" else "pairs-full"
@@ -814,6 +816,36 @@ def p0_cap_choice(harness: Any) -> None:
     check("P0 invalid selection caps are refused", not wrong, ", ".join(wrong))
 
 
+def p0_search_unused(harness: Any, install: str) -> None:
+    """Without the all-candidate search an event is the same, bit for bit (stage PB runs without it)."""
+    extra = {"single": [], "pairs": ["--pair-install"], "half": ["--pair-install", "--pair-control-half"]}[install]
+    settings = []
+    with growth_variant("V3"):
+        for searched in (True, False):
+            setting = Setting(harness, ["--variant", "V3", "--identity-gain-floor", "1", "--pair-records",
+                                        "--max-added-neurons", "4", "--selection-cap", "2", *extra])
+            if not searched:
+                setting.arguments.line_search_all = setting.arguments.held_out_search = False
+                setting.held_out = None
+            for _ in range(3):
+                setting.train_steps(3)
+                setting.grow(None)
+            settings.append(setting)
+    searched, plain = settings
+    found = diffs(plain.events, searched.events)
+    found += diffs(searched.events, plain.events, ignore=frozenset({"line_search_all", "held_out"}))
+    if any("line_search_all" in record or "held_out" in record["slopes"]["datasets"] for record in plain.events):
+        found.append("the search ran")
+    if not all("line_search_all" in record for record in searched.events):
+        found.append("the search did not run")
+    states = [[value for _identity, value in setting.state()] for setting in settings]
+    if len(states[0]) != len(states[1]) or not all(map(plain.torch.equal, *states)):
+        found.append("weights")
+    installs = sum(not record["rejected"] for record in plain.events)
+    check(f"P0 the all-candidate search changes nothing, bit for bit ({install})", not found and installs >= 2,
+          "; ".join(found[:5]) or f"layers {[r['layer_index'] for r in plain.events]}, {installs} installs")
+
+
 #: Independent parts of P0.
 UNIT_PARTS = {
     "refusals": p0_refusals,
@@ -825,6 +857,9 @@ UNIT_PARTS = {
     "cap-unused-pairs": lambda harness: p0_cap_unused(harness, "pairs"),
     "cap-unused-half": lambda harness: p0_cap_unused(harness, "half"),
     "cap-choice": p0_cap_choice,
+    "search-unused-single": lambda harness: p0_search_unused(harness, "single"),
+    "search-unused-pairs": lambda harness: p0_search_unused(harness, "pairs"),
+    "search-unused-half": lambda harness: p0_search_unused(harness, "half"),
     "solver-failure": p0_solver_failure,
     "slopes": p0_slopes,
     "searches-single": lambda harness: p0_searches(harness, ("single",)),
@@ -872,7 +907,7 @@ def without_records(run: dict[str, Any]) -> dict[str, Any]:
 
 
 def p2() -> None:
-    """``--pair-records`` and ``--pair-search-all`` only add fields."""
+    """``--pair-records``, ``--pair-search-all`` and the all-candidate search only add fields."""
     ignored = ADDED_KEYS | {"normalization_factors"}
     for optimizer in pair_runs.OPTIMIZERS:
         for install in pair_runs.INSTALLS:
@@ -885,6 +920,14 @@ def p2() -> None:
                          + diffs(other, reference, ignore=ignored))
                 check(f"P2 {kind} adds fields and changes nothing else ({optimizer}, {install})",
                       not found and reference["growth"], "; ".join(found[:5]) or f"{len(reference['growth'])} events")
+            unsearched = load(f"p2_{optimizer}_{install}_unsearched")
+            shorter, longer = without_records(unsearched), without_records(runs["records"])
+            found = (diffs(shorter, longer)
+                     + diffs(longer, shorter, ignore=frozenset({"line_search_all", "held_out"})))
+            if any("line_search_all" in record for record in unsearched["growth"]):
+                found.append("the search ran")
+            check(f"P2 the all-candidate search changes nothing else ({optimizer}, {install})",
+                  not found and shorter["growth"], "; ".join(found[:5]) or f"{len(shorter['growth'])} events")
             wrong, own = [], "pairs-half" if install == "pairs" else "single-svd"
             for event, (one, two) in enumerate(zip(runs["records"]["growth"], runs["search"]["growth"])):
                 wrong += [f"e{event} {problem}" for problem in search_value_problems(two)
@@ -918,9 +961,26 @@ def p2() -> None:
               not found and largest < 1e-6, "; ".join(found[:4]) or f"curves within {largest:.0e}")
 
 
+def own_install_gaps(run: dict[str, Any]) -> list[str]:
+    """``install_gaps`` without the all-candidate search: installed losses against the scored ones."""
+    problems = []
+    for event, record in enumerate(run["growth"]):
+        for mode in ("eval", "train"):
+            gap = record[f"gap_{mode}"]
+            if not record["rejected"] and not (gap is not None and abs(gap) < TOLERANCE):
+                problems.append(f"e{event} gap_{mode} {gap}")
+        best = record["line_search"][record["amplitudes"].index(record["amplitude"])]
+        if best != min(record["line_search"]):
+            problems.append(f"e{event} not the best amplitude of its line search")
+        if abs(best - record["loss_scored_eval"]) >= TOLERANCE:
+            problems.append(f"e{event} scored at {record['loss_scored_eval']}, searched {best}")
+    return problems
+
+
 def pair_event_problems(run: dict[str, Any], install: str) -> list[str]:
     """Problems of every installed event of a run with ``--pair-records``."""
-    problems = shared.install_gaps(run)[0]
+    searched = [record for record in run["growth"] if "line_search_all" in record]
+    problems = shared.install_gaps(run)[0] if searched else own_install_gaps(run)
     for event, record in enumerate(run["growth"]):
         if record["install"] != {"single": "single", "pairs": "pairs", "half": "pairs-control-half"}[install]:
             problems.append(f"e{event} install {record['install']}")
@@ -1031,23 +1091,26 @@ def p4() -> None:
                  for seed in range(6)]
     expected += [("adam", seed, pairs, half, cap, False, None, True)
                  for pairs, half, cap in ((False, False, 32), (True, False, 16), (True, True, 16))
-                 for seed in range(10)]
+                 for seed in range(20)]
     parsed = [new.parse_arguments(["--followup-index", str(index)]) for index in range(251, len(new_configurations))]
     actual = [(a.optimizer, a.seed, a.pair_install, a.pair_control_half, a.max_added_neurons, a.pair_search_all,
                a.stop_after_epoch, a.final_ablation) for a in parsed]
     common = all(a.variant == "V3" and a.identity_gain_floor == 1.0 and a.gain_floor_scope == "all"
-                 and a.scoring == "eval" and a.zero_width_bn_fix and a.line_search_all and a.held_out_search
-                 and a.pair_records and a.select_by == "score" and a.sign_rule is None and not a.sign_search_all
+                 and a.scoring == "eval" and a.zero_width_bn_fix and a.pair_records
+                 and a.select_by == "score" and a.sign_rule is None and not a.sign_search_all
                  and a.epochs == 50 and a.growth_every == 2 and a.model == "resnet18" and a.pair_search_cap == 32
                  and a.force_layers is None and a.force_from_run is None and not a.keep_optimizer_state
                  and tuple(float(value) for value in a.amplitudes.split(",")) == new.PAIR_AMPLITUDES for a in parsed)
-    caps = [a.selection_cap for a in parsed] == [None] * 64 + [16] * 30
-    check("P4 indices 251-344 configured as designed", actual == expected and common and caps and len(parsed) == 94)
-    check("P4 315-344 are the first design's arms with a selection cap, seed by seed", all(
-        new_configurations[first + seed] == new_configurations[model] | {"selection_cap": 16, "seed": seed}
-        for first, model in ((315, 291), (325, 297), (335, 309)) for seed in range(10)))
+    caps = [a.selection_cap for a in parsed] == [None] * 64 + [16] * 60
+    searches = [(a.line_search_all, a.held_out_search) for a in parsed] == [(True, True)] * 64 + [(False, False)] * 60
+    check("P4 indices 251-374 configured as designed",
+          actual == expected and common and caps and searches and len(parsed) == 124)
+    stage_pb = {"selection_cap": 16, "line_search_all": False, "held_out_search": False}
+    check("P4 315-374 are the first design's arms with a selection cap and no search, seed by seed", all(
+        new_configurations[first + seed] == new_configurations[model] | stage_pb | {"seed": seed}
+        for first, model in ((315, 291), (335, 297), (355, 309)) for seed in range(20)))
     ratios = []
-    for index in (315, 325, 335):
+    for index in (315, 335, 355):
         full, smoke = (new.parse_arguments(["--followup-index", str(index), *extra]) for extra in ([], ["--smoke"]))
         ratios.append(smoke.selection_cap * full.max_added_neurons == full.selection_cap * smoke.max_added_neurons
                       and smoke.max_added_neurons * full.pair_search_cap == full.max_added_neurons * smoke.pair_search_cap)
@@ -1092,6 +1155,8 @@ def p5() -> None:
         problems = [] if run.get("growth") else ["no events"]
         if arguments.max_added_neurons * full.pair_search_cap != full.max_added_neurons * arguments.pair_search_cap:
             problems.append(f"smoke caps {arguments.max_added_neurons} and {arguments.pair_search_cap}")
+        images = {name: number for name, number in IMAGES["p5"].items()
+                  if name != "held_out" or arguments.held_out_search}
         if not problems:
             problems += pair_event_problems(run, install)
             for event, record in enumerate(run["growth"]):
@@ -1105,7 +1170,9 @@ def p5() -> None:
                     problems.append(f"e{event} no capped selection")
                 else:
                     problems += [f"e{event} {p}" for p in capped_selection_problems(record, arguments)]
-                problems += [f"e{event} {p}" for p in slope_label_problems(record, install, IMAGES["p5"])]
+                if ("line_search_all" in record) != arguments.line_search_all:
+                    problems.append(f"e{event} all-candidate search {'line_search_all' in record}")
+                problems += [f"e{event} {p}" for p in slope_label_problems(record, install, images)]
                 if arguments.pair_search_all:
                     problems += [f"e{event} {p}" for p in search_value_problems(record)]
                     search = record["pair_search_all"]

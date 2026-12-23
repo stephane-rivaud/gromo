@@ -36,6 +36,8 @@ SMALL = [
 LONG = [*SMALL, "--epochs", "11", "--last-growth-epoch", "10"]
 SEARCHED = ["--line-search-all", "--zero-width-bn-fix"]
 HELD_OUT = [*SEARCHED, "--held-out-search"]
+#: The all-candidate search, which stage PB runs without.
+SEARCH_FLAGS = ("--line-search-all", "--held-out-search")
 BASELINE_SGD = ["--optimizer", "sgd", "--variant", "baseline"]
 GF1 = ["--variant", "V3", "--identity-gain-floor", "1"]
 OPTIMIZERS = ("sgd", "adam")
@@ -54,7 +56,7 @@ OLD_OPTIONS = {
 for _name, _options in OLD_OPTIONS.items():
     for _harness in ("old", "new"):
         RUNS[f"p1_{_name}_{_harness}"] = (_harness, [*SMALL, *_options])
-# P2: the records and the pattern searches change nothing else.
+# P2: the records, the pattern searches and the all-candidate search change nothing else.
 INSTALLS = {"single": ["--max-added-neurons", "4"], "pairs": ["--max-added-neurons", "2", "--pair-install"]}
 for _optimizer in OPTIMIZERS:
     for _install, _options in INSTALLS.items():
@@ -62,6 +64,9 @@ for _optimizer in OPTIMIZERS:
         if _install == "single":
             RUNS[f"p2_{_optimizer}_{_install}_plain"] = ("new", _base)
         RUNS[f"p2_{_optimizer}_{_install}_records"] = ("new", [*_base, "--pair-records"])
+        RUNS[f"p2_{_optimizer}_{_install}_unsearched"] = (
+            "new", [*(option for option in _base if option not in SEARCH_FLAGS), "--pair-records"]
+        )
         RUNS[f"p2_{_optimizer}_{_install}_search"] = ("new", [*_base, *PAIR_SEARCH])
 # P3: ten events of each install at the same cap, with the final ablation.
 for _optimizer in OPTIMIZERS:
@@ -71,7 +76,7 @@ for _optimizer in OPTIMIZERS:
             "new", [*LONG, "--optimizer", _optimizer, *GF1, *HELD_OUT, "--pair-records", "--final-ablation", *_options]
         )
 #: P5: end to end with --smoke: seed 0 of every cell of stages PA and PB (both designs).
-SMOKE_INDICES = (251, 261, 271, 281, 291, 297, 303, 309, 315, 325, 335)
+SMOKE_INDICES = (251, 261, 271, 281, 291, 297, 303, 309, 315, 335, 355)
 for _index in SMOKE_INDICES:
     RUNS[f"p5_index{_index}"] = ("new", ["--device", "cpu", "--smoke", "--followup-index", str(_index),
                                          "--eval-batch-size", "100", "--ablation-recalibration-batches", "2"])
