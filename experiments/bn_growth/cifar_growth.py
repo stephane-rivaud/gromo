@@ -531,9 +531,9 @@ def followup_configurations() -> list[dict[str, Any]]:
       event 0's install.
 
     Pair install (indices from 251; gf1 installs, eval scoring, free choice, the
-    zero-width fix on, the all-candidate search logged with held-out images, the
-    ``PAIR_AMPLITUDES`` grid; plan in ``docs/plans/2026-12-pair-install-plan.md``
-    of the analysis):
+    zero-width fix on, the ``PAIR_AMPLITUDES`` grid, the all-candidate search
+    logged with held-out images up to index 314; plan in
+    ``docs/plans/2026-12-pair-install-plan.md`` of the analysis):
 
     * 251-290 (stage PA, probes stopped after epoch 8, 4 events): SGD then Adam;
       for each, single neurons with the SVD's signs (at most 32 per event), then
@@ -541,13 +541,15 @@ def followup_configurations() -> list[dict[str, Any]]:
       ``PAIR_PATTERNS`` at every event. A seed's two installs share the network,
       the proposals and the pattern searches of event 0, but each scores the
       layers with its own number of directions;
-    * 291-314 (first design of stage PB, replaced by 315-344 and not run):
+    * 291-314 (first design of stage PB, replaced by 315-374 and not run):
       Adam, 50 epochs; single neurons (at most 32), pairs (16), pairs (32), the
       half control (16); seeds 0-5, with the final ablation;
-    * 315-344 (stage PB, 50 epochs): Adam; single neurons (at most 32), pairs
-      (16), the half control (16); seeds 0-9, with the final ablation. Every arm
+    * 315-374 (stage PB, 50 epochs): Adam; single neurons (at most 32), pairs
+      (16), the half control (16); seeds 0-19, with the final ablation. Every arm
       chooses its layer with 16 directions (``--selection-cap 16``). That is the
-      pairs' own cap, so up to epoch 8 the pairs' runs repeat 281-290.
+      pairs' own cap, so up to epoch 8 the pairs' runs of seeds 0-9 repeat
+      281-290. The all-candidate search is off: it is logging that takes more
+      than half of a run, and the time pays for the seeds 10-19.
 
     Returns
     -------
@@ -742,10 +744,10 @@ def followup_configurations() -> list[dict[str, Any]]:
             )
     for install in (single, pairs | {"max_added_neurons": 16},
                     pairs | {"max_added_neurons": 16, "pair_control_half": True}):
-        for seed in range(10):
+        for seed in range(20):
             configurations.append(
                 paired | install | {"optimizer": "adam", "seed": seed, "final_ablation": True,
-                                    "selection_cap": 16}
+                                    "selection_cap": 16, "line_search_all": False, "held_out_search": False}
             )
     return configurations
 

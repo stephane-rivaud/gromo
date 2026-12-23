@@ -14,7 +14,7 @@
 # --force-source-dir: stage A is --array=175-214 (probes stopped after epoch 8),
 # stage B --array=215-250 (full runs). Nor does the pair install: stage PA is
 # --array=251-290 (probes stopped after epoch 8, with four pattern searches per
-# event), stage PB --array=315-344 (full runs; 291-314 is its first design, not run).
+# event), stage PB --array=315-374 (full runs; 291-314 is its first design, not run).
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
