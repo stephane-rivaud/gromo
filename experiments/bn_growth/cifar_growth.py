@@ -2368,7 +2368,9 @@ def neuron_state(
     install. It is an upper bound of the residual of the best affine function of
     the block's input, and equals the best affine fit in ``u`` while ``A`` acts at
     the kernel's centre only. ``affine_residual_centred`` divides by the norm of
-    the contribution minus its mean per output channel.
+    the contribution minus its mean per output channel. Both are None if the
+    fit's eigenvalue solver does not converge: this is logging, called at every
+    epoch, and must not end a run. Any other error still does.
 
     For pairs (first halves, then second halves), per pair: the active fraction
     (``u > 0``) of each half, the fractions of positions where both and neither
@@ -2389,7 +2391,10 @@ def neuron_state(
     rectified = flat.clamp_min(0.0)
     centred = flat - flat.mean(dim=1, keepdim=True)
     target = rectified - rectified.mean(dim=1, keepdim=True)
-    fit = target @ centred.T @ torch.linalg.pinv(centred @ centred.T, rtol=1e-10, hermitian=True)
+    try:
+        fit = target @ centred.T @ torch.linalg.pinv(centred @ centred.T, rtol=1e-10, hermitian=True)
+    except torch.linalg.LinAlgError:
+        fit = None
     columns = second_layer.weight.detach()[:, start:end].double()
 
     def contribution(activity: torch.Tensor) -> torch.Tensor:
@@ -2397,12 +2402,12 @@ def neuron_state(
         return F.conv2d(maps, columns, stride=second_layer.stride, padding=second_layer.padding,
                         dilation=second_layer.dilation)
 
-    residual = contribution(target - fit @ centred).norm().item()
+    residual = None if fit is None else contribution(target - fit @ centred).norm().item()
     full = contribution(rectified)
     centred_norm = (full - full.mean(dim=(0, 2, 3), keepdim=True)).norm().item()
     state: dict[str, Any] = {
-        "affine_residual": residual / full.norm().item() if full.any() else None,
-        "affine_residual_centred": residual / centred_norm if centred_norm > 0 else None,
+        "affine_residual": residual / full.norm().item() if residual is not None and full.any() else None,
+        "affine_residual_centred": residual / centred_norm if residual is not None and centred_norm > 0 else None,
     }
     fraction = active.double().mean(dim=1)
     if pair_count is None:
