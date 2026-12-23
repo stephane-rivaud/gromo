@@ -1,6 +1,6 @@
 #!/bin/bash
 # CPU checks of the pair install, one array task per entry of pair_runs.TASKS
-# (--array=0-14). Submitted with margaret.sh (which exports
+# (--array=0-17). Submitted with margaret.sh (which exports
 # UV_PROJECT_ENVIRONMENT, MARGARET_JOB_DIR, PYTHONPATH and CIFAR10_ROOT) on the
 # CPU partition. Outputs go to $MARGARET_JOB_DIR/results/pair-checks/<run>/;
 # compare them with

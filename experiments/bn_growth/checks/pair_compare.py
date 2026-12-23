@@ -659,6 +659,161 @@ def p0_refusals(harness: Any) -> None:
     check("P0 a dropout above 0 is refused", dropout_refused)
 
 
+def p0_solver_failure(harness: Any) -> None:
+    """A solver that does not converge costs the affine residual only; another error still ends the run."""
+    with growth_variant("V3"):
+        setting = Setting(harness, ["--variant", "V3", "--identity-gain-floor", "1", "--pair-install",
+                                    "--max-added-neurons", "2"])
+        setting.train_steps(3)
+        record = setting.grow(None)
+    layer = harness.growth_target(setting.model._growing_layers[record["layer_index"]])[1]
+    tracked, probe = [(0, layer, *record["channel_range"])], setting.unseen[0][0]
+    linalg, original = setting.torch.linalg, setting.torch.linalg.pinv
+
+    def state(error: Exception | None) -> dict[str, Any]:
+        """The state of the new neurons when ``pinv`` raises ``error``."""
+        def failing(*_arguments: Any, **_options: Any) -> Any:
+            raise error
+
+        linalg.pinv = original if error is None else failing
+        try:
+            return harness.new_neuron_states(setting.model, tracked, {0: record["neurons"]}, probe)[0]
+        finally:
+            linalg.pinv = original
+
+    residuals = ("affine_residual", "affine_residual_centred")
+    normal, failed = state(None), state(linalg.LinAlgError("did not converge"))
+    others = {key: value for key, value in normal.items() if key not in residuals}
+    good = all(failed[key] is None and normal[key] is not None for key in residuals)
+    good = good and others == {key: value for key, value in failed.items() if key not in residuals}
+    try:
+        state(RuntimeError("cusolver error: CUSOLVER_STATUS_EXECUTION_FAILED"))
+    except RuntimeError:
+        hardware_error_kept = True
+    else:
+        hardware_error_kept = False
+    check("P0 a solver that does not converge costs the affine residual only", good)
+    check("P0 any other solver error still ends the run", hardware_error_kept)
+
+
+def capped_run(harness: Any, events: int, options: list[str], near_tie: bool = False) -> tuple[Setting, list[int]]:
+    """A gf1 network after ``events`` free events, and the tensors that ``capped_scores`` changed.
+
+    With ``near_tie``, the existing-weight part of one layer is raised right
+    before the scores, as a regrowth's would be: with the installed cap that
+    layer stays just behind the best one, and with one direction it is ahead.
+    """
+    setting = Setting(harness, ["--variant", "V3", "--identity-gain-floor", "1", "--pair-records", *options])
+    original, moved = harness.capped_scores, []
+
+    def spy(model: Any, cap: int) -> Any:
+        before = setting.state()
+        scores = original(model, cap)
+        moved.extend(index for index, ((old, value), (new, now)) in enumerate(zip(before, setting.state()))
+                     if old != new or not setting.torch.equal(value, now))
+        # The value of every score, blocks that already have channels included.
+        for index, (score, layer) in enumerate(zip(scores.tolist(), model._growing_layers, strict=True)):
+            target = harness.growth_target(layer)[1]
+            expected = float(target.parameter_update_decrease + (target.eigenvalues_extension[:cap] ** 2).sum())
+            assert math.isclose(score, expected, rel_tol=1e-6), (index, cap, score, expected)
+        return scores
+
+    def raise_one_layer() -> None:
+        reset()
+        targets = [harness.growth_target(layer)[1] for layer in setting.model._growing_layers]
+        scores = [float(target.first_order_improvement) for target in targets]
+        tails = [float((target.eigenvalues_extension[1:] ** 2).sum()) for target in targets]
+        best = max(range(len(scores)), key=scores.__getitem__)
+        other = min(range(len(scores)), key=tails.__getitem__)
+        assert tails[other] < tails[best], (tails, best)
+        shift = scores[best] - scores[other] - 0.5 * (tails[best] - tails[other])
+        targets[other].parameter_update_decrease = targets[other].parameter_update_decrease + shift
+
+    reset = setting.model.reset_computation
+    harness.capped_scores = spy
+    if near_tie:
+        setting.model.reset_computation = raise_one_layer
+    try:
+        for _ in range(events):
+            setting.train_steps(3)
+            setting.grow(None)
+    finally:
+        harness.capped_scores = original
+        if near_tie:
+            del setting.model.reset_computation
+    return setting, moved
+
+
+def p0_cap_unused(harness: Any, install: str) -> None:
+    """A selection cap at the installed cap changes nothing, bit for bit."""
+    extra = {"single": [], "pairs": ["--pair-install"], "half": ["--pair-install", "--pair-control-half"]}[install]
+    with growth_variant("V3"):
+        plain, _moved = capped_run(harness, 3, ["--max-added-neurons", "2", *extra])
+        capped, moved = capped_run(harness, 3, ["--max-added-neurons", "2", "--selection-cap", "2", *extra])
+    selections = [record.pop("capped_selection") for record in capped.events]
+    found = diffs(plain.events, capped.events) + diffs(capped.events, plain.events)
+    if any(s["scores"] != r["first_order_improvements"] or s["index"] != r["layer_index"]
+           for s, r in zip(selections, capped.events)):
+        found.append("scores or index")
+    states = [[value for _identity, value in setting.state()] for setting in (plain, capped)]
+    if len(states[0]) != len(states[1]) or not all(map(plain.torch.equal, *states)):
+        found.append("weights")
+    if moved:
+        found.append(f"capped_scores changed tensors {moved[:5]}")
+    check(f"P0 a selection cap at the installed cap changes nothing, bit for bit ({install})",
+          not found and len(selections) == 3, "; ".join(found[:5]) or f"layers {[s['index'] for s in selections]}")
+
+
+def p0_cap_choice(harness: Any) -> None:
+    """A smaller selection cap chooses by the capped scores, and still installs the full cap."""
+    with growth_variant("V3"):
+        setting, moved = capped_run(harness, 2, ["--max-added-neurons", "4", "--selection-cap", "1"], near_tie=True)
+        plain, _moved = capped_run(harness, 1, ["--max-added-neurons", "4", "--selection-cap", "1"])
+        reference, _moved = capped_run(harness, 1, ["--max-added-neurons", "1"])
+    problems = [f"capped_scores changed tensors {moved[:5]}"] if moved else []
+    for event, record in enumerate(setting.events):
+        scores = record["capped_selection"]["scores"]
+        best = max(range(len(scores)), key=scores.__getitem__)
+        if not record["layer_index"] == record["capped_selection"]["index"] == best:
+            problems.append(f"e{event} grew {record['layer_index']}, best capped {best}")
+        full = record["first_order_improvements"]
+        if record["free_choice_index"] != max(range(len(full)), key=full.__getitem__):
+            problems.append(f"e{event} the free choice is not the installed cap's")
+        if record["free_choice_index"] == best:
+            problems.append(f"e{event} the cap does not change the choice")
+        start, end = record.get("channel_range", (0, 0))
+        if record["neurons"] != 4 or end - start != 4 or record["forced"]:
+            problems.append(f"e{event} proposed {record['neurons']}, grew {end - start}, forced {record['forced']}")
+    if plain.events[0]["capped_selection"]["scores"] != reference.events[0]["first_order_improvements"]:
+        problems.append("event 0's scores are not those of --max-added-neurons 1")
+    check("P0 a smaller selection cap chooses by the capped scores and installs the full cap", not problems,
+          "; ".join(problems[:5]) or "free and capped choices "
+          + str([(r["free_choice_index"], r["layer_index"]) for r in setting.events]))
+    layer = harness.growth_target(setting.model._growing_layers[0])[1]
+    layer.parameter_update_decrease = setting.torch.tensor(0.0)
+    layer.eigenvalues_extension = setting.torch.tensor([1.0, 2.0])
+    try:
+        harness.capped_scores(setting.model, 1)
+    except RuntimeError as error:
+        unsorted_refused = "not sorted" in str(error)
+    else:
+        unsorted_refused = False
+    check("P0 unsorted singular values are refused", unsorted_refused)
+    refused = {
+        "zero": ["--selection-cap", "0"],
+        "above the installed cap": ["--selection-cap", "5", "--max-added-neurons", "4"],
+        "with a choice by drop": ["--selection-cap", "4", "--line-search-all", "--select-by", "drop-eval"],
+        "with forced layers": ["--selection-cap", "4", "--force-layers", "0,1"],
+        "with a replay": ["--selection-cap", "4", "--force-from-run", "resnet18_adam_V3_eval_seed0"],
+    }
+    wrong = []
+    for name, argv in refused.items():
+        with open(os.devnull, "w") as sink, contextlib.redirect_stderr(sink), contextlib.suppress(SystemExit):
+            harness.parse_arguments(argv)
+            wrong.append(name)
+    check("P0 invalid selection caps are refused", not wrong, ", ".join(wrong))
+
+
 #: Independent parts of P0.
 UNIT_PARTS = {
     "refusals": p0_refusals,
@@ -666,6 +821,11 @@ UNIT_PARTS = {
     "install-V3": lambda harness: p0_install(harness, VARIANTS[1:2]),
     "install-gf1": lambda harness: p0_install(harness, VARIANTS[2:]),
     "scores": p0_scores,
+    "cap-unused-single": lambda harness: p0_cap_unused(harness, "single"),
+    "cap-unused-pairs": lambda harness: p0_cap_unused(harness, "pairs"),
+    "cap-unused-half": lambda harness: p0_cap_unused(harness, "half"),
+    "cap-choice": p0_cap_choice,
+    "solver-failure": p0_solver_failure,
     "slopes": p0_slopes,
     "searches-single": lambda harness: p0_searches(harness, ("single",)),
     "searches-pairs": lambda harness: p0_searches(harness, ("pairs",)),
@@ -850,7 +1010,7 @@ def p4() -> None:
     """Configurations and names, without running."""
     new, old = shared.module(HARNESS, "new_harness"), shared.module(shared.OLD, "old_harness")
     old_configurations, new_configurations = old.followup_configurations(), new.followup_configurations()
-    added = ("pair_install", "pair_control_half", "pair_search_all", "pair_records")
+    added = ("pair_install", "pair_control_half", "pair_search_all", "pair_records", "selection_cap")
     unchanged = all(
         {key: value for key, value in ours.items() if key not in added} == theirs
         and not any(ours[key] for key in added)
@@ -869,6 +1029,9 @@ def p4() -> None:
     expected += [("adam", seed, pairs, half, cap, False, None, True)
                  for pairs, half, cap in ((False, False, 32), (True, False, 16), (True, False, 32), (True, True, 16))
                  for seed in range(6)]
+    expected += [("adam", seed, pairs, half, cap, False, None, True)
+                 for pairs, half, cap in ((False, False, 32), (True, False, 16), (True, True, 16))
+                 for seed in range(10)]
     parsed = [new.parse_arguments(["--followup-index", str(index)]) for index in range(251, len(new_configurations))]
     actual = [(a.optimizer, a.seed, a.pair_install, a.pair_control_half, a.max_added_neurons, a.pair_search_all,
                a.stop_after_epoch, a.final_ablation) for a in parsed]
@@ -878,11 +1041,42 @@ def p4() -> None:
                  and a.epochs == 50 and a.growth_every == 2 and a.model == "resnet18" and a.pair_search_cap == 32
                  and a.force_layers is None and a.force_from_run is None and not a.keep_optimizer_state
                  and tuple(float(value) for value in a.amplitudes.split(",")) == new.PAIR_AMPLITUDES for a in parsed)
-    check("P4 indices 251-314 configured as designed", actual == expected and common and len(parsed) == 64)
+    caps = [a.selection_cap for a in parsed] == [None] * 64 + [16] * 30
+    check("P4 indices 251-344 configured as designed", actual == expected and common and caps and len(parsed) == 94)
+    check("P4 315-344 are the first design's arms with a selection cap, seed by seed", all(
+        new_configurations[first + seed] == new_configurations[model] | {"selection_cap": 16, "seed": seed}
+        for first, model in ((315, 291), (325, 297), (335, 309)) for seed in range(10)))
+    ratios = []
+    for index in (315, 325, 335):
+        full, smoke = (new.parse_arguments(["--followup-index", str(index), *extra]) for extra in ([], ["--smoke"]))
+        ratios.append(smoke.selection_cap * full.max_added_neurons == full.selection_cap * smoke.max_added_neurons
+                      and smoke.max_added_neurons * full.pair_search_cap == full.max_added_neurons * smoke.pair_search_cap)
+    check("P4 --smoke keeps the ratios of the caps", all(ratios), str(ratios))
     grid = new.PAIR_AMPLITUDES
     check("P4 the amplitude grid is 0 and 2^(j/2), j = -16..20",
           len(grid) == 38 and grid[0] == 0 and grid[1] == 2.0**-8 and grid[-1] == 2.0**10
           and all(abs(b / a - math.sqrt(2)) < 1e-12 for a, b in zip(grid[1:], grid[2:])))
+
+
+def capped_selection_problems(record: dict[str, Any], arguments: argparse.Namespace) -> list[str]:
+    """What is wrong with one event's ``capped_selection``, from the event's own scores.
+
+    At the installed cap the scores are the installed ones. Below it, each lies
+    between its layer's existing-weight part and its installed score.
+    """
+    selection, full = record["capped_selection"], record["first_order_improvements"]
+    scores, problems = selection["scores"], []
+    if selection["cap"] != arguments.selection_cap or selection["index"] != record["layer_index"]:
+        problems.append(f"cap {selection['cap']}, index {selection['index']}, grew {record['layer_index']}")
+    if len(scores) != len(full) or selection["index"] != max(range(len(scores)), key=scores.__getitem__):
+        problems.append("the index is not the best capped score's")
+    if arguments.selection_cap == arguments.max_added_neurons:
+        if scores != full:
+            problems.append("scores at the installed cap differ from the installed ones")
+    elif not all(part < score <= total * (1 + 1e-6)
+                 for part, score, total in zip(record["parameter_update_decreases"], scores, full)):
+        problems.append("a capped score outside its bounds")
+    return problems
 
 
 def p5() -> None:
@@ -903,6 +1097,14 @@ def p5() -> None:
             for event, record in enumerate(run["growth"]):
                 if len(record["line_search"]) != 38:
                     problems.append(f"e{event} {len(record['line_search'])} amplitudes")
+                selection = record.get("capped_selection")
+                if arguments.selection_cap is None:
+                    if selection is not None:
+                        problems.append(f"e{event} unexpected capped selection")
+                elif selection is None:
+                    problems.append(f"e{event} no capped selection")
+                else:
+                    problems += [f"e{event} {p}" for p in capped_selection_problems(record, arguments)]
                 problems += [f"e{event} {p}" for p in slope_label_problems(record, install, IMAGES["p5"])]
                 if arguments.pair_search_all:
                     problems += [f"e{event} {p}" for p in search_value_problems(record)]

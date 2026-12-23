@@ -70,8 +70,8 @@ for _optimizer in OPTIMIZERS:
         RUNS[f"p3_{_optimizer}_{_install}"] = (
             "new", [*LONG, "--optimizer", _optimizer, *GF1, *HELD_OUT, "--pair-records", "--final-ablation", *_options]
         )
-#: P5: end to end with --smoke: seed 0 of every cell of stages PA and PB.
-SMOKE_INDICES = (251, 261, 271, 281, 291, 297, 303, 309)
+#: P5: end to end with --smoke: seed 0 of every cell of stages PA and PB (both designs).
+SMOKE_INDICES = (251, 261, 271, 281, 291, 297, 303, 309, 315, 325, 335)
 for _index in SMOKE_INDICES:
     RUNS[f"p5_index{_index}"] = ("new", ["--device", "cpu", "--smoke", "--followup-index", str(_index),
                                          "--eval-batch-size", "100", "--ablation-recalibration-batches", "2"])
