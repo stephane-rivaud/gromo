@@ -452,8 +452,10 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         arguments.epochs = 3
         arguments.growth_every = 1
         arguments.last_growth_epoch = 2
-        arguments.stats_batches = 2
-        arguments.scoring_batches = 2
+        if arguments.branch_event is None:
+            arguments.stats_batches = 2
+            arguments.scoring_batches = 2
+        # else: not reduced, because on few images an event may reject an install that the arms need.
         arguments.scoring_batch_size = 64
         arguments.batch_size = 64
         arguments.limit_train_batches = arguments.limit_train_batches or 10

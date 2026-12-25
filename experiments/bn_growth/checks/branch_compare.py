@@ -30,7 +30,8 @@ import re
 import sys
 import tempfile
 import traceback
-from collections.abc import Callable
+import types
+from collections.abc import Callable, Mapping
 from functools import partial
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -55,7 +56,11 @@ UNIT = [
 ]
 CAP = ["--selection-cap", "2"]
 #: The unbranched runs grow once more after the branch's arms end, which the choice of a block is compared with.
-UNIT_FIRST = [*UNIT, *CAP, "--epochs", "2", "--last-growth-epoch", "2"]
+#: More images per event, because the pair and half installs must be accepted too.
+UNIT_FIRST = [*UNIT, *CAP, "--epochs", "2", "--last-growth-epoch", "2",
+              "--stats-batches", "8", "--scoring-batches", "4"]
+#: The unbranched runs that the arms of a first growth repeat.
+FIRST_VARIANTS = {**branch_runs.INSTALLS, "keep": ["--keep-optimizer-state"]}
 #: A forced layer excludes a selection cap, so the capped regrowth is that of a network with one growable block.
 UNIT_REGROWTH = [*UNIT, "--epochs", "3", "--last-growth-epoch", "3", "--force-layers", "0,0"]
 UNIT_CAPPED = [*UNIT, *CAP, "--epochs", "3", "--last-growth-epoch", "3"]
@@ -136,13 +141,17 @@ def run(harness: Any, options: list[str]) -> tuple[dict[str, Any], str]:
         return json.loads(path.read_text()), error
 
 
-def unbranched(options: list[str], events: int, growable: int = GROWABLE) -> tuple[int, dict[str, Any]]:
-    """The unbranched run on the first synthetic data set on which its first ``events`` events install something.
+def unbranched(options: list[str], events: int, growable: int = GROWABLE,
+               variants: Mapping[str, list[str]] = types.MappingProxyType({"single": []}),
+               ) -> tuple[int, dict[str, dict[str, Any]]]:
+    """Unbranched runs on the first synthetic data set on which their first ``events`` events install something.
+
+    ``variants`` holds the options that each run adds to ``options``, by name.
 
     Returns
     -------
-    tuple[int, dict[str, Any]]
-        seed of the data set, and the run's record
+    tuple[int, dict[str, dict[str, Any]]]
+        seed of the data set, and the runs' records by name
 
     Raises
     ------
@@ -150,12 +159,17 @@ def unbranched(options: list[str], events: int, growable: int = GROWABLE) -> tup
         if there is no such data set in ``DATA_SEEDS``, or a run fails
     """
     for data_seed in DATA_SEEDS:
-        record, error = run(prepared(HARNESS, "unbranched", data_seed, growable), options)
-        if error:
-            raise RuntimeError(f"the unbranched run failed: {error}")
-        if not any(event["rejected"] for event in record["growth"][:events]):
-            return data_seed, record
-        print(f"data set {data_seed}: an event installed nothing", flush=True)
+        records: dict[str, dict[str, Any]] = {}
+        for name, added in variants.items():
+            record, error = run(prepared(HARNESS, "unbranched", data_seed, growable), [*options, *added])
+            if error:
+                raise RuntimeError(f"the unbranched {name} run failed: {error}")
+            if any(event["rejected"] for event in record["growth"][:events]):
+                print(f"data set {data_seed}: an event of the {name} run installed nothing", flush=True)
+                break
+            records[name] = record
+        else:
+            return data_seed, records
     raise RuntimeError("no data set on which every event installs something")
 
 
@@ -302,6 +316,38 @@ def partly_grown(harness: Any, point: Any, delta: bool) -> Any:
     return network
 
 
+def modules_used(network: Any, others: dict[int, str]) -> list[str]:
+    """Which of ``others`` (names by module id) a network can reach.
+
+    Follows attributes, containers, bound methods and what functions captured,
+    but does not go inside a module of ``others``.
+    """
+    import torch
+
+    seen, found, waiting = {}, set(), [network.model, network.tracked_channels]
+    while waiting:
+        value = waiting.pop()
+        if id(value) in seen or isinstance(value, (torch.Tensor, type, types.ModuleType)):
+            continue
+        # Kept alive, so that no other object gets its id.
+        seen[id(value)] = value
+        if id(value) in others:
+            found.add(others[id(value)])
+        elif isinstance(value, types.MethodType):
+            waiting += [value.__self__, value.__func__]
+        elif isinstance(value, types.FunctionType):
+            waiting += [cell.cell_contents for cell in value.__closure__ or ()]
+        elif isinstance(value, partial):
+            waiting += [value.func, value.args, value.keywords]
+        elif isinstance(value, Mapping):
+            waiting += value.values()
+        elif isinstance(value, (list, tuple, set, frozenset)):
+            waiting += value
+        elif hasattr(value, "__dict__"):
+            waiting.append(vars(value))
+    return sorted(found)
+
+
 def unit_splices(harness: Any, point: Any, original: Any) -> None:
     """Where the arms start: against gromo's partial changes, and sharing nothing with the branch point."""
     import torch
@@ -326,7 +372,13 @@ def unit_splices(harness: Any, point: Any, original: Any) -> None:
     problems += [f"{action} tracks channels of another network" for action, network in arms.items()
                  for _event, layer, _start, _end in network.tracked_channels
                  if not any(layer is candidate for candidate in network.model.modules())]
+    modules = {id(part): name for name, owner in owners.items() for part in owner.model.modules()}
+    problems += [f"{action} uses modules of {', '.join(used)}" for action, network in arms.items()
+                 if (used := modules_used(network, modules))]
     report("U the arms share nothing with the branch point", problems)
+    leaking = copy.deepcopy(point.snapshot.model)
+    check("U a plain deepcopy would share modules, and that is found",
+          modules_used(harness.Network(leaking, [], {}), modules) == ["snapshot"])
 
     moved = arms["none"]
     with torch.no_grad():
@@ -375,7 +427,8 @@ def unit_regrowth(_old_harness: Path | None) -> None:
     """A branch at a regrowth: repeats the unbranched run, continues the optimizer, and starts where it should."""
     import torch
 
-    data_seed, reference = unbranched(UNIT_REGROWTH, events=2)
+    data_seed, references = unbranched(UNIT_REGROWTH, events=2)
+    reference = references["single"]
     harness = prepared(HARNESS, "harness_regrowth", data_seed)
     captured: dict[str, Any] = {}
     run_branches, run_arm = harness.run_branches, harness.run_arm
@@ -427,10 +480,10 @@ def unit_capped(_old_harness: Path | None) -> None:
 
     The only growable block is chosen at every event of the first.
     """
-    data_seed, reference = unbranched(UNIT_CAPPED, events=2, growable=1)
+    data_seed, references = unbranched(UNIT_CAPPED, events=2, growable=1)
     record, error = run(prepared(HARNESS, "harness_capped", data_seed, growable=1), BRANCH_CAPPED)
     report("U a branch at a capped regrowth", [error] if error else [
-        *health.internal_problems(record), *health.reference_problems(record, {"single": reference})])
+        *health.internal_problems(record), *health.reference_problems(record, references)])
     check("U the next choice of a block is by the capped scores", not error
           and "capped_selection" in record["branch"]["arms"]["full-R"]["next_selection"])
     record, error = run(prepared(HARNESS, "harness_unfit", data_seed), BRANCH_UNFIT)
@@ -461,8 +514,15 @@ def recalibrated_by_hand(harness: Any, point: Any, network: Any) -> float:
     return sum(loss for loss, _number in losses) / sum(number for _loss, number in losses)
 
 
+def unfinished(record: dict[str, Any]) -> list[str]:
+    """How a branch run ended, if not with its last arm: then it has nothing to compare."""
+    return [] if record["status"] == "branched" else [f"status {record['status']}: {record.get('error')}"]
+
+
 def first_problems(record: dict[str, Any], references: dict[str, Any]) -> list[str]:
     """Differences between the arms of a first growth and the unbranched runs, ``keep`` (carried state) included."""
+    if unfinished(record):
+        return unfinished(record)
     problems = health.internal_problems(record) + health.reference_problems(record, references)
     epoch, arm = record["branch"]["epoch"], record["branch"]["arms"]["single-K"]
     kept = [health.without(entry, "parameters_after_growth")
@@ -472,16 +532,8 @@ def first_problems(record: dict[str, Any], references: dict[str, Any]) -> list[s
 
 def unit_first(_old_harness: Path | None) -> None:
     """A branch at a first growth: single neurons, pairs and their half control, with every optimizer treatment."""
-    data_seed, reference = unbranched(UNIT_FIRST, events=1)
-    harness = prepared(HARNESS, "harness_first", data_seed)
-    references = {"single": reference}
-    for name, options in (("pair", branch_runs.INSTALLS["pair"]), ("half", branch_runs.INSTALLS["half"]),
-                          ("keep", ["--keep-optimizer-state"])):
-        references[name], error = run(harness, [*UNIT_FIRST, *options])
-        if error:
-            check(f"U the unbranched {name} run", False, error)
-            return
-    record, error = run(harness, [*BRANCH_FIRST, "--branch-canary"])
+    data_seed, references = unbranched(UNIT_FIRST, events=1, variants=FIRST_VARIANTS)
+    record, error = run(prepared(HARNESS, "harness_first", data_seed), [*BRANCH_FIRST, "--branch-canary"])
     report("U a branch at a first growth", [error] if error else first_problems(record, references))
 
 
@@ -557,9 +609,11 @@ FAULTS: dict[str, dict[str, Fault]] = {
     },
     "faults-copies": {
         "tracked channels copied apart from the model": Fault(
-            (("    return Network(*copy.deepcopy(tuple(network), left_out))\n",
-              "    return Network(*(copy.deepcopy(part, dict(left_out)) for part in network))\n"),),
+            (("    copied = Network(*copy.deepcopy(tuple(network), left_out))\n",
+              "    copied = Network(*(copy.deepcopy(part, dict(left_out)) for part in network))\n"),),
             "full-R: neuron states"),
+        "copied layers that still use the original's modules": Fault(
+            (("    rebind_safe_forwards(copied.model)\n", ""),), "The input size of the layer", first=True),
         "a splice also written into the snapshot": Fault(
             (("    existing_layer(point, network).weight[:, : point.width] = columns\n",
               "    existing_layer(point, network).weight[:, : point.width] = columns\n"
@@ -608,7 +662,8 @@ def unit_faults(part: str, _old_harness: Path | None) -> None:
     faults, data_seeds, references = FAULTS[part], {}, {}
     for first in sorted({fault.first for fault in faults.values()}):
         data_seeds[first], references[first] = (
-            unbranched(UNIT_FIRST, events=1) if first else unbranched(UNIT_REGROWTH, events=2)
+            unbranched(UNIT_FIRST, events=1, variants=FIRST_VARIANTS) if first
+            else unbranched(UNIT_REGROWTH, events=2)
         )
     skipped = ["--branch-skip", "full-frozen,none-frozen,single-frozen"]
     for number, (name, fault) in enumerate(faults.items()):
@@ -620,7 +675,7 @@ def unit_faults(part: str, _old_harness: Path | None) -> None:
             record, error = run(harness, [*options, *skipped])
         problems = [error] if error else health.internal_problems(record)
         if not error and not fault.first:
-            problems += health.reference_problems(record, {"single": references[False]})
+            problems += health.reference_problems(record, references[False])
         caught = [problem for problem in problems if fault.caught_by in problem]
         check(f"U caught: {name}", bool(caught), (caught or problems or ["nothing found"])[0])
 
@@ -661,6 +716,8 @@ SHORT = analysis.Schedule({"W1": (1, 2), "W2": (3, 4), "W3": (5, 6), "W4": (7, 1
 
 def analysis_problems(record: dict[str, Any], expected: tuple[str, ...]) -> list[str]:
     """What the analysis cannot read in a record of the harness: missing or non-finite numbers."""
+    if unfinished(record):
+        return unfinished(record)
     read = analysis.first_readouts if record["branch"]["set"] == "first" else analysis.regrowth_readouts
     values = read(record, SHORT)
     problems = [f"analysis: no {name}" for name in expected if name not in values]
@@ -678,8 +735,8 @@ def r2() -> None:
     reference = load("r2_regrowth_single")
     for arms in ("regrowth", "placement"):
         record = load(f"r2_regrowth_{arms}")
-        report(f"R2 a branch at a regrowth, set {arms}",
-               health.internal_problems(record) + health.reference_problems(record, {"single": reference}))
+        report(f"R2 a branch at a regrowth, set {arms}", unfinished(record) or [
+            *health.internal_problems(record), *health.reference_problems(record, {"single": reference})])
         optional = ("empty-R/full-R W5", "neurons-own-K/none-K W5", "next block differs, dw-K and none-K")
         report(f"R2 the analysis reads a regrowth, set {arms}", analysis_problems(
             record, ("dw-K/none-K W5", "cost fades", "full gain, train_probe, recalibrated",
@@ -687,17 +744,34 @@ def r2() -> None:
 
 
 def r3() -> None:
-    """The stage's indices run end to end with --smoke, and a replicate repeats its original."""
+    """The stage's indices run end to end with --smoke, and replicates repeat their originals.
+
+    A smoke run may reject an install by chance, as it trains and scores on few
+    images. That is no failure of the index, but every set of arms must be
+    trained by some index, and some replicate must be compared.
+    """
     harness = module(HARNESS, "harness_r3")
+    records, trained = {}, dict.fromkeys(harness.BRANCH_ARMS, 0)
     for index in branch_runs.SMOKE_INDICES:
-        record = load(f"r3_index{index}")
+        records[index] = record = load(f"r3_index{index}")
         arguments = harness.parse_arguments(["--device", "cpu", "--smoke", "--followup-index", str(index)])
         problems = [] if record["run"] == harness.run_name(arguments) else [f"named {record['run']}"]
-        problems += (health.internal_problems(record) if record["status"] == "branched"
-                     else [f"status {record['status']}: {record.get('error')}"])
-        report(f"R3 index {index} end to end ({record['run']})", problems)
-    found = health.replicate_problems(load("r3_index455"), load("r3_index376"))
-    check("R3 a replicate repeats its original", found == ["the replicate ran on the original's node"], str(found))
+        rejected = any(text in (record.get("error") or "") for text in branch_runs.NO_INSTALL)
+        if not rejected:
+            problems += unfinished(record) or health.internal_problems(record)
+            trained[arguments.branch_set] += not problems
+        report(f"R3 index {index} {'stopped at a rejected install' if rejected else 'end to end'} ({record['run']})",
+               problems)
+    check("R3 some index trains every set of arms", all(trained.values()), str(trained))
+    compared = 0
+    for replicate, original in branch_runs.SMOKE_REPLICATES.items():
+        ours, theirs = records[replicate], records[original]
+        found = health.replicate_problems(ours, theirs)
+        same = (found == ["the replicate ran on the original's node"]
+                and (ours["status"], ours.get("error")) == (theirs["status"], theirs.get("error")))
+        check(f"R3 replicate {replicate} repeats {original}", same, str(found))
+        compared += same and not unfinished(ours)
+    check("R3 some replicate trained its arms", compared > 0)
 
 
 def unit_logs() -> None:
