@@ -97,6 +97,21 @@ Pair install (follow-up indices from 251; plan in
   different numbers of directions then grow different layers for a reason other
   than the install, unless they share this cap.
 
+Branching runs (follow-up indices from 375; plan in
+``docs/plans/2026-12-branching-plan.md`` of the analysis):
+
+* ``--branch-event E``: run the protocol up to growth event ``E``, then train
+  several arms from copies of that state, on the same minibatches, until the next
+  event would begin, and stop (status ``branched``; see ``run_branches``);
+* ``--branch-set``: the arms: ``first`` for an event that opens an empty block,
+  ``regrowth`` for one that widens a block, ``placement`` for ``regrowth`` with
+  the arms about where to grow. An arm is an install (or its update of the
+  existing weights alone, its new neurons alone, or nothing) and what happens to
+  the optimizer's state;
+* ``--branch-skip``: leave out optional arms (``BRANCH_OPTIONAL``);
+* ``--branch-canary``: add an arm that must repeat another one exactly;
+* ``--replicate-tag N``: name a repeat of a run, which changes nothing else.
+
 Every growth record also holds the channel state of every tracked event right
 after the growth (``channels_after_growth``).
 
@@ -110,6 +125,8 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
+import gc
 import hashlib
 import itertools
 import json
@@ -119,14 +136,15 @@ import pickle
 import platform
 import signal
 import socket
+import subprocess
 import sys
 import tarfile
 import time
 import urllib.request
 import warnings
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import torch
@@ -171,6 +189,69 @@ FOLLOWUP_CELL_ARMS = (
     ("baseline", "eval"), ("V3", "eval"),
     ("baseline", "train"), ("V1", "train"), ("V2", "train"), ("V3", "train"),
 )
+
+
+class BranchArm(NamedTuple):
+    """One arm of a branching run (see ``run_branches``)."""
+
+    #: The install it is built from: ``single`` (the default), ``pair``, ``half`` (the pairs' half control),
+    #: ``own`` (new neurons alone, at their own amplitude) or ``empty`` (the best block without channels).
+    install: str
+    #: ``reset`` (a fresh optimizer, the protocol), ``keep`` (its state carried over) or ``frozen`` (no steps).
+    mode: str
+    #: ``full``, ``dw`` (the update of the existing weights alone), ``neurons`` (the new channels alone) or ``none``.
+    action: str = "full"
+    #: Learning rate of the new output columns, as a multiple of the others' (None: one parameter group).
+    column_lr_scale: float | None = None
+
+
+#: The arms by ``--branch-set``, in the order they run. The default comes last (see ``run_branches``).
+_REGROWTH_ARMS = {
+    "full-K": BranchArm("single", "keep"),
+    "dw-R": BranchArm("single", "reset", "dw"),
+    "dw-K": BranchArm("single", "keep", "dw"),
+    "neurons-R": BranchArm("single", "reset", "neurons"),
+    "none-R": BranchArm("single", "reset", "none"),
+    "none-K": BranchArm("single", "keep", "none"),
+    "full-frozen": BranchArm("single", "frozen"),
+    "none-frozen": BranchArm("single", "frozen", "none"),
+    "full-R": BranchArm("single", "reset"),
+}
+BRANCH_ARMS: dict[str, dict[str, BranchArm]] = {
+    "first": {
+        **{f"{install}-{name}": BranchArm(install, mode, column_lr_scale=scale)
+           for install in ("pair", "half", "single")
+           for name, mode, scale in (("KD32", "keep", 1 / 32), ("K", "keep", None), ("R", "reset", None))
+           if (install, name) != ("single", "R")},
+        "single-KD1": BranchArm("single", "keep", column_lr_scale=1.0),
+        "none-R": BranchArm("single", "reset", "none"),
+        "none-K": BranchArm("single", "keep", "none"),
+        "single-frozen": BranchArm("single", "frozen"),
+        "none-frozen": BranchArm("single", "frozen", "none"),
+        "single-R": BranchArm("single", "reset"),
+    },
+    "regrowth": _REGROWTH_ARMS,
+    "placement": {"empty-R": BranchArm("empty", "reset"), "neurons-own-K": BranchArm("own", "keep"), **_REGROWTH_ARMS},
+}
+#: The arm of ``--branch-canary``: a parameter group of its own at the common rate must equal ``single-K``.
+BRANCH_CANARY_ARM = "single-KD1"
+#: What ``--branch-skip`` may leave out: arms, and the next event's choice of a block (``next_selection``).
+BRANCH_PLACEMENT_PROBE = "placement-probe"
+BRANCH_OPTIONAL = ("empty-R", "neurons-own-K", BRANCH_PLACEMENT_PROBE, "single-frozen", "full-frozen", "none-frozen")
+#: Optimizer steps after the event at which the arms are measured; the epoch ends are added.
+BRANCH_MARKS = (0, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 390, 400, 500, 650, 780)
+#: Marks with recalibrated BatchNorm statistics at a regrowth, with the epoch ends (at a first growth, all marks).
+BRANCH_REGROWTH_RECALIBRATION_MARKS = (0, 10, 50, 390, 780)
+BRANCH_PROBE_MODES = {"scoring": ("eval", "train"), "train_probe": ("eval", "train"), "test_probe": ("eval",)}
+BRANCH_FROZEN_STEPS = 100
+BRANCH_TEST_IMAGES = 2000
+#: Arms whose weights are also tried with ``a dW`` added, and the values of ``a``.
+BRANCH_VALUE_ARMS = ("none-K", "dw-K")
+BRANCH_VALUE_AMPLITUDES = (0.25, 0.5, 1.0)
+#: Arms whose next event's choice of a block is computed (``--branch-set placement``).
+BRANCH_SELECTION_ARMS = ("none-K", "dw-K", "full-R")
+#: Attributes in which a growing layer keeps the activations of a statistics pass.
+CACHED_ACTIVATIONS = ("_input", "_pre_activity")
 
 
 # ---------------------------------------------------------------------------
@@ -307,6 +388,19 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--selection-cap", type=int, default=None,
                         help="choose the layer by TINY's score with at most this many new directions "
                         "(at most --max-added-neurons, which still sets how many are installed)")
+    parser.add_argument("--branch-event", type=int, default=None, metavar="E",
+                        help="at growth event E (from 0), train the arms of --branch-set from copies of the "
+                        "network up to the next event, then stop")
+    parser.add_argument("--branch-set", choices=tuple(BRANCH_ARMS), default=None,
+                        help="arms of --branch-event: for an event that opens an empty block (first), for one "
+                        "that widens a block (regrowth), or the latter with the placement arms (placement)")
+    parser.add_argument("--branch-skip", default="",
+                        help=f"comma-separated optional arms to leave out, from {', '.join(BRANCH_OPTIONAL)}")
+    parser.add_argument("--branch-canary", action="store_true",
+                        help=f"with --branch-set first, also run {BRANCH_CANARY_ARM}, which must repeat single-K; "
+                        "no effect with the other sets")
+    parser.add_argument("--replicate-tag", type=int, default=None, metavar="N",
+                        help="name this run as repeat N of another one (changes nothing else)")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -331,6 +425,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     if arguments.sign_search_all and (not arguments.line_search_all or arguments.sign_rule is None):
         parser.error("--sign-search-all needs --line-search-all and --sign-rule")
     check_pair_arguments(parser, arguments)
+    check_branch_arguments(parser, arguments)
     if arguments.selection_cap is not None:
         if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
             parser.error("--selection-cap must be between 1 and --max-added-neurons")
@@ -373,6 +468,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
             arguments.selection_cap = max(1, arguments.max_added_neurons * arguments.selection_cap // installed_cap)
         if arguments.stop_after_epoch is not None:
             arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
+        if arguments.branch_event is not None and arguments.branch_set != "first":
+            # Two events only: open a block, then branch at its regrowth.
+            arguments.branch_event, arguments.force_layers, arguments.selection_cap = 1, "0,0", None
     if arguments.stop_after_epoch is not None and arguments.stop_after_epoch > arguments.epochs:
         parser.error("--stop-after-epoch is after the last epoch")
     return arguments
@@ -406,6 +504,51 @@ def check_pair_arguments(parser: argparse.ArgumentParser, arguments: argparse.Na
             parser.error("the pair options need --scoring eval")
         if arguments.candidate_normalization not in ("legacy_normalization", "none"):
             parser.error("the pair options need --candidate-normalization legacy_normalization or none")
+
+
+def branch_skips(arguments: argparse.Namespace) -> set[str]:
+    """What ``--branch-skip`` names."""
+    return {name for name in arguments.branch_skip.split(",") if name}
+
+
+def branch_probes_selection(arguments: argparse.Namespace) -> bool:
+    """Whether the arms of ``BRANCH_SELECTION_ARMS`` compute the next event's choice of a block."""
+    return arguments.branch_set == "placement" and BRANCH_PLACEMENT_PROBE not in branch_skips(arguments)
+
+
+def check_branch_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse options that a branching run does not support, and an event it cannot reach."""
+    if arguments.replicate_tag is not None and arguments.replicate_tag < 1:
+        parser.error("--replicate-tag must be at least 1")
+    if (arguments.branch_event is None) != (arguments.branch_set is None):
+        parser.error("--branch-event and --branch-set go together")
+    if arguments.branch_event is None:
+        if arguments.branch_skip or arguments.branch_canary:
+            parser.error("--branch-skip and --branch-canary need --branch-event")
+        return
+    unknown = branch_skips(arguments) - set(BRANCH_OPTIONAL)
+    if unknown:
+        parser.error(f"--branch-skip: {', '.join(sorted(unknown))} is not optional")
+    if arguments.optimizer != "adam" or arguments.scoring != "eval" or not arguments.pair_records:
+        parser.error("--branch-event needs --optimizer adam, --scoring eval and --pair-records")
+    excluded = {
+        "--pair-install": arguments.pair_install, "--keep-optimizer-state": arguments.keep_optimizer_state,
+        "--line-search-all": arguments.line_search_all, "--held-out-search": arguments.held_out_search,
+        "--select-by drop-*": arguments.select_by != "score", "--sign-rule": arguments.sign_rule is not None,
+        "--protect-regrowth-fanout": arguments.protect_regrowth_fanout is not None,
+        "--force-from-run": arguments.force_from_run is not None,
+        "--stop-after-epoch": arguments.stop_after_epoch is not None,
+    }
+    present = [option for option, value in excluded.items() if value]
+    if present:
+        parser.error(f"--branch-event excludes {', '.join(present)}")
+    if arguments.selection_cap is not None and arguments.selection_cap > arguments.max_added_neurons // 2:
+        parser.error("--branch-event: the pairs install half of --max-added-neurons, below --selection-cap")
+    event_epoch = (arguments.branch_event + 1) * arguments.growth_every
+    if arguments.branch_event < 0 or event_epoch > arguments.last_growth_epoch:
+        parser.error(f"--branch-event {arguments.branch_event}: no such growth event")
+    if event_epoch + arguments.growth_every > arguments.epochs:
+        parser.error("--branch-event: the arms would train past the last epoch")
 
 
 def apply_grid_index(arguments: argparse.Namespace) -> None:
@@ -568,7 +711,8 @@ def followup_configurations() -> list[dict[str, Any]]:
             "final_ablation": False, "select_by": "score", "held_out_search": False,
             "sign_rule": None, "sign_search_all": False,
             "pair_install": False, "pair_control_half": False, "pair_search_all": False,
-            "pair_records": False, "selection_cap": None}
+            "pair_records": False, "selection_cap": None,
+            "branch_event": None, "branch_set": None, "replicate_tag": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -749,6 +893,16 @@ def followup_configurations() -> list[dict[str, Any]]:
                 paired | install | {"optimizer": "adam", "seed": seed, "final_ablation": True,
                                     "selection_cap": 16, "line_search_all": False, "held_out_search": False}
             )
+    # Branching runs: stage PB's single neurons, stopped at a growth event.
+    branching = paired | single | {"optimizer": "adam", "final_ablation": True, "selection_cap": 16,
+                                   "line_search_all": False, "held_out_search": False}
+    events = {event: {"branch_event": event, "branch_set": arms}
+              for event, arms in ((0, "first"), (1, "regrowth"), (10, "placement"))}
+    for event, seeds in ((0, range(20)), (1, range(20)), (10, range(20)), (0, range(20, 40))):
+        configurations += [branching | events[event] | {"seed": seed} for seed in seeds]
+    configurations += [branching | events[event] | {"seed": 1, "replicate_tag": 1} for event in events]
+    for event in (1, 10):
+        configurations += [branching | events[event] | {"seed": seed} for seed in range(20, 40)]
     return configurations
 
 
@@ -824,6 +978,10 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += "_heldout"
     if arguments.stop_after_epoch is not None:
         name += f"_stop{arguments.stop_after_epoch}"
+    if arguments.branch_event is not None:
+        name += f"_br{arguments.branch_event}"
+    if arguments.replicate_tag is not None:
+        name += f"_rep{arguments.replicate_tag}"
     return name
 
 
@@ -2553,6 +2711,7 @@ def grow_once(
     held_out_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
     test_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
     pair_counts: dict[int, int] | None = None,
+    neurons_only: bool = False,
 ) -> tuple[dict[str, Any], nn.Module]:
     """One TINY growth event, scored and measured.
 
@@ -2593,6 +2752,10 @@ def grow_once(
     new columns and rows are appended at the end), so this exactly removes the
     growth's update of those channels' fan-out. The installed loss is measured
     after the restore; the loss without it is recorded beside it.
+
+    ``neurons_only`` drops the chosen layer's update of its existing weights
+    after the normalisation (``neurons_only`` in the record): the amplitude is
+    then the new neurons' own, and only they are installed.
 
     Returns
     -------
@@ -2724,6 +2887,9 @@ def grow_once(
         factors = normalize_candidate(layer, arguments)
         if arguments.pair_records:
             record["normalization_factors"] = factors
+    if neurons_only:
+        second_layer.optimal_delta_layer = None
+        record["neurons_only"] = True
 
     with growth_mode(model, mode):
         curve = []
@@ -2881,9 +3047,219 @@ def grow_once(
     return record, second_layer
 
 
+class Network(NamedTuple):
+    """A model with the channels that growth events added to it."""
+
+    model: nn.Module
+    #: Event, second layer of the grown block, first and last-plus-one channel.
+    tracked_channels: list[tuple[int, nn.Module, int, int]]
+    #: Number of pairs per event that installed pairs.
+    pair_counts: dict[int, int]
+
+
+def copy_network(network: Network) -> Network:
+    """A copy that shares no tensor and no module with ``network``.
+
+    One ``deepcopy`` call, so the copied ``tracked_channels`` point at the copied
+    layers. The activations that the last statistics pass left in the layers are
+    not copied: they are large, may be non-leaf tensors, and are never read again.
+
+    Returns
+    -------
+    Network
+        the copy
+    """
+    left_out = {
+        id(module.__dict__[name]): None
+        for module in network.model.modules() for name in CACHED_ACTIVATIONS
+        if torch.is_tensor(module.__dict__.get(name))
+    }
+    return Network(*copy.deepcopy(tuple(network), left_out))
+
+
+class GrowthInputs(NamedTuple):
+    """What a growth event reads besides the network and the options (see ``grow_once``)."""
+
+    #: Number of the event, and the 0-based epoch it follows.
+    event: int
+    epoch: int
+    statistics: list[tuple[torch.Tensor, torch.Tensor]]
+    scoring: list[tuple[torch.Tensor, torch.Tensor]]
+    survival_probe: torch.Tensor
+    amplitudes: tuple[float, ...]
+    forced_index: int | None
+    held_out: list[tuple[torch.Tensor, torch.Tensor]] | None
+    test: list[tuple[torch.Tensor, torch.Tensor]] | None
+    #: Images on which the new neurons' state is logged.
+    neuron_probe: torch.Tensor
+    #: Test loss and accuracy before the event.
+    test_before: tuple[float, float]
+
+
+def grow_network(
+    network: Network,
+    arguments: argparse.Namespace,
+    data: dict[str, torch.Tensor],
+    inputs: GrowthInputs,
+    neurons_only: bool = False,
+) -> dict[str, Any]:
+    """One growth event with its bookkeeping: tracked channels, neuron states and test loss.
+
+    The network is grown in place. ``neuron_steps`` is in the record, empty, if
+    the new neurons are to be followed through training.
+
+    Returns
+    -------
+    dict[str, Any]
+        ``grow_once``'s record, completed
+    """
+    model, tracked_channels, pair_counts = network
+    device = data["train_x"].device
+    # The statistics and scoring batches are copies, so the training
+    # images can leave the GPU while growth needs the memory.
+    data["train_x"] = data["train_x"].cpu()
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    growth_record, grown_layer = grow_once(
+        model, arguments, inputs.statistics, inputs.scoring,
+        inputs.survival_probe, inputs.amplitudes, inputs.forced_index, tracked_channels,
+        inputs.held_out, inputs.test, pair_counts, neurons_only,
+    )
+    data["train_x"] = data["train_x"].to(device)
+    if "channel_range" in growth_record:
+        tracked_channels.append((inputs.event, grown_layer, *growth_record["channel_range"]))
+        if growth_record.get("install", "single") != "single":
+            pair_counts[inputs.event] = growth_record["neurons"]
+    if arguments.pair_records and "channel_range" in growth_record:
+        growth_record["neurons_installed"] = new_neuron_states(
+            model, tracked_channels[-1:], pair_counts, inputs.neuron_probe
+        )[0]
+        growth_record["neuron_steps"] = []
+    # The state right after growth (after any floor or protection);
+    # epoch_record["channels"] is the state just before it.
+    growth_record["channels_after_growth"] = [
+        {"event": tracked_event,
+         **(channel_state(tracked_layer, start, end, pair_counts.get(tracked_event)) or {})}
+        for tracked_event, tracked_layer, start, end in tracked_channels
+    ]
+    growth_record["epoch"] = inputs.epoch + 1
+    growth_record["peak_memory_gib"] = peak_memory_gib(device)
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    test_after, accuracy_after = evaluate(
+        model, data, arguments.limit_test_batches, arguments.eval_batch_size
+    )
+    growth_record.update(
+        test_loss_before=inputs.test_before[0], test_accuracy_before=inputs.test_before[1],
+        test_loss_after=test_after, test_accuracy_after=accuracy_after,
+    )
+    return growth_record
+
+
 # ---------------------------------------------------------------------------
 # Training
 # ---------------------------------------------------------------------------
+
+
+class StepResult(NamedTuple):
+    """One optimizer step: the minibatch loss before it, correct predictions, and the labels."""
+
+    loss: float
+    correct: int
+    labels: torch.Tensor
+
+
+class EpochTotals:
+    """Sums over an epoch's steps."""
+
+    def __init__(self) -> None:
+        self.loss, self.correct, self.count = 0.0, 0, 0
+
+    def add(self, result: StepResult) -> None:
+        """Count one step."""
+        number = result.labels.shape[0]
+        self.loss += result.loss * number
+        self.correct += result.correct
+        self.count += number
+
+
+def training_steps(
+    model: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    batches: Iterable[tuple[torch.Tensor, torch.Tensor]],
+    learning_rate: float,
+    epoch: int,
+) -> Iterator[StepResult]:
+    """One epoch of training, one step at a time.
+
+    Sets the learning rate (times a parameter group's ``lr_scale``, if it has
+    one) and training mode first. What runs between two steps must leave the
+    model in training mode, as ``growth_mode`` does and ``evaluate`` does not.
+
+    Yields
+    ------
+    StepResult
+        after every optimizer step
+
+    Raises
+    ------
+    RuntimeError
+        if the model is not in training mode at a step
+    FloatingPointError
+        if a loss is not finite
+    """
+    for group in optimizer.param_groups:
+        group["lr"] = learning_rate * group.get("lr_scale", 1.0)
+    model.train()
+    for inputs, labels in batches:
+        if not model.training:
+            raise RuntimeError(f"a training step in eval mode at epoch {epoch + 1}")
+        optimizer.zero_grad(set_to_none=True)
+        outputs = model(inputs)
+        loss = F.cross_entropy(outputs, labels)
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"non-finite training loss at epoch {epoch + 1}")
+        loss.backward()
+        optimizer.step()
+        yield StepResult(loss.item(), (outputs.argmax(1) == labels).sum().item(), labels)
+
+
+def finish_epoch(
+    network: Network,
+    data: dict[str, torch.Tensor],
+    arguments: argparse.Namespace,
+    epoch: int,
+    learning_rate: float,
+    totals: EpochTotals,
+    neuron_probe: torch.Tensor,
+) -> dict[str, Any]:
+    """Evaluate on the test images and describe the network, at the end of an epoch (0-based).
+
+    Leaves the model in eval mode.
+
+    Returns
+    -------
+    dict[str, Any]
+        the epoch's record
+    """
+    model, tracked_channels, pair_counts = network
+    test_loss, test_accuracy = evaluate(model, data, arguments.limit_test_batches, arguments.eval_batch_size)
+    record = {
+        "epoch": epoch + 1,
+        "lr": learning_rate,
+        "train_loss": totals.loss / totals.count,
+        "train_accuracy": totals.correct / totals.count,
+        "test_loss": test_loss,
+        "test_accuracy": test_accuracy,
+        "parameters": count_parameters(model),
+        "channels": [
+            {"event": event, **(channel_state(layer, start, end, pair_counts.get(event)) or {})}
+            for event, layer, start, end in tracked_channels
+        ],
+    }
+    if arguments.pair_records:
+        record["neurons"] = new_neuron_states(model, tracked_channels, pair_counts, neuron_probe)
+    return record
 
 
 def make_optimizer(model: nn.Module, arguments: argparse.Namespace, learning_rate: float) -> torch.optim.Optimizer:
@@ -3024,6 +3400,10 @@ class Terminated(Exception):
     """Raised by the SIGTERM handler (Slurm time limit, cancellation, preemption)."""
 
 
+class UnfitEvent(Exception):
+    """The branch event has no growth of the kind that ``--branch-set`` studies. Known before any arm is trained."""
+
+
 def raise_terminated(signal_number: int, _frame: Any) -> None:
     """SIGTERM handler: unwind so the run records status ``killed``.
 
@@ -3035,10 +3415,21 @@ def raise_terminated(signal_number: int, _frame: Any) -> None:
     raise Terminated(f"received signal {signal_number}")
 
 
+def gpu_driver() -> str | None:
+    """Version of the NVIDIA driver, None if ``nvidia-smi`` does not give it."""
+    command = ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"]
+    try:
+        output = subprocess.run(command, capture_output=True, text=True, timeout=60, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return next(iter(output.split()), None)
+
+
 def environment_record(device: torch.device) -> dict[str, Any]:
     """Hardware and software of the run."""
     import gromo
 
+    cuda = device.type == "cuda"
     return {
         "host": socket.gethostname(),
         "python": platform.python_version(),
@@ -3048,7 +3439,10 @@ def environment_record(device: torch.device) -> dict[str, Any]:
         "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "slurm_array_task": os.environ.get("SLURM_ARRAY_TASK_ID"),
         "device": str(device),
-        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        "gpu": torch.cuda.get_device_name(device) if cuda else None,
+        "gpu_uuid": str(getattr(torch.cuda.get_device_properties(device), "uuid", None)) if cuda else None,
+        "driver": gpu_driver() if cuda else None,
+        "cudnn": torch.backends.cudnn.version() if cuda else None,
         "cudnn_allow_tf32": torch.backends.cudnn.allow_tf32,
         "matmul_allow_tf32": torch.backends.cuda.matmul.allow_tf32,
     }
@@ -3262,13 +3656,676 @@ def final_ablation(
     return record
 
 
+# ---------------------------------------------------------------------------
+# Branching runs
+# ---------------------------------------------------------------------------
+
+
+class UpdateDirection(NamedTuple):
+    """TINY's update ``dW`` of the grown block's existing outgoing weights, in double precision."""
+
+    #: The existing weights before the event, ``W_0``.
+    start: torch.Tensor
+    #: ``dW`` as the default install applies it.
+    delta: torch.Tensor
+    #: ``dW`` minus its projection on ``W_0``.
+    orthogonal: torch.Tensor
+    #: ``dW`` solved with train-mode statistics, None if that search chose amplitude 0.
+    trained: torch.Tensor | None
+
+
+class BranchPoint(NamedTuple):
+    """What the arms of a branch share. No arm may change any of it (``shared_digests``)."""
+
+    arguments: argparse.Namespace
+    data: dict[str, torch.Tensor]
+    inputs: GrowthInputs
+    base_lr: float
+    #: The network just before the event.
+    snapshot: Network
+    #: Optimizer state just before the event, by parameter name.
+    saved_state: dict[str, tuple[tuple[int, ...], dict[str, Any]]]
+    #: State of the training generator, after the event's own draws.
+    generator_state: torch.Tensor
+    #: Fixed batches the arms are measured on: ``scoring``, ``train_probe`` and ``test_probe``.
+    probes: dict[str, list[tuple[torch.Tensor, torch.Tensor]]]
+    #: Steps after which the arms are measured.
+    marks: tuple[int, ...]
+    #: Those after which BatchNorm is also recalibrated.
+    recalibration_marks: tuple[int, ...]
+    #: The networks right after each install (``install_networks`` fills it).
+    installed: dict[str, Network]
+    #: Name of the second layer of the default install's block, and its width before the event.
+    layer: str = ""
+    width: int = 0
+    direction: UpdateDirection | None = None
+
+    @property
+    def device(self) -> torch.device:
+        """Where the arms train."""
+        return self.data["train_x"].device
+
+
+def branch_arms(arguments: argparse.Namespace) -> dict[str, BranchArm]:
+    """The arms of ``--branch-set``, in the order they run (the default install with a reset last)."""
+    skipped = branch_skips(arguments)
+    return {name: arm for name, arm in BRANCH_ARMS[arguments.branch_set].items()
+            if name not in skipped and (name != BRANCH_CANARY_ARM or arguments.branch_canary)}
+
+
+def with_options(arguments: argparse.Namespace, **changes: Any) -> argparse.Namespace:
+    """A copy of the options with some of them changed."""
+    return argparse.Namespace(**(vars(arguments) | changes))
+
+
+def digest(tensors: Iterable[torch.Tensor]) -> str:
+    """SHA-1 of the shapes and bytes of ``tensors``, in order."""
+    result = hashlib.sha1()
+    for tensor in tensors:
+        result.update(str((tuple(tensor.shape), tensor.dtype)).encode())
+        result.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+    return result.hexdigest()
+
+
+def network_digests(network: Network) -> dict[str, str]:
+    """Digests of a network's parameters and of its buffers."""
+    return {"parameters": digest(network.model.parameters()), "buffers": digest(network.model.buffers())}
+
+
+def global_random_state(device: torch.device) -> list[torch.Tensor]:
+    """States of the global CPU and CUDA generators."""
+    states = [torch.get_rng_state()]
+    return states + [torch.cuda.get_rng_state(device)] if device.type == "cuda" else states
+
+
+@contextlib.contextmanager
+def preserved_random_state(device: torch.device) -> Iterator[None]:
+    """Restore the global generators on exit: growth draws from them when it builds layers.
+
+    Yields
+    ------
+    None
+    """
+    states = global_random_state(device)
+    try:
+        yield
+    finally:
+        torch.set_rng_state(states[0])
+        if device.type == "cuda":
+            torch.cuda.set_rng_state(states[1], device)
+
+
+def shared_digests(
+    point: BranchPoint, original: Network, generators: Mapping[str, torch.Generator]
+) -> dict[str, str]:
+    """Digests of everything the arms share, the original network and every generator included."""
+    def batches(pairs: Iterable[tuple[torch.Tensor, torch.Tensor]]) -> str:
+        """Digest of a list of batches."""
+        return digest(tensor for pair in pairs for tensor in pair)
+
+    networks = {"original": original, "snapshot": point.snapshot,
+                **{f"installed_{name}": network for name, network in point.installed.items()}}
+    states = {f"generator_{name}": digest([generator.get_state()]) for name, generator in generators.items()}
+    direction = point.direction
+    saved = (value for _name, (_shape, state) in sorted(point.saved_state.items())
+             for _key, value in sorted(state.items()) if torch.is_tensor(value))
+    return {
+        **{name: digest(itertools.chain(network.model.parameters(), network.model.buffers()))
+           for name, network in networks.items()},
+        **{f"probe_{name}": batches(probe) for name, probe in point.probes.items()},
+        **states,
+        "generator_arms": digest([point.generator_state]),
+        "generator_global": digest(global_random_state(point.device)),
+        "statistics": batches(point.inputs.statistics),
+        "survival_probe": digest([point.inputs.survival_probe]),
+        "test": digest([point.data["test_x"], point.data["test_y"]]),
+        "optimizer_state": digest(saved),
+        "direction": digest([] if direction is None else [t for t in direction if t is not None]),
+    }
+
+
+def generator_from(state: torch.Tensor, device: torch.device) -> torch.Generator:
+    """A new generator that continues from ``state``."""
+    generator = torch.Generator(device=device)
+    generator.set_state(state)
+    return generator
+
+
+def release_activations(model: nn.Module) -> None:
+    """Drop the activations that the last statistics pass left in a network (the next pass stores new ones)."""
+    for module in model.modules():
+        for name in CACHED_ACTIVATIONS:
+            if torch.is_tensor(module.__dict__.get(name)):
+                setattr(module, name, None)
+
+
+def grow_branch_network(
+    point: BranchPoint, forced_index: int | None, neurons_only: bool = False, **options: Any
+) -> tuple[Network, dict[str, Any]]:
+    """Grow a copy of the snapshot, with some options changed.
+
+    Returns
+    -------
+    tuple[Network, dict[str, Any]]
+        the grown copy and its growth record
+    """
+    network = copy_network(point.snapshot)
+    with preserved_random_state(point.device):
+        record = grow_network(network, with_options(point.arguments, **options), point.data,
+                              point.inputs._replace(forced_index=forced_index), neurons_only)
+    release_activations(network.model)
+    return network, record
+
+
+def best_empty_block(network: Network, record: Mapping[str, Any]) -> int:
+    """Index of the best-scored growing layer that has no channel yet, by the scores that chose the default layer.
+
+    Raises
+    ------
+    ValueError
+        if every block already has channels
+    """
+    scores = (record.get("capped_selection") or {}).get("scores") or record["first_order_improvements"]
+    empty = [index for index, layer in enumerate(network.model._growing_layers)
+             if growth_target(layer)[1].weight.shape[1] == 0]
+    if not empty:
+        raise ValueError("no empty block at the branch event")
+    return max(empty, key=scores.__getitem__)
+
+
+def install_networks(
+    point: BranchPoint, kinds: list[str], installs: dict[str, Any], save: Callable[[], None]
+) -> BranchPoint:
+    """Grow the snapshot once per kind of install, the default first, into ``point.installed``.
+
+    ``installs`` receives the growth records. Every install but ``empty`` must
+    grow the default's block.
+
+    Returns
+    -------
+    BranchPoint
+        the branch point, with the default's block
+
+    Raises
+    ------
+    UnfitEvent
+        if the default install was rejected, or its block does not fit
+        ``--branch-set``
+    ValueError
+        if another install was rejected or grew another block
+    """
+    half = max(1, point.arguments.max_added_neurons // 2)
+    options: dict[str, dict[str, Any]] = {
+        "single": {}, "own": {},
+        "pair": {"max_added_neurons": half, "pair_install": True},
+        "half": {"max_added_neurons": half, "pair_install": True, "pair_control_half": True},
+        "empty": {},
+    }
+    if {"pair", "half"} & set(kinds):
+        require_no_dropout(point.snapshot.model)
+    for kind in sorted(kinds, key=lambda name: name != "single"):
+        forced_index = point.inputs.forced_index
+        if kind == "empty":
+            forced_index = best_empty_block(point.installed["single"], installs["single"])
+        network, record = grow_branch_network(point, forced_index, kind == "own", **options[kind])
+        installs[kind] = record
+        if kind == "single":
+            save()
+            if record["rejected"]:
+                raise UnfitEvent("the default install was rejected: nothing to branch on")
+            grown = network.tracked_channels[-1][1]
+            layer = next(name for name, module in network.model.named_modules() if module is grown)
+            width = int(point.snapshot.model.get_submodule(layer).weight.shape[1])
+            point = point._replace(layer=layer, width=width)
+            if (point.width == 0) != (point.arguments.branch_set == "first"):
+                raise UnfitEvent(f"--branch-set {point.arguments.branch_set}: the event grew a block "
+                                 f"of width {point.width}")
+        elif kind != "empty" and record["layer_index"] != installs["single"]["layer_index"]:
+            raise ValueError(f"the {kind} install grew layer {record['layer_index']}")
+        elif record["rejected"] and kind in ("pair", "half", "empty"):
+            raise ValueError(f"the {kind} install was rejected")
+        record["network"] = network_digests(network) | {"existing_columns": existing_columns_digest(point, network)}
+        point.installed[kind] = network
+        save()
+    return point
+
+
+def existing_layer(point: BranchPoint, network: Network) -> nn.Module:
+    """The second layer of the default install's block, in a copy of the network."""
+    return network.model.get_submodule(point.layer)
+
+
+def existing_columns_digest(point: BranchPoint, network: Network) -> str:
+    """Digest of the outgoing weights of the channels that the default's block had before the event."""
+    return digest([existing_layer(point, network).weight[:, : point.width]])
+
+
+def cosine(first: torch.Tensor, second: torch.Tensor) -> float | None:
+    """Cosine between two tensors, None if one of them is zero."""
+    size = first.norm() * second.norm()
+    return ((first * second).sum() / size).item() if size > 0 else None
+
+
+def update_direction(point: BranchPoint, layer_index: int) -> tuple[UpdateDirection, dict[str, Any]]:
+    """``dW`` of the default install, and the one TINY solves with train-mode statistics on the same block.
+
+    ``layer_index`` is that block.
+
+    Returns
+    -------
+    tuple[UpdateDirection, dict[str, Any]]
+        the directions, and their sizes and cosines
+    """
+    def columns(network: Network) -> torch.Tensor:
+        return existing_layer(point, network).weight.detach()[:, : point.width].double()
+
+    start = columns(point.snapshot)
+    delta = columns(point.installed["single"]) - start
+    orthogonal = delta - start * ((delta * start).sum() / start.square().sum())
+    network, record = grow_branch_network(point, layer_index, scoring="train", pair_records=False)
+    trained = None if record["rejected"] else columns(network) - start
+    summary = {
+        "norm": delta.norm().item(), "start_norm": start.norm().item(), "cosine_start": cosine(delta, start),
+        "trained_norm": None if trained is None else trained.norm().item(),
+        "trained_amplitude": record["amplitude"],
+        "cosine_trained": None if trained is None else cosine(delta, trained),
+    }
+    return UpdateDirection(start, delta, orthogonal, trained), summary
+
+
+def projection(change: torch.Tensor, direction: torch.Tensor) -> float:
+    """Share of ``direction`` that ``change`` contains: ``<change, direction> / ||direction||^2``."""
+    return ((change * direction).sum() / direction.square().sum()).item()
+
+
+@torch.no_grad()
+def arm_network(point: BranchPoint, arm: BranchArm) -> Network:
+    """The network an arm starts from: a copy, spliced from the snapshot and an installed network.
+
+    Growth changes the existing weights only by adding ``dW`` to the grown
+    block's outgoing weights, and otherwise appends entries. So ``dw`` is the
+    snapshot with the installed network's existing columns, and ``neurons`` the
+    installed network with the snapshot's.
+
+    Returns
+    -------
+    Network
+        a network that shares no tensor with the branch point
+    """
+    if arm.action == "none":
+        return copy_network(point.snapshot)
+    installed = point.installed[arm.install]
+    if arm.action == "full":
+        return copy_network(installed)
+    receiver, donor = (point.snapshot, installed) if arm.action == "dw" else (installed, point.snapshot)
+    network = copy_network(receiver)
+    columns = existing_layer(point, donor).weight[:, : point.width]
+    existing_layer(point, network).weight[:, : point.width] = columns
+    return network
+
+
+def arm_optimizer(
+    point: BranchPoint, arm: BranchArm, network: Network
+) -> tuple[torch.optim.Optimizer, dict[str, int] | None]:
+    """The optimizer of an arm: fresh (``reset``), or with the state saved before the event (``keep``).
+
+    With ``column_lr_scale``, the outgoing weights of the grown block form their
+    own parameter group, whose learning rate is that multiple of the others'.
+
+    Returns
+    -------
+    tuple[torch.optim.Optimizer, dict[str, int] | None]
+        the optimizer, and ``carry_optimizer_state``'s counts
+
+    Raises
+    ------
+    ValueError
+        if a scaled group would hold weights that existed before the event
+    """
+    learning_rate = cosine_learning_rate(point.base_lr, point.inputs.epoch, point.arguments.epochs)
+    if arm.column_lr_scale is None:
+        optimizer = make_optimizer(network.model, point.arguments, learning_rate)
+    else:
+        if point.width != 0:
+            raise ValueError("a learning rate for the new columns alone needs a block that was empty")
+        columns = existing_layer(point, network).weight
+        others = [parameter for parameter in network.model.parameters() if parameter is not columns]
+        optimizer = torch.optim.Adam(
+            [{"params": others}, {"params": [columns], "lr_scale": arm.column_lr_scale}], lr=learning_rate
+        )
+    if arm.mode != "keep":
+        return optimizer, None
+    return optimizer, carry_optimizer_state(network.model, optimizer, point.saved_state)
+
+
+def probe_losses(
+    model: nn.Module,
+    probes: Mapping[str, list[tuple[torch.Tensor, torch.Tensor]]],
+    modes: Mapping[str, tuple[str, ...]],
+) -> dict[str, float]:
+    """Mean loss on each probe, in each of its modes. Changes neither the network nor its mode."""
+    losses = {}
+    for name, batches in probes.items():
+        for mode in modes[name]:
+            with growth_mode(model, mode):
+                losses[f"{name}_{mode}"] = mean_loss(model, batches, extended=False)
+    return losses
+
+
+@torch.no_grad()
+def recalibrated_losses(model: nn.Module, point: BranchPoint) -> dict[str, float]:
+    """Eval-mode probe losses after re-estimating the BatchNorm statistics, which are then put back."""
+    was_training = model.training
+    saved = [(buffer, buffer.detach().clone()) for buffer in model.buffers()]
+    recalibrate_batch_norms(
+        model, point.data, point.arguments.ablation_recalibration_batches, point.arguments.batch_size,
+        50_000 + point.arguments.seed, point.device,
+    )
+    losses = probe_losses(model, point.probes, dict.fromkeys(point.probes, ("eval",)))
+    for buffer, value in saved:
+        buffer.copy_(value)
+    model.train(was_training)
+    return losses
+
+
+@torch.no_grad()
+def residual_values(point: BranchPoint, network: Network, loss: float) -> dict[str, float]:
+    """What adding ``a dW`` to the current weights would still gain, for each ``a`` of ``BRANCH_VALUE_AMPLITUDES``.
+
+    ``loss`` is the train-mode loss on the train probe with the current weights,
+    which are put back.
+
+    Returns
+    -------
+    dict[str, float]
+        ``loss`` minus the loss with ``a dW`` added, by ``a``
+    """
+    weight = existing_layer(point, network).weight
+    saved = weight[:, : point.width].clone()
+    gains = {}
+    for amplitude in BRANCH_VALUE_AMPLITUDES:
+        weight[:, : point.width] = (saved.double() + amplitude * point.direction.delta).to(weight.dtype)
+        moved = probe_losses(network.model, {"train_probe": point.probes["train_probe"]}, {"train_probe": ("train",)})
+        gains[f"{amplitude:g}"] = loss - moved["train_probe_train"]
+    weight[:, : point.width] = saved
+    return gains
+
+
+class ArmMeter:
+    """Measures one arm: the new channels against their installed values, the probes, and the share of ``dW``."""
+
+    def __init__(self, point: BranchPoint, name: str, arm: BranchArm, network: Network) -> None:
+        self.point, self.arm, self.network = point, arm, network
+        self.values = name in BRANCH_VALUE_ARMS
+        tracked = network.tracked_channels[-1:]
+        #: The channels that the event installed, as one ``tracked_channels`` entry (none for ``dw`` and ``none``).
+        self.new = tracked if tracked and tracked[0][0] == point.inputs.event else []
+        self.installed = self.new_weights()
+
+    def new_weights(self) -> dict[str, list[torch.Tensor]]:
+        """Copies of the new channels' input rows and output columns, per half for pairs."""
+        weights: dict[str, list[torch.Tensor]] = {}
+        for event, layer, start, end in self.new:
+            middle = start + self.network.pair_counts.get(event, end - start)
+            halves = [half for half in (slice(start, middle), slice(middle, end)) if half.start < half.stop]
+            weights["rows"] = [layer.previous_module.weight.detach()[half].double() for half in halves]
+            weights["columns"] = [layer.weight.detach()[:, half].double() for half in halves]
+        return weights
+
+    def change(self) -> torch.Tensor:
+        """Change of the grown block's existing outgoing weights since the snapshot."""
+        weight = existing_layer(self.point, self.network).weight.detach()
+        return weight[:, : self.point.width].double() - self.point.direction.start
+
+    def measure(self, step: int) -> dict[str, Any]:
+        """Everything logged at a mark. It changes nothing in the network and draws no shared random number.
+
+        Returns
+        -------
+        dict[str, Any]
+            the measurements after ``step`` optimizer steps
+        """
+        point, model = self.point, self.network.model
+        record: dict[str, Any] = {"step": step, "losses": probe_losses(model, point.probes, BRANCH_PROBE_MODES)}
+        for event, layer, start, end in self.new:
+            record["channels"] = channel_state(layer, start, end, self.network.pair_counts.get(event))
+            record["neurons"] = new_neuron_states(model, self.new, self.network.pair_counts,
+                                                  point.inputs.neuron_probe)[0]
+            record["moved"] = {
+                name: [(now - installed).norm().item() for now, installed in zip(weights, self.installed[name])]
+                for name, weights in self.new_weights().items()
+            }
+        if point.direction is not None:
+            change, direction = self.change(), point.direction
+            record["update"] = {
+                "share": projection(change, direction.delta),
+                "share_orthogonal": projection(change, direction.orthogonal),
+                "size": (change.norm() / direction.delta.norm()).item(),
+                "cosine": cosine(change, direction.delta),
+                "cosine_trained": None if direction.trained is None else cosine(change, direction.trained),
+            }
+            if self.values:
+                record["residual_values"] = residual_values(point, self.network, record["losses"]["train_probe_train"])
+        if self.arm.mode != "frozen" and step in point.recalibration_marks:
+            record["recalibrated"] = recalibrated_losses(model, point)
+        return record
+
+
+def next_selection(point: BranchPoint, network: Network, generator: torch.Generator) -> dict[str, Any]:
+    """The block that the next growth event would choose, on a copy of the network and with nothing installed.
+
+    ``generator`` is the arm's own, at the point where the protocol draws the
+    next event's statistics batches. The only amplitude searched is 0, so the
+    event is rejected.
+
+    Returns
+    -------
+    dict[str, Any]
+        the scores, their existing-weight parts and the chosen layer
+    """
+    arguments = point.arguments
+    inputs = point.inputs._replace(
+        forced_index=None, amplitudes=(0.0,), test=None,
+        statistics=list(itertools.islice(training_batches(point.data, arguments.batch_size, generator),
+                                         arguments.stats_batches)),
+    )
+    copied = copy_network(network)
+    with preserved_random_state(point.device):
+        record = grow_network(copied, with_options(arguments, pair_records=False), point.data, inputs)
+    if not record["rejected"]:
+        raise RuntimeError("the placement probe installed something")
+    return {key: record[key] for key in ("capped_selection", "layer_index", "first_order_improvements",
+                                         "parameter_update_decreases", "new_neuron_improvements") if key in record}
+
+
+def frozen_steps(point: BranchPoint, network: Network, generator: torch.Generator) -> Iterator[int]:
+    """Train-mode forward passes without optimizer steps: only the BatchNorm statistics move.
+
+    Yields
+    ------
+    int
+        number of passes so far
+    """
+    arguments = point.arguments
+    limit = min(BRANCH_FROZEN_STEPS, arguments.limit_train_batches or BRANCH_FROZEN_STEPS)
+    network.model.train()
+    batches = training_batches(point.data, arguments.batch_size, generator, limit)
+    for step, (inputs, _labels) in enumerate(batches, start=1):
+        if not network.model.training:
+            raise RuntimeError("a frozen arm left training mode")
+        with torch.no_grad():
+            network.model(inputs)
+        yield step
+
+
+def run_arm(point: BranchPoint, name: str, arm: BranchArm) -> dict[str, Any]:
+    """Train one arm from the branch point to where the next growth event would begin.
+
+    Returns
+    -------
+    dict[str, Any]
+        the arm's record: every step's loss, correct predictions, label checksum
+        and share of ``dW``; the measurements at the marks; the epoch records
+    """
+    started, arguments = time.time(), point.arguments
+    reset_peak_memory(point.device)
+    network = arm_network(point, arm)
+    generator = generator_from(point.generator_state, point.device)
+    meter = ArmMeter(point, name, arm, network)
+    record: dict[str, Any] = {
+        **arm._asdict(),
+        "installed_channels": [list(entry[2:]) for entry in meter.new],
+        "installed_norms": {key: [half.norm().item() for half in halves] for key, halves in meter.installed.items()},
+        "start": network_digests(network) | {"existing_columns": existing_columns_digest(point, network)},
+        "marks": [meter.measure(0)],
+    }
+    if arm.mode == "frozen":
+        for step in frozen_steps(point, network, generator):
+            if step in point.marks:
+                record["marks"].append(meter.measure(step))
+    else:
+        optimizer, record["optimizer_state"] = arm_optimizer(point, arm, network)
+        weights = torch.arange(1, arguments.batch_size + 1, device=point.device)
+        steps: dict[str, list[Any]] = {"loss": [], "correct": [], "labels": []}
+        if point.direction is not None:
+            steps["share"] = []
+        record.update(steps=steps, epochs=[])
+        for epoch in range(point.inputs.epoch + 1, point.inputs.epoch + 1 + arguments.growth_every):
+            learning_rate = cosine_learning_rate(point.base_lr, epoch, arguments.epochs)
+            totals = EpochTotals()
+            batches = training_batches(point.data, arguments.batch_size, generator, arguments.limit_train_batches)
+            for result in training_steps(network.model, optimizer, batches, learning_rate, epoch):
+                totals.add(result)
+                steps["loss"].append(result.loss)
+                steps["correct"].append(result.correct)
+                steps["labels"].append(int((result.labels * weights).sum().item()))
+                if point.direction is not None:
+                    steps["share"].append(projection(meter.change(), point.direction.delta))
+                if len(steps["loss"]) in point.marks:
+                    record["marks"].append(meter.measure(len(steps["loss"])))
+            record["epochs"].append(finish_epoch(network, point.data, arguments, epoch, learning_rate, totals,
+                                                 point.inputs.neuron_probe))
+        if name in BRANCH_SELECTION_ARMS and branch_probes_selection(arguments):
+            record["next_selection"] = next_selection(point, network, generator)
+    record["end"] = network_digests(network)
+    record["seconds"], record["peak_memory_gib"] = time.time() - started, peak_memory_gib(point.device)
+    return record
+
+
+def branch_probes(
+    data: dict[str, torch.Tensor], inputs: GrowthInputs, scoring_images: torch.Tensor, arguments: argparse.Namespace
+) -> dict[str, list[tuple[torch.Tensor, torch.Tensor]]]:
+    """The fixed batches the arms are measured on.
+
+    ``scoring`` are the event's scoring images. ``train_probe`` are as many
+    other training images, drawn from a generator of their own; training uses
+    them like any other image, so their loss measures fit, not generalisation.
+    ``test_probe`` are the first test images.
+
+    Returns
+    -------
+    dict[str, list[tuple[torch.Tensor, torch.Tensor]]]
+        batches by name
+    """
+    device = data["train_x"].device
+    order = torch.randperm(len(data["train_x"]), device=device,
+                           generator=torch.Generator(device=device).manual_seed(40_000 + arguments.seed))
+    others = order[~torch.isin(order, scoring_images)][: len(scoring_images)]
+    number = min(BRANCH_TEST_IMAGES, (arguments.limit_test_batches or BRANCH_TEST_IMAGES) * arguments.eval_batch_size)
+    return {
+        "scoring": inputs.scoring,
+        "train_probe": [(data["train_x"][chunk], data["train_y"][chunk])
+                        for chunk in others.split(arguments.scoring_batch_size)],
+        "test_probe": list(zip(data["test_x"][:number].split(arguments.eval_batch_size),
+                               data["test_y"][:number].split(arguments.eval_batch_size))),
+    }
+
+
+def run_branches(
+    original: Network,
+    optimizer: torch.optim.Optimizer,
+    arguments: argparse.Namespace,
+    data: dict[str, torch.Tensor],
+    inputs: GrowthInputs,
+    scoring_images: torch.Tensor,
+    generators: Mapping[str, torch.Generator],
+    base_lr: float,
+    branch: dict[str, Any],
+    save: Callable[[], None],
+) -> None:
+    """Train every arm of ``--branch-set`` from the state just before a growth event (``--branch-event``).
+
+    Called where the protocol would grow, after the event's random draws. Every
+    arm trains a copy, on the minibatches that the protocol would draw, until
+    the next event would begin. ``original``, ``optimizer`` and ``generators``
+    are never used again and must not change; after every arm, so must nothing
+    else the arms share. The default install with a reset runs last, so its
+    match with the unbranched run also covers what the earlier arms did.
+
+    ``branch`` receives the record and ``save`` writes it, after every install and arm.
+
+    Raises
+    ------
+    RuntimeError
+        if an arm changed something that the arms share
+    """
+    device, first = data["train_x"].device, arguments.branch_set == "first"
+    steps_per_epoch = min(len(data["train_x"]) // arguments.batch_size,
+                          arguments.limit_train_batches or len(data["train_x"]))
+    epoch_ends = [steps_per_epoch * number for number in range(1, arguments.growth_every + 1)]
+    marks = tuple(sorted({mark for mark in BRANCH_MARKS if mark <= epoch_ends[-1]} | set(epoch_ends)))
+    recalibration_marks = marks if first else tuple(
+        mark for mark in marks if mark in BRANCH_REGROWTH_RECALIBRATION_MARKS or mark in epoch_ends
+    )
+    point = BranchPoint(
+        arguments, data, inputs, base_lr, snapshot=copy_network(original),
+        saved_state=optimizer_state_by_name(original.model, optimizer),
+        generator_state=generators["training"].get_state(),
+        probes=branch_probes(data, inputs, scoring_images, arguments), marks=marks,
+        recalibration_marks=recalibration_marks, installed={},
+    )
+    arms = branch_arms(arguments)
+    images = digest([data["train_x"], data["train_y"]])
+    branch.update(
+        event=inputs.event, set=arguments.branch_set, epoch=inputs.epoch + 1, epoch_ends=epoch_ends, marks=list(marks),
+        recalibration_marks=list(recalibration_marks), arm_order=list(arms), skipped=sorted(branch_skips(arguments)),
+        train_images=[images], installs={}, arms={},
+    )
+    kinds = list(dict.fromkeys(arm.install for arm in arms.values()))
+    point = install_networks(point, kinds, branch["installs"], save)
+    branch.update(layer=point.layer, width=point.width, snapshot=network_digests(point.snapshot)
+                  | {"existing_columns": existing_columns_digest(point, point.snapshot)})
+    if point.width > 0:
+        direction, branch["update"] = update_direction(point, branch["installs"]["single"]["layer_index"])
+        point = point._replace(direction=direction)
+    branch["shared"] = shared_digests(point, original, generators)
+    save()
+    for name, arm in arms.items():
+        branch["arms"][name] = run_arm(point, name, arm)
+        branch["arms"][name]["shared"] = after = shared_digests(point, original, generators)
+        save()
+        changed = sorted(key for key, value in after.items() if value != branch["shared"][key])
+        if changed:
+            raise RuntimeError(f"arm {name} changed what the arms share: {', '.join(changed)}")
+        print(f"arm {name}: {branch['arms'][name]['seconds']:.0f}s", flush=True)
+        # The copies are reference cycles.
+        gc.collect()
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+    branch["train_images"].append(digest([data["train_x"], data["train_y"]]))
+    save()
+    if branch["train_images"][0] != branch["train_images"][1]:
+        raise RuntimeError("the arms changed the training images")
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run one configuration.
 
     The run's JSON is written before anything that can fail on the node (data
     loading, the first CUDA kernel), then after every epoch. Its status ends as
-    ``done``, ``failed`` (exception) or ``killed`` (SIGTERM: time limit,
-    cancellation, preemption); a JSON left at ``running`` means a hard kill.
+    ``done``, ``stopped`` (``--stop-after-epoch``), ``branched``
+    (``--branch-event``), ``failed`` (exception) or ``killed`` (SIGTERM: time
+    limit, cancellation, preemption); a JSON left at ``running`` means a hard kill.
 
     Returns
     -------
@@ -3338,6 +4395,7 @@ def main(argv: list[str] | None = None) -> int:
         payload["forced_layers"] = forced_layers
         tracked_channels: list[tuple[int, nn.Module, int, int]] = []
         pair_counts: dict[int, int] = {}
+        network = Network(model, tracked_channels, pair_counts)
         steps_since_install: int | None = None
         data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
         # The same test images at every logging step, taken without a random draw.
@@ -3359,25 +4417,12 @@ def main(argv: list[str] | None = None) -> int:
         optimizer = make_optimizer(model, arguments, base_lr)
         for epoch in range(arguments.epochs):
             learning_rate = cosine_learning_rate(base_lr, epoch, arguments.epochs)
-            for group in optimizer.param_groups:
-                group["lr"] = learning_rate
-            model.train()
             epoch_started = time.time()
             reset_peak_memory(device)
-            total, correct, count = 0.0, 0, 0
-            for inputs, labels in training_batches(
-                data, arguments.batch_size, generator, arguments.limit_train_batches
-            ):
-                optimizer.zero_grad(set_to_none=True)
-                outputs = model(inputs)
-                loss = F.cross_entropy(outputs, labels)
-                if not torch.isfinite(loss):
-                    raise FloatingPointError(f"non-finite training loss at epoch {epoch + 1}")
-                loss.backward()
-                optimizer.step()
-                total += loss.item() * labels.shape[0]
-                correct += (outputs.argmax(1) == labels).sum().item()
-                count += labels.shape[0]
+            totals = EpochTotals()
+            batches = training_batches(data, arguments.batch_size, generator, arguments.limit_train_batches)
+            for result in training_steps(model, optimizer, batches, learning_rate, epoch):
+                totals.add(result)
                 if steps_since_install is not None:
                     steps_since_install += 1
                     if steps_since_install in NEURON_STATE_STEPS:
@@ -3386,27 +4431,10 @@ def main(argv: list[str] | None = None) -> int:
                              **new_neuron_states(model, tracked_channels[-1:], pair_counts, neuron_probe)[0]}
                         )
             train_peak = peak_memory_gib(device)
-            test_loss, test_accuracy = evaluate(
-                model, data, arguments.limit_test_batches, arguments.eval_batch_size
-            )
-            epoch_record = {
-                "epoch": epoch + 1,
-                "lr": learning_rate,
-                "train_loss": total / count,
-                "train_accuracy": correct / count,
-                "test_loss": test_loss,
-                "test_accuracy": test_accuracy,
-                "parameters": count_parameters(model),
-                "seconds": time.time() - epoch_started,
-                "peak_memory_gib": peak_memory_gib(device),
-                "peak_memory_train_gib": train_peak,
-                "channels": [
-                    {"event": event, **(channel_state(layer, start, end, pair_counts.get(event)) or {})}
-                    for event, layer, start, end in tracked_channels
-                ],
-            }
-            if arguments.pair_records:
-                epoch_record["neurons"] = new_neuron_states(model, tracked_channels, pair_counts, neuron_probe)
+            epoch_record = finish_epoch(network, data, arguments, epoch, learning_rate, totals, neuron_probe)
+            test_loss, test_accuracy = epoch_record["test_loss"], epoch_record["test_accuracy"]
+            epoch_record.update(seconds=time.time() - epoch_started, peak_memory_gib=peak_memory_gib(device),
+                                peak_memory_train_gib=train_peak)
             grows = (epoch + 1) % arguments.growth_every == 0 and epoch + 1 <= arguments.last_growth_epoch
             if grows:
                 statistics_batches = list(
@@ -3455,48 +4483,31 @@ def main(argv: list[str] | None = None) -> int:
                     if forced_layers is not None and event < len(forced_layers)
                     else None
                 )
-                # The statistics and scoring batches are copies, so the training
-                # images can leave the GPU while growth needs the memory.
-                training_device = data["train_x"].device
-                data["train_x"] = data["train_x"].cpu()
-                if device.type == "cuda":
-                    torch.cuda.empty_cache()
-                growth_record, grown_layer = grow_once(
-                    model, arguments, statistics_batches, scoring_batches,
-                    data["test_x"][probe], amplitudes, forced_index, tracked_channels,
-                    held_out_batches, test_batches, pair_counts,
+                growth_inputs = GrowthInputs(
+                    event, epoch, statistics_batches, scoring_batches, data["test_x"][probe], amplitudes,
+                    forced_index, held_out_batches, test_batches, neuron_probe, (test_loss, test_accuracy),
                 )
-                data["train_x"] = data["train_x"].to(training_device)
-                if "channel_range" in growth_record:
-                    tracked_channels.append((event, grown_layer, *growth_record["channel_range"]))
-                    if growth_record.get("install", "single") != "single":
-                        pair_counts[event] = growth_record["neurons"]
-                steps_since_install = None
-                if arguments.pair_records and "channel_range" in growth_record:
-                    growth_record["neurons_installed"] = new_neuron_states(
-                        model, tracked_channels[-1:], pair_counts, neuron_probe
-                    )[0]
-                    growth_record["neuron_steps"] = []
-                    steps_since_install = 0
-                # The state right after growth (after any floor or protection);
-                # epoch_record["channels"] is the state just before it.
-                growth_record["channels_after_growth"] = [
-                    {"event": tracked_event,
-                     **(channel_state(tracked_layer, start, end, pair_counts.get(tracked_event)) or {})}
-                    for tracked_event, tracked_layer, start, end in tracked_channels
-                ]
-                growth_record["epoch"] = epoch + 1
-                growth_record["peak_memory_gib"] = peak_memory_gib(device)
                 del statistics_batches, scoring_batches, held_out_batches, test_batches
-                if device.type == "cuda":
-                    torch.cuda.empty_cache()
-                test_after, accuracy_after = evaluate(
-                    model, data, arguments.limit_test_batches, arguments.eval_batch_size
-                )
-                growth_record.update(
-                    test_loss_before=test_loss, test_accuracy_before=test_accuracy,
-                    test_loss_after=test_after, test_accuracy_after=accuracy_after,
-                )
+                if event == arguments.branch_event:
+                    # The arms take over: this trajectory ends before the event.
+                    payload["epochs"].append(epoch_record)
+                    payload["branch"] = {}
+
+                    def save_branch() -> None:
+                        payload["seconds"] = time.time() - started
+                        write_json(output_path, payload)
+
+                    save_branch()
+                    run_branches(
+                        network, optimizer, arguments, data, growth_inputs, selection,
+                        {"training": generator, "probe": probe_generator, "held_out": held_out_generator},
+                        base_lr, payload["branch"], save_branch,
+                    )
+                    break
+                growth_record = grow_network(network, arguments, data, growth_inputs)
+                accuracy_after = growth_record["test_accuracy_after"]
+                steps_since_install = 0 if "neuron_steps" in growth_record else None
+                del growth_inputs
                 payload["growth"].append(growth_record)
                 epoch_record["parameters_after_growth"] = growth_record["parameters"]
                 optimizer = make_optimizer(model, arguments, learning_rate)
@@ -3527,11 +4538,12 @@ def main(argv: list[str] | None = None) -> int:
             if arguments.stop_after_epoch is not None and epoch + 1 >= arguments.stop_after_epoch:
                 payload["stopped_after_epoch"] = epoch + 1
                 break
-        final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
-        payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
-        payload["final_parameters"] = count_parameters(model)
+        if "branch" not in payload:
+            final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
+            payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
+            payload["final_parameters"] = count_parameters(model)
         payload["rejected_events"] = sum(1 for event in payload["growth"] if event["rejected"])
-        if arguments.final_ablation and "stopped_after_epoch" not in payload:
+        if arguments.final_ablation and "stopped_after_epoch" not in payload and "branch" not in payload:
             write_json(output_path, payload)
             try:
                 payload["final_ablation"] = final_ablation(
@@ -3550,18 +4562,28 @@ def main(argv: list[str] | None = None) -> int:
         write_json(output_path, payload)
         print(f"killed {name}: {error}", flush=True)
         return 143
+    except UnfitEvent as error:
+        payload["status"] = "unfit"
+        payload["error"] = str(error)
+        payload["seconds"] = time.time() - started
+        write_json(output_path, payload)
+        print(f"unfit {name}: {error}", flush=True)
+        return 0
     except Exception as error:  # record the failure, then re-raise
         payload["status"] = "failed"
         payload["error"] = f"{type(error).__name__}: {error}"
         payload["seconds"] = time.time() - started
         write_json(output_path, payload)
         raise
-    # A stopped run is a prefix, never a replay source (resolve_forced_layers
-    # accepts status "done" only).
-    payload["status"] = "stopped" if "stopped_after_epoch" in payload else "done"
+    # A stopped or branched run is a prefix, never a replay source
+    # (resolve_forced_layers accepts status "done" only).
+    payload["status"] = ("branched" if "branch" in payload
+                         else "stopped" if "stopped_after_epoch" in payload else "done")
     payload["seconds"] = time.time() - started
     write_json(output_path, payload)
-    print(f"{payload['status']} {name}: test accuracy {final_accuracy:.4f}", flush=True)
+    outcome = (f"{len(payload['branch']['arms'])} arms" if "branch" in payload
+               else f"test accuracy {final_accuracy:.4f}")
+    print(f"{payload['status']} {name}: {outcome}", flush=True)
     return 0
 
 

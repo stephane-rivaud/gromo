@@ -15,6 +15,14 @@
 # stage B --array=215-250 (full runs). Nor does the pair install: stage PA is
 # --array=251-290 (probes stopped after epoch 8, with four pattern searches per
 # event), stage PB --array=315-374 (full runs; 291-314 is its first design, not run).
+# The branching runs, single neurons as in stage PB up to one growth event and
+# then every arm of --branch-set, are --array=375-394 (event 0), 395-414 (event
+# 1) and 415-434 (event 10) for seeds 0-19, 435-454 (event 0, seeds 20-39),
+# 458-477 and 478-497 (events 1 and 10, seeds 20-39, only if branch_analysis.py
+# variance says so). 455-457 repeat 376, 396 and 416: submit them afterwards,
+# with --exclude also naming those runs' nodes. Their GPU check is
+# --array=375,395,415 with --branch-canary; --branch-skip leaves optional arms
+# out, the same ones in every run.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
