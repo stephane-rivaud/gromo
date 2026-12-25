@@ -55,6 +55,8 @@ FIXED = [*UNIT, "--hidden-widths", ",".join(map(str, UNIT_WIDTHS)), "--max-added
          "--scoring-batches", "1", "--scoring-batch-size", "16", "--amplitudes", "0,1"]
 #: Test images of the unit runs, which they evaluate many times.
 TEST_IMAGES = 60
+#: Options that the harness has gained since 59343374, all off by default.
+NEW_OPTIONS = {"hidden_widths": None, "growth_amounts": None, "control_image_order": None}
 #: Parameters that the controls ended with (indices 315-324), copied from their records.
 CONTROL_PARAMETERS = (2124930, 2014274, 2045396, 2066144, 2076518, 1827574, 2041938, 2090350, 1990068, 1986610)
 
@@ -71,9 +73,9 @@ def index_problems(harness: Any, old: Any) -> list[str]:
     for index, configuration in enumerate(before):
         options = ["--followup-index", str(index)]
         parsed, parsed_before = harness.parse_arguments(options), old.parse_arguments(options)
-        if after[index] != configuration | {"hidden_widths": None}:
+        if after[index] != configuration | NEW_OPTIONS:
             problems.append(f"options of {index}")
-        if vars(parsed) != vars(parsed_before) | {"hidden_widths": None}:
+        if vars(parsed) != vars(parsed_before) | NEW_OPTIONS:
             problems.append(f"parsed options of {index}")
         if harness.run_name(parsed) != old.run_name(parsed_before):
             problems.append(f"name of {index}")
@@ -85,8 +87,8 @@ def unit_arguments(old_harness: Path | None) -> None:
     harness = module(HARNESS, "harness_arguments")
     report("U indices 0-497 are those of 59343374",
            ["no old harness"] if old_harness is None else index_problems(harness, module(old_harness, "harness_old")))
-    configurations = harness.followup_configurations()
-    check("U the stage ends at index 518", len(configurations) == 519, f"{len(configurations)} indices")
+    # A later stage follows, which ``procedure_compare.py`` checks.
+    configurations = harness.followup_configurations()[:519]
     parsed = [harness.parse_arguments(["--followup-index", str(index)]) for index in range(len(configurations))]
     problems = []
     for seed in range(10):
@@ -208,11 +210,13 @@ class Trained(NamedTuple):
     learning_rates: list[float]
     #: Number of optimizers that were built.
     optimizers: int
+    #: Digest of every minibatch of growth statistics, by event.
+    statistics: list[list[str]]
 
 
-def trained(path: Path, options: list[str], growable: int) -> Trained:
+def trained(path: Path, options: list[str], growable: int, data_seed: int = 0) -> Trained:
     """Run a harness on synthetic images, of which ``growable`` blocks may grow, and record what it trains on."""
-    harness = prepared(path, f"harness_{abs(hash((path, *options)))}", 0, growable)
+    harness = prepared(path, f"harness_{abs(hash((path, *options)))}", data_seed, growable)
     load_images = harness.load_cifar10
 
     def fewer_test_images(*arguments: Any) -> dict[str, Any]:
@@ -223,7 +227,9 @@ def trained(path: Path, options: list[str], growable: int) -> Trained:
     images: list[list[str]] = []
     learning_rates: list[float] = []
     built: list[Any] = []
-    training_steps, make_optimizer = harness.training_steps, harness.make_optimizer
+    statistics: list[list[str]] = []
+    training_steps, make_optimizer, grow_network = (
+        harness.training_steps, harness.make_optimizer, harness.grow_network)
 
     def recorded_steps(model: Any, optimizer: Any, batches: Any, learning_rate: float, epoch: int) -> Any:
         images.append([])
@@ -240,9 +246,14 @@ def trained(path: Path, options: list[str], growable: int) -> Trained:
         built.append(make_optimizer(*arguments))
         return built[-1]
 
+    def recorded_growth(network: Any, arguments: Any, data: Any, inputs: Any, *others: Any) -> Any:
+        statistics.append([harness.digest(batch) for batch in inputs.statistics])
+        return grow_network(network, arguments, data, inputs, *others)
+
     harness.training_steps, harness.make_optimizer = recorded_steps, recorded_optimizer
+    harness.grow_network = recorded_growth
     record, error = run(harness, options)
-    return Trained(record, error, images, learning_rates, len(built))
+    return Trained(record, error, images, learning_rates, len(built), statistics)
 
 
 def fixed_problems(record: dict[str, Any], control: dict[str, Any]) -> list[str]:
@@ -358,7 +369,7 @@ def w1() -> None:
         problems = summary("records", differences(
             without(new, "data_order"), old, "", VOLATILE | {"environment", "config"}))
         problems += summary("options", differences(
-            new["config"], old["config"] | {"hidden_widths": None}, "", frozenset({"output_dir"})))
+            new["config"], old["config"] | NEW_OPTIONS, "", frozenset({"output_dir"})))
         if new["status"] not in ("done", "stopped", "branched") or not (new["growth"] or "branch" in new):
             problems.append(f"status {new['status']}, {len(new['growth'])} events")
         report(f"W1 {name}: same records as 59343374", problems)
