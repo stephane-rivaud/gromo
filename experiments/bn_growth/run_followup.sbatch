@@ -23,6 +23,9 @@
 # with --exclude also naming those runs' nodes. Their GPU check is
 # --array=375,395,415 with --branch-canary; --branch-skip leaves optional arms
 # out, the same ones in every run.
+# The fixed-width networks, never grown, are --array=498-507 (the widths that
+# 315-324 grew to, seeds 0-9) and 508-517 (as many parameters spread over every
+# block); 518 repeats 315 on another node. Their GPU check is --array=498,508,518.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU

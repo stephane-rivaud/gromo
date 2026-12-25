@@ -112,6 +112,18 @@ Branching runs (follow-up indices from 375; plan in
 * ``--branch-canary``: add an arm that must repeat another one exactly;
 * ``--replicate-tag N``: name a repeat of a run, which changes nothing else.
 
+Fixed widths (follow-up indices from 498; plan in
+``docs/plans/2026-12-block-choice-plan.md`` of the analysis):
+
+* ``--hidden-widths``: a pre-activation ResNet-18 with these hidden widths, one
+  per block in the order of the growing layers, trained from the first epoch and
+  never grown. It keeps the schedule and the training images of a growing run,
+  whose statistics batches are drawn at every growth epoch and left unused.
+
+Every run also records ``data_order``: a digest of the training images' random
+stream at the start of each epoch. Two runs with equal digests, seeds and batch
+settings train on the same images in the same order.
+
 Every growth record also holds the channel state of every tracked event right
 after the growth (``channels_after_growth``).
 
@@ -260,6 +272,43 @@ CACHED_ACTIVATIONS = ("_input", "_pre_activity")
 # ---------------------------------------------------------------------------
 
 
+#: Output channels of the residual blocks, in the order of the growing layers (block 0 of each stage, then block 1).
+BLOCK_CHANNELS = (64, 128, 256, 512, 64, 128, 256, 512)
+#: Parameters that one hidden channel adds to a block: two 3x3 filters and a BatchNorm gain and bias.
+HIDDEN_CHANNEL_PARAMETERS = tuple(
+    9 * (inputs + outputs) + 2 for inputs, outputs in zip((64, 64, 128, 256, 64, 128, 256, 512), BLOCK_CHANNELS)
+)
+#: Follow-up index of stage PB's single-neuron run of seed 0.
+STAGE_PB_SINGLE = 315
+#: Hidden widths that stage PB's single-neuron runs grew to (indices 315-324, seeds 0-9), in the same order.
+GROWN_WIDTHS = (
+    (64, 0, 476, 0, 0, 32, 32, 0),
+    (64, 0, 444, 0, 0, 32, 32, 0),
+    (64, 0, 453, 0, 0, 32, 32, 0),
+    (64, 0, 459, 0, 0, 32, 32, 0),
+    (64, 0, 462, 0, 0, 32, 32, 0),
+    (64, 32, 374, 0, 0, 32, 32, 0),
+    (64, 0, 452, 0, 0, 32, 32, 0),
+    (64, 0, 466, 0, 0, 32, 32, 0),
+    (64, 0, 437, 0, 0, 32, 32, 0),
+    (64, 0, 436, 0, 0, 32, 32, 0),
+)
+
+
+def hidden_parameters(widths: tuple[int, ...]) -> int:
+    """Parameters that hidden widths add to the network whose blocks are all empty."""
+    return sum(cost * width for cost, width in zip(HIDDEN_CHANNEL_PARAMETERS, widths, strict=True))
+
+
+def spread_widths(widths: tuple[int, ...]) -> tuple[int, ...]:
+    """The hidden widths of a ResNet-18, scaled down to the parameters of ``widths`` and rounded.
+
+    Every block then has the same share of its full width, its number of output channels.
+    """
+    scale = hidden_parameters(widths) / hidden_parameters(BLOCK_CHANNELS)
+    return tuple(round(scale * channels) for channels in BLOCK_CHANNELS)
+
+
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse the command line.
 
@@ -402,6 +451,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                         "no effect with the other sets")
     parser.add_argument("--replicate-tag", type=int, default=None, metavar="N",
                         help="name this run as repeat N of another one (changes nothing else)")
+    parser.add_argument("--hidden-widths", default=None, metavar="W0,...,W7",
+                        help="train a network with these fixed hidden widths, one per block in the order of the "
+                        "growing layers, and never grow it (--model resnet18 only)")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -427,6 +479,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--sign-search-all needs --line-search-all and --sign-rule")
     check_pair_arguments(parser, arguments)
     check_branch_arguments(parser, arguments)
+    check_fixed_width_arguments(parser, arguments)
     if arguments.selection_cap is not None:
         if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
             parser.error("--selection-cap must be between 1 and --max-added-neurons")
@@ -552,6 +605,41 @@ def check_branch_arguments(parser: argparse.ArgumentParser, arguments: argparse.
         parser.error(f"--branch-event {arguments.branch_event}: no such growth event")
     if event_epoch + arguments.growth_every > arguments.epochs:
         parser.error("--branch-event: the arms would train past the last epoch")
+
+
+def fixed_widths(arguments: argparse.Namespace) -> tuple[int, ...] | None:
+    """The widths of ``--hidden-widths``, None for a growing run."""
+    if arguments.hidden_widths is None:
+        return None
+    return tuple(int(width) for width in arguments.hidden_widths.split(","))
+
+
+def check_fixed_width_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse widths that are not a ResNet-18's, and options that only a growing run has."""
+    if arguments.hidden_widths is None:
+        return
+    try:
+        widths = fixed_widths(arguments)
+    except ValueError:
+        parser.error("--hidden-widths must be integers separated by commas")
+    if len(widths) != len(BLOCK_CHANNELS) or min(widths) < 0 or max(widths) == 0:
+        parser.error(f"--hidden-widths must be {len(BLOCK_CHANNELS)} widths of at least 0, not all 0")
+    if arguments.model != "resnet18":
+        parser.error("--hidden-widths needs --model resnet18")
+    excluded = {
+        "--pair-install": arguments.pair_install, "--pair-search-all": arguments.pair_search_all,
+        "--pair-records": arguments.pair_records, "--line-search-all": arguments.line_search_all,
+        "--sign-rule": arguments.sign_rule is not None, "--selection-cap": arguments.selection_cap is not None,
+        "--keep-optimizer-state": arguments.keep_optimizer_state,
+        "--identity-gain-floor": arguments.identity_gain_floor is not None,
+        "--protect-regrowth-fanout": arguments.protect_regrowth_fanout is not None,
+        "--force-layers": arguments.force_layers is not None,
+        "--force-from-run": arguments.force_from_run is not None,
+        "--branch-event": arguments.branch_event is not None,
+    }
+    present = [option for option, value in excluded.items() if value]
+    if present:
+        parser.error(f"--hidden-widths excludes {', '.join(present)}")
 
 
 def apply_grid_index(arguments: argparse.Namespace) -> None:
@@ -715,7 +803,7 @@ def followup_configurations() -> list[dict[str, Any]]:
             "sign_rule": None, "sign_search_all": False,
             "pair_install": False, "pair_control_half": False, "pair_search_all": False,
             "pair_records": False, "selection_cap": None,
-            "branch_event": None, "branch_set": None, "replicate_tag": None}
+            "branch_event": None, "branch_set": None, "replicate_tag": None, "hidden_widths": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -906,6 +994,14 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations += [branching | events[event] | {"seed": 1, "replicate_tag": 1} for event in events]
     for event in (1, 10):
         configurations += [branching | events[event] | {"seed": seed} for seed in range(20, 40)]
+    # Fixed widths, trained without growth: those that stage PB's single-neuron runs grew to, then as many
+    # parameters spread over every block. Last, a repeat of the first of those runs.
+    fixed = base | {"optimizer": "adam", "variant": "V3", "scoring": "eval", "zero_width_bn_fix": True,
+                    "final_ablation": True}
+    for widths_of in (tuple, spread_widths):
+        configurations += [fixed | {"seed": seed, "hidden_widths": ",".join(map(str, widths_of(widths)))}
+                           for seed, widths in enumerate(GROWN_WIDTHS)]
+    configurations.append(configurations[STAGE_PB_SINGLE] | {"replicate_tag": 1})
     return configurations
 
 
@@ -983,6 +1079,8 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_stop{arguments.stop_after_epoch}"
     if arguments.branch_event is not None:
         name += f"_br{arguments.branch_event}"
+    if arguments.hidden_widths is not None:
+        name += f"_w{'-'.join(map(str, fixed_widths(arguments)))}"
     if arguments.replicate_tag is not None:
         name += f"_rep{arguments.replicate_tag}"
     return name
@@ -1115,13 +1213,16 @@ def training_batches(
 # ---------------------------------------------------------------------------
 
 
-def build_model(name: str, device: torch.device) -> nn.Module:
+def build_model(name: str, device: torch.device, widths: tuple[int, ...] | None = None) -> nn.Module:
     """A growing ResNet-18 (hidden channels 0) or VGG-11 (growable convs at 1/32).
 
     ``resnet18`` uses pre-activation blocks starting at hidden width 0;
     ``resnet18post`` classical conv-BN-ReLU blocks, which need a positive hidden
     width, starting at 1/8 of the ResNet-18 widths. ``vgg11`` fails at its second growth at 118be45b (a
     statistic keeps its old size), so it is not in the grid.
+
+    ``widths`` sets the hidden width of each block of ``resnet18``, in the order
+    of the growing layers.
 
     Returns
     -------
@@ -1131,12 +1232,16 @@ def build_model(name: str, device: torch.device) -> nn.Module:
     if name in ("resnet18", "resnet18post"):
         from gromo.containers.resnet import init_full_resnet_structure
 
+        hidden_channels: tuple[Any, ...] = (0, 0, 0, 0) if name == "resnet18" else (8, 16, 32, 64)
+        if widths is not None:
+            # From block 0 of every stage, then block 1, to both blocks of each stage.
+            hidden_channels = tuple(zip(widths[:4], widths[4:], strict=True))
         return init_full_resnet_structure(
             input_shape=(3, 32, 32),
             out_features=10,
             device=device,
             small_inputs=True,
-            hidden_channels=(0, 0, 0, 0) if name == "resnet18" else (8, 16, 32, 64),
+            hidden_channels=hidden_channels,
             number_of_blocks_per_stage=2,
             inplanes=64,
             nb_stages=4,
@@ -4399,6 +4504,7 @@ def main(argv: list[str] | None = None) -> int:
         "environment": environment_record(device),
         "epochs": [],
         "growth": [],
+        "data_order": [],
         "status": "running",
     }
     write_json(output_path, payload)
@@ -4406,7 +4512,12 @@ def main(argv: list[str] | None = None) -> int:
 
     started = time.time()
     try:
-        model = build_model(arguments.model, device)
+        widths = fixed_widths(arguments)
+        model = build_model(arguments.model, device, widths)
+        if widths is not None:
+            payload["hidden_widths"] = [int(block.hidden_neurons) for block in model._growable_layers]
+            if payload["hidden_widths"] != list(widths):
+                raise RuntimeError(f"--hidden-widths: built {payload['hidden_widths']}")
         if arguments.pair_install:
             require_no_dropout(model)
         if arguments.zero_width_bn_fix:
@@ -4442,6 +4553,7 @@ def main(argv: list[str] | None = None) -> int:
             epoch_started = time.time()
             reset_peak_memory(device)
             totals = EpochTotals()
+            payload["data_order"].append(digest([generator.get_state()]))
             batches = training_batches(data, arguments.batch_size, generator, arguments.limit_train_batches)
             for result in training_steps(model, optimizer, batches, learning_rate, epoch):
                 totals.add(result)
@@ -4462,6 +4574,10 @@ def main(argv: list[str] | None = None) -> int:
                 statistics_batches = list(
                     itertools.islice(training_batches(data, arguments.batch_size, generator), arguments.stats_batches)
                 )
+            if grows and widths is not None:
+                # Drawn all the same: the next epochs' images then come in the order of a growing run's.
+                del statistics_batches
+            elif grows:
                 selection = torch.randperm(
                     data["train_x"].shape[0], generator=probe_generator, device=device
                 )[: arguments.scoring_batches * arguments.scoring_batch_size]
