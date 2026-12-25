@@ -140,6 +140,7 @@ import subprocess
 import sys
 import tarfile
 import time
+import types
 import urllib.request
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Mapping
@@ -3057,6 +3058,23 @@ class Network(NamedTuple):
     pair_counts: dict[int, int]
 
 
+def rebind_safe_forwards(model: nn.Module) -> None:
+    """Make the layers of a copied model use the copy's own modules.
+
+    gromo replaces the ``forward`` of a layer that has not grown yet by a function
+    that reads the widths and the image size of the growing module that built it.
+    ``deepcopy`` does not copy functions, so the copied layer would still read the
+    original's module, whose image size is unknown before its first growth event.
+    """
+    for module in model.modules():
+        layer = getattr(module, "layer", None)
+        if not isinstance(layer, nn.Module) or "forward" not in vars(layer):
+            continue
+        names = (f"_{owner.__name__}__make_safe_forward" for owner in type(module).__mro__)
+        make_safe_forward = next(getattr(module, name) for name in names if hasattr(module, name))
+        layer.forward = types.MethodType(make_safe_forward(), layer)
+
+
 def copy_network(network: Network) -> Network:
     """A copy that shares no tensor and no module with ``network``.
 
@@ -3074,7 +3092,9 @@ def copy_network(network: Network) -> Network:
         for module in network.model.modules() for name in CACHED_ACTIVATIONS
         if torch.is_tensor(module.__dict__.get(name))
     }
-    return Network(*copy.deepcopy(tuple(network), left_out))
+    copied = Network(*copy.deepcopy(tuple(network), left_out))
+    rebind_safe_forwards(copied.model)
+    return copied
 
 
 class GrowthInputs(NamedTuple):
