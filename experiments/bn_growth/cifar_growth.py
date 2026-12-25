@@ -120,6 +120,18 @@ Fixed widths (follow-up indices from 498; plan in
   never grown. It keeps the schedule and the training images of a growing run,
   whose statistics batches are drawn at every growth epoch and left unused.
 
+Growth procedure (follow-up indices from 519; plan in
+``docs/plans/2026-12-growth-procedure-plan.md`` of the analysis):
+
+* ``--growth-amounts``: with ``--force-layers``, how many neurons each event
+  installs. Every event installs them: amplitude 0 is searched but not chosen,
+  and an event that cannot install that many neurons ends the run with an error
+  (changes training). The record of an event then also holds what the control's
+  rule would have chosen (see ``grow_once``);
+* ``--control-image-order EVERY,LAST``: train on the images, in the order, of a
+  run that grows after every ``EVERY`` epochs up to ``LAST``, whatever the dates
+  of this run. The statistics batches then come from a random stream of their own.
+
 Every run also records ``data_order``: a digest of the training images' random
 stream at the start of each epoch. Two runs with equal digests, seeds and batch
 settings train on the same images in the same order.
@@ -294,6 +306,31 @@ GROWN_WIDTHS = (
     (64, 0, 436, 0, 0, 32, 32, 0),
 )
 
+#: Growing layers and new neurons of those runs, event by event, for seeds 0-5
+#: (``--force-layers`` and ``--growth-amounts``).
+GROWN_SEQUENCES = (
+    ("0,0,6,2,5,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2",
+     "32,32,32,32,32,32,32,32,32,32,32,32,32,32,27,27,32,21,32,17"),
+    ("0,0,6,5,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2",
+     "32,32,32,32,32,32,32,32,32,32,32,30,25,32,28,29,25,26,15,10"),
+    ("0,0,6,5,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2",
+     "32,32,32,32,32,32,32,32,32,32,32,32,31,32,31,32,24,20,16,11"),
+    ("0,0,6,5,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2",
+     "32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,29,27,20,14,17"),
+    ("0,0,6,5,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2",
+     "32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,31,24,25,16,14"),
+    ("0,0,5,6,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2",
+     "32,32,32,32,32,32,32,32,32,32,29,22,22,31,24,19,20,20,19,8"),
+)
+#: Growing layers of the spread sequence, event by event: every block opened in turn, then stages 2 and 3 widened.
+SPREAD_LAYERS = (0, 1, 2, 3, 4, 5, 6, 7, 3, 7, 2, 6, 3, 7, 2, 6, 3, 7, 3, 7)
+#: How a block's width is shared between its events in that sequence (the numbers of neurons for seed 0).
+SPREAD_SHARES = (11, 23, 23, 32, 11, 23, 23, 32, 20, 20, 13, 13, 16, 16, 9, 9, 13, 13, 9, 9)
+#: How stage PB's single-neuron runs choose a layer: at most this many directions, and only the largest one may be
+#: below the threshold.
+CONTROL_SELECTION_CAP = 16
+CONTROL_THRESHOLD = 1e-3
+
 
 def hidden_parameters(widths: tuple[int, ...]) -> int:
     """Parameters that hidden widths add to the network whose blocks are all empty."""
@@ -307,6 +344,26 @@ def spread_widths(widths: tuple[int, ...]) -> tuple[int, ...]:
     """
     scale = hidden_parameters(widths) / hidden_parameters(BLOCK_CHANNELS)
     return tuple(round(scale * channels) for channels in BLOCK_CHANNELS)
+
+
+def spread_sequence(widths: tuple[int, ...]) -> tuple[str, str]:
+    """The spread sequence that ends at ``widths``, as ``--force-layers`` and ``--growth-amounts``.
+
+    Each block's width is shared between its events in proportion to
+    ``SPREAD_SHARES``, rounded down; the neurons left over go to the events with
+    the largest remainders, the earlier one first if they are equal.
+    """
+    amounts = [0] * len(SPREAD_LAYERS)
+    for block, width in enumerate(widths):
+        events = [event for event, layer in enumerate(SPREAD_LAYERS) if layer == block]
+        total = sum(SPREAD_SHARES[event] for event in events)
+        for event in events:
+            amounts[event] = width * SPREAD_SHARES[event] // total
+        left = width - sum(amounts[event] for event in events)
+        by_remainder = sorted(events, key=lambda event: -(width * SPREAD_SHARES[event] % total))
+        for event in by_remainder[:left]:
+            amounts[event] += 1
+    return ",".join(map(str, SPREAD_LAYERS)), ",".join(map(str, amounts))
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
@@ -454,6 +511,12 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--hidden-widths", default=None, metavar="W0,...,W7",
                         help="train a network with these fixed hidden widths, one per block in the order of the "
                         "growing layers, and never grow it (--model resnet18 only)")
+    parser.add_argument("--growth-amounts", default=None, metavar="N0,N1,...",
+                        help="with --force-layers: how many neurons each growth event installs, one number per event "
+                        "of the run (use --statistical-threshold 0, or an event may have fewer to install)")
+    parser.add_argument("--control-image-order", default=None, metavar="EVERY,LAST",
+                        help="train on the images, in the order, of a run that grows after every EVERY epochs up to "
+                        "LAST, and take the statistics batches from another random stream")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -480,6 +543,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     check_pair_arguments(parser, arguments)
     check_branch_arguments(parser, arguments)
     check_fixed_width_arguments(parser, arguments)
+    check_sequence_arguments(parser, arguments)
     if arguments.selection_cap is not None:
         if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
             parser.error("--selection-cap must be between 1 and --max-added-neurons")
@@ -522,6 +586,15 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         if arguments.selection_cap is not None:
             # Keep the selection cap's ratio to the installed one.
             arguments.selection_cap = max(1, arguments.max_added_neurons * arguments.selection_cap // installed_cap)
+        if arguments.growth_amounts is not None:
+            # The first events of the sequence, at the reduced cap.
+            events = len(growth_dates(arguments))
+            arguments.force_layers = ",".join(arguments.force_layers.split(",")[:events])
+            arguments.growth_amounts = ",".join(
+                str(min(amount, arguments.max_added_neurons)) for amount in growth_amounts(arguments)[:events])
+        if arguments.control_image_order is not None:
+            # The control's dates are the smoke dates too.
+            arguments.control_image_order = f"{arguments.growth_every},{arguments.last_growth_epoch}"
         if arguments.stop_after_epoch is not None:
             arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
         if arguments.branch_event is not None and arguments.branch_set != "first":
@@ -640,6 +713,65 @@ def check_fixed_width_arguments(parser: argparse.ArgumentParser, arguments: argp
     present = [option for option, value in excluded.items() if value]
     if present:
         parser.error(f"--hidden-widths excludes {', '.join(present)}")
+
+
+def grows_after(epoch: int, every: int, last: int) -> bool:
+    """Whether a run that grows after every ``every`` epochs up to ``last`` grows after ``epoch`` (from 1)."""
+    return epoch % every == 0 and epoch <= last
+
+
+def growth_dates(arguments: argparse.Namespace) -> list[int]:
+    """The epochs (from 1) after which the run grows."""
+    return [epoch for epoch in range(1, arguments.epochs + 1)
+            if grows_after(epoch, arguments.growth_every, arguments.last_growth_epoch)]
+
+
+def growth_amounts(arguments: argparse.Namespace) -> list[int] | None:
+    """The neurons per event of ``--growth-amounts``, None without it."""
+    if arguments.growth_amounts is None:
+        return None
+    return [int(amount) for amount in arguments.growth_amounts.split(",")]
+
+
+def control_dates(arguments: argparse.Namespace) -> tuple[int, int] | None:
+    """Interval and last date of ``--control-image-order``, None without it."""
+    if arguments.control_image_order is None:
+        return None
+    every, last = (int(number) for number in arguments.control_image_order.split(","))
+    return every, last
+
+
+def check_sequence_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse a sequence that does not fit the run's growth events, and options that would not follow it."""
+    if arguments.control_image_order is not None:
+        try:
+            dates = control_dates(arguments)
+        except ValueError:
+            parser.error("--control-image-order must be two integers separated by a comma")
+        if min(dates) < 1:
+            parser.error("--control-image-order must be two positive integers")
+        if arguments.hidden_widths is not None or arguments.branch_event is not None:
+            parser.error("--control-image-order excludes --hidden-widths and --branch-event")
+    if arguments.growth_amounts is None:
+        return
+    if arguments.force_layers is None:
+        parser.error("--growth-amounts needs --force-layers")
+    try:
+        amounts, layers = growth_amounts(arguments), [int(layer) for layer in arguments.force_layers.split(",")]
+    except ValueError:
+        parser.error("--growth-amounts and --force-layers must be integers separated by commas")
+    if min(amounts) < 1:
+        parser.error("--growth-amounts must be at least 1")
+    events = len(growth_dates(arguments))
+    if not len(amounts) == len(layers) == events:
+        parser.error(f"--growth-amounts: {len(amounts)} amounts and {len(layers)} layers for {events} growth events")
+    excluded = {
+        "--pair-install": arguments.pair_install, "--pair-search-all": arguments.pair_search_all,
+        "--line-search-all": arguments.line_search_all, "--branch-event": arguments.branch_event is not None,
+    }
+    present = [option for option, value in excluded.items() if value]
+    if present:
+        parser.error(f"--growth-amounts excludes {', '.join(present)}")
 
 
 def apply_grid_index(arguments: argparse.Namespace) -> None:
@@ -785,6 +917,18 @@ def followup_configurations() -> list[dict[str, Any]]:
       281-290. The all-candidate search is off: it is logging that takes more
       than half of a run, and the time pays for the seeds 10-19.
 
+    Growth procedure (indices from 519; Adam, 50 epochs, seeds 0-5; plan in
+    ``docs/plans/2026-12-growth-procedure-plan.md`` of the analysis). Three
+    changes to stage PB's single neurons, in every combination: G, a sequence of
+    layers and amounts that ends at the widths of 508-513 (``spread_sequence``)
+    instead of the control's own sequence, replayed; T, an event after every
+    epoch up to 20 instead of every second one up to 40; K, Adam's state kept
+    across growth:
+
+    * 519-524 G, 525-530 T, 531-536 K, 537-542 GT, 543-548 GK, 549-554 TK,
+      555-560 GTK;
+    * 561: the control of seed 1 (316) replayed, which must repeat it.
+
     Returns
     -------
     list[dict[str, Any]]
@@ -803,7 +947,8 @@ def followup_configurations() -> list[dict[str, Any]]:
             "sign_rule": None, "sign_search_all": False,
             "pair_install": False, "pair_control_half": False, "pair_search_all": False,
             "pair_records": False, "selection_cap": None,
-            "branch_event": None, "branch_set": None, "replicate_tag": None, "hidden_widths": None}
+            "branch_event": None, "branch_set": None, "replicate_tag": None, "hidden_widths": None,
+            "growth_amounts": None, "control_image_order": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -1002,7 +1147,32 @@ def followup_configurations() -> list[dict[str, Any]]:
         configurations += [fixed | {"seed": seed, "hidden_widths": ",".join(map(str, widths_of(widths)))}
                            for seed, widths in enumerate(GROWN_WIDTHS)]
     configurations.append(configurations[STAGE_PB_SINGLE] | {"replicate_tag": 1})
+    configurations += procedure_configurations(configurations[STAGE_PB_SINGLE])
     return configurations
+
+
+def procedure_configurations(control: dict[str, Any]) -> list[dict[str, Any]]:
+    """The growth-procedure runs: three changes to ``control``, in every combination, then a replay of seed 1.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 519
+    """
+    # The control chooses its layers with a cap that only choosing uses.
+    replay = control | {"selection_cap": None, "statistical_threshold": 0.0, "growth_every": 2, "last_growth_epoch": 40}
+
+    def sequence(spread: bool, seed: int) -> dict[str, Any]:
+        layers, amounts = spread_sequence(spread_widths(GROWN_WIDTHS[seed])) if spread else GROWN_SEQUENCES[seed]
+        return {"seed": seed, "force_layers": layers, "growth_amounts": amounts}
+
+    early_dates = {"growth_every": 1, "last_growth_epoch": 20, "control_image_order": "2,40"}
+    # G (spread), T (early), K (state kept), GT, GK, TK, GTK.
+    arms = ((True, False, False), (False, True, False), (False, False, True), (True, True, False),
+            (True, False, True), (False, True, True), (True, True, True))
+    configurations = [replay | sequence(spread, seed) | (early_dates if early else {}) | {"keep_optimizer_state": kept}
+                      for spread, early, kept in arms for seed in range(len(GROWN_SEQUENCES))]
+    return [*configurations, replay | sequence(False, 1)]
 
 
 def apply_followup_index(arguments: argparse.Namespace) -> None:
@@ -1069,6 +1239,12 @@ def run_name(arguments: argparse.Namespace) -> str:
             name += f"_replay-{source_optimizer}-{source_variant}"
     elif arguments.force_layers is not None:
         name += "_forced"
+        if arguments.growth_amounts is not None:
+            sequence = f"{arguments.force_layers};{arguments.growth_amounts}"
+            name += (f"-{hashlib.sha1(sequence.encode()).hexdigest()[:8]}"
+                     f"_e{arguments.growth_every}-{arguments.last_growth_epoch}_thr{arguments.statistical_threshold:g}")
+    if arguments.control_image_order is not None:
+        name += f"_order{'-'.join(map(str, control_dates(arguments)))}"
     if arguments.line_search_all:
         name += "_lsall"
     if arguments.select_by != "score":
@@ -1932,7 +2108,7 @@ def choose_by_drop(search: dict[str, Any], select_by: str) -> tuple[int | None, 
     return chosen, selection
 
 
-def capped_scores(model: nn.Module, cap: int) -> torch.Tensor:
+def capped_scores(model: nn.Module, cap: int, threshold: float | None = None) -> torch.Tensor:
     """TINY's score of every growing layer with at most ``cap`` new directions.
 
     gromo keeps the largest singular values up to the installed cap, so the score
@@ -1940,6 +2116,11 @@ def capped_scores(model: nn.Module, cap: int) -> torch.Tensor:
     ``cap`` values: what the same statistics would give with
     ``--max-added-neurons cap``. The existing-weight part does not depend on the
     cap. Nothing is changed on exit.
+
+    With ``threshold``, the scores are those that ``--statistical-threshold
+    threshold`` would also give, whatever the proposals' own threshold and cap:
+    they are read from all the singular values (which ``collect_spectra`` keeps),
+    of which gromo leaves out those below the threshold, but never the largest.
 
     Raises
     ------
@@ -1953,9 +2134,13 @@ def capped_scores(model: nn.Module, cap: int) -> torch.Tensor:
         if singular_values is None:
             scores.append(layer.first_order_improvement)
             continue
-        if bool((singular_values[1:] > singular_values[:-1]).any()):
+        kept = singular_values
+        if threshold is not None:
+            kept = second_layer.growth_spectra["extension"]["singular_values"]
+            kept = kept[kept >= min(threshold, kept.max())]
+        if bool((kept[1:] > kept[:-1]).any()):
             raise RuntimeError(f"selection cap: the singular values of layer {index} are not sorted")
-        second_layer.eigenvalues_extension = singular_values[:cap]
+        second_layer.eigenvalues_extension = kept[:cap]
         try:
             scores.append(layer.first_order_improvement)
         finally:
@@ -2820,6 +3005,7 @@ def grow_once(
     test_batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
     pair_counts: dict[int, int] | None = None,
     neurons_only: bool = False,
+    amount: int | None = None,
 ) -> tuple[dict[str, Any], nn.Module]:
     """One TINY growth event, scored and measured.
 
@@ -2865,6 +3051,15 @@ def grow_once(
     after the normalisation (``neurons_only`` in the record): the amplitude is
     then the new neurons' own, and only they are installed.
 
+    ``amount`` (``--growth-amounts``) is how many neurons the forced layer gets,
+    instead of at most ``--max-added-neurons``. Amplitude 0 stays in the line
+    search but is not chosen, so the event always installs. The record then holds
+    ``requested_neurons``, ``zero_amplitude_wins`` (whether amplitude 0 had the
+    lowest loss), ``directions_below_threshold`` (installed directions whose
+    singular value is below the control's threshold; gromo would still keep the
+    largest one) and ``control_rule`` (every layer's score and the choice under
+    the rule of stage PB's single neurons, whatever the amount).
+
     Returns
     -------
     tuple[dict[str, Any], nn.Module]
@@ -2875,8 +3070,16 @@ def grow_once(
     ------
     IndexError
         if ``forced_index`` is not a growing layer
+    ValueError
+        if ``amount`` is given without ``forced_index``
+    RuntimeError
+        if ``amount`` neurons cannot be installed: fewer were proposed, or no
+        amplitude above 0 has a finite loss
     """
     from gromo.modules.growing_normalisation import bn_growth_identity_init
+
+    if amount is not None and forced_index is None:
+        raise ValueError("a number of neurons needs a forced layer")
 
     dtype = torch.float64 if arguments.update_dtype == "float64" else torch.float32
     mode = arguments.scoring
@@ -2897,13 +3100,14 @@ def grow_once(
                 maximum_added_neurons=cap,
                 statistical_threshold=arguments.statistical_threshold,
                 dtype=dtype,
+                collect_spectra=amount is not None,
             )
 
         proposals = None
         if arguments.pair_search_all and arguments.pair_search_cap != arguments.max_added_neurons:
             propose(arguments.pair_search_cap)
             proposals = current_proposals(model)
-        propose(arguments.max_added_neurons)
+        propose(arguments.max_added_neurons if amount is None else amount)
         if arguments.pair_search_all and proposals is None:
             proposals = current_proposals(model)
         model.reset_computation()
@@ -2936,6 +3140,19 @@ def grow_once(
         chosen_by_cap = int(torch.argmax(scores).item())
         record["capped_selection"] = {"cap": arguments.selection_cap, "scores": scores.tolist(),
                                       "index": chosen_by_cap}
+    if amount is not None:
+        if not 0 <= forced_index < len(model._growing_layers):
+            raise IndexError(f"forced layer {forced_index} outside 0..{len(model._growing_layers) - 1}")
+        # Before the selection, which deletes the other layers' proposals, and before
+        # the normalisation, which rescales the singular values.
+        scores = capped_scores(model, CONTROL_SELECTION_CAP, CONTROL_THRESHOLD)
+        proposed = growth_target(model._growing_layers[forced_index])[1].eigenvalues_extension
+        record.update(
+            requested_neurons=amount,
+            directions_below_threshold=int((proposed < CONTROL_THRESHOLD).sum()),
+            control_rule={"cap": CONTROL_SELECTION_CAP, "threshold": CONTROL_THRESHOLD, "scores": scores.tolist(),
+                          "index": int(torch.argmax(scores).item())},
+        )
     if arguments.line_search_all:
         record["line_search_all"] = line_search_all_candidates(
             model, arguments, scoring_batches, amplitudes, held_out_batches
@@ -2978,6 +3195,8 @@ def grow_once(
         new_neuron_improvements=neuron_parts,
         added_neurons=added,
     )
+    if amount is not None and added != amount:
+        raise RuntimeError(f"growth amounts: {added} neurons proposed for layer {selected}, {amount} asked for")
     pair_count = None
     if arguments.pair_records:
         pair_count = getattr(getattr(second_layer, "extended_input_layer", None), "pair_count", None)
@@ -3005,6 +3224,11 @@ def grow_once(
             model.set_scaling_factor(amplitude)
             curve.append(mean_loss(model, scoring_batches, extended=True))
     finite = [(loss, amplitude) for loss, amplitude in zip(curve, amplitudes) if math.isfinite(loss)]
+    if amount is not None:
+        record["zero_amplitude_wins"] = bool(finite) and min(finite)[1] == 0.0
+        finite = [(loss, amplitude) for loss, amplitude in finite if amplitude != 0.0]
+        if not finite:
+            raise RuntimeError("growth amounts: no amplitude above 0 has a finite loss")
     best_amplitude = min(finite)[1] if finite else 0.0
     record.update(amplitudes=list(amplitudes), line_search=curve, amplitude=best_amplitude)
 
@@ -3221,6 +3445,8 @@ class GrowthInputs(NamedTuple):
     neuron_probe: torch.Tensor
     #: Test loss and accuracy before the event.
     test_before: tuple[float, float]
+    #: New neurons of ``--growth-amounts``.
+    amount: int | None = None
 
 
 def grow_network(
@@ -3250,7 +3476,7 @@ def grow_network(
     growth_record, grown_layer = grow_once(
         model, arguments, inputs.statistics, inputs.scoring,
         inputs.survival_probe, inputs.amplitudes, inputs.forced_index, tracked_channels,
-        inputs.held_out, inputs.test, pair_counts, neurons_only,
+        inputs.held_out, inputs.test, pair_counts, neurons_only, inputs.amount,
     )
     data["train_x"] = data["train_x"].to(device)
     if "channel_range" in growth_record:
@@ -4540,6 +4766,10 @@ def main(argv: list[str] | None = None) -> int:
         # Its own stream, so the held-out draw changes no other random draw.
         held_out_generator = torch.Generator(device=device)
         held_out_generator.manual_seed(30_000 + arguments.seed)
+        amounts, order_dates = growth_amounts(arguments), control_dates(arguments)
+        statistics_generator = generator
+        if order_dates is not None:
+            statistics_generator = torch.Generator(device=device).manual_seed(60_000 + arguments.seed)
         base_lr = arguments.sgd_lr if arguments.optimizer == "sgd" else arguments.adam_lr
         payload["initial_parameters"] = count_parameters(model)
         test_loss, test_accuracy = evaluate(
@@ -4569,11 +4799,18 @@ def main(argv: list[str] | None = None) -> int:
             test_loss, test_accuracy = epoch_record["test_loss"], epoch_record["test_accuracy"]
             epoch_record.update(seconds=time.time() - epoch_started, peak_memory_gib=peak_memory_gib(device),
                                 peak_memory_train_gib=train_peak)
-            grows = (epoch + 1) % arguments.growth_every == 0 and epoch + 1 <= arguments.last_growth_epoch
+            grows = grows_after(epoch + 1, arguments.growth_every, arguments.last_growth_epoch)
             if grows:
                 statistics_batches = list(
-                    itertools.islice(training_batches(data, arguments.batch_size, generator), arguments.stats_batches)
+                    itertools.islice(training_batches(data, arguments.batch_size, statistics_generator),
+                                     arguments.stats_batches)
                 )
+            if order_dates is not None and grows_after(epoch + 1, *order_dates):
+                # A run that grows at these dates draws its statistics batches here. Drawing them, unused,
+                # leaves the training images of the next epochs in that run's order.
+                for _batch in itertools.islice(training_batches(data, arguments.batch_size, generator),
+                                               arguments.stats_batches):
+                    pass
             if grows and widths is not None:
                 # Drawn all the same: the next epochs' images then come in the order of a growing run's.
                 del statistics_batches
@@ -4624,6 +4861,7 @@ def main(argv: list[str] | None = None) -> int:
                 growth_inputs = GrowthInputs(
                     event, epoch, statistics_batches, scoring_batches, data["test_x"][probe], amplitudes,
                     forced_index, held_out_batches, test_batches, neuron_probe, (test_loss, test_accuracy),
+                    None if amounts is None else amounts[event],
                 )
                 del statistics_batches, scoring_batches, held_out_batches, test_batches
                 if event == arguments.branch_event:

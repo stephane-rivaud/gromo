@@ -26,6 +26,11 @@
 # The fixed-width networks, never grown, are --array=498-507 (the widths that
 # 315-324 grew to, seeds 0-9) and 508-517 (as many parameters spread over every
 # block); 518 repeats 315 on another node. Their GPU check is --array=498,508,518.
+# The growth procedure, three changes to stage PB's single neurons in every
+# combination, is --array=519-560 (seven arms of seeds 0-5); 561 replays 316
+# through the same options and must repeat it. Its GPU check, which the stage
+# keeps, is --array=519,525,531,537,543,549,555,561; the other 35 runs are
+# --array=520-524,526-530,532-536,538-542,544-548,550-554,556-560.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
