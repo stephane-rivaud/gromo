@@ -355,6 +355,20 @@ def internal_problems(run: Run) -> list[str]:
     return install_problems(run) + start_problems(run) + sharing_problems(run) + damping_problems(run)
 
 
+def unfit_problems(run: Run) -> list[str]:
+    """What the default install's record of an ``unfit`` run says is wrong.
+
+    A rejection with finite losses is not: such an event grew nothing to study.
+    """
+    record = run["branch"]["installs"]["single"]
+    losses = [record[f"loss_{when}_{mode}"] for when in ("before", "scored", "installed") for mode in ("eval", "train")]
+    problems = ["install single: a loss that is not finite"] if any(True for _path in not_finite(losses)) else []
+    if not record["rejected"]:
+        problems += [f"install single: {key} above {GAP_TOLERANCE:g}" for key in ("gap_eval", "gap_train")
+                     if record[key] is None or not abs(record[key]) <= GAP_TOLERANCE]
+    return problems
+
+
 def hardware_problems(run: Run) -> list[str]:
     """A GPU, node or library version that the stage excludes or that the record does not name."""
     environment = run["environment"]
@@ -391,7 +405,7 @@ def run_problems(
     if run.get("status") != "branched" and not unfit:
         return [*problems, f"status {run.get('status')}"]
     try:
-        problems += hardware_problems(run) + ([] if unfit else internal_problems(run))
+        problems += hardware_problems(run) + (unfit_problems(run) if unfit else internal_problems(run))
         if references is not None:
             problems += reference_problems(run, references)
         for other in later:

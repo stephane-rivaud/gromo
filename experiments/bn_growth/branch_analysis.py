@@ -31,7 +31,7 @@ Q1 (does training do a regrowth's update ``dW`` anyway?)
     the margin. Otherwise *inconclusive*.
     Secondary, in the same family: ``full-R/none-K`` over W5, and whether its cost
     fades: cost over W5 minus half the cost over W4, below 0. That only means
-    something if there is a cost over W4 (its 95% interval lies above 0).
+    something if there is a clear cost over W4 (its 95% interval lies above 0).
 Q2 (do pairs keep their advantage when the new columns take small steps?)
     Event 0. For c = single and half, the advantage ``L_c - L_pair`` on the
     scoring images in train mode, averaged over six marks, under KD32 minus under
@@ -41,9 +41,11 @@ Q2 (do pairs keep their advantage when the new columns take small steps?)
     Holm's test; *supported, but below the margin* if both 90% intervals also lie
     within ``Q2_MARGIN``. If only the latter holds, small steps change nothing.
     That is *rejected* (the structure survives but the advantage still goes) if
-    the pairs have lost more than half of their install advantage under KD32, on
-    average and over both, and *no effect of the step size, and the advantage
-    lasts* if not. Otherwise *inconclusive*.
+    the pairs have lost more than half of their mean install advantage under KD32
+    over both controls, and *no effect of the step size, and the advantage lasts*
+    if over neither. Otherwise, a split between the controls included,
+    *inconclusive*. Where the pairs had no install advantage on average, they
+    have lost it if they are behind under KD32.
 Q3 (is the eval-mode gain of an install a BatchNorm artefact?)
     At step 0 of events 1 and 10, ``1 - gain after recalibration / raw gain`` in
     eval mode on the train probe, a ratio of means with a bootstrap over seeds.
@@ -482,7 +484,7 @@ def question_1(readouts: Mapping[int, Sequence[Mapping[str, float]]], windows: S
         "practised": ("no clear difference" if adjusted[practised] >= 0.05
                       else "gain" if tests[practised].mean > 0 else "cost"),
         "practised_before": gain_before,
-        "fading": f"no cost over {before}" if gain_before.high95 >= 0 else fading,
+        "fading": f"no clear cost over {before}" if gain_before.high95 >= 0 else fading,
         "time_leads": {event: time_leads(readouts[event], last) for event in REGROWTH_EVENTS},
     }
 
@@ -496,16 +498,20 @@ def question_2(readouts: Sequence[Mapping[str, float]]) -> dict[str, Any]:
     slowing = {install: statistics.median(values[f"column displacement KD32/K, {install}"] for values in readouts)
                for install in ("single", "pair", "half")}
     gate = structure >= RHO_GATE and max(slowing.values()) <= DISPLACEMENT_GATE
-    kept = {name: statistics.fmean(values[f"advantage over {name}, KD32, scoring_train"] for values in readouts)
-            / statistics.fmean(values[f"installed advantage over {name}"] for values in readouts) for name in tests}
+    installed, damped = ({name: statistics.fmean(values[key.format(name)] for values in readouts) for name in tests}
+                         for key in ("installed advantage over {}", "advantage over {}, KD32, scoring_train"))
+    # The share is only printed: an install advantage near 0 or below it would turn the verdict around.
+    kept = {name: damped[name] / installed[name] for name in tests}
+    lost = {name: damped[name] < 0.5 * max(installed[name], 0.0) for name in tests}
     above = all(adjusted[name] < 0.05 and test.mean > 0 for name, test in tests.items())
     small = all(test.inside(Q2_MARGIN) for test in tests.values())
     verdict = "inconclusive"
     if gate and above:
         verdict = "supported, but below the margin" if small else "supported"
-    elif gate and small:
-        verdict = ("rejected" if max(kept.values()) < 0.5
-                   else "no effect of the step size, and the advantage lasts")
+    elif gate and small and all(lost.values()):
+        verdict = "rejected"
+    elif gate and small and not any(lost.values()):
+        verdict = "no effect of the step size, and the advantage lasts"
     # Secondary: how much of the install advantage a seed keeps, by least squares with an intercept.
     regressions = {
         f"{name}, {mode}": statistics.linear_regression(

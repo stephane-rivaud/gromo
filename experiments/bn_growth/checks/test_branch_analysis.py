@@ -368,9 +368,9 @@ def test_the_family_of_three_is_corrected() -> None:
     (-0.03, -0.005, "cost", "fades"),
     (-0.03, -0.029, "cost", "does not clearly fade"),
     (-0.03, -0.016, "cost", "does not clearly fade"),
-    (0.01, 0.01, "gain", "no cost over W4"),
-    (0.0, 0.004, "gain", "no cost over W4"),
-    (0.0, 0.0, "no clear difference", "no cost over W4"),
+    (0.01, 0.01, "gain", "no clear cost over W4"),
+    (0.0, 0.004, "gain", "no clear cost over W4"),
+    (0.0, 0.0, "no clear difference", "no clear cost over W4"),
 ])
 def test_the_event_as_practised(before: float, after: float, practised: str, fading: str) -> None:
     result = question_1(sample(0.0, 0.001), sample(before, 0.0005), sample(after, 0.0005))
@@ -425,18 +425,22 @@ def test_question_2(options: dict[str, Any], gate: bool, verdict: str) -> None:
     assert (result["gate"], result["verdict"]) == (gate, verdict)
 
 
-def question_2(single: Sequence[float], half: Sequence[float], under_damping: float = 0.0) -> dict[str, Any]:
-    """Q2 on given differences KD32 - K per seed, with the gate passed."""
+def question_2(single: Sequence[float], half: Sequence[float], under_damping: Sequence[float] = (0.0, 0.0),
+               mean_installed: Mapping[str, float] = INSTALLED) -> dict[str, Any]:
+    """Q2 on given differences KD32 - K per seed, with the gate passed.
+
+    ``under_damping`` is the share of the install advantage left under KD32, over single and over half.
+    """
     readouts = []
     for index, values in enumerate(zip(single, half, strict=True)):
         readout = {"rho_out, half - pair": 1.0}
         readout |= {f"column displacement KD32/K, {install}": 0.1 for install in ("single", "pair", "half")}
-        for name, value in zip(("single", "half"), values):
-            installed = INSTALLED[name] + 0.0001 * (index % 5 - 2)
+        for name, value, share in zip(("single", "half"), values, under_damping, strict=True):
+            installed = mean_installed[name] + 0.0001 * (index % 5 - 2)
             readout |= {
                 f"installed advantage over {name}": installed,
                 f"advantage over {name}, KD32 - K, scoring_train": value,
-                f"advantage over {name}, KD32, scoring_train": under_damping * installed,
+                f"advantage over {name}, KD32, scoring_train": share * installed,
                 f"advantage over {name}, K, scoring_train": 0.25 * installed + 0.003,
             }
         readouts.append(readout)
@@ -456,12 +460,22 @@ def test_question_2_corrects_for_its_two_tests_and_uses_90_percent_intervals() -
 
 def test_question_2_tells_a_lost_advantage_from_a_kept_one() -> None:
     same = sample(0.0, 0.001)
-    assert question_2(same, same, under_damping=0.45)["verdict"] == "rejected"
-    kept = question_2(same, same, under_damping=0.55)
+    assert question_2(same, same, under_damping=(0.45, 0.45))["verdict"] == "rejected"
+    kept = question_2(same, same, under_damping=(0.55, 0.55))
     assert kept["verdict"] == "no effect of the step size, and the advantage lasts"
     assert kept["kept_under_KD32"] == pytest.approx({"single": 0.55, "half": 0.55})
     assert kept["regressions"]["half, K"] == pytest.approx({"slope": 0.25, "intercept": 0.003})
     assert kept["regressions"]["single, KD32"] == pytest.approx({"slope": 0.55, "intercept": 0.0}, abs=1e-9)
+    for split in ((0.8, 0.1), (0.1, 0.8), (0.55, 0.45)):
+        assert question_2(same, same, under_damping=split)["verdict"] == "inconclusive"
+
+
+def test_question_2_without_an_install_advantage_over_single_neurons() -> None:
+    same, behind = sample(0.0, 0.001), {"single": -0.0002, "half": 0.0024}
+    # Under KD32 the pairs are behind both, or just behind one, then ahead of single neurons only, then ahead of both.
+    for shares, verdict in (((3.0, -0.4), "rejected"), ((0.25, 0.0), "rejected"), ((-10.0, 0.0), "inconclusive"),
+                            ((-10.0, 0.8), "no effect of the step size, and the advantage lasts")):
+        assert question_2(same, same, under_damping=shares, mean_installed=behind)["verdict"] == verdict
 
 
 # --- Q3 and placement -----------------------------------------------------------------
