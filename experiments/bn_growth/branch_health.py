@@ -55,7 +55,8 @@ REFERENCE_ARMS = {"single-R": "single", "full-R": "single", "pair-R": "pair", "h
 #: Keys that differ between equal runs, at any depth.
 VOLATILE = frozenset({"seconds", "peak_memory_gib", "peak_memory_train_gib"})
 #: Options that a branching run has and stage PB's has not, or that name the run and its files.
-BRANCH_OPTIONS = frozenset({"branch_event", "branch_set", "branch_skip", "branch_canary", "replicate_tag"})
+BRANCH_OPTIONS = frozenset({"branch_event", "branch_set", "branch_skip", "branch_canary", "replicate_tag",
+                            "hidden_widths"})
 RUN_OPTIONS = frozenset({"followup_index", "output_dir"})
 #: Largest gap between an installed loss and the searched one (as for stage PB: good runs 1.2e-7, a faulty GPU 2.6e-5).
 GAP_TOLERANCE = 1e-6

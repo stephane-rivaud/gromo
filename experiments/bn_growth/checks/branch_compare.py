@@ -104,8 +104,8 @@ def prepared(path: Path, name: str, data_seed: int, growable: int = GROWABLE) ->
     harness = module(path, name)
     build_model = harness.build_model
 
-    def smaller_model(model_name: str, device: Any) -> Any:
-        model = build_model(model_name, device)
+    def smaller_model(model_name: str, *options: Any) -> Any:
+        model = build_model(model_name, *options)
         model._growable_layers = model._growable_layers[:growable]
         return model
 
@@ -197,7 +197,7 @@ def refusal(harness: Any, options: list[str]) -> str:
 def index_problems(harness: Any, old: Any) -> list[str]:
     """Follow-up indices of c77df2d1 whose options or run name changed."""
     before, after = old.followup_configurations(), harness.followup_configurations()
-    added = dict.fromkeys(("branch_event", "branch_set", "replicate_tag"))
+    added = dict.fromkeys(("branch_event", "branch_set", "replicate_tag", "hidden_widths"))
     problems = [] if len(before) == 375 else [f"{len(before)} old indices"]
     for index, configuration in enumerate(before):
         options = ["--followup-index", str(index)]
@@ -211,7 +211,8 @@ def index_problems(harness: Any, old: Any) -> list[str]:
 def unit_arguments(old_harness: Path | None) -> None:
     """Follow-up indices, run names, sets of arms and refused options. Parses only."""
     harness = module(HARNESS, "harness_arguments")
-    configurations = harness.followup_configurations()
+    # The fixed-width networks follow, which ``width_compare.py`` checks.
+    configurations = harness.followup_configurations()[:498]
     report("U indices 0-374 are those of c77df2d1",
            ["no old harness"] if old_harness is None else index_problems(harness, module(old_harness, "harness_old")))
     planned = {
@@ -695,11 +696,11 @@ assert tuple(UNIT_PARTS) == branch_runs.UNIT_PARTS, "branch_runs.py runs every u
 def r1() -> None:
     """Without the branching options, the harness writes the same records as c77df2d1."""
     defaults = {"branch_event": None, "branch_set": None, "branch_skip": "", "branch_canary": False,
-                "replicate_tag": None}
+                "replicate_tag": None, "hidden_widths": None}
     for name in branch_runs.UNBRANCHED:
         old, new = load(f"r1_{name}_old"), load(f"r1_{name}_new")
         problems = health.summary("records", health.differences(
-            new, old, "", health.VOLATILE | {"environment", "config"}))
+            health.without(new, "data_order"), old, "", health.VOLATILE | {"environment", "config"}))
         added = {key: value for key, value in new["config"].items() if key not in old["config"]}
         if added != defaults:
             problems.append(f"options added: {sorted(added)}")

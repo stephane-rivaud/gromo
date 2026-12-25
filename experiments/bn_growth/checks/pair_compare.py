@@ -1070,7 +1070,8 @@ def p4() -> None:
     """Configurations and names, without running."""
     new, old = shared.module(HARNESS, "new_harness"), shared.module(shared.OLD, "old_harness")
     old_configurations, new_configurations = old.followup_configurations(), new.followup_configurations()
-    added = ("pair_install", "pair_control_half", "pair_search_all", "pair_records", "selection_cap")
+    added = ("pair_install", "pair_control_half", "pair_search_all", "pair_records", "selection_cap", "branch_event",
+             "branch_set", "replicate_tag", "hidden_widths")
     unchanged = all(
         {key: value for key, value in ours.items() if key not in added} == theirs
         and not any(ours[key] for key in added)
@@ -1092,7 +1093,7 @@ def p4() -> None:
     expected += [("adam", seed, pairs, half, cap, False, None, True)
                  for pairs, half, cap in ((False, False, 32), (True, False, 16), (True, True, 16))
                  for seed in range(20)]
-    parsed = [new.parse_arguments(["--followup-index", str(index)]) for index in range(251, len(new_configurations))]
+    parsed = [new.parse_arguments(["--followup-index", str(index)]) for index in range(251, 375)]
     actual = [(a.optimizer, a.seed, a.pair_install, a.pair_control_half, a.max_added_neurons, a.pair_search_all,
                a.stop_after_epoch, a.final_ablation) for a in parsed]
     common = all(a.variant == "V3" and a.identity_gain_floor == 1.0 and a.gain_floor_scope == "all"
