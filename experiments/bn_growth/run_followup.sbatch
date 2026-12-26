@@ -31,6 +31,10 @@
 # through the same options and must repeat it. Its GPU check, which the stage
 # keeps, is --array=519,525,531,537,543,549,555,561; the other 35 runs are
 # --array=520-524,526-530,532-536,538-542,544-548,550-554,556-560.
+# The late channels, random channels that open where and when TINY's early runs grow,
+# are --array=562-579 (three arms of seeds 0-5); 580 repeats 508 with every channel
+# open from the start. Their GPU check, which the stage keeps, is
+# --array=562,568,574,580; the other 15 runs are --array=563-567,569-573,575-579.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU

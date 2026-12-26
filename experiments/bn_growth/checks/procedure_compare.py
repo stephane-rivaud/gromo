@@ -45,7 +45,9 @@ from width_compare import Fault, Trained, trained  # noqa: E402
 HARNESS = shared.HARNESS
 check, load, module = shared.check, shared.load, shared.module
 #: Options that the harness has gained since b5621227, off by default.
-NEW_OPTIONS = {"growth_amounts": None, "control_image_order": None}
+NEW_OPTIONS = {"growth_amounts": None, "control_image_order": None,
+               "open_layers": None, "open_amounts": None, "open_dates": None, "open_start": None,
+               "start_from_growing": False}
 #: Four growth events on the control's dates, one more epoch than the last event needs, on few images.
 UNIT = [
     "--device", "cpu", "--optimizer", "adam", "--epochs", "10", "--growth-every", "2", "--last-growth-epoch", "8",
@@ -156,8 +158,8 @@ def unit_arguments(old_harness: Path | None) -> None:
     harness = module(HARNESS, "harness_arguments")
     report("U indices 0-518 are those of b5621227, names included",
            ["no old harness"] if old_harness is None else index_problems(harness, module(old_harness, "harness_old")))
-    configurations = harness.followup_configurations()
-    check("U the stage ends at index 561", len(configurations) == 562, f"{len(configurations)} indices")
+    # A later stage follows, which ``opening_compare.py`` checks.
+    configurations = harness.followup_configurations()[:562]
     parsed = [harness.parse_arguments(["--followup-index", str(index)]) for index in range(len(configurations))]
     problems = []
     for index in range(analysis.FIRST_INDEX, len(parsed)):

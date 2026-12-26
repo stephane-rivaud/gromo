@@ -198,7 +198,8 @@ def index_problems(harness: Any, old: Any) -> list[str]:
     """Follow-up indices of c77df2d1 whose options or run name changed."""
     before, after = old.followup_configurations(), harness.followup_configurations()
     added = dict.fromkeys(("branch_event", "branch_set", "replicate_tag", "hidden_widths", "growth_amounts",
-                           "control_image_order"))
+                           "control_image_order", "open_layers", "open_amounts", "open_dates", "open_start"))
+    added["start_from_growing"] = False
     problems = [] if len(before) == 375 else [f"{len(before)} old indices"]
     for index, configuration in enumerate(before):
         options = ["--followup-index", str(index)]
@@ -212,7 +213,7 @@ def index_problems(harness: Any, old: Any) -> list[str]:
 def unit_arguments(old_harness: Path | None) -> None:
     """Follow-up indices, run names, sets of arms and refused options. Parses only."""
     harness = module(HARNESS, "harness_arguments")
-    # Later stages follow, which ``width_compare.py`` and ``procedure_compare.py`` check.
+    # Later stages follow, which ``width_compare.py``, ``procedure_compare.py`` and ``opening_compare.py`` check.
     configurations = harness.followup_configurations()[:498]
     report("U indices 0-374 are those of c77df2d1",
            ["no old harness"] if old_harness is None else index_problems(harness, module(old_harness, "harness_old")))
@@ -697,7 +698,9 @@ assert tuple(UNIT_PARTS) == branch_runs.UNIT_PARTS, "branch_runs.py runs every u
 def r1() -> None:
     """Without the branching options, the harness writes the same records as c77df2d1."""
     defaults = {"branch_event": None, "branch_set": None, "branch_skip": "", "branch_canary": False,
-                "replicate_tag": None, "hidden_widths": None, "growth_amounts": None, "control_image_order": None}
+                "replicate_tag": None, "hidden_widths": None, "growth_amounts": None, "control_image_order": None,
+                "open_layers": None, "open_amounts": None, "open_dates": None, "open_start": None,
+                "start_from_growing": False}
     for name in branch_runs.UNBRANCHED:
         old, new = load(f"r1_{name}_old"), load(f"r1_{name}_new")
         problems = health.summary("records", health.differences(

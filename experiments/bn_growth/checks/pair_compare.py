@@ -1071,7 +1071,8 @@ def p4() -> None:
     new, old = shared.module(HARNESS, "new_harness"), shared.module(shared.OLD, "old_harness")
     old_configurations, new_configurations = old.followup_configurations(), new.followup_configurations()
     added = ("pair_install", "pair_control_half", "pair_search_all", "pair_records", "selection_cap", "branch_event",
-             "branch_set", "replicate_tag", "hidden_widths", "growth_amounts", "control_image_order")
+             "branch_set", "replicate_tag", "hidden_widths", "growth_amounts", "control_image_order", "open_layers", "open_amounts",
+             "open_dates", "open_start", "start_from_growing")
     unchanged = all(
         {key: value for key, value in ours.items() if key not in added} == theirs
         and not any(ours[key] for key in added)

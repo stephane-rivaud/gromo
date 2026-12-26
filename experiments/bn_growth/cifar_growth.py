@@ -132,6 +132,29 @@ Growth procedure (follow-up indices from 519; plan in
   run that grows after every ``EVERY`` epochs up to ``LAST``, whatever the dates
   of this run. The statistics batches then come from a random stream of their own.
 
+Late channels (follow-up indices from 562; plan in
+``docs/plans/2026-12-late-channels-plan.md`` of the analysis), for a network of
+``--hidden-widths``, which has its full widths from the start:
+
+* ``--open-layers`` and ``--open-amounts``: every hidden channel starts closed, its
+  output multiplied by 0 before the block's second convolution, so that it changes
+  nothing and gets no gradient. Each event opens the next channels of one block, as
+  a growth event would add them, without any step of TINY's;
+* ``--open-dates FIRST,LAST``: open after each of these epochs, one event per epoch,
+  where a growing run grows (after the epoch's test evaluation), and start a fresh
+  optimizer each time. Without it, every channel is open before the first epoch;
+* ``--open-start``: the outgoing weights of the channels that open: ``zero``, which
+  leaves the network's output as it was, or ``default``, PyTorch's initialisation;
+* ``--start-from-growing``: start the weights outside the hidden channels as in the
+  growing network of the same seed. Without it a few of them differ, because the two
+  networks draw different numbers of random values.
+
+Openings are recorded and tracked like growth events (``growth``, ``channels``, the
+final ablation), and ``open_channels`` holds the channels open at the end, by block.
+``parameters``, ``width`` and the ``*_other`` medians of the channel states include the
+closed channels, so only ``*_new`` compares with a growing run. Adam only: weight decay
+would shrink channels that are still closed.
+
 Every run also records ``data_order``: a digest of the training images' random
 stream at the start of each epoch. Two runs with equal digests, seeds and batch
 settings train on the same images in the same order.
@@ -292,6 +315,9 @@ HIDDEN_CHANNEL_PARAMETERS = tuple(
 )
 #: Follow-up index of stage PB's single-neuron run of seed 0.
 STAGE_PB_SINGLE = 315
+#: Follow-up indices of the fixed-width networks of seed 0: the widths that the run above grew to, and as many
+#: parameters spread over every block.
+FIXED_GROWN, FIXED_SPREAD = 498, 508
 #: Hidden widths that stage PB's single-neuron runs grew to (indices 315-324, seeds 0-9), in the same order.
 GROWN_WIDTHS = (
     (64, 0, 476, 0, 0, 32, 32, 0),
@@ -330,6 +356,10 @@ SPREAD_SHARES = (11, 23, 23, 32, 11, 23, 23, 32, 20, 20, 13, 13, 16, 16, 9, 9, 1
 #: below the threshold.
 CONTROL_SELECTION_CAP = 16
 CONTROL_THRESHOLD = 1e-3
+
+
+#: Outgoing weights of the channels that ``--open-layers`` opens.
+OPEN_STARTS = ("zero", "default")
 
 
 def hidden_parameters(widths: tuple[int, ...]) -> int:
@@ -517,6 +547,19 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--control-image-order", default=None, metavar="EVERY,LAST",
                         help="train on the images, in the order, of a run that grows after every EVERY epochs up to "
                         "LAST, and take the statistics batches from another random stream")
+    parser.add_argument("--open-layers", default=None, metavar="L0,L1,...",
+                        help="with --hidden-widths: close every hidden channel, and open some of this block at each "
+                        "event (needs --open-amounts)")
+    parser.add_argument("--open-amounts", default=None, metavar="N0,N1,...",
+                        help="how many channels each event of --open-layers opens; they add up to --hidden-widths")
+    parser.add_argument("--open-dates", default=None, metavar="FIRST,LAST",
+                        help="epochs (from 1) after which the events of --open-layers happen, one per epoch, each with "
+                        "a fresh optimizer; without it, all of them happen before the first epoch")
+    parser.add_argument("--open-start", choices=OPEN_STARTS, default=None,
+                        help="outgoing weights of the channels that open at --open-dates")
+    parser.add_argument("--start-from-growing", action="store_true",
+                        help="with --hidden-widths: start the weights that the growing network of the same seed also "
+                        "has from that network's")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -544,6 +587,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     check_branch_arguments(parser, arguments)
     check_fixed_width_arguments(parser, arguments)
     check_sequence_arguments(parser, arguments)
+    check_opening_arguments(parser, arguments)
     if arguments.selection_cap is not None:
         if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
             parser.error("--selection-cap must be between 1 and --max-added-neurons")
@@ -595,6 +639,15 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         if arguments.control_image_order is not None:
             # The control's dates are the smoke dates too.
             arguments.control_image_order = f"{arguments.growth_every},{arguments.last_growth_epoch}"
+        if arguments.open_dates is not None:
+            # The first events, at the reduced cap, as with --growth-amounts; the other channels stay closed.
+            dates = growth_dates(arguments)
+            events = opening_events(arguments)[:len(dates)]
+            dates = dates[:len(events)]
+            arguments.open_dates = f"{dates[0]},{dates[-1]}"
+            arguments.open_layers = ",".join(str(layer) for layer, _amount in events)
+            arguments.open_amounts = ",".join(
+                str(min(amount, arguments.max_added_neurons)) for _layer, amount in events)
         if arguments.stop_after_epoch is not None:
             arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
         if arguments.branch_event is not None and arguments.branch_set != "first":
@@ -774,6 +827,52 @@ def check_sequence_arguments(parser: argparse.ArgumentParser, arguments: argpars
         parser.error(f"--growth-amounts excludes {', '.join(present)}")
 
 
+def opening_events(arguments: argparse.Namespace) -> list[tuple[int, int]]:
+    """Block and number of channels of each event of ``--open-layers``, empty without it."""
+    if arguments.open_layers is None:
+        return []
+    layers, amounts = ([int(number) for number in sequence.split(",")]
+                       for sequence in (arguments.open_layers, arguments.open_amounts))
+    return list(zip(layers, amounts, strict=True))
+
+
+def opening_dates(arguments: argparse.Namespace) -> range | None:
+    """The epochs (from 1) after which channels open, None if all of them are open from the start."""
+    if arguments.open_dates is None:
+        return None
+    first, last = (int(number) for number in arguments.open_dates.split(","))
+    return range(first, last + 1)
+
+
+def check_opening_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse openings that do not fill the network's widths, or that do not fit the run."""
+    if arguments.start_from_growing and arguments.hidden_widths is None:
+        parser.error("--start-from-growing needs --hidden-widths")
+    if arguments.open_layers is None:
+        if (arguments.open_amounts, arguments.open_dates, arguments.open_start) != (None, None, None):
+            parser.error("--open-amounts, --open-dates and --open-start need --open-layers")
+        return
+    if arguments.hidden_widths is None or arguments.open_amounts is None:
+        parser.error("--open-layers needs --hidden-widths and --open-amounts")
+    if arguments.optimizer != "adam":
+        parser.error("--open-layers needs --optimizer adam: weight decay would act on closed channels")
+    try:
+        events, dates = opening_events(arguments), opening_dates(arguments)
+    except ValueError:
+        parser.error("--open-layers and --open-amounts must be as many integers separated by commas, and --open-dates "
+                     "two of them")
+    if min(layer for layer, _amount in events) < 0 or min(amount for _layer, amount in events) < 1:
+        parser.error("--open-layers must be at least 0, and --open-amounts at least 1")
+    widths = fixed_widths(arguments)
+    opened = [sum(amount for layer, amount in events if layer == block) for block in range(len(widths))]
+    if max(layer for layer, _amount in events) >= len(widths) or opened != list(widths):
+        parser.error(f"--open-amounts must add up to --hidden-widths, block by block, not to {opened}")
+    if (dates is None) != (arguments.open_start is None):
+        parser.error("--open-dates and --open-start go together")
+    if dates is not None and (dates.start < 1 or len(dates) != len(events) or dates[-1] >= arguments.epochs):
+        parser.error(f"--open-dates must be {len(events)} epochs, one per event, before the last epoch")
+
+
 def apply_grid_index(arguments: argparse.Namespace) -> None:
     """Set model, optimizer, seed, variant and scoring from ``--grid-index``.
 
@@ -929,6 +1028,17 @@ def followup_configurations() -> list[dict[str, Any]]:
       555-560 GTK;
     * 561: the control of seed 1 (316) replayed, which must repeat it.
 
+    Late channels (indices 562-580, plan in
+    ``docs/plans/2026-12-late-channels-plan.md`` of the analysis), seeds 0-5 per
+    item: fixed-width networks whose channels start closed and open at the dates,
+    in the blocks and in the numbers of an early growing run, without any TINY step:
+
+    * 562-567 (Z): the control's sequence (partners: 525-530 and 498-503), opened
+      with outgoing weights 0;
+    * 568-573 (GZ) and 574-579 (GD): the spread sequence (partners: 537-542 and
+      508-513), opened with outgoing weights 0, then with PyTorch's default;
+    * 580: index 508 with every channel open from the start, which must repeat it.
+
     Returns
     -------
     list[dict[str, Any]]
@@ -948,7 +1058,8 @@ def followup_configurations() -> list[dict[str, Any]]:
             "pair_install": False, "pair_control_half": False, "pair_search_all": False,
             "pair_records": False, "selection_cap": None,
             "branch_event": None, "branch_set": None, "replicate_tag": None, "hidden_widths": None,
-            "growth_amounts": None, "control_image_order": None}
+            "growth_amounts": None, "control_image_order": None, "open_layers": None, "open_amounts": None,
+            "open_dates": None, "open_start": None, "start_from_growing": False}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -1148,6 +1259,7 @@ def followup_configurations() -> list[dict[str, Any]]:
                            for seed, widths in enumerate(GROWN_WIDTHS)]
     configurations.append(configurations[STAGE_PB_SINGLE] | {"replicate_tag": 1})
     configurations += procedure_configurations(configurations[STAGE_PB_SINGLE])
+    configurations += opening_configurations(configurations)
     return configurations
 
 
@@ -1173,6 +1285,30 @@ def procedure_configurations(control: dict[str, Any]) -> list[dict[str, Any]]:
     configurations = [replay | sequence(spread, seed) | (early_dates if early else {}) | {"keep_optimizer_state": kept}
                       for spread, early, kept in arms for seed in range(len(GROWN_SEQUENCES))]
     return [*configurations, replay | sequence(False, 1)]
+
+
+def opening_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The late-channel runs: fixed-width networks of the grid whose channels open at the early growth dates.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 562: the
+        control's sequence with zero start (Z), the spread sequence with zero
+        start (GZ), then with default start (GD), seeds 0-5 each. Last, the spread
+        network of seed 0 with every channel open from the start, which must
+        repeat index 508
+    """
+    def network(spread: bool, seed: int) -> dict[str, Any]:
+        layers, amounts = spread_sequence(spread_widths(GROWN_WIDTHS[seed])) if spread else GROWN_SEQUENCES[seed]
+        return configurations[(FIXED_SPREAD if spread else FIXED_GROWN) + seed] | {
+            "open_layers": layers, "open_amounts": amounts}
+
+    late = {"open_dates": "1,20", "start_from_growing": True}
+    return [*(network(spread, seed) | late | {"open_start": start}
+              for spread, start in ((False, "zero"), (True, "zero"), (True, "default"))
+              for seed in range(len(GROWN_SEQUENCES))),
+            network(True, 0)]
 
 
 def apply_followup_index(arguments: argparse.Namespace) -> None:
@@ -1257,6 +1393,13 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_br{arguments.branch_event}"
     if arguments.hidden_widths is not None:
         name += f"_w{'-'.join(map(str, fixed_widths(arguments)))}"
+    if arguments.open_layers is not None:
+        sequence = f"{arguments.open_layers};{arguments.open_amounts}"
+        name += f"_open-{hashlib.sha1(sequence.encode()).hexdigest()[:8]}"
+        if arguments.open_dates is not None:
+            name += f"_d{arguments.open_dates.replace(',', '-')}_{arguments.open_start}"
+    if arguments.start_from_growing:
+        name += "_growstart"
     if arguments.replicate_tag is not None:
         name += f"_rep{arguments.replicate_tag}"
     return name
@@ -1438,6 +1581,55 @@ def build_model(name: str, device: torch.device, widths: tuple[int, ...] | None 
         fc_layer_width=512,
         reduction_factor=1 / 32,
     )
+
+
+@torch.no_grad()
+def copy_growing_start(model: nn.Module, name: str, device: torch.device, seed: int) -> list[str]:
+    """Start the weights that ``model`` shares with the growing network of ``seed`` from that network's.
+
+    Leaves the global random stream where building the growing network leaves it.
+
+    Returns
+    -------
+    list[str]
+        names of the tensors that this changed
+
+    Raises
+    ------
+    RuntimeError
+        if a weight of the growing network has no counterpart in ``model``
+    """
+    torch.manual_seed(seed)
+    growing = build_model(name, device)
+    parameters, changed = dict(model.named_parameters()), []
+    for key, start in growing.named_parameters():
+        if start.numel() == 0:
+            continue  # a hidden weight of a block that is still empty
+        if key not in parameters or parameters[key].shape != start.shape:
+            raise RuntimeError(f"--start-from-growing: no counterpart of {key}")
+        if not torch.equal(parameters[key], start):
+            changed.append(key)
+        parameters[key].copy_(start)
+    return changed
+
+
+def close_channels(model: nn.Module) -> list[torch.Tensor]:
+    """Close every hidden channel: multiply it by a gate, 0 for now, before its block's second convolution.
+
+    Returns
+    -------
+    list[torch.Tensor]
+        the gates of each block, in the order of the growing layers
+    """
+    def gated(gate: torch.Tensor) -> Callable[[nn.Module, tuple[torch.Tensor, ...]], tuple[torch.Tensor, ...]]:
+        return lambda _layer, inputs: (inputs[0] * gate, *inputs[1:])
+
+    gates = []
+    for block in model._growable_layers:
+        weight = block.second_layer.weight
+        gates.append(torch.zeros(1, block.hidden_neurons, 1, 1, device=weight.device, dtype=weight.dtype))
+        block.second_layer.register_forward_pre_hook(gated(gates[-1]))
+    return gates
 
 
 def count_parameters(model: nn.Module) -> int:
@@ -3389,6 +3581,42 @@ class Network(NamedTuple):
     pair_counts: dict[int, int]
 
 
+@torch.no_grad()
+def open_channels(
+    network: Network, gates: list[torch.Tensor], epoch: int, layer_index: int, amount: int, start: str
+) -> dict[str, Any]:
+    """Open the next ``amount`` channels of a block (see ``close_channels``) and track them.
+
+    ``start`` is one of ``OPEN_STARTS``; ``epoch`` counts from 1, 0 before the first one.
+
+    Returns
+    -------
+    dict[str, Any]
+        the event's record, with what the final ablation reads from a growth record, and the state of the event's
+        channels (``channels_installed``) and of every event's (``channels_after_growth``) right after it
+
+    Raises
+    ------
+    RuntimeError
+        if the block has fewer closed channels
+    """
+    gate, layer = gates[layer_index], network.model._growable_layers[layer_index].second_layer
+    first = int(gate.sum().item())
+    last = first + amount
+    if last > gate.shape[1]:
+        raise RuntimeError(f"block {layer_index} has no {amount} closed channels")
+    if start == "zero":
+        layer.weight[:, first:last] = 0.0
+    gate[:, first:last] = 1.0
+    event = len(network.tracked_channels)
+    network.tracked_channels.append((event, layer, first, last))
+    return {"event": event, "epoch": epoch, "layer_index": layer_index, "added_neurons": amount,
+            "channel_range": [first, last], "rejected": False,
+            "channels_installed": channel_state(layer, first, last),
+            "channels_after_growth": [{"event": number, **(channel_state(tracked, start_channel, end_channel) or {})}
+                                      for number, tracked, start_channel, end_channel in network.tracked_channels]}
+
+
 def rebind_safe_forwards(model: nn.Module) -> None:
     """Make the layers of a copied model use the copy's own modules.
 
@@ -3889,7 +4117,8 @@ def final_ablation(
     ("baseline"). Each is evaluated twice: with the running statistics as
     trained ("raw"), and after re-estimating every BatchNorm's statistics on
     ``--ablation-recalibration-batches`` training batches ("recalibrated"; the
-    reference for it is the intact network recalibrated the same way). Zeroed
+    reference for it is the intact network recalibrated the same way). Openings of
+    ``--open-layers`` count as events without identity init. Zeroed
     weights and all buffers are restored after each, and the intact network
     is evaluated again at the end, which must give ``final_test`` exactly.
 
@@ -4744,6 +4973,8 @@ def main(argv: list[str] | None = None) -> int:
             payload["hidden_widths"] = [int(block.hidden_neurons) for block in model._growable_layers]
             if payload["hidden_widths"] != list(widths):
                 raise RuntimeError(f"--hidden-widths: built {payload['hidden_widths']}")
+        if arguments.start_from_growing:
+            payload["started_from_growing"] = copy_growing_start(model, arguments.model, device, arguments.seed)
         if arguments.pair_install:
             require_no_dropout(model)
         if arguments.zero_width_bn_fix:
@@ -4755,6 +4986,11 @@ def main(argv: list[str] | None = None) -> int:
         tracked_channels: list[tuple[int, nn.Module, int, int]] = []
         pair_counts: dict[int, int] = {}
         network = Network(model, tracked_channels, pair_counts)
+        events, dates = opening_events(arguments), opening_dates(arguments)
+        gates = close_channels(model) if events else []
+        openings = dict(zip(dates, events, strict=True)) if dates is not None else {}
+        if dates is None:
+            payload["growth"] += [open_channels(network, gates, 0, *event, "default") for event in events]
         steps_since_install: int | None = None
         data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
         # The same test images at every logging step, taken without a random draw.
@@ -4902,6 +5138,17 @@ def main(argv: list[str] | None = None) -> int:
                     f"test {test_accuracy:.4f}->{accuracy_after:.4f}",
                     flush=True,
                 )
+            if epoch + 1 in openings:
+                opening = open_channels(network, gates, epoch + 1, *openings[epoch + 1], arguments.open_start)
+                loss_after, accuracy_after = evaluate(
+                    model, data, arguments.limit_test_batches, arguments.eval_batch_size
+                )
+                opening |= {"test_loss_before": test_loss, "test_accuracy_before": test_accuracy,
+                            "test_loss_after": loss_after, "test_accuracy_after": accuracy_after}
+                payload["growth"].append(opening)
+                optimizer = make_optimizer(model, arguments, learning_rate)
+                print(f"epoch {epoch + 1}: opened channels {opening['channel_range']} of block "
+                      f"{opening['layer_index']}, test {test_accuracy:.4f}->{accuracy_after:.4f}", flush=True)
             payload["epochs"].append(epoch_record)
             payload["seconds"] = time.time() - started
             write_json(output_path, payload)
@@ -4918,6 +5165,8 @@ def main(argv: list[str] | None = None) -> int:
             final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
             payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
             payload["final_parameters"] = count_parameters(model)
+            if gates:
+                payload["open_channels"] = [int(gate.sum().item()) for gate in gates]
         payload["rejected_events"] = sum(1 for event in payload["growth"] if event["rejected"])
         if arguments.final_ablation and "stopped_after_epoch" not in payload and "branch" not in payload:
             write_json(output_path, payload)
