@@ -47,7 +47,7 @@ check, load, module = shared.check, shared.load, shared.module
 #: Options that the harness has gained since b5621227, off by default.
 NEW_OPTIONS = {"growth_amounts": None, "control_image_order": None,
                "open_layers": None, "open_amounts": None, "open_dates": None, "open_start": None,
-               "start_from_growing": False}
+               "start_from_growing": False, "open_epochs": None, "restart_dates": None}
 #: Four growth events on the control's dates, one more epoch than the last event needs, on few images.
 UNIT = [
     "--device", "cpu", "--optimizer", "adam", "--epochs", "10", "--growth-every", "2", "--last-growth-epoch", "8",

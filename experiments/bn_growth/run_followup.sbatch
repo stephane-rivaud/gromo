@@ -35,6 +35,9 @@
 # are --array=562-579 (three arms of seeds 0-5); 580 repeats 508 with every channel
 # open from the start. Their GPU check, which the stage keeps, is
 # --array=562,568,574,580; the other 15 runs are --array=563-567,569-573,575-579.
+# The early blocks, late channels with a default start and other opening times, are
+# --array=581-598 (three arms of seeds 0-5). Their GPU check, which the stage keeps,
+# is --array=581,587,593; the other 15 runs are --array=582-586,588-592,594-598.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU

@@ -155,6 +155,16 @@ final ablation), and ``open_channels`` holds the channels open at the end, by bl
 closed channels, so only ``*_new`` compares with a growing run. Adam only: weight decay
 would shrink channels that are still closed.
 
+Early blocks (follow-up indices from 581; plan in
+``docs/plans/2026-12-early-blocks-plan.md`` of the analysis), for the same networks:
+
+* ``--open-epochs E0,E1,...``, instead of ``--open-dates``: when each event of
+  ``--open-layers`` happens: 0 for before the first epoch, ``k`` for after epoch ``k``,
+  ``never`` for channels that stay closed, which get no record;
+* ``--restart-dates FIRST,LAST``: start a fresh Adam after each of these epochs, whether
+  or not channels open. It also works without ``--open-layers``. Every epoch then records
+  ``optimizer_steps``: how many steps Adam has taken by its end, since it last started.
+
 Every run also records ``data_order``: a digest of the training images' random
 stream at the start of each epoch. Two runs with equal digests, seeds and batch
 settings train on the same images in the same order.
@@ -318,6 +328,8 @@ STAGE_PB_SINGLE = 315
 #: Follow-up indices of the fixed-width networks of seed 0: the widths that the run above grew to, and as many
 #: parameters spread over every block.
 FIXED_GROWN, FIXED_SPREAD = 498, 508
+#: Follow-up index of the spread network of seed 0 whose channels open late, with PyTorch's default start.
+LATE_DEFAULT = 574
 #: Hidden widths that stage PB's single-neuron runs grew to (indices 315-324, seeds 0-9), in the same order.
 GROWN_WIDTHS = (
     (64, 0, 476, 0, 0, 32, 32, 0),
@@ -555,8 +567,14 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--open-dates", default=None, metavar="FIRST,LAST",
                         help="epochs (from 1) after which the events of --open-layers happen, one per epoch, each with "
                         "a fresh optimizer; without it, all of them happen before the first epoch")
+    parser.add_argument("--open-epochs", default=None, metavar="E0,E1,...",
+                        help="instead of --open-dates: when each event of --open-layers happens, 0 for before the "
+                        "first epoch, k for after epoch k, or 'never'; in order, at most one per epoch after the first")
     parser.add_argument("--open-start", choices=OPEN_STARTS, default=None,
-                        help="outgoing weights of the channels that open at --open-dates")
+                        help="outgoing weights of the channels that open at --open-dates or --open-epochs")
+    parser.add_argument("--restart-dates", default=None, metavar="FIRST,LAST",
+                        help="with --hidden-widths: start a fresh Adam after each of these epochs (from 1), whether or "
+                        "not channels open, and record its steps")
     parser.add_argument("--start-from-growing", action="store_true",
                         help="with --hidden-widths: start the weights that the growing network of the same seed also "
                         "has from that network's")
@@ -588,6 +606,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     check_fixed_width_arguments(parser, arguments)
     check_sequence_arguments(parser, arguments)
     check_opening_arguments(parser, arguments)
+    check_restart_arguments(parser, arguments)
     if arguments.selection_cap is not None:
         if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
             parser.error("--selection-cap must be between 1 and --max-added-neurons")
@@ -648,6 +667,15 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
             arguments.open_layers = ",".join(str(layer) for layer, _amount in events)
             arguments.open_amounts = ",".join(
                 str(min(amount, arguments.max_added_neurons)) for _layer, amount in events)
+        if arguments.open_epochs is not None:
+            # The first later events at the smoke dates, the others never, all at the reduced cap.
+            later = iter(growth_dates(arguments))
+            schedule = [next(later, None) if date else date for date in opening_schedule(arguments)]
+            arguments.open_epochs = ",".join("never" if date is None else str(date) for date in schedule)
+            arguments.open_amounts = ",".join(
+                str(min(amount, arguments.max_added_neurons)) for _layer, amount in opening_events(arguments))
+        if arguments.restart_dates is not None:
+            arguments.restart_dates = f"{arguments.growth_every},{arguments.last_growth_epoch}"
         if arguments.stop_after_epoch is not None:
             arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
         if arguments.branch_event is not None and arguments.branch_set != "first":
@@ -844,13 +872,61 @@ def opening_dates(arguments: argparse.Namespace) -> range | None:
     return range(first, last + 1)
 
 
+def opening_schedule(arguments: argparse.Namespace) -> list[int | None]:
+    """When each event of ``--open-layers`` happens: after this epoch, 0 for before the first one, None for never."""
+    if arguments.open_epochs is not None:
+        return [None if date == "never" else int(date) for date in arguments.open_epochs.split(",")]
+    dates = opening_dates(arguments)
+    return [0] * len(opening_events(arguments)) if dates is None else list(dates)
+
+
+def restart_dates(arguments: argparse.Namespace) -> range:
+    """The epochs (from 1) of ``--restart-dates``, empty without it."""
+    if arguments.restart_dates is None:
+        return range(0)
+    first, last = (int(number) for number in arguments.restart_dates.split(","))
+    return range(first, last + 1)
+
+
+def check_restart_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse restarts that do not fit the run, or whose steps would not be recorded."""
+    if arguments.restart_dates is None:
+        return
+    if arguments.hidden_widths is None or arguments.optimizer != "adam":
+        parser.error("--restart-dates needs --hidden-widths and --optimizer adam")
+    try:
+        dates = restart_dates(arguments)
+    except ValueError:
+        parser.error("--restart-dates must be two integers separated by a comma")
+    if not dates or dates[0] < 1 or dates[-1] >= arguments.epochs:
+        parser.error("--restart-dates must be epochs in order, before the last one")
+
+
+def check_opening_schedule(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse ``--open-epochs`` that do not fit the events of ``--open-layers`` or the run."""
+    if arguments.open_epochs is None:
+        return
+    if arguments.open_dates is not None:
+        parser.error("--open-epochs excludes --open-dates")
+    try:
+        schedule = opening_schedule(arguments)
+    except ValueError:
+        parser.error("--open-epochs must be integers or 'never', separated by commas")
+    dates = [date for date in schedule if date is not None]
+    later = [date for date in dates if date != 0]
+    if (len(schedule) != len(opening_events(arguments)) or schedule[:len(dates)] != sorted(dates)
+            or len(set(later)) != len(later) or any(not 1 <= date < arguments.epochs for date in later)):
+        parser.error("--open-epochs must be one entry per event, in order ('never' last), at most one per epoch after "
+                     "the first, and before the last epoch")
+
+
 def check_opening_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
     """Refuse openings that do not fill the network's widths, or that do not fit the run."""
     if arguments.start_from_growing and arguments.hidden_widths is None:
         parser.error("--start-from-growing needs --hidden-widths")
     if arguments.open_layers is None:
-        if (arguments.open_amounts, arguments.open_dates, arguments.open_start) != (None, None, None):
-            parser.error("--open-amounts, --open-dates and --open-start need --open-layers")
+        if (arguments.open_amounts, arguments.open_dates, arguments.open_epochs, arguments.open_start) != (None,) * 4:
+            parser.error("--open-amounts, --open-dates, --open-epochs and --open-start need --open-layers")
         return
     if arguments.hidden_widths is None or arguments.open_amounts is None:
         parser.error("--open-layers needs --hidden-widths and --open-amounts")
@@ -867,8 +943,9 @@ def check_opening_arguments(parser: argparse.ArgumentParser, arguments: argparse
     opened = [sum(amount for layer, amount in events if layer == block) for block in range(len(widths))]
     if max(layer for layer, _amount in events) >= len(widths) or opened != list(widths):
         parser.error(f"--open-amounts must add up to --hidden-widths, block by block, not to {opened}")
-    if (dates is None) != (arguments.open_start is None):
-        parser.error("--open-dates and --open-start go together")
+    if (dates is None and arguments.open_epochs is None) != (arguments.open_start is None):
+        parser.error("--open-start goes together with --open-dates or --open-epochs")
+    check_opening_schedule(parser, arguments)
     if dates is not None and (dates.start < 1 or len(dates) != len(events) or dates[-1] >= arguments.epochs):
         parser.error(f"--open-dates must be {len(events)} epochs, one per event, before the last epoch")
 
@@ -1039,6 +1116,14 @@ def followup_configurations() -> list[dict[str, Any]]:
       508-513), opened with outgoing weights 0, then with PyTorch's default;
     * 580: index 508 with every channel open from the start, which must repeat it.
 
+    Early blocks (indices 581-598, plan in
+    ``docs/plans/2026-12-early-blocks-plan.md`` of the analysis), seeds 0-5 per
+    item: 574-579 with other opening times and the same restarts of Adam:
+
+    * 581-586 (B): the first channels of every block open from the start;
+    * 587-592 (W): each block opens once, at its full width, when 574-579 open it;
+    * 593-598 (N): the first channels only, open from the start.
+
     Returns
     -------
     list[dict[str, Any]]
@@ -1059,7 +1144,8 @@ def followup_configurations() -> list[dict[str, Any]]:
             "pair_records": False, "selection_cap": None,
             "branch_event": None, "branch_set": None, "replicate_tag": None, "hidden_widths": None,
             "growth_amounts": None, "control_image_order": None, "open_layers": None, "open_amounts": None,
-            "open_dates": None, "open_start": None, "start_from_growing": False}
+            "open_dates": None, "open_start": None, "start_from_growing": False,
+            "open_epochs": None, "restart_dates": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -1260,6 +1346,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations.append(configurations[STAGE_PB_SINGLE] | {"replicate_tag": 1})
     configurations += procedure_configurations(configurations[STAGE_PB_SINGLE])
     configurations += opening_configurations(configurations)
+    configurations += early_block_configurations(configurations)
     return configurations
 
 
@@ -1309,6 +1396,31 @@ def opening_configurations(configurations: list[dict[str, Any]]) -> list[dict[st
               for spread, start in ((False, "zero"), (True, "zero"), (True, "default"))
               for seed in range(len(GROWN_SEQUENCES))),
             network(True, 0)]
+
+
+def early_block_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The early-block runs: the late, default-start runs of the spread sequence with other opening times.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 581: the first
+        channels of every block from the start and the later ones as before (B),
+        every block at once at its full width (W), then the first channels from
+        the start and never the later ones (N), seeds 0-5 each
+    """
+    blocks, events = len(BLOCK_CHANNELS), len(SPREAD_LAYERS)
+    first, later = ["0"] * blocks, [str(date) for date in range(blocks + 1, events + 1)]
+
+    def openings(arm: str, widths: str) -> dict[str, Any]:
+        if arm == "W":
+            return {"open_layers": ",".join(map(str, range(blocks))), "open_amounts": widths,
+                    "open_epochs": ",".join(str(date) for date in range(1, blocks + 1))}
+        return {"open_epochs": ",".join(first + (later if arm == "B" else ["never"] * len(later)))}
+
+    late = configurations[LATE_DEFAULT:LATE_DEFAULT + len(GROWN_SEQUENCES)]
+    return [run | {"open_dates": None, "restart_dates": f"1,{events}"} | openings(arm, run["hidden_widths"])
+            for arm in "BWN" for run in late]
 
 
 def apply_followup_index(arguments: argparse.Namespace) -> None:
@@ -1398,6 +1510,10 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_open-{hashlib.sha1(sequence.encode()).hexdigest()[:8]}"
         if arguments.open_dates is not None:
             name += f"_d{arguments.open_dates.replace(',', '-')}_{arguments.open_start}"
+        if arguments.open_epochs is not None:
+            name += f"_at-{hashlib.sha1(arguments.open_epochs.encode()).hexdigest()[:8]}_{arguments.open_start}"
+    if arguments.restart_dates is not None:
+        name += f"_restart{arguments.restart_dates.replace(',', '-')}"
     if arguments.start_from_growing:
         name += "_growstart"
     if arguments.replicate_tag is not None:
@@ -3863,6 +3979,11 @@ def make_optimizer(model: nn.Module, arguments: argparse.Namespace, learning_rat
     return torch.optim.Adam(model.parameters(), lr=learning_rate)
 
 
+def optimizer_steps(optimizer: torch.optim.Optimizer) -> list[int]:
+    """The different numbers of steps that Adam has taken on its parameters since it started."""
+    return sorted({int(state["step"]) for state in optimizer.state.values()})
+
+
 def optimizer_state_by_name(
     model: nn.Module, optimizer: torch.optim.Optimizer
 ) -> dict[str, tuple[tuple[int, ...], dict[str, Any]]]:
@@ -4986,11 +5107,12 @@ def main(argv: list[str] | None = None) -> int:
         tracked_channels: list[tuple[int, nn.Module, int, int]] = []
         pair_counts: dict[int, int] = {}
         network = Network(model, tracked_channels, pair_counts)
-        events, dates = opening_events(arguments), opening_dates(arguments)
+        events, schedule = opening_events(arguments), opening_schedule(arguments)
         gates = close_channels(model) if events else []
-        openings = dict(zip(dates, events, strict=True)) if dates is not None else {}
-        if dates is None:
-            payload["growth"] += [open_channels(network, gates, 0, *event, "default") for event in events]
+        openings = {date: event for date, event in zip(schedule, events, strict=True) if date}
+        payload["growth"] += [open_channels(network, gates, 0, *event, arguments.open_start or "default")
+                              for date, event in zip(schedule, events, strict=True) if date == 0]
+        restarts = restart_dates(arguments)
         steps_since_install: int | None = None
         data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
         # The same test images at every logging step, taken without a random draw.
@@ -5035,6 +5157,8 @@ def main(argv: list[str] | None = None) -> int:
             test_loss, test_accuracy = epoch_record["test_loss"], epoch_record["test_accuracy"]
             epoch_record.update(seconds=time.time() - epoch_started, peak_memory_gib=peak_memory_gib(device),
                                 peak_memory_train_gib=train_peak)
+            if restarts:
+                epoch_record["optimizer_steps"] = optimizer_steps(optimizer)
             grows = grows_after(epoch + 1, arguments.growth_every, arguments.last_growth_epoch)
             if grows:
                 statistics_batches = list(
@@ -5149,6 +5273,8 @@ def main(argv: list[str] | None = None) -> int:
                 optimizer = make_optimizer(model, arguments, learning_rate)
                 print(f"epoch {epoch + 1}: opened channels {opening['channel_range']} of block "
                       f"{opening['layer_index']}, test {test_accuracy:.4f}->{accuracy_after:.4f}", flush=True)
+            elif epoch + 1 in restarts:
+                optimizer = make_optimizer(model, arguments, learning_rate)
             payload["epochs"].append(epoch_record)
             payload["seconds"] = time.time() - started
             write_json(output_path, payload)

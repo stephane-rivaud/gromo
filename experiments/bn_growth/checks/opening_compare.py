@@ -46,7 +46,7 @@ HARNESS = shared.HARNESS
 check, load, module = shared.check, shared.load, shared.module
 #: Options that the harness has gained since 050a1015, off by default.
 NEW_OPTIONS = {"open_layers": None, "open_amounts": None, "open_dates": None, "open_start": None,
-               "start_from_growing": False}
+               "start_from_growing": False, "open_epochs": None, "restart_dates": None}
 BLOCKS = 8
 UNIT = [
     "--device", "cpu", "--optimizer", "adam", "--epochs", "7", "--batch-size", "16", "--limit-train-batches", "4",
@@ -291,8 +291,8 @@ def unit_arguments(old_harness: Path | None) -> None:
     report("U indices 0-561 are those of 050a1015, names included",
            ["no old harness"] if old_harness is None else index_problems(harness, module(old_harness, "harness_old")))
     report("U the submit script names every task", script_problems())
-    configurations = harness.followup_configurations()
-    check("U the stage ends at index 580", len(configurations) == 581, f"{len(configurations)} indices")
+    # A later stage follows, which ``early_blocks_compare.py`` checks.
+    configurations = harness.followup_configurations()[:581]
     parsed = [harness.parse_arguments(["--followup-index", str(index)]) for index in range(len(configurations))]
     problems, arms = [], []
     for index in range(analysis.FIRST_INDEX, len(parsed)):
@@ -341,7 +341,7 @@ def unit_arguments(old_harness: Path | None) -> None:
             [*accepted, "--open-amounts", "3,5,7,1"], [*accepted, "--open-amounts", "3,5,7,3"],
             [*accepted, "--open-layers", "0,3,0,0"], [*accepted, "--open-layers", "0,3,0,8"],
             [*accepted, "--hidden-widths", "10,0,0,7,1,0,0,0"]],
-        "go together": [[*OPENED, "--open-dates", "1,4"], [*OPENED, "--open-start", "zero"]],
+        "goes together": [[*OPENED, "--open-dates", "1,4"], [*OPENED, "--open-start", "zero"]],
         "one per event": [[*accepted, "--open-dates", dates] for dates in ("0,3", "1,3", "1,5", "4,1", "4,7")],
     }
     report("U wrong openings are refused", [
@@ -545,10 +545,10 @@ FAULTS: dict[str, tuple[str | None, dict[str, Fault]]] = {
     }),
     "faults-repeat": (None, {
         "a network that starts closed": Fault(
-            (("            payload[\"growth\"] += [open_channels(network, gates, 0, *event, \"default\") "
-              "for event in events]\n", "            pass\n"),), "dates, blocks or amounts of the openings"),
+            (("for date, event in zip(schedule, events, strict=True) if date == 0]", "for date, event in ()]"),),
+            "dates, blocks or amounts of the openings"),
         "channels that open with outgoing weights 0": Fault(
-            (("(network, gates, 0, *event, \"default\")", "(network, gates, 0, *event, \"zero\")"),), "repeat: "),
+            (("*event, arguments.open_start or \"default\")", "*event, \"zero\")"),), "repeat: "),
         "the growing network's start": Fault(
             (("        if arguments.start_from_growing:\n", "        if arguments.open_layers:\n"),), "repeat: "),
         "one channel that stays closed": Fault(

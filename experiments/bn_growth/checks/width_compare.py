@@ -58,7 +58,7 @@ TEST_IMAGES = 60
 #: Options that the harness has gained since 59343374, all off by default.
 NEW_OPTIONS = {"hidden_widths": None, "growth_amounts": None, "control_image_order": None,
                "open_layers": None, "open_amounts": None, "open_dates": None, "open_start": None,
-               "start_from_growing": False}
+               "start_from_growing": False, "open_epochs": None, "restart_dates": None}
 #: Parameters that the controls ended with (indices 315-324), copied from their records.
 CONTROL_PARAMETERS = (2124930, 2014274, 2045396, 2066144, 2076518, 1827574, 2041938, 2090350, 1990068, 1986610)
 
