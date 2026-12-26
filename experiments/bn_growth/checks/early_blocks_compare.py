@@ -105,6 +105,8 @@ def watched(path: Path, options: list[str], restarts: Sequence[int], batches: in
     gates: list[torch.Tensor] = []
     models: list[Any] = []
     start: list[list[torch.Tensor]] = []
+    #: The hidden weights at the end of the last epoch, by block.
+    last: list[list[torch.Tensor]] = []
     opened = [0] * BLOCKS
 
     def small_images(*arguments: Any) -> dict[str, torch.Tensor]:
@@ -127,6 +129,7 @@ def watched(path: Path, options: list[str], restarts: Sequence[int], batches: in
         models.append(model)
         start.extend([parameter.detach().clone() for _name, parameter, _dimension in block]
                      for block in opening.hidden_weights(model))
+        last.extend(start)
         gates.extend(close_channels(model))
         return gates
 
@@ -137,17 +140,28 @@ def watched(path: Path, options: list[str], restarts: Sequence[int], batches: in
         return record
 
     def channel_problems(number: int) -> list[str]:
-        """What is wrong with the hidden channels of a block at the end of an epoch."""
+        """What is wrong with the hidden channels of a block at the end of an epoch.
+
+        Every open channel must have other weights than at its start and than an epoch ago. Its gain and its bias are
+        single numbers, which can come back to an old value (a gain to exactly 1) by chance: those of a block count
+        together.
+        """
         found = []
-        for (name, parameter, dimension), before in zip(opening.hidden_weights(models[0])[number], start[number]):
-            now, then = parameter.detach().movedim(dimension, 0), before.movedim(dimension, 0)
-            closed, state = slice(opened[number], None), optimizers[-1].state.get(parameter, {})
+        weights = opening.hidden_weights(models[0])[number]
+        for (name, parameter, dimension), *earlier in zip(weights, start[number], last[number], strict=True):
+            now, then, previous = (tensor.movedim(dimension, 0) for tensor in (parameter.detach(), *earlier))
+            is_open, closed = slice(opened[number]), slice(opened[number], None)
+            state = optimizers[-1].state.get(parameter, {})
             if not torch.equal(now[closed], then[closed]):
                 found.append(f"closed channels: {name} moved")
             if any(state[key].movedim(dimension, 0)[closed].any() for key in ("exp_avg", "exp_avg_sq") if state):
                 found.append(f"closed channels: {name} have an optimizer state")
-            if any(torch.equal(now[channel], then[channel]) for channel in range(opened[number])):
+            pairs = [(now[is_open], other[is_open]) for other in (then, previous)] if opened[number] else []
+            if parameter.dim() > 1:
+                pairs = [channel for pair in pairs for channel in zip(*pair, strict=True)]
+            if any(torch.equal(*pair) for pair in pairs):
                 found.append(f"open channels: {name} did not train")
+        last[number] = [parameter.detach().clone() for _name, parameter, _dimension in weights]
         return found
 
     def recorded_epoch(network: Any, data: Any, arguments: Any, epoch: int, *others: Any) -> Any:
@@ -430,6 +444,13 @@ FAULTS: dict[str, dict[str, tuple[str, Fault]]] = {
         "one restart too few": ("N", Fault(((f"{LAST} + 1)", f"{LAST})"),), STEPS)),
         "a fresh optimizer that is not used": ("N", Fault(
             ((RESTART, RESTART.replace("optimizer = make", "_unused = make")),), STEPS)),
+        "a fresh optimizer without the gains of the hidden channels": ("N", Fault(
+            ((RESTART, RESTART + "                gains = {id(block.first_layer.post_layer_function[0].weight)\n"
+                                 "                         for block in model._growable_layers}\n"
+                                 "                optimizer = torch.optim.Adam([\n"
+                                 "                    parameter for parameter in model.parameters()\n"
+                                 "                    if id(parameter) not in gains], lr=learning_rate)\n"),),
+            "open channels: BatchNorm 0.weight did not train, after epoch 2")),
         "a fresh optimizer with the old state": ("N", Fault(
             ((RESTART, RESTART.replace("optimizer = make", "old_state = optimizer.state_dict()\n"
                                        "                optimizer = make")
@@ -459,6 +480,10 @@ FAULTS: dict[str, dict[str, tuple[str, Fault]]] = {
         **{f"gates that the network does not use, {arm}": (arm, Fault(
             (("register_forward_pre_hook(gated(gates[-1]))", "register_forward_pre_hook(gated(gates[-1].clone()))"),),
             "open channels that did not train, events [0, 1")) for arm in "BWN"},
+        "a gate whose last open channel stays shut": ("W", Fault(
+            (("(inputs[0] * gate, *inputs[1:])",
+              "(inputs[0] * gate * (gate.cumsum(1) < gate.sum()), *inputs[1:])"),),
+            "open channels: incoming weights did not train")),
         "closed channels that leak": ("N", Fault(
             (("        gates.append(torch.zeros(1, block.hidden_neurons, 1, 1, device",
               "        gates.append(torch.full((1, block.hidden_neurons, 1, 1), 1e-3, device"),), "closed channels: ")),

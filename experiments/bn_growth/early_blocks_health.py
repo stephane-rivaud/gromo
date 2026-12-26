@@ -15,7 +15,7 @@ of its seed (indices 574-579), the run whose channels all open late, from whose 
 5. it started from the same copied tensors, and the channels that an event of GD also opens have GD's medians of the
    outgoing weights, the gain and the bias at the opening, bit for bit;
 6. its channels open with BatchNorm gain 1 and bias 0, and outgoing weights of PyTorch's default size; an opening
-   after an epoch changes the test loss, and the open channels train;
+   after an epoch changes the test loss, and the median size of its outgoing weights changes in the next epoch;
 7. Adam restarted after each of the epochs after which GD restarted it: its number of steps, at the end of every epoch;
 8. until its openings first differ from its twin's, it is that run, bit for bit: ``W`` is GD through epoch 3, and
    ``B`` and ``N`` are each other through epoch 9. A difference is reported for both, and either may be the bad one;
