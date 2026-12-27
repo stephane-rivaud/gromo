@@ -137,9 +137,9 @@ def training_problems(run: Run) -> list[str]:
 
 def widening_problems(run: Run, plan: Plan) -> list[str]:
     """A missing or superfluous test without all the later channels, which only an arm that widens has."""
-    widens = any(channels[0] > 0 for channels in plan.ranges())
-    group = run["final_ablation"]["groups"].get("regrowths")
-    if (group is not None) != widens:
+    later = [event for event, channels in enumerate(plan.ranges()) if channels[0] > 0]
+    widens, group = bool(later), run["final_ablation"]["groups"].get("regrowths")
+    if (group is not None) != widens or (widens and group.get("events", later) != later):
         return ["the final ablation's group of later channels"]
     return ["the final ablation lacks the accuracy without the later channels"] if widens and any(
         True for _path in not_finite([group.get("recalibrated_accuracy")])) else []

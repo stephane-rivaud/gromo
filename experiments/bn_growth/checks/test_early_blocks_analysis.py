@@ -185,6 +185,29 @@ def late(seed: int, accuracy: float = 0.9) -> dict[str, Any]:
     return run | {"started_from_growing": ["post_net.4.weight", "post_net.4.bias"]}
 
 
+def reopened(run: dict[str, Any], openings: list[tuple[int, int, int, int]]) -> dict[str, Any]:
+    """The run with other openings (block, first and last-plus-one channel, epoch) and restarts after epochs 1-20."""
+    run["growth"] = []
+    for number, (block, first, last, date) in enumerate(openings):
+        event = {"event": number, "epoch": date, "layer_index": block, "added_neurons": last - first,
+                 "channel_range": [first, last], "rejected": False}
+        if date > 0:
+            epoch = run["epochs"][date - 1]
+            event |= {"test_loss_before": epoch["test_loss"], "test_accuracy_before": epoch["test_accuracy"],
+                      "test_loss_after": epoch["test_loss"] + 0.25, "test_accuracy_after": epoch["test_accuracy"]}
+        run["growth"].append(event)
+    run["final_ablation"]["events"] = run["final_ablation"]["events"][:len(openings)]
+    opening.with_channels(run, 0.25)
+    for event in run["growth"]:
+        outputs, width = width_analysis.OUTPUTS[event["layer_index"]], run["hidden_widths"][event["layer_index"]]
+        event["channels_installed"]["fan_out_new"] = 1.02 * (outputs / width / 3) ** 0.5
+    for epoch in run["epochs"]:
+        epoch["optimizer_steps"] = [390 * max(1, epoch["epoch"] - 20)]
+    run["open_channels"] = [max(last for grown, _first, last, _date in openings if grown == block)
+                            for block in range(8)]
+    return run
+
+
 def early(arm: str, seed: int, accuracy: float = 0.9) -> dict[str, Any]:
     """A run of a new arm. The openings of seed 0 are written out above; those of other seeds follow GD's record."""
     run, known = late(seed), late(seed)
@@ -196,27 +219,9 @@ def early(arm: str, seed: int, accuracy: float = 0.9) -> dict[str, Any]:
         openings = [(block, *channels, date) for block, channels, date in zip(plan.blocks, plan.ranges(), plan.dates)]
         options = {name: plan.options[name] for name in ("open_layers", "open_amounts", "open_epochs")}
     run["config"] |= options
-    run["growth"] = []
-    for number, (block, first, last, date) in enumerate(openings):
-        event = {"event": number, "epoch": date, "layer_index": block, "added_neurons": last - first,
-                 "channel_range": [first, last], "rejected": False}
-        if date > 0:
-            epoch = run["epochs"][date - 1]
-            event |= {"test_loss_before": epoch["test_loss"], "test_accuracy_before": epoch["test_accuracy"],
-                      "test_loss_after": epoch["test_loss"] + 0.25, "test_accuracy_after": epoch["test_accuracy"]}
-        run["growth"].append(event)
-    run["final_ablation"]["events"] = run["final_ablation"]["events"][:len(openings)]
     if arm != "B":
         run["final_ablation"]["groups"] = {}
-    opening.with_channels(run, 0.25)
-    for event in run["growth"]:
-        outputs, width = width_analysis.OUTPUTS[event["layer_index"]], run["hidden_widths"][event["layer_index"]]
-        event["channels_installed"]["fan_out_new"] = 1.02 * (outputs / width / 3) ** 0.5
-    for epoch in run["epochs"]:
-        epoch["optimizer_steps"] = [390 * max(1, epoch["epoch"] - 20)]
-    run["open_channels"] = [max(last for grown, _first, last, _date in openings if grown == block)
-                            for block in range(8)]
-    ending(run, accuracy)
+    ending(reopened(run, openings), accuracy)
     if arm == "B":
         run["final_ablation"]["groups"]["regrowths"]["recalibrated_accuracy"] = accuracy - 0.03
     return run
