@@ -293,8 +293,9 @@ def unit_arguments(old_harness: Path | None) -> None:
     report("U indices 0-580 are those of 6577f3f8, names included",
            ["no old harness"] if old_harness is None else index_problems(harness, module(old_harness, "harness_old")))
     report("U the submit script names every task", script_problems())
-    number = len(harness.followup_configurations())
-    check("U the stage ends at index 598", number == 599, f"{number} indices")
+    # A later stage follows, which ``early_widening_compare.py`` checks.
+    number, indices = 599, len(harness.followup_configurations())
+    check("U the harness holds the indices of the stage, 581-598", indices >= number, f"{indices} indices")
     parsed = [harness.parse_arguments(["--followup-index", str(index)]) for index in range(number)]
     report("U indices 581-598 are the plan's, on the sequences of 574-579", stage_problems(harness, parsed))
     arms = [(analysis.arm_of({"config": vars(arguments)}), arguments.seed) for arguments in parsed[581:]]
