@@ -42,6 +42,17 @@
 # --array=599-622 (two arms of seeds 0-9, and 581-586 for seeds 6-9). Its GPU check,
 # which the stage keeps, is --array=599,609,615,619; the other 20 runs are
 # --array=600-608,610-614,616-618,620-622.
+# TINY's widths, a thin start that TINY grows to a fixed size, are --array=623-632
+# (seeds 0-9); 643-652 share the same growth steps evenly over the blocks, at fixed
+# widths. 633-642 train the final widths of 623-632 from the start: submit them
+# after tiny_widths_health.py passed on those runs, with one --widths-source-dir
+# <job dir>/results per job that made them. 653-655 repeat the first nine epochs of
+# 537, 508 and 609. The GPU check, which the stage keeps, is
+# --array=623-624,643,653-655, then 633; the other runs are --array=625-632,644-652,
+# then 634-642 (all of P is --array=633-642). If a run of 623-632 has too little
+# memory, repeat it with --split-statistics 64. If a finished run of 623-632 was
+# discarded and repeated, submit the run of 633-642 of its seed alone, with only the
+# folder of the repeat.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU

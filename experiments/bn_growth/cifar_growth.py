@@ -165,6 +165,21 @@ Early blocks (follow-up indices from 581; plan in
   or not channels open. It also works without ``--open-layers``. Every epoch then records
   ``optimizer_steps``: how many steps Adam has taken by its end, since it last started.
 
+TINY's widths (follow-up indices from 623; plan in
+``docs/plans/2026-12-tiny-widths-plan.md`` of the analysis), for a growing network:
+
+* ``--start-widths`` and ``--target-widths``: start with these hidden widths, every weight
+  being that of the first channels of the network of ``--target-widths`` started with
+  ``--start-from-growing``. Growth ends at that network's number of hidden parameters;
+* ``--first-growth-epoch`` and ``--growths-per-date``: grow only from this epoch on, and
+  several times in a row at each date, each time with new statistics and scoring images;
+* ``--select-by neurons-equal-cost``: every growth step spends the same number of
+  parameters, whichever block it goes to. Every block's new neurons are scored at the
+  number of channels that the step buys there, and the best block gets them
+  (``equal_cost`` in the record, with what the whole score would have chosen);
+* ``--widths-from-index`` with ``--widths-source-dir``: a fixed-width network with the
+  widths that a finished run of this kind grew to (``final_widths`` in its record).
+
 Every run also records ``data_order``: a digest of the training images' random
 stream at the start of each epoch. Two runs with equal digests, seeds and batch
 settings train on the same images in the same order.
@@ -330,6 +345,9 @@ STAGE_PB_SINGLE = 315
 FIXED_GROWN, FIXED_SPREAD = 498, 508
 #: Follow-up index of the spread network of seed 0 whose channels open late, with PyTorch's default start.
 LATE_DEFAULT = 574
+#: Follow-up indices of seed 0: the spread sequence grown by TINY at the early dates (GT), and the network whose later
+#: channels open by epoch 8 (BW).
+EARLY_SPREAD, EARLY_WIDENED = 537, 609
 #: Hidden widths that stage PB's single-neuron runs grew to (indices 315-324, seeds 0-9), in the same order.
 GROWN_WIDTHS = (
     (64, 0, 476, 0, 0, 32, 32, 0),
@@ -372,6 +390,11 @@ CONTROL_THRESHOLD = 1e-3
 
 #: Outgoing weights of the channels that ``--open-layers`` opens.
 OPEN_STARTS = ("zero", "default")
+#: ``--select-by`` rules that measure the drop in loss of every block, and that compare blocks at equal parameters.
+DROP_RULES = ("drop-train", "drop-eval")
+EQUAL_COST_RULES = ("neurons-equal-cost",)
+#: Epochs from the first to the last after which TINY's widths grow, and its growth steps after each of them.
+TINY_WIDTH_DATES, TINY_WIDTH_STEPS = (3, 8), 4
 
 
 def hidden_parameters(widths: tuple[int, ...]) -> int:
@@ -501,10 +524,11 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                         "regrowth channels of the grown block whose gain is below TAU")
     parser.add_argument("--final-ablation", action="store_true",
                         help="after training, evaluate with each growth event's channels removed")
-    parser.add_argument("--select-by", choices=("score", "drop-train", "drop-eval"), default="score",
+    parser.add_argument("--select-by", choices=("score", *DROP_RULES, *EQUAL_COST_RULES), default="score",
                         help="grow the layer with the best first-order score (TINY), or the one "
                         "whose growth lowers the train-mode (installed) or eval-mode loss on the "
-                        "scoring batches the most (needs --line-search-all)")
+                        "scoring batches the most (needs --line-search-all), or the one whose new neurons score "
+                        "best when every layer gets the same number of parameters (needs --start-widths)")
     parser.add_argument("--held-out-search", action="store_true",
                         help="with --line-search-all, also measure every candidate's losses on "
                         "training images disjoint from the scoring images")
@@ -573,11 +597,28 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--open-start", choices=OPEN_STARTS, default=None,
                         help="outgoing weights of the channels that open at --open-dates or --open-epochs")
     parser.add_argument("--restart-dates", default=None, metavar="FIRST,LAST",
-                        help="with --hidden-widths: start a fresh Adam after each of these epochs (from 1), whether or "
-                        "not channels open, and record its steps")
+                        help="with --hidden-widths or --start-widths: start a fresh Adam after each of these epochs "
+                        "(from 1), whether or not channels open or grow, and record its steps")
     parser.add_argument("--start-from-growing", action="store_true",
                         help="with --hidden-widths: start the weights that the growing network of the same seed also "
                         "has from that network's")
+    parser.add_argument("--start-widths", default=None, metavar="W0,...,W7",
+                        help="with --select-by neurons-equal-cost: hidden widths at the start of a growing network, "
+                        "the first channels of the network of --target-widths")
+    parser.add_argument("--target-widths", default=None, metavar="W0,...,W7",
+                        help="with --start-widths: growth ends at the number of parameters of these hidden widths")
+    parser.add_argument("--first-growth-epoch", type=int, default=1,
+                        help="with --select-by neurons-equal-cost: do not grow before the end of this epoch (from 1)")
+    parser.add_argument("--growths-per-date", type=int, default=1,
+                        help="with --select-by neurons-equal-cost: growth steps in a row at each growth date")
+    parser.add_argument("--split-statistics", type=int, default=None, metavar="N",
+                        help="compute the growth statistics of the same images in batches of N, to save memory; "
+                        "rounding may then lead to other choices than without it")
+    parser.add_argument("--widths-from-index", type=int, default=None, metavar="INDEX",
+                        help="instead of --hidden-widths: the widths that the finished run of this follow-up index "
+                        "grew to (needs --widths-source-dir)")
+    parser.add_argument("--widths-source-dir", action="append", default=None, metavar="DIR",
+                        help="a folder with records of finished runs for --widths-from-index; may be repeated")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -589,7 +630,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         apply_followup_index(arguments)
     if arguments.force_from_run is not None and arguments.force_layers is not None:
         parser.error("--force-from-run and --force-layers are exclusive")
-    if arguments.select_by != "score":
+    if arguments.select_by in DROP_RULES:
         if not arguments.line_search_all:
             parser.error("--select-by drop-* needs --line-search-all")
         if arguments.force_layers is not None or arguments.force_from_run is not None:
@@ -607,11 +648,12 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     check_sequence_arguments(parser, arguments)
     check_opening_arguments(parser, arguments)
     check_restart_arguments(parser, arguments)
+    check_equal_cost_arguments(parser, arguments)
     if arguments.selection_cap is not None:
         if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
             parser.error("--selection-cap must be between 1 and --max-added-neurons")
         if arguments.select_by != "score":
-            parser.error("--selection-cap excludes --select-by drop-*")
+            parser.error("--selection-cap excludes every other --select-by")
         if arguments.force_layers is not None or arguments.force_from_run is not None:
             parser.error("--selection-cap excludes --force-layers and --force-from-run")
     if arguments.identity_gain_floor is not None:
@@ -763,19 +805,28 @@ def check_branch_arguments(parser: argparse.ArgumentParser, arguments: argparse.
 
 def fixed_widths(arguments: argparse.Namespace) -> tuple[int, ...] | None:
     """The widths of ``--hidden-widths``, None for a growing run."""
-    if arguments.hidden_widths is None:
-        return None
-    return tuple(int(width) for width in arguments.hidden_widths.split(","))
+    return None if arguments.hidden_widths is None else parsed_widths(arguments.hidden_widths)
+
+
+def parsed_widths(text: str) -> tuple[int, ...]:
+    """The hidden widths that an option holds, one per block."""
+    return tuple(int(width) for width in text.split(","))
 
 
 def check_fixed_width_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
     """Refuse widths that are not a ResNet-18's, and options that only a growing run has."""
-    if arguments.hidden_widths is None:
+    if arguments.hidden_widths is None and arguments.widths_from_index is None:
         return
-    try:
-        widths = fixed_widths(arguments)
-    except ValueError:
-        parser.error("--hidden-widths must be integers separated by commas")
+    if arguments.widths_from_index is not None:
+        # The widths are read when the run starts (see ``widths_of_run``).
+        if arguments.hidden_widths is not None:
+            parser.error("--widths-from-index and --hidden-widths are exclusive")
+        widths = BLOCK_CHANNELS
+    else:
+        try:
+            widths = fixed_widths(arguments)
+        except ValueError:
+            parser.error("--hidden-widths must be integers separated by commas")
     if len(widths) != len(BLOCK_CHANNELS) or min(widths) < 0 or max(widths) == 0:
         parser.error(f"--hidden-widths must be {len(BLOCK_CHANNELS)} widths of at least 0, not all 0")
     if arguments.model != "resnet18":
@@ -804,7 +855,58 @@ def grows_after(epoch: int, every: int, last: int) -> bool:
 def growth_dates(arguments: argparse.Namespace) -> list[int]:
     """The epochs (from 1) after which the run grows."""
     return [epoch for epoch in range(1, arguments.epochs + 1)
-            if grows_after(epoch, arguments.growth_every, arguments.last_growth_epoch)]
+            if epoch >= arguments.first_growth_epoch
+            and grows_after(epoch, arguments.growth_every, arguments.last_growth_epoch)]
+
+
+def equal_cost_amounts(arguments: argparse.Namespace, step: int, widths: Iterable[int]) -> tuple[int, ...]:
+    """The channels that growth step ``step`` (from 0) buys in each block of a network with these hidden widths.
+
+    The steps share the parameters between ``--start-widths`` and ``--target-widths`` equally. A step buys whole
+    channels, and what is left over goes to the next one: whatever the blocks, all steps up to this one spend less
+    than one channel fewer than their share.
+    """
+    start, target = (hidden_parameters(parsed_widths(text))
+                     for text in (arguments.start_widths, arguments.target_widths))
+    steps = len(growth_dates(arguments)) * arguments.growths_per_date
+    left = (step + 1) * (target - start) // steps - (hidden_parameters(tuple(widths)) - start)
+    return tuple(left // cost for cost in HIDDEN_CHANNEL_PARAMETERS)
+
+
+def check_equal_cost_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse a start, growth steps and a choice at equal parameters that do not belong together."""
+    if min(arguments.first_growth_epoch, arguments.growths_per_date, arguments.split_statistics or 1) < 1:
+        parser.error("--first-growth-epoch, --growths-per-date and --split-statistics must be at least 1")
+    if arguments.select_by not in EQUAL_COST_RULES:
+        if (arguments.start_widths, arguments.target_widths, arguments.first_growth_epoch,
+                arguments.growths_per_date) != (None, None, 1, 1):
+            parser.error("--start-widths, --target-widths, --first-growth-epoch and --growths-per-date need "
+                         "--select-by neurons-equal-cost")
+        return
+    if arguments.model != "resnet18" or arguments.optimizer != "adam" or arguments.statistical_threshold != 0:
+        parser.error("--select-by neurons-equal-cost needs --model resnet18, --optimizer adam and "
+                     "--statistical-threshold 0")
+    if arguments.start_widths is None or arguments.target_widths is None:
+        parser.error("--select-by neurons-equal-cost needs --start-widths and --target-widths")
+    try:
+        start, target = parsed_widths(arguments.start_widths), parsed_widths(arguments.target_widths)
+    except ValueError:
+        parser.error("--start-widths and --target-widths must be integers separated by commas")
+    if not len(start) == len(target) == len(BLOCK_CHANNELS) or min(start) < 1 or any(
+            first > last for first, last in zip(start, target)):
+        parser.error(f"--start-widths must be {len(BLOCK_CHANNELS)} widths of at least 1, none above --target-widths")
+    excluded = {
+        "--smoke": arguments.smoke, "--hidden-widths": arguments.hidden_widths is not None,
+        "--widths-from-index": arguments.widths_from_index is not None, "--pair-records": arguments.pair_records,
+        "--line-search-all": arguments.line_search_all, "--sign-rule": arguments.sign_rule is not None,
+        "--selection-cap": arguments.selection_cap is not None, "--force-layers": arguments.force_layers is not None,
+        "--force-from-run": arguments.force_from_run is not None, "--branch-event": arguments.branch_event is not None,
+    }
+    present = [option for option, value in excluded.items() if value]
+    if present:
+        parser.error(f"--select-by neurons-equal-cost excludes {', '.join(present)}")
+    if not growth_dates(arguments) or min(equal_cost_amounts(arguments, 0, start)) < 1:
+        parser.error("--select-by neurons-equal-cost: the first growth step must buy a channel in every block")
 
 
 def growth_amounts(arguments: argparse.Namespace) -> list[int] | None:
@@ -892,8 +994,8 @@ def check_restart_arguments(parser: argparse.ArgumentParser, arguments: argparse
     """Refuse restarts that do not fit the run, or whose steps would not be recorded."""
     if arguments.restart_dates is None:
         return
-    if arguments.hidden_widths is None or arguments.optimizer != "adam":
-        parser.error("--restart-dates needs --hidden-widths and --optimizer adam")
+    if (arguments.hidden_widths is None and arguments.start_widths is None) or arguments.optimizer != "adam":
+        parser.error("--restart-dates needs --hidden-widths or --start-widths, and --optimizer adam")
     try:
         dates = restart_dates(arguments)
     except ValueError:
@@ -1154,7 +1256,8 @@ def followup_configurations() -> list[dict[str, Any]]:
             "branch_event": None, "branch_set": None, "replicate_tag": None, "hidden_widths": None,
             "growth_amounts": None, "control_image_order": None, "open_layers": None, "open_amounts": None,
             "open_dates": None, "open_start": None, "start_from_growing": False,
-            "open_epochs": None, "restart_dates": None}
+            "open_epochs": None, "restart_dates": None, "start_widths": None, "target_widths": None,
+            "first_growth_epoch": 1, "growths_per_date": 1, "widths_from_index": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -1357,6 +1460,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations += opening_configurations(configurations)
     configurations += early_block_configurations(configurations)
     configurations += early_widening_configurations(configurations)
+    configurations += tiny_width_configurations(configurations)
     return configurations
 
 
@@ -1467,6 +1571,54 @@ def early_widening_configurations(configurations: list[dict[str, Any]]) -> list[
             for seed in which]
 
 
+def first_channels(seed: int) -> tuple[int, ...]:
+    """The channels that the first event of the spread sequence opens in each block: where BW and N start."""
+    _layers, amounts = spread_sequence(spread_widths(GROWN_WIDTHS[seed]))
+    return tuple(int(amount) for amount in amounts.split(",")[:len(BLOCK_CHANNELS)])
+
+
+def even_split_widths(start: tuple[int, ...], target: tuple[int, ...]) -> tuple[int, ...]:
+    """Hidden widths that share the parameters between ``start`` and ``target`` equally over the blocks, rounded."""
+    share = (hidden_parameters(target) - hidden_parameters(start)) / len(start)
+    return tuple(width + round(share / cost) for width, cost in zip(start, HIDDEN_CHANNEL_PARAMETERS, strict=True))
+
+
+def tiny_width_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The runs in which TINY chooses the widths, and their controls.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 623: the
+        network that TINY grows from BW's first channels to E's parameters (TG,
+        seeds 0-9), the fixed-width networks with TG's final widths (P) and with
+        the same parameters shared evenly over the blocks (R), seeds 0-9 each,
+        then the first nine epochs of GT, E and BW of seed 0, which must repeat
+        the finished runs 537, 508 and 609
+    """
+    control, seeds, first_index = configurations[STAGE_PB_SINGLE], range(len(GROWN_WIDTHS)), len(configurations)
+
+    def as_text(widths: tuple[int, ...]) -> str:
+        return ",".join(map(str, widths))
+
+    def grown(seed: int) -> dict[str, Any]:
+        first_date, last_date = TINY_WIDTH_DATES
+        return control | {
+            "seed": seed, "selection_cap": None, "pair_records": False, "statistical_threshold": 0.0,
+            "growth_every": 1, "first_growth_epoch": first_date, "last_growth_epoch": last_date,
+            "growths_per_date": TINY_WIDTH_STEPS, "control_image_order": "2,40",
+            "restart_dates": f"1,{len(SPREAD_LAYERS)}", "select_by": "neurons-equal-cost",
+            "start_widths": as_text(first_channels(seed)), "target_widths": as_text(spread_widths(GROWN_WIDTHS[seed]))}
+
+    fixed = [configurations[FIXED_SPREAD + seed] for seed in seeds]
+    return [*(grown(seed) for seed in seeds),
+            *(fixed[seed] | {"hidden_widths": None, "widths_from_index": first_index + seed} for seed in seeds),
+            *(fixed[seed] | {"hidden_widths": as_text(even_split_widths(
+                first_channels(seed), spread_widths(GROWN_WIDTHS[seed])))} for seed in seeds),
+            *(configurations[index] | {"stop_after_epoch": TINY_WIDTH_DATES[1] + 1}
+              for index in (EARLY_SPREAD, FIXED_SPREAD, EARLY_WIDENED))]
+
+
 def apply_followup_index(arguments: argparse.Namespace) -> None:
     """Set the run's configuration from ``--followup-index``.
 
@@ -1560,6 +1712,14 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_restart{arguments.restart_dates.replace(',', '-')}"
     if arguments.start_from_growing:
         name += "_growstart"
+    if arguments.start_widths is not None:
+        widths, dates = f"{arguments.start_widths};{arguments.target_widths}", growth_dates(arguments)
+        name += (f"_thin-{hashlib.sha1(widths.encode()).hexdigest()[:8]}"
+                 f"_d{dates[0]}-{dates[-1]}x{arguments.growths_per_date}")
+    if arguments.widths_from_index is not None:
+        name += f"_widths-of-{arguments.widths_from_index}"
+    if arguments.split_statistics is not None:
+        name += f"_split{arguments.split_statistics}"
     if arguments.replicate_tag is not None:
         name += f"_rep{arguments.replicate_tag}"
     return name
@@ -1771,6 +1931,66 @@ def copy_growing_start(model: nn.Module, name: str, device: torch.device, seed: 
             changed.append(key)
         parameters[key].copy_(start)
     return changed
+
+
+def hidden_widths_of(model: nn.Module) -> list[int]:
+    """The hidden width of every block, in the order of the growing layers."""
+    return [int(block.hidden_neurons) for block in model._growable_layers]
+
+
+@torch.no_grad()
+def build_thin_start(arguments: argparse.Namespace, device: torch.device) -> tuple[nn.Module, list[str]]:
+    """The growing network of ``--start-widths``: the first channels of the network of ``--target-widths``.
+
+    That network is built and started as with ``--start-from-growing``, so the thin one computes what it computes
+    while its other channels are closed. The global random stream is left where building that network leaves it.
+
+    Returns
+    -------
+    tuple[nn.Module, list[str]]
+        the thin network, and the names of the tensors that ``copy_growing_start`` changed
+
+    Raises
+    ------
+    RuntimeError
+        if the two networks do not have the same tensors, or the thin one another width than asked for
+    """
+    start, target = parsed_widths(arguments.start_widths), parsed_widths(arguments.target_widths)
+    whole = build_model(arguments.model, device, target)
+    changed = copy_growing_start(whole, arguments.model, device, arguments.seed)
+    with preserved_random_state(device):
+        model = build_model(arguments.model, device, start)
+    source, own = dict(whole.named_parameters()), dict(model.named_parameters())
+    if source.keys() != own.keys() or hidden_widths_of(model) != list(start):
+        raise RuntimeError(f"--start-widths: built {hidden_widths_of(model)}")
+    for key, parameter in own.items():
+        parameter.copy_(source[key][tuple(slice(size) for size in parameter.shape)])
+    return model, changed
+
+
+def widths_of_run(arguments: argparse.Namespace) -> tuple[str, dict[str, Any]]:
+    """The widths that the run of ``--widths-from-index`` grew to, as ``--hidden-widths``, and where they come from.
+
+    Raises
+    ------
+    ValueError
+        if there is no source folder, not exactly one finished run of that index in them, or it has another seed
+    """
+    found = []
+    for directory in arguments.widths_source_dir or []:
+        for path in sorted(Path(directory).glob("*.json")):
+            source = json.loads(path.read_text())
+            if source["config"].get("followup_index") == arguments.widths_from_index and source["status"] == "done":
+                found.append((path, source))
+    if len(found) != 1:
+        raise ValueError(f"--widths-from-index {arguments.widths_from_index}: {len(found)} finished runs in "
+                         f"{arguments.widths_source_dir}")
+    path, source = found[0]
+    if source["config"]["seed"] != arguments.seed:
+        raise ValueError(f"--widths-from-index: {path} has seed {source['config']['seed']}")
+    return ",".join(map(str, source["final_widths"])), {
+        "path": str(path), "run": source["run"], "host": source["environment"]["host"],
+        "gromo_sha": source["environment"]["gromo_sha"], "final_parameters": source["final_parameters"]}
 
 
 def close_channels(model: nn.Module) -> list[torch.Tensor]:
@@ -2498,6 +2718,48 @@ def capped_scores(model: nn.Module, cap: int, threshold: float | None = None) ->
         finally:
             second_layer.eigenvalues_extension = singular_values
     return torch.stack(scores)
+
+
+def equal_cost_choice(model: nn.Module, rule: str, amounts: tuple[int, ...]) -> dict[str, Any]:
+    """Every growing layer's score with its own number of new neurons, and the layer that ``rule`` grows.
+
+    ``amounts`` holds the neurons that the same parameters buy in each layer; the proposals must hold at least as
+    many. gromo keeps the largest singular values, so a layer's score with fewer neurons is its own score read with
+    the first ones, as in ``capped_scores``. Nothing is changed on exit.
+
+    Returns
+    -------
+    dict[str, Any]
+        ``neurons``, the part of the score of the new neurons, and ``score``, the whole one, by layer; ``choices``,
+        the best layer by each; ``index``, the layer that ``rule`` grows; and all ``singular_values`` of every layer
+
+    Raises
+    ------
+    RuntimeError
+        if a layer has fewer directions than asked for, unsorted singular values, or a score that is not finite
+    """
+    neurons, whole, spectra = [], [], []
+    for index, (layer, amount) in enumerate(zip(model._growing_layers, amounts, strict=True)):
+        second_layer = growth_target(layer)[1]
+        proposed = second_layer.eigenvalues_extension
+        if proposed is None or len(proposed) < amount:
+            raise RuntimeError(f"equal cost: {0 if proposed is None else len(proposed)} neurons proposed for layer "
+                               f"{index}, {amount} asked for")
+        if bool((proposed[1:] > proposed[:-1]).any()):
+            raise RuntimeError(f"equal cost: the singular values of layer {index} are not sorted")
+        second_layer.eigenvalues_extension = proposed[:amount]
+        try:
+            neurons.append(float(second_layer.new_neurons_fo_improvement))
+            whole.append(float(layer.first_order_improvement))
+        finally:
+            second_layer.eigenvalues_extension = proposed
+        spectra.append(_compact(second_layer.growth_spectra["extension"]["singular_values"]))
+    if not all(map(math.isfinite, (*neurons, *whole))):
+        raise RuntimeError(f"equal cost: scores {neurons} and {whole}")
+    choices = {name: max(range(len(scores)), key=scores.__getitem__)
+               for name, scores in (("neurons", neurons), ("score", whole))}
+    return {"rule": rule, "amounts": list(amounts), "neurons": neurons, "score": whole, "choices": choices,
+            "index": choices[{"neurons-equal-cost": "neurons"}[rule]], "singular_values": spectra}
 
 
 def sign_flips(fractions: torch.Tensor, rule: str) -> torch.Tensor:
@@ -3358,6 +3620,7 @@ def grow_once(
     pair_counts: dict[int, int] | None = None,
     neurons_only: bool = False,
     amount: int | None = None,
+    amounts: tuple[int, ...] | None = None,
 ) -> tuple[dict[str, Any], nn.Module]:
     """One TINY growth event, scored and measured.
 
@@ -3412,6 +3675,13 @@ def grow_once(
     largest one) and ``control_rule`` (every layer's score and the choice under
     the rule of stage PB's single neurons, whatever the amount).
 
+    ``amounts`` (``--select-by neurons-equal-cost``) is how many neurons each layer
+    would get instead: ``equal_cost_choice`` picks the layer (``equal_cost`` in the
+    record), which then grows as with ``amount``, from the same statistics. It is
+    a free choice, so ``forced`` stays false. In ``first_order_improvements`` and
+    ``new_neuron_improvements``, and so in ``free_choice_index``, the other layers
+    have as many neurons as the largest of ``amounts``: only ``equal_cost`` compares.
+
     Returns
     -------
     tuple[dict[str, Any], nn.Module]
@@ -3423,7 +3693,7 @@ def grow_once(
     IndexError
         if ``forced_index`` is not a growing layer
     ValueError
-        if ``amount`` is given without ``forced_index``
+        if ``amount`` is given without ``forced_index``, or ``amounts`` with either
     RuntimeError
         if ``amount`` neurons cannot be installed: fewer were proposed, or no
         amplitude above 0 has a finite loss
@@ -3432,6 +3702,9 @@ def grow_once(
 
     if amount is not None and forced_index is None:
         raise ValueError("a number of neurons needs a forced layer")
+    if amounts is not None and forced_index is not None:
+        raise ValueError("a choice at equal cost excludes a forced layer")
+    forced = forced_index is not None
 
     dtype = torch.float64 if arguments.update_dtype == "float64" else torch.float32
     mode = arguments.scoring
@@ -3447,19 +3720,27 @@ def grow_once(
             loss.backward()
             model.update_computation()
 
-        def propose(cap: int) -> None:
-            model.compute_optimal_updates(
+        def propose(cap: int, proposing: nn.Module = model) -> None:
+            proposing.compute_optimal_updates(
                 maximum_added_neurons=cap,
                 statistical_threshold=arguments.statistical_threshold,
                 dtype=dtype,
-                collect_spectra=amount is not None,
+                collect_spectra=amount is not None or amounts is not None,
             )
 
         proposals = None
         if arguments.pair_search_all and arguments.pair_search_cap != arguments.max_added_neurons:
             propose(arguments.pair_search_cap)
             proposals = current_proposals(model)
-        propose(arguments.max_added_neurons if amount is None else amount)
+        if amounts is not None:
+            propose(max(amounts))
+            record["equal_cost"] = equal_cost_choice(model, arguments.select_by, amounts)
+            forced_index = record["equal_cost"]["index"]
+            amount = amounts[forced_index]
+            # Only the layer that grows needs its proposal again, with its own number of neurons.
+            propose(amount, model._growing_layers[forced_index])
+        else:
+            propose(arguments.max_added_neurons if amount is None else amount)
         if arguments.pair_search_all and proposals is None:
             proposals = current_proposals(model)
         model.reset_computation()
@@ -3519,7 +3800,7 @@ def grow_once(
                 proposals, record["line_search_all"], slope_batches,
             )
     chosen_by_drop = None
-    if arguments.select_by != "score" and forced_index is None:
+    if arguments.select_by in DROP_RULES and forced_index is None:
         chosen_by_drop, record["selection"] = choose_by_drop(
             record["line_search_all"], arguments.select_by
         )
@@ -3540,7 +3821,7 @@ def grow_once(
     record.update(
         layer_index=int(selected),
         layer_name=str(getattr(second_layer, "name", type(layer).__name__)),
-        forced=forced_index is not None,
+        forced=forced,
         free_choice_index=int(free_choice),
         first_order_improvements=improvements,
         parameter_update_decreases=parameter_parts,
@@ -3835,6 +4116,8 @@ class GrowthInputs(NamedTuple):
     test_before: tuple[float, float]
     #: New neurons of ``--growth-amounts``.
     amount: int | None = None
+    #: New neurons that each layer would get, for a choice at equal cost.
+    amounts: tuple[int, ...] | None = None
 
 
 def grow_network(
@@ -3864,7 +4147,7 @@ def grow_network(
     growth_record, grown_layer = grow_once(
         model, arguments, inputs.statistics, inputs.scoring,
         inputs.survival_probe, inputs.amplitudes, inputs.forced_index, tracked_channels,
-        inputs.held_out, inputs.test, pair_counts, neurons_only, inputs.amount,
+        inputs.held_out, inputs.test, pair_counts, neurons_only, inputs.amount, inputs.amounts,
     )
     data["train_x"] = data["train_x"].to(device)
     if "channel_range" in growth_record:
@@ -4001,6 +4284,17 @@ def finish_epoch(
     if arguments.pair_records:
         record["neurons"] = new_neuron_states(model, tracked_channels, pair_counts, neuron_probe)
     return record
+
+
+def draw_statistics(
+    data: dict[str, torch.Tensor], arguments: argparse.Namespace, generator: torch.Generator
+) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    """The training batches of a growth event's statistics, split into smaller ones with ``--split-statistics``."""
+    batches = list(itertools.islice(training_batches(data, arguments.batch_size, generator), arguments.stats_batches))
+    if arguments.split_statistics is None:
+        return batches
+    return [part for images, labels in batches
+            for part in zip(images.split(arguments.split_statistics), labels.split(arguments.split_statistics))]
 
 
 def make_optimizer(model: nn.Module, arguments: argparse.Namespace, learning_rate: float) -> torch.optim.Optimizer:
@@ -5132,10 +5426,15 @@ def main(argv: list[str] | None = None) -> int:
 
     started = time.time()
     try:
+        if arguments.widths_from_index is not None:
+            arguments.hidden_widths, payload["widths_source"] = widths_of_run(arguments)
         widths = fixed_widths(arguments)
-        model = build_model(arguments.model, device, widths)
+        if arguments.start_widths is None:
+            model = build_model(arguments.model, device, widths)
+        else:
+            model, payload["started_from_growing"] = build_thin_start(arguments, device)
         if widths is not None:
-            payload["hidden_widths"] = [int(block.hidden_neurons) for block in model._growable_layers]
+            payload["hidden_widths"] = hidden_widths_of(model)
             if payload["hidden_widths"] != list(widths):
                 raise RuntimeError(f"--hidden-widths: built {payload['hidden_widths']}")
         if arguments.start_from_growing:
@@ -5156,7 +5455,7 @@ def main(argv: list[str] | None = None) -> int:
         openings = {date: event for date, event in zip(schedule, events, strict=True) if date}
         payload["growth"] += [open_channels(network, gates, 0, *event, arguments.open_start or "default")
                               for date, event in zip(schedule, events, strict=True) if date == 0]
-        restarts = restart_dates(arguments)
+        restarts, dates = restart_dates(arguments), growth_dates(arguments)
         steps_since_install: int | None = None
         data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
         # The same test images at every logging step, taken without a random draw.
@@ -5203,12 +5502,9 @@ def main(argv: list[str] | None = None) -> int:
                                 peak_memory_train_gib=train_peak)
             if restarts:
                 epoch_record["optimizer_steps"] = optimizer_steps(optimizer)
-            grows = grows_after(epoch + 1, arguments.growth_every, arguments.last_growth_epoch)
+            grows = epoch + 1 in dates
             if grows:
-                statistics_batches = list(
-                    itertools.islice(training_batches(data, arguments.batch_size, statistics_generator),
-                                     arguments.stats_batches)
-                )
+                statistics_batches = draw_statistics(data, arguments, statistics_generator)
             if order_dates is not None and grows_after(epoch + 1, *order_dates):
                 # A run that grows at these dates draws its statistics batches here. Drawing them, unused,
                 # leaves the training images of the next epochs in that run's order.
@@ -5219,93 +5515,104 @@ def main(argv: list[str] | None = None) -> int:
                 # Drawn all the same: the next epochs' images then come in the order of a growing run's.
                 del statistics_batches
             elif grows:
-                selection = torch.randperm(
-                    data["train_x"].shape[0], generator=probe_generator, device=device
-                )[: arguments.scoring_batches * arguments.scoring_batch_size]
-                scoring_batches = [
-                    (data["train_x"][chunk], data["train_y"][chunk])
-                    for chunk in selection.split(arguments.scoring_batch_size)
-                ]
-                probe = torch.randperm(
-                    data["test_x"].shape[0], generator=probe_generator, device=device
-                )[: arguments.scoring_batch_size]
-                held_out_batches = None
-                if arguments.held_out_search:
-                    # Training images disjoint from the scoring images, sliced
-                    # while the training images are still on the device.
-                    order = torch.randperm(
-                        data["train_x"].shape[0], generator=held_out_generator, device=device
-                    )
-                    held_out = order[~torch.isin(order, selection)][
-                        : arguments.scoring_batches * arguments.scoring_batch_size
-                    ]
-                    if torch.isin(held_out, selection).any():
-                        raise RuntimeError("held-out images overlap the scoring images")
-                    held_out_batches = [
+                for step in range(arguments.growths_per_date):
+                    if step > 0:
+                        # The next step in a row sees new images, and what the last one left.
+                        statistics_batches = draw_statistics(data, arguments, statistics_generator)
+                        test_before = growth_record["test_loss_after"], growth_record["test_accuracy_after"]
+                    else:
+                        test_before = test_loss, test_accuracy
+                    selection = torch.randperm(
+                        data["train_x"].shape[0], generator=probe_generator, device=device
+                    )[: arguments.scoring_batches * arguments.scoring_batch_size]
+                    scoring_batches = [
                         (data["train_x"][chunk], data["train_y"][chunk])
-                        for chunk in held_out.split(arguments.scoring_batch_size)
+                        for chunk in selection.split(arguments.scoring_batch_size)
                     ]
-                    del order, held_out
-                test_batches = None
-                if arguments.pair_records:
-                    limit = arguments.limit_test_batches or len(data["test_x"])
-                    test_batches = list(zip(data["test_x"].split(arguments.eval_batch_size),
-                                            data["test_y"].split(arguments.eval_batch_size)))[:limit]
-                reset_peak_memory(device)
-                saved_state = (
-                    optimizer_state_by_name(model, optimizer)
-                    if arguments.keep_optimizer_state else None
-                )
-                event = len(payload["growth"])
-                forced_index = (
-                    forced_layers[event]
-                    if forced_layers is not None and event < len(forced_layers)
-                    else None
-                )
-                growth_inputs = GrowthInputs(
-                    event, epoch, statistics_batches, scoring_batches, data["test_x"][probe], amplitudes,
-                    forced_index, held_out_batches, test_batches, neuron_probe, (test_loss, test_accuracy),
-                    None if amounts is None else amounts[event],
-                )
-                del statistics_batches, scoring_batches, held_out_batches, test_batches
-                if event == arguments.branch_event:
-                    # The arms take over: this trajectory ends before the event.
-                    payload["epochs"].append(epoch_record)
-                    payload["branch"] = {}
-
-                    def save_branch() -> None:
-                        payload["seconds"] = time.time() - started
-                        write_json(output_path, payload)
-
-                    save_branch()
-                    run_branches(
-                        network, optimizer, arguments, data, growth_inputs, selection,
-                        {"training": generator, "probe": probe_generator, "held_out": held_out_generator},
-                        base_lr, payload["branch"], save_branch,
+                    probe = torch.randperm(
+                        data["test_x"].shape[0], generator=probe_generator, device=device
+                    )[: arguments.scoring_batch_size]
+                    held_out_batches = None
+                    if arguments.held_out_search:
+                        # Training images disjoint from the scoring images, sliced
+                        # while the training images are still on the device.
+                        order = torch.randperm(
+                            data["train_x"].shape[0], generator=held_out_generator, device=device
+                        )
+                        held_out = order[~torch.isin(order, selection)][
+                            : arguments.scoring_batches * arguments.scoring_batch_size
+                        ]
+                        if torch.isin(held_out, selection).any():
+                            raise RuntimeError("held-out images overlap the scoring images")
+                        held_out_batches = [
+                            (data["train_x"][chunk], data["train_y"][chunk])
+                            for chunk in held_out.split(arguments.scoring_batch_size)
+                        ]
+                        del order, held_out
+                    test_batches = None
+                    if arguments.pair_records:
+                        limit = arguments.limit_test_batches or len(data["test_x"])
+                        test_batches = list(zip(data["test_x"].split(arguments.eval_batch_size),
+                                                data["test_y"].split(arguments.eval_batch_size)))[:limit]
+                    reset_peak_memory(device)
+                    saved_state = (
+                        optimizer_state_by_name(model, optimizer)
+                        if arguments.keep_optimizer_state else None
                     )
-                    break
-                growth_record = grow_network(network, arguments, data, growth_inputs)
-                accuracy_after = growth_record["test_accuracy_after"]
-                steps_since_install = 0 if "neuron_steps" in growth_record else None
-                del growth_inputs
-                payload["growth"].append(growth_record)
-                epoch_record["parameters_after_growth"] = growth_record["parameters"]
-                optimizer = make_optimizer(model, arguments, learning_rate)
-                if saved_state is not None:
-                    growth_record["optimizer_state"] = carry_optimizer_state(
-                        model, optimizer, saved_state
+                    event = len(payload["growth"])
+                    forced_index = (
+                        forced_layers[event]
+                        if forced_layers is not None and event < len(forced_layers)
+                        else None
                     )
-                    del saved_state
-                gap = growth_record["gap_train"]
-                print(
-                    f"epoch {epoch + 1}: grew {growth_record['layer_name']}"
-                    f"{' (forced)' if growth_record['forced'] else ''} "
-                    f"+{growth_record['added_neurons']} s*={growth_record['amplitude']:.4g} "
-                    f"rejected={growth_record['rejected']} "
-                    f"gap_train={'-' if gap is None else f'{gap:.4g}'} "
-                    f"test {test_accuracy:.4f}->{accuracy_after:.4f}",
-                    flush=True,
-                )
+                    growth_inputs = GrowthInputs(
+                        event, epoch, statistics_batches, scoring_batches, data["test_x"][probe], amplitudes,
+                        forced_index, held_out_batches, test_batches, neuron_probe, test_before,
+                        None if amounts is None else amounts[event],
+                        None if arguments.start_widths is None
+                        else equal_cost_amounts(arguments, event, hidden_widths_of(model)),
+                    )
+                    del statistics_batches, scoring_batches, held_out_batches, test_batches
+                    if event == arguments.branch_event:
+                        # The arms take over: this trajectory ends before the event.
+                        payload["epochs"].append(epoch_record)
+                        payload["branch"] = {}
+
+                        def save_branch() -> None:
+                            payload["seconds"] = time.time() - started
+                            write_json(output_path, payload)
+
+                        save_branch()
+                        run_branches(
+                            network, optimizer, arguments, data, growth_inputs, selection,
+                            {"training": generator, "probe": probe_generator, "held_out": held_out_generator},
+                            base_lr, payload["branch"], save_branch,
+                        )
+                        break
+                    growth_record = grow_network(network, arguments, data, growth_inputs)
+                    accuracy_after = growth_record["test_accuracy_after"]
+                    steps_since_install = 0 if "neuron_steps" in growth_record else None
+                    del growth_inputs
+                    payload["growth"].append(growth_record)
+                    epoch_record["parameters_after_growth"] = growth_record["parameters"]
+                    optimizer = make_optimizer(model, arguments, learning_rate)
+                    if saved_state is not None:
+                        growth_record["optimizer_state"] = carry_optimizer_state(
+                            model, optimizer, saved_state
+                        )
+                        del saved_state
+                    gap = growth_record["gap_train"]
+                    print(
+                        f"epoch {epoch + 1}: grew {growth_record['layer_name']}"
+                        f"{' (forced)' if growth_record['forced'] else ''} "
+                        f"+{growth_record['added_neurons']} s*={growth_record['amplitude']:.4g} "
+                        f"rejected={growth_record['rejected']} "
+                        f"gap_train={'-' if gap is None else f'{gap:.4g}'} "
+                        f"test {test_before[1]:.4f}->{accuracy_after:.4f}",
+                        flush=True,
+                    )
+            if "branch" in payload:
+                break
             if epoch + 1 in openings:
                 opening = open_channels(network, gates, epoch + 1, *openings[epoch + 1], arguments.open_start)
                 loss_after, accuracy_after = evaluate(
@@ -5335,6 +5642,8 @@ def main(argv: list[str] | None = None) -> int:
             final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
             payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
             payload["final_parameters"] = count_parameters(model)
+            if arguments.start_widths is not None:
+                payload["final_widths"] = hidden_widths_of(model)
             if gates:
                 payload["open_channels"] = [int(gate.sum().item()) for gate in gates]
         payload["rejected_events"] = sum(1 for event in payload["growth"] if event["rejected"])
