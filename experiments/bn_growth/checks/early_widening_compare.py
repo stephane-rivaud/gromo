@@ -9,7 +9,8 @@ entry of ``PARTS`` runs in turn (about seven minutes); the parts do not depend o
 about two. Exit code 0 only if every check passes.
 
 * ``arguments`` parses only: the code that trains is that of the finished runs, indices 0-598 keep their options and
-  names, and the new ones are the plan's.
+  names, and the new ones are the plan's. It holds for the commit that added these runs: later ones have more runs and
+  options, and ``tiny_widths_compare.py`` checks that indices 0-622 keep theirs.
 * ``seed0``, ``seed6`` and ``seed9`` run the new indices of a seed at their real widths, to the end of the restarts and
   beyond, and compare every weight and buffer after every epoch, which the records of the GPU runs do not hold.
 * ``faults-*`` run copies of the harness with one fault each. The health check or the comparison of the tensors must
