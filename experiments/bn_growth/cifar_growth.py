@@ -1124,6 +1124,15 @@ def followup_configurations() -> list[dict[str, Any]]:
     * 587-592 (W): each block opens once, at its full width, when 574-579 open it;
     * 593-598 (N): the first channels only, open from the start.
 
+    Early widening (indices 599-622, plan in
+    ``docs/plans/2026-12-early-widening-plan.md`` of the analysis): the same start
+    and restarts, on the networks of 508-517:
+
+    * 599-608 (ER, seeds 0-9): every channel of 581-586 open from the start;
+    * 609-618 (BW, seeds 0-9): the first channels of every block from the start,
+      the others of a block at once, when 587-592 open it;
+    * 619-622 (B, seeds 6-9): more seeds of 581-586.
+
     Returns
     -------
     list[dict[str, Any]]
@@ -1347,6 +1356,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations += procedure_configurations(configurations[STAGE_PB_SINGLE])
     configurations += opening_configurations(configurations)
     configurations += early_block_configurations(configurations)
+    configurations += early_widening_configurations(configurations)
     return configurations
 
 
@@ -1421,6 +1431,40 @@ def early_block_configurations(configurations: list[dict[str, Any]]) -> list[dic
     late = configurations[LATE_DEFAULT:LATE_DEFAULT + len(GROWN_SEQUENCES)]
     return [run | {"open_dates": None, "restart_dates": f"1,{events}"} | openings(arm, run["hidden_widths"])
             for arm in "BWN" for run in late]
+
+
+def early_widening_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The early-widening runs: the start and the restarts of the early-block runs, with other opening times.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 599: the
+        spread sequence with every channel open from the start (ER, seeds 0-9),
+        then with the later channels of a block open all at once, after the epoch
+        after which W opens that block (BW, seeds 0-9), then the runs B of the
+        seeds that the early-block runs lack (6-9)
+    """
+    blocks, events = len(BLOCK_CHANNELS), len(SPREAD_LAYERS)
+    seeds, later = range(len(GROWN_WIDTHS)), range(blocks + 1, events + 1)
+
+    def network(arm: str, seed: int) -> dict[str, Any]:
+        fixed = configurations[FIXED_SPREAD + seed]
+        layers, amounts = spread_sequence(spread_widths(GROWN_WIDTHS[seed]))
+        dates = [0] * blocks + (list(later) if arm == "B" else [0] * len(later))
+        if arm == "BW":
+            first = [int(amount) for amount in amounts.split(",")[:blocks]]
+            widths = [int(width) for width in fixed["hidden_widths"].split(",")]
+            missing = [width - amount for width, amount in zip(widths, first, strict=True)]
+            widened = [block for block in range(blocks) if missing[block]]
+            layers = ",".join(map(str, [*range(blocks), *widened]))
+            amounts = ",".join(map(str, [*first, *(missing[block] for block in widened)]))
+            dates = [0] * blocks + [block + 1 for block in widened]
+        return fixed | {"open_layers": layers, "open_amounts": amounts, "open_epochs": ",".join(map(str, dates)),
+                        "open_start": "default", "start_from_growing": True, "restart_dates": f"1,{events}"}
+
+    return [network(arm, seed) for arm, which in (("ER", seeds), ("BW", seeds), ("B", seeds[len(GROWN_SEQUENCES):]))
+            for seed in which]
 
 
 def apply_followup_index(arguments: argparse.Namespace) -> None:

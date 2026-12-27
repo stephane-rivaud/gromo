@@ -38,6 +38,10 @@
 # The early blocks, late channels with a default start and other opening times, are
 # --array=581-598 (three arms of seeds 0-5). Their GPU check, which the stage keeps,
 # is --array=581,587,593; the other 15 runs are --array=582-586,588-592,594-598.
+# The early widening, the same start and restarts with earlier openings, is
+# --array=599-622 (two arms of seeds 0-9, and 581-586 for seeds 6-9). Its GPU check,
+# which the stage keeps, is --array=599,609,615,619; the other 20 runs are
+# --array=600-608,610-614,616-618,620-622.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
