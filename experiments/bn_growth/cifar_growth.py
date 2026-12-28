@@ -180,6 +180,14 @@ TINY's widths (follow-up indices from 623; plan in
 * ``--widths-from-index`` with ``--widths-source-dir``: a fixed-width network with the
   widths that a finished run of this kind grew to (``final_widths`` in its record).
 
+CIFAR-100 (follow-up indices from 689; plan in
+``docs/plans/2026-12-cifar100-plan.md`` of the analysis), for networks of ``--hidden-widths``:
+
+* ``--cifar100`` with ``--cifar100-root``: train and test on CIFAR-100, with 100 outputs. The files are
+  read only if they are the published ones (MD5), and never downloaded. The record then also holds the
+  ``dataset``, and the loss and accuracy on the plain training images at the end (``final_train``). The
+  outputs on the test images are saved beside it (``test_outputs`` names the file).
+
 Every run also records ``data_order``: a digest of the training images' random
 stream at the start of each epoch. Two runs with equal digests, seeds and batch
 settings train on the same images in the same order.
@@ -229,6 +237,11 @@ CIFAR10_URL = "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz"
 CIFAR10_MD5 = "c58f30108f718f92721af3b95e74349a"
 CIFAR10_MEAN = (0.4914, 0.4822, 0.4465)
 CIFAR10_STD = (0.2470, 0.2435, 0.2616)
+#: MD5 of the files of CIFAR-100 (``cifar-100-python``), and mean and deviation of its training images, by channel.
+CIFAR100_MD5 = {"train": "16019d7e3df5f24257cddd939b257f8d", "test": "f0ef6b0ae62326f3e7ffdfab6717acfc"}
+CIFAR100_MEAN = (0.5071, 0.4865, 0.4409)
+CIFAR100_STD = (0.2673, 0.2564, 0.2762)
+CIFAR10_CLASSES, CIFAR100_CLASSES = 10, 100
 DEFAULT_AMPLITUDES = tuple([0.0] + [2.0**k for k in range(-8, 11)])
 ARMS = (("baseline", "eval"), ("V3", "eval"), ("baseline", "train"), ("V3", "train"))
 GRID_MODELS = ("resnet18", "resnet18post")
@@ -395,8 +408,9 @@ DROP_RULES = ("drop-train", "drop-eval")
 EQUAL_COST_RULES = ("neurons-equal-cost",)
 #: Epochs from the first to the last after which TINY's widths grow, and its growth steps after each of them.
 TINY_WIDTH_DATES, TINY_WIDTH_STEPS = (3, 8), 4
-#: Follow-up index of seed 0's network that TINY grows from a thin start (TG).
-TINY_GROWN = 623
+#: Follow-up indices of seed 0: the network that TINY grows from a thin start (TG), and the fixed-width network whose
+#: new parameters are shared evenly over the blocks (R).
+TINY_GROWN, EVEN_SPLIT = 623, 643
 #: Seeds of the runs that grow TG's networks again. Seed ``10 + s`` has the start and the final size of seed ``s``.
 CAUSE_SEEDS = range(10, 20)
 #: Training batches that refresh the BatchNorm statistics before the scores of ``--refreshed-scores``.
@@ -485,6 +499,10 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--data-root", default=os.environ.get("CIFAR10_ROOT", "dataset"))
     parser.add_argument("--download", action="store_true",
                         help="download CIFAR-10 into --data-root if it is missing")
+    parser.add_argument("--cifar100", action="store_true",
+                        help="train on CIFAR-100 instead of CIFAR-10 (needs --hidden-widths and --cifar100-root)")
+    parser.add_argument("--cifar100-root", default=None, metavar="DIR",
+                        help="the folder that holds cifar-100-python; only read, and recorded, with --cifar100")
     parser.add_argument("--output-dir", default=None,
                         help="default: $MARGARET_JOB_DIR/results or ./results")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -659,6 +677,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--held-out-search needs --line-search-all")
     if arguments.sign_search_all and (not arguments.line_search_all or arguments.sign_rule is None):
         parser.error("--sign-search-all needs --line-search-all and --sign-rule")
+    check_dataset_arguments(parser, arguments)
     check_pair_arguments(parser, arguments)
     check_branch_arguments(parser, arguments)
     check_fixed_width_arguments(parser, arguments)
@@ -743,6 +762,20 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     if arguments.stop_after_epoch is not None and arguments.stop_after_epoch > arguments.epochs:
         parser.error("--stop-after-epoch is after the last epoch")
     return arguments
+
+
+def check_dataset_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse CIFAR-100 for a network that grows, or without its folder."""
+    if not arguments.cifar100:
+        # The job script names the folder for every run; the record of a CIFAR-10 run does not hold it.
+        arguments.cifar100_root = None
+        return
+    if arguments.hidden_widths is None:
+        parser.error("--cifar100 needs --hidden-widths: no growing network was tried on it")
+    if arguments.cifar100_root is None:
+        parser.error("--cifar100 needs --cifar100-root")
+    if arguments.download:
+        parser.error("--download is for CIFAR-10 only")
 
 
 def check_pair_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
@@ -1514,6 +1547,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations += early_widening_configurations(configurations)
     configurations += tiny_width_configurations(configurations)
     configurations += growth_cause_configurations(configurations)
+    configurations += cifar100_configurations(configurations)
     return configurations
 
 
@@ -1609,19 +1643,26 @@ def early_widening_configurations(configurations: list[dict[str, Any]]) -> list[
         fixed = configurations[FIXED_SPREAD + seed]
         layers, amounts = spread_sequence(spread_widths(GROWN_WIDTHS[seed]))
         dates = [0] * blocks + (list(later) if arm == "B" else [0] * len(later))
+        openings = {"open_layers": layers, "open_amounts": amounts, "open_epochs": ",".join(map(str, dates))}
         if arm == "BW":
-            first = [int(amount) for amount in amounts.split(",")[:blocks]]
-            widths = [int(width) for width in fixed["hidden_widths"].split(",")]
-            missing = [width - amount for width, amount in zip(widths, first, strict=True)]
-            widened = [block for block in range(blocks) if missing[block]]
-            layers = ",".join(map(str, [*range(blocks), *widened]))
-            amounts = ",".join(map(str, [*first, *(missing[block] for block in widened)]))
-            dates = [0] * blocks + [block + 1 for block in widened]
-        return fixed | {"open_layers": layers, "open_amounts": amounts, "open_epochs": ",".join(map(str, dates)),
-                        "open_start": "default", "start_from_growing": True, "restart_dates": f"1,{events}"}
+            openings = widened_in_turn(first_channels(seed), parsed_widths(fixed["hidden_widths"]))
+        return fixed | openings | {
+            "open_start": "default", "start_from_growing": True, "restart_dates": f"1,{events}"}
 
     return [network(arm, seed) for arm, which in (("ER", seeds), ("BW", seeds), ("B", seeds[len(GROWN_SEQUENCES):]))
             for seed in which]
+
+
+def widened_in_turn(first: tuple[int, ...], widths: tuple[int, ...]) -> dict[str, str]:
+    """BW's rule: the ``first`` channels of every block open before the first epoch, and all that block ``b`` (from 0)
+    lacks to its width opens after epoch ``b + 1``. A block that lacks nothing has no later opening.
+    """
+    missing = [width - amount for width, amount in zip(widths, first, strict=True)]
+    widened = [block for block, amount in enumerate(missing) if amount]
+    events = [*((block, amount, 0) for block, amount in enumerate(first)),
+              *((block, missing[block], block + 1) for block in widened)]
+    layers, amounts, epochs = (",".join(map(str, numbers)) for numbers in zip(*events, strict=True))
+    return {"open_layers": layers, "open_amounts": amounts, "open_epochs": epochs}
 
 
 def first_channels(seed: int) -> tuple[int, ...]:
@@ -1706,6 +1747,40 @@ def growth_cause_configurations(configurations: list[dict[str, Any]]) -> list[di
             copied(0, TINY_GROWN) | short]
 
 
+def cifar100_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The CIFAR-100 runs: two choices of widths, each trained from the start and grown with random channels.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 689: E (508-517), BW (609-618) and R (643-652) on
+        CIFAR-100, then RB, which is to R what BW is to E, seeds 0-9 each; the first nine epochs of E and BW of
+        seed 0 on CIFAR-10, which must repeat the finished runs 508 and 609; then the four arms for seeds 10-19, with
+        the widths of seeds 0-9, which run only if the seeds spread too much
+    """
+    known = len(GROWN_WIDTHS)
+
+    def network(arm: str, seed: int) -> dict[str, Any]:
+        same_widths = seed % known
+        widened = configurations[EARLY_WIDENED + same_widths]
+        if arm == "BW":
+            run = widened
+        else:
+            run = configurations[(FIXED_SPREAD if arm == "E" else EVEN_SPLIT) + same_widths]
+        if arm == "RB":
+            run = run | {name: widened[name] for name in ("open_start", "start_from_growing", "restart_dates")}
+            run |= widened_in_turn(first_channels(same_widths), parsed_widths(run["hidden_widths"]))
+        return run | {"seed": seed, "cifar100": True}
+
+    def stage(seeds: range) -> list[dict[str, Any]]:
+        return [network(arm, seed) for arm in ("E", "BW", "R", "RB") for seed in seeds]
+
+    # Indices 654, 655 and 687 have the names of these repeats without a tag, or with tag 2.
+    short = {"stop_after_epoch": TINY_WIDTH_DATES[1] + 1, "replicate_tag": 3}
+    return [*stage(range(known)), *(configurations[index] | short for index in (FIXED_SPREAD, EARLY_WIDENED)),
+            *stage(range(known, 2 * known))]
+
+
 def apply_followup_index(arguments: argparse.Namespace) -> None:
     """Set the run's configuration from ``--followup-index``.
 
@@ -1729,6 +1804,8 @@ def run_name(arguments: argparse.Namespace) -> str:
         f"{arguments.model}_{arguments.optimizer}_{arguments.variant}_"
         f"{arguments.scoring}_seed{arguments.seed}"
     )
+    if arguments.cifar100:
+        name += "_cifar100"
     # Optimizer settings that differ from the defaults (round 4).
     learning_rate, default_rate = (
         (arguments.sgd_lr, DEFAULT_SGD_LR) if arguments.optimizer == "sgd"
@@ -1859,6 +1936,43 @@ def find_cifar10(data_root: str, download: bool) -> Path:
     return root / "cifar-10-batches-py"
 
 
+def find_cifar100(data_root: str) -> Path:
+    """Directory ``cifar-100-python`` under ``data_root``, with the published training and test files.
+
+    Raises
+    ------
+    FileNotFoundError
+        if a file is missing
+    ValueError
+        if a file is not the published one
+    """
+    directory = Path(data_root) / "cifar-100-python"
+    for name, expected in CIFAR100_MD5.items():
+        digest = hashlib.md5((directory / name).read_bytes()).hexdigest()
+        if digest != expected:
+            raise ValueError(f"CIFAR-100 file {directory / name}: checksum {digest} != {expected}")
+    return directory
+
+
+def load_cifar100(directory: Path, device: torch.device) -> dict[str, torch.Tensor]:
+    """CIFAR-100, with its 100 fine labels, as normalised float tensors on ``device``.
+
+    Returns
+    -------
+    dict[str, torch.Tensor]
+        ``train_x``, ``train_y``, ``test_x``, ``test_y``
+    """
+    mean, std = (torch.tensor(values, device=device).view(1, 3, 1, 1) for values in (CIFAR100_MEAN, CIFAR100_STD))
+    data = {}
+    for name in CIFAR100_MD5:
+        with open(directory / name, "rb") as handle:
+            batch = pickle.load(handle, encoding="bytes")
+        images = torch.from_numpy(np.asarray(batch[b"data"])).to(device).view(-1, 3, 32, 32).float() / 255.0
+        data[f"{name}_x"] = (images - mean) / std
+        data[f"{name}_y"] = torch.from_numpy(np.asarray(batch[b"fine_labels"])).to(device)
+    return data
+
+
 def load_cifar10(directory: Path, device: torch.device) -> dict[str, torch.Tensor]:
     """CIFAR-10 as normalised float tensors on ``device``.
 
@@ -1944,7 +2058,9 @@ def training_batches(
 # ---------------------------------------------------------------------------
 
 
-def build_model(name: str, device: torch.device, widths: tuple[int, ...] | None = None) -> nn.Module:
+def build_model(
+    name: str, device: torch.device, widths: tuple[int, ...] | None = None, classes: int = CIFAR10_CLASSES
+) -> nn.Module:
     """A growing ResNet-18 (hidden channels 0) or VGG-11 (growable convs at 1/32).
 
     ``resnet18`` uses pre-activation blocks starting at hidden width 0;
@@ -1953,7 +2069,7 @@ def build_model(name: str, device: torch.device, widths: tuple[int, ...] | None 
     statistic keeps its old size), so it is not in the grid.
 
     ``widths`` sets the hidden width of each block of ``resnet18``, in the order
-    of the growing layers.
+    of the growing layers, and ``classes`` the number of outputs.
 
     Returns
     -------
@@ -1969,7 +2085,7 @@ def build_model(name: str, device: torch.device, widths: tuple[int, ...] | None 
             hidden_channels = tuple(zip(widths[:4], widths[4:], strict=True))
         return init_full_resnet_structure(
             input_shape=(3, 32, 32),
-            out_features=10,
+            out_features=classes,
             device=device,
             small_inputs=True,
             hidden_channels=hidden_channels,
@@ -1983,7 +2099,7 @@ def build_model(name: str, device: torch.device, widths: tuple[int, ...] | None 
 
     return init_full_vgg_structure(
         input_shape=(3, 32, 32),
-        out_features=10,
+        out_features=classes,
         device=device,
         normalization="batch",
         number_of_conv_per_stage=(1, 1, 2, 2, 2),
@@ -1996,8 +2112,11 @@ def build_model(name: str, device: torch.device, widths: tuple[int, ...] | None 
 
 
 @torch.no_grad()
-def copy_growing_start(model: nn.Module, name: str, device: torch.device, seed: int) -> list[str]:
-    """Start the weights that ``model`` shares with the growing network of ``seed`` from that network's.
+def copy_growing_start(
+    model: nn.Module, name: str, device: torch.device, seed: int, classes: int = CIFAR10_CLASSES
+) -> list[str]:
+    """Start the weights that ``model``, with ``classes`` outputs, shares with the growing network of ``seed`` from
+    that network's.
 
     Leaves the global random stream where building the growing network leaves it.
 
@@ -2012,7 +2131,7 @@ def copy_growing_start(model: nn.Module, name: str, device: torch.device, seed: 
         if a weight of the growing network has no counterpart in ``model``
     """
     torch.manual_seed(seed)
-    growing = build_model(name, device)
+    growing = build_model(name, device, None, classes)
     parameters, changed = dict(model.named_parameters()), []
     for key, start in growing.named_parameters():
         if start.numel() == 0:
@@ -2371,6 +2490,17 @@ def evaluate(
         correct += (outputs.argmax(1) == labels).sum().item()
         count += labels.shape[0]
     return total / count, correct / count
+
+
+@torch.no_grad()
+def save_test_outputs(model: nn.Module, data: dict[str, torch.Tensor], batch_size: int, path: Path) -> None:
+    """Write the network's outputs on the test images, in eval mode and in the images' order, to ``path`` (.npy)."""
+    model.eval()
+    outputs = torch.cat([model(inputs).cpu() for inputs in data["test_x"].split(batch_size)])
+    temporary = path.with_suffix(".tmp")
+    with open(temporary, "wb") as handle:
+        np.save(handle, outputs.numpy())
+    temporary.replace(path)
 
 
 # ---------------------------------------------------------------------------
@@ -5633,10 +5763,11 @@ def main(argv: list[str] | None = None) -> int:
                     setattr(arguments, option, value)
             del source
         widths = fixed_widths(arguments)
+        classes = CIFAR100_CLASSES if arguments.cifar100 else CIFAR10_CLASSES
         if arguments.openings_from_source:
             model, payload["started_from_growing"] = build_copy_start(arguments, device, widths)
         elif arguments.start_widths is None:
-            model = build_model(arguments.model, device, widths)
+            model = build_model(arguments.model, device, widths, classes)
         else:
             model, payload["started_from_growing"] = build_thin_start(arguments, device)
         if widths is not None:
@@ -5644,7 +5775,8 @@ def main(argv: list[str] | None = None) -> int:
             if payload["hidden_widths"] != list(widths):
                 raise RuntimeError(f"--hidden-widths: built {payload['hidden_widths']}")
         if arguments.start_from_growing:
-            payload["started_from_growing"] = copy_growing_start(model, arguments.model, device, arguments.seed)
+            payload["started_from_growing"] = copy_growing_start(
+                model, arguments.model, device, arguments.seed, classes)
         if arguments.pair_install:
             require_no_dropout(model)
         if arguments.zero_width_bn_fix:
@@ -5666,7 +5798,11 @@ def main(argv: list[str] | None = None) -> int:
                               for date, event in zip(schedule, events, strict=True) if date == 0]
         restarts, dates = restart_dates(arguments), growth_dates(arguments)
         steps_since_install: int | None = None
-        data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
+        if arguments.cifar100:
+            data = load_cifar100(find_cifar100(arguments.cifar100_root), device)
+            payload["dataset"] = {"name": "CIFAR-100", "classes": classes, "md5": CIFAR100_MD5}
+        else:
+            data = load_cifar10(find_cifar10(arguments.data_root, arguments.download), device)
         # The same test images at every logging step, taken without a random draw.
         neuron_probe = data["test_x"][: arguments.scoring_batch_size]
         generator = torch.Generator(device=device)
@@ -5859,6 +5995,14 @@ def main(argv: list[str] | None = None) -> int:
             final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
             payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
             payload["final_parameters"] = count_parameters(model)
+            if arguments.cifar100:
+                plain = {"test_x": data["train_x"], "test_y": data["train_y"]}
+                train_loss, train_accuracy = evaluate(model, plain, None, arguments.eval_batch_size)
+                # "images" is the size of the set that is read, which has no limit here.
+                payload["final_train"] = {
+                    "loss": train_loss, "accuracy": train_accuracy, "images": len(plain["test_y"])}
+                payload["test_outputs"] = f"{name}_test_outputs.npy"
+                save_test_outputs(model, data, arguments.eval_batch_size, output_dir / payload["test_outputs"])
             if arguments.start_widths is not None and widths is None:
                 payload["final_widths"] = hidden_widths_of(model)
             if gates:

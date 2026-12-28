@@ -2,7 +2,8 @@
 # One task of the BatchNorm growth follow-up grid (see cifar_growth.py
 # followup_configurations). Submitted with margaret.sh, which exports
 # UV_PROJECT_ENVIRONMENT, MARGARET_JOB_DIR, PYTHONPATH and the [datasets]
-# variables (CIFAR10_ROOT). Extra arguments go to cifar_growth.py. Stage A is
+# variables (CIFAR10_ROOT, and CIFAR100_ROOT if the config names that folder).
+# Extra arguments go to cifar_growth.py. Stage A is
 # --array=0-31; stage B (the placement replay, --array=32-37) is submitted with
 # --dependency=afterany:<stage A job> and --force-source-dir <stage A job dir>/results.
 # Round 3 is --array=38-71 with --force-source-dir <stage A job dir>/results (its
@@ -61,6 +62,14 @@
 # 623 and 609 again, and the copy of 623, which needs the --widths-source-dir of the
 # job that made 623 (the other two ignore it). The remedies for too little memory and
 # for a repeated run are those of 623-642.
+# CIFAR-100, two choices of widths, each from the start and grown with random channels, is
+# --array=689-728 (four arms of seeds 0-9). It reads the files train and test in
+# ${CIFAR100_ROOT:-/scratch/${USER}/datasets/cifar100}/cifar-100-python, which must be there
+# before. Its GPU check is --array=689,699,709,719,729,730: seed 0 of each arm,
+# which the stage keeps, and the first nine epochs of 508 and 609 on CIFAR-10. The other 36
+# runs are --array=690-698,700-708,710-718,720-728. 731-770 are seeds 10-19 of the four arms:
+# submit them only if cifar100_analysis.py --spread-only asks for them and the user agrees, before
+# any accuracy is read, and from the same commit.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
@@ -83,9 +92,10 @@ PYTHON="${UV_PROJECT_ENVIRONMENT:?UV_PROJECT_ENVIRONMENT is not set}/bin/python"
 # Growth statistics on a widened 32x32 stage allocate large, varying blocks.
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 DATA_ROOT="${CIFAR10_ROOT:-/scratch/${USER}/datasets/cifar10}"
+CIFAR100_DATA_ROOT="${CIFAR100_ROOT:-/scratch/${USER:-$(id -un)}/datasets/cifar100}"
 
 echo "host=$(hostname) task=${SLURM_ARRAY_TASK_ID:-0} sha=${MARGARET_SHA:-unknown}"
-echo "gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader | head -1) data=${DATA_ROOT}"
+echo "gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader | head -1) data=${DATA_ROOT} cifar100=${CIFAR100_DATA_ROOT}"
 echo "job_dir=${MARGARET_JOB_DIR:-unset}"
 
 # A test batch of 250 instead of 1000: the first grid's widest runs peaked at
@@ -95,6 +105,7 @@ echo "job_dir=${MARGARET_JOB_DIR:-unset}"
 exec "${PYTHON}" -u experiments/bn_growth/cifar_growth.py \
   --device cuda \
   --data-root "${DATA_ROOT}" \
+  --cifar100-root "${CIFAR100_DATA_ROOT}" \
   --followup-index "${SLURM_ARRAY_TASK_ID:-0}" \
   --require-gpu "RTX 2080 Ti" \
   --eval-batch-size 250 \
