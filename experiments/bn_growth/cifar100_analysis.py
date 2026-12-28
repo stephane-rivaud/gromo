@@ -254,25 +254,26 @@ def accuracies(runs: Runs) -> dict[str, list[float]]:
     return {arm: [100 * runs[arm][seed]["final_test"]["accuracy"] for seed in seeds_of(runs)] for arm in ARMS}
 
 
-def readouts(runs: Runs, folder: Path, labels: np.ndarray) -> dict[str, dict[str, list[float]]]:
-    """Everything that is read from the runs, by name, then by arm. The first one is primary."""
-    seeds = seeds_of(runs)
-
-    def corrected(run: Run) -> float:
-        return corrected_loss(np.load(folder / run["test_outputs"], allow_pickle=False), labels)
-
-    others = {
+def run_readouts(run: Run, folder: Path, labels: np.ndarray) -> dict[str, float]:
+    """Everything that is read from a run whose saved test outputs are in ``folder``, by name. The first is primary."""
+    outputs = np.load(folder / run["test_outputs"], allow_pickle=False)
+    return {
+        "final test accuracy, points": 100 * run["final_test"]["accuracy"],
         "final test accuracy with recalibrated BatchNorm, points":
-            lambda run: 100 * run["final_ablation"]["reference"]["recalibrated_accuracy"],
-        "accuracy on the plain training images, points": lambda run: 100 * run["final_train"]["accuracy"],
-        "final test loss": lambda run: run["final_test"]["loss"],
-        "final test loss, corrected for overconfidence": corrected,
-        "minutes of training per run": lambda run: sum(epoch["seconds"] for epoch in run["epochs"]) / 60,
-        "minutes per run, with the measurements at the end (more of them for the grown arms)":
-            lambda run: run["seconds"] / 60,
+            100 * run["final_ablation"]["reference"]["recalibrated_accuracy"],
+        "accuracy on the plain training images, points": 100 * run["final_train"]["accuracy"],
+        "final test loss": run["final_test"]["loss"],
+        "final test loss, corrected for overconfidence": corrected_loss(outputs, labels),
+        "minutes of training per run": sum(epoch["seconds"] for epoch in run["epochs"]) / 60,
+        "minutes per run, with the measurements at the end (more of them for the grown arms)": run["seconds"] / 60,
     }
-    return {"final test accuracy, points": accuracies(runs)} | {
-        name: {arm: [read(runs[arm][seed]) for seed in seeds] for arm in ARMS} for name, read in others.items()}
+
+
+def readouts(runs: Runs, folder: Path, labels: np.ndarray) -> dict[str, dict[str, list[float]]]:
+    """Everything that is read from the runs, by name, then by arm and in the order of the seeds."""
+    seeds = seeds_of(runs)
+    found = {arm: [run_readouts(runs[arm][seed], folder, labels) for seed in seeds] for arm in ARMS}
+    return {name: {arm: [run[name] for run in found[arm]] for arm in ARMS} for name in found[ARMS[0]][0]}
 
 
 def analyse(runs: Runs, folder: Path, labels: np.ndarray) -> dict[str, Any]:

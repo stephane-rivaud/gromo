@@ -341,6 +341,14 @@ class Run(NamedTuple):
 
 def arm_run(arm: str, seed: int, path: Path = HARNESS) -> Run:
     """A run of an arm at its real widths, by its follow-up index."""
+    index = (FIRST if seed < 10 else 731 - 10) + 10 * analysis.ARMS.index(arm) + seed
+    return indexed_run(index, health.RESTARTS if arm in health.GROWN else (), path)
+
+
+def indexed_run(index: int, restarts: Sequence[int], path: Path = HARNESS) -> Run:
+    """The run of a follow-up index on ``hundred_classes``. ``restarts`` holds the epochs after which Adam must start
+    again.
+    """
     saved: list[np.ndarray] = []
     batches: list[str] = []
     #: The batches until the outputs are saved; the final ablation draws others.
@@ -367,10 +375,8 @@ def arm_run(arm: str, seed: int, path: Path = HARNESS) -> Run:
         harness.save_test_outputs, harness.training_batches = recorded_save, recorded_batches
         return harness
 
-    index = (FIRST if seed < 10 else 731 - 10) + 10 * analysis.ARMS.index(arm) + seed
     with mock.patch.object(blocks, "prepared", prepared):
-        result = blocks.watched(path, [*WIDE, *ROOT, "--followup-index", str(index)],
-                                health.RESTARTS if arm in health.GROWN else (), FULL_BATCHES, SIDE)
+        result = blocks.watched(path, [*WIDE, *ROOT, "--followup-index", str(index)], restarts, FULL_BATCHES, SIDE)
     return Run(result, saved[0] if saved else None, trained_on, files[0] if files else None)
 
 
