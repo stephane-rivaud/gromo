@@ -6,7 +6,7 @@ Usage::
 
 ``<file>`` is ``cifar_growth.py`` of commit 97135289, which made the last finished runs. Without ``--part``, every entry
 of ``PARTS`` runs in turn; the parts do not depend on each other. Exit code 0 only if every check passes. They need no
-cluster and no data set.
+cluster and no data set. ``arguments`` holds for commit 3485add5 only: it pins the last index and the options.
 
 * ``arguments`` parses only: indices 0-622 keep their options and names, the new ones are the plan's, and options that
   do not belong together are refused.
