@@ -395,6 +395,14 @@ DROP_RULES = ("drop-train", "drop-eval")
 EQUAL_COST_RULES = ("neurons-equal-cost",)
 #: Epochs from the first to the last after which TINY's widths grow, and its growth steps after each of them.
 TINY_WIDTH_DATES, TINY_WIDTH_STEPS = (3, 8), 4
+#: Follow-up index of seed 0's network that TINY grows from a thin start (TG).
+TINY_GROWN = 623
+#: Seeds of the runs that grow TG's networks again. Seed ``10 + s`` has the start and the final size of seed ``s``.
+CAUSE_SEEDS = range(10, 20)
+#: Training batches that refresh the BatchNorm statistics before the scores of ``--refreshed-scores``.
+CAUSE_REFRESH_BATCHES = 50
+#: First seeds of two random streams of their own: the channels that a copied run opens later, and those batches.
+COPY_START_STREAM, REFRESH_STREAM = 70_000, 80_000
 
 
 def hidden_parameters(widths: tuple[int, ...]) -> int:
@@ -619,6 +627,15 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                         "grew to (needs --widths-source-dir)")
     parser.add_argument("--widths-source-dir", action="append", default=None, metavar="DIR",
                         help="a folder with records of finished runs for --widths-from-index; may be repeated")
+    parser.add_argument("--openings-from-source", action="store_true",
+                        help="with --widths-from-index: a copy of that run with random channels. The network has its "
+                        "final widths, its first channels start as that run's do (--start-widths and --target-widths "
+                        "must be its own), and each of its growth steps opens as many channels in the same block after "
+                        "the same epoch")
+    parser.add_argument("--refreshed-scores", type=int, default=None, metavar="BATCHES",
+                        help="with --select-by neurons-equal-cost: before every growth step, also score the blocks on "
+                        "a copy of the network whose BatchNorm statistics are re-estimated on this many training "
+                        "batches (logging only)")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -818,7 +835,7 @@ def check_fixed_width_arguments(parser: argparse.ArgumentParser, arguments: argp
     if arguments.hidden_widths is None and arguments.widths_from_index is None:
         return
     if arguments.widths_from_index is not None:
-        # The widths are read when the run starts (see ``widths_of_run``).
+        # The widths are read when the run starts (see ``source_run``).
         if arguments.hidden_widths is not None:
             parser.error("--widths-from-index and --hidden-widths are exclusive")
         widths = BLOCK_CHANNELS
@@ -878,11 +895,16 @@ def check_equal_cost_arguments(parser: argparse.ArgumentParser, arguments: argpa
     if min(arguments.first_growth_epoch, arguments.growths_per_date, arguments.split_statistics or 1) < 1:
         parser.error("--first-growth-epoch, --growths-per-date and --split-statistics must be at least 1")
     if arguments.select_by not in EQUAL_COST_RULES:
-        if (arguments.start_widths, arguments.target_widths, arguments.first_growth_epoch,
-                arguments.growths_per_date) != (None, None, 1, 1):
+        # A copy of such a run names its start, which is checked when the run is read (see ``openings_of_run``).
+        start = (None, None) if arguments.openings_from_source else (arguments.start_widths, arguments.target_widths)
+        if (*start, arguments.first_growth_epoch, arguments.growths_per_date) != (None, None, 1, 1):
             parser.error("--start-widths, --target-widths, --first-growth-epoch and --growths-per-date need "
                          "--select-by neurons-equal-cost")
+        if arguments.refreshed_scores is not None:
+            parser.error("--refreshed-scores needs --select-by neurons-equal-cost")
         return
+    if arguments.refreshed_scores is not None and arguments.refreshed_scores < 1:
+        parser.error("--refreshed-scores must be at least 1")
     if arguments.model != "resnet18" or arguments.optimizer != "adam" or arguments.statistical_threshold != 0:
         parser.error("--select-by neurons-equal-cost needs --model resnet18, --optimizer adam and "
                      "--statistical-threshold 0")
@@ -1022,8 +1044,34 @@ def check_opening_schedule(parser: argparse.ArgumentParser, arguments: argparse.
                      "the first, and before the last epoch")
 
 
+def check_copy_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse ``--openings-from-source`` without what it copies, or with other openings."""
+    needed = {
+        "--widths-from-index": arguments.widths_from_index, "--start-widths": arguments.start_widths,
+        "--target-widths": arguments.target_widths, "--open-start": arguments.open_start,
+    }
+    missing = [option for option, value in needed.items() if value is None]
+    if missing:
+        parser.error(f"--openings-from-source needs {', '.join(missing)}")
+    if arguments.optimizer != "adam":
+        parser.error("--openings-from-source needs --optimizer adam: weight decay would act on closed channels")
+    excluded = {
+        "--open-layers": arguments.open_layers is not None, "--open-amounts": arguments.open_amounts is not None,
+        "--open-dates": arguments.open_dates is not None, "--open-epochs": arguments.open_epochs is not None,
+        "--start-from-growing": arguments.start_from_growing, "--smoke": arguments.smoke,
+        "--select-by": arguments.select_by != "score",
+    }
+    present = [option for option, value in excluded.items() if value]
+    if present:
+        parser.error(f"--openings-from-source excludes {', '.join(present)}")
+
+
 def check_opening_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
     """Refuse openings that do not fill the network's widths, or that do not fit the run."""
+    if arguments.openings_from_source:
+        # The openings are read when the run starts (see ``openings_of_run``).
+        check_copy_arguments(parser, arguments)
+        return
     if arguments.start_from_growing and arguments.hidden_widths is None:
         parser.error("--start-from-growing needs --hidden-widths")
     if arguments.open_layers is None:
@@ -1235,6 +1283,9 @@ def followup_configurations() -> list[dict[str, Any]]:
       the others of a block at once, when 587-592 open it;
     * 619-622 (B, seeds 6-9): more seeds of 581-586.
 
+    TINY's widths (indices 623-655): see ``tiny_width_configurations``. The cause of
+    their gain (indices 656-688): see ``growth_cause_configurations``.
+
     Returns
     -------
     list[dict[str, Any]]
@@ -1257,7 +1308,8 @@ def followup_configurations() -> list[dict[str, Any]]:
             "growth_amounts": None, "control_image_order": None, "open_layers": None, "open_amounts": None,
             "open_dates": None, "open_start": None, "start_from_growing": False,
             "open_epochs": None, "restart_dates": None, "start_widths": None, "target_widths": None,
-            "first_growth_epoch": 1, "growths_per_date": 1, "widths_from_index": None}
+            "first_growth_epoch": 1, "growths_per_date": 1, "widths_from_index": None,
+            "openings_from_source": False, "refreshed_scores": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -1461,6 +1513,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations += early_block_configurations(configurations)
     configurations += early_widening_configurations(configurations)
     configurations += tiny_width_configurations(configurations)
+    configurations += growth_cause_configurations(configurations)
     return configurations
 
 
@@ -1619,6 +1672,40 @@ def tiny_width_configurations(configurations: list[dict[str, Any]]) -> list[dict
               for index in (EARLY_SPREAD, FIXED_SPREAD, EARLY_WIDENED))]
 
 
+def growth_cause_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The runs that ask whether TINY's growth step, or growing as such, makes TG better.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 656, for ``CAUSE_SEEDS`` each: TG again, with the
+        scores after a refresh of the BatchNorm statistics logged at every growth step (TG2); the copy of each of these
+        runs with random channels (Q); their final widths from the start (P2). Then the first nine epochs of TG of
+        seed 0, with these scores, and of BW, which must repeat the finished runs 623 and 609, and of the copy of TG
+        of seed 0
+    """
+    first_index, seeds, known = len(configurations), CAUSE_SEEDS, len(GROWN_WIDTHS)
+    refreshed = {"refreshed_scores": CAUSE_REFRESH_BATCHES}
+
+    def copied(seed: int, source_index: int) -> dict[str, Any]:
+        grown = configurations[TINY_GROWN + seed % known]
+        return configurations[FIXED_SPREAD + seed % known] | {
+            "seed": seed, "hidden_widths": None, "widths_from_index": source_index, "openings_from_source": True,
+            "open_start": "default",
+            **{name: grown[name] for name in ("start_widths", "target_widths", "restart_dates")}}
+
+    short = {"stop_after_epoch": TINY_WIDTH_DATES[1] + 1}
+    return [*(configurations[TINY_GROWN + seed % known] | refreshed | {"seed": seed} for seed in seeds),
+            *(copied(seed, first_index + place) for place, seed in enumerate(seeds)),
+            *(configurations[FIXED_SPREAD + seed % known] | {
+                "seed": seed, "hidden_widths": None, "widths_from_index": first_index + place}
+              for place, seed in enumerate(seeds)),
+            configurations[TINY_GROWN] | refreshed | short,
+            # Index 655 has the name of this run without the tag.
+            configurations[EARLY_WIDENED] | short | {"replicate_tag": 2},
+            copied(0, TINY_GROWN) | short]
+
+
 def apply_followup_index(arguments: argparse.Namespace) -> None:
     """Set the run's configuration from ``--followup-index``.
 
@@ -1714,10 +1801,15 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += "_growstart"
     if arguments.start_widths is not None:
         widths, dates = f"{arguments.start_widths};{arguments.target_widths}", growth_dates(arguments)
-        name += (f"_thin-{hashlib.sha1(widths.encode()).hexdigest()[:8]}"
-                 f"_d{dates[0]}-{dates[-1]}x{arguments.growths_per_date}")
+        name += f"_thin-{hashlib.sha1(widths.encode()).hexdigest()[:8]}"
+        if not arguments.openings_from_source:
+            name += f"_d{dates[0]}-{dates[-1]}x{arguments.growths_per_date}"
     if arguments.widths_from_index is not None:
         name += f"_widths-of-{arguments.widths_from_index}"
+    if arguments.openings_from_source:
+        name += f"_openings-too_{arguments.open_start}"
+    if arguments.refreshed_scores is not None:
+        name += f"_refreshed{arguments.refreshed_scores}"
     if arguments.split_statistics is not None:
         name += f"_split{arguments.split_statistics}"
     if arguments.replicate_tag is not None:
@@ -1968,8 +2060,8 @@ def build_thin_start(arguments: argparse.Namespace, device: torch.device) -> tup
     return model, changed
 
 
-def widths_of_run(arguments: argparse.Namespace) -> tuple[str, dict[str, Any]]:
-    """The widths that the run of ``--widths-from-index`` grew to, as ``--hidden-widths``, and where they come from.
+def source_run(arguments: argparse.Namespace) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The record of the finished run of ``--widths-from-index``, and what names it.
 
     Raises
     ------
@@ -1988,9 +2080,70 @@ def widths_of_run(arguments: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     path, source = found[0]
     if source["config"]["seed"] != arguments.seed:
         raise ValueError(f"--widths-from-index: {path} has seed {source['config']['seed']}")
-    return ",".join(map(str, source["final_widths"])), {
+    return source, {
         "path": str(path), "run": source["run"], "host": source["environment"]["host"],
         "gromo_sha": source["environment"]["gromo_sha"], "final_parameters": source["final_parameters"]}
+
+
+def openings_of_run(arguments: argparse.Namespace, source: Mapping[str, Any]) -> dict[str, str]:
+    """The start and the growth steps of a finished run as ``--open-layers``, ``--open-amounts`` and ``--open-epochs``.
+
+    The channels of its start open before the first epoch, block by block. Then every growth step is one opening, in
+    order; several may follow the same epoch.
+
+    Raises
+    ------
+    ValueError
+        if the run has another start than ``--start-widths`` and ``--target-widths``, or if its growth steps do not
+        lead to its final widths in order, before this run's last epoch
+    """
+    options = ("start_widths", "target_widths")
+    if [source["config"][name] for name in options] != [getattr(arguments, name) for name in options]:
+        raise ValueError("--openings-from-source: the source run has another start or target")
+    start = parsed_widths(arguments.start_widths)
+    events = [*((block, width, 0) for block, width in enumerate(start)),
+              *((event["layer_index"], event["added_neurons"], event["epoch"]) for event in source["growth"])]
+    widths = [sum(amount for block, amount, _date in events if block == other) for other in range(len(start))]
+    dates = [date for _block, _amount, date in events]
+    if (widths != source["final_widths"] or dates != sorted(dates) or dates[-1] >= arguments.epochs
+            or min(amount for _block, amount, _date in events) < 1
+            or any(event["rejected"] for event in source["growth"])):
+        raise ValueError("--openings-from-source: the growth steps of the source run do not lead to its final widths")
+    layers, amounts, epochs = (",".join(map(str, numbers)) for numbers in zip(*events, strict=True))
+    return {"open_layers": layers, "open_amounts": amounts, "open_epochs": epochs}
+
+
+@torch.no_grad()
+def build_copy_start(
+    arguments: argparse.Namespace, device: torch.device, widths: tuple[int, ...]
+) -> tuple[nn.Module, list[str]]:
+    """The network of ``--openings-from-source`` at its full widths: its first channels start as the source run's.
+
+    The channels that open later start as those of a new network of these widths, from a random stream of their own, so
+    that none can repeat a first channel, which the run's seed draws in a network of other widths. The global random
+    stream is left as it was.
+
+    Returns
+    -------
+    tuple[nn.Module, list[str]]
+        the network, and the names of the tensors that ``copy_growing_start`` changed in the source run's start
+
+    Raises
+    ------
+    RuntimeError
+        if the two networks do not have the same tensors
+    """
+    with preserved_random_state(device):
+        torch.manual_seed(COPY_START_STREAM + arguments.seed)
+        model = build_model(arguments.model, device, widths)
+        torch.manual_seed(arguments.seed)
+        thin, changed = build_thin_start(arguments, device)
+    own, first = dict(model.named_parameters()), dict(thin.named_parameters())
+    if own.keys() != first.keys():
+        raise RuntimeError("--openings-from-source: other tensors than the source run's start")
+    for key, parameter in first.items():
+        own[key][tuple(slice(size) for size in parameter.shape)] = parameter
+    return model, changed
 
 
 def close_channels(model: nn.Module) -> list[torch.Tensor]:
@@ -2718,6 +2871,16 @@ def capped_scores(model: nn.Module, cap: int, threshold: float | None = None) ->
         finally:
             second_layer.eigenvalues_extension = singular_values
     return torch.stack(scores)
+
+
+def collect_growth_statistics(model: nn.Module, batches: Iterable[tuple[torch.Tensor, torch.Tensor]]) -> None:
+    """Accumulate the growth statistics of every growing layer over some batches, in the model's current mode."""
+    model.init_computation()
+    for inputs, labels in batches:
+        model.zero_grad(set_to_none=True)
+        loss = F.cross_entropy(model(inputs), labels, reduction="sum")
+        loss.backward()
+        model.update_computation()
 
 
 def equal_cost_choice(model: nn.Module, rule: str, amounts: tuple[int, ...]) -> dict[str, Any]:
@@ -3713,12 +3876,7 @@ def grow_once(
 
     model.set_growing_layers(scheduling_method="all")
     with growth_mode(model, mode):
-        model.init_computation()
-        for inputs, labels in statistics_batches:
-            model.zero_grad(set_to_none=True)
-            loss = F.cross_entropy(model(inputs), labels, reduction="sum")
-            loss.backward()
-            model.update_computation()
+        collect_growth_statistics(model, statistics_batches)
 
         def propose(cap: int, proposing: nn.Module = model) -> None:
             proposing.compute_optimal_updates(
@@ -4118,6 +4276,47 @@ class GrowthInputs(NamedTuple):
     amount: int | None = None
     #: New neurons that each layer would get, for a choice at equal cost.
     amounts: tuple[int, ...] | None = None
+
+
+def refreshed_scores(
+    network: Network, arguments: argparse.Namespace, data: dict[str, torch.Tensor], inputs: GrowthInputs
+) -> dict[str, Any]:
+    """The scores of a growth step if the BatchNorm statistics were re-estimated first, computed on a copy.
+
+    The step itself computes them in eval mode with the running averages, which lag behind the weights. Here, every
+    BatchNorm's statistics are first replaced by their average over ``--refreshed-scores`` training batches, drawn from
+    a random stream of the step's own. Everything else is the step's: weights, statistics batches, numbers of channels
+    and rule. The network, the images and the random streams of the run are left as they are.
+
+    Returns
+    -------
+    dict[str, Any]
+        ``equal_cost_choice``'s record, with the number of ``batches``, and the eval-mode loss before growth on the
+        scoring batches (``loss_before_eval``), to compare with the step's own
+    """
+    device, started = data["train_x"].device, time.time()
+    dtype = torch.float64 if arguments.update_dtype == "float64" else torch.float32
+    reset_peak_memory(device)
+    with preserved_random_state(device):
+        model = copy_network(network).model
+        recalibrate_batch_norms(model, data, arguments.refreshed_scores, arguments.batch_size,
+                                REFRESH_STREAM + 100 * arguments.seed + inputs.event, device)
+        model.set_growing_layers(scheduling_method="all")
+        with growth_mode(model, arguments.scoring):
+            loss_before = mean_loss(model, inputs.scoring, extended=False)
+            collect_growth_statistics(model, inputs.statistics)
+            model.compute_optimal_updates(
+                maximum_added_neurons=max(inputs.amounts), statistical_threshold=arguments.statistical_threshold,
+                dtype=dtype, collect_spectra=True)
+            found = equal_cost_choice(model, arguments.select_by, inputs.amounts)
+    peak = peak_memory_gib(device)
+    # The copy is reference cycles, with over 1 GiB of statistics and activations at the real widths.
+    del model
+    gc.collect()
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    return found | {"batches": arguments.refreshed_scores, "loss_before_eval": loss_before,
+                    "peak_memory_gib": peak, "seconds": time.time() - started}
 
 
 def grow_network(
@@ -5427,9 +5626,16 @@ def main(argv: list[str] | None = None) -> int:
     started = time.time()
     try:
         if arguments.widths_from_index is not None:
-            arguments.hidden_widths, payload["widths_source"] = widths_of_run(arguments)
+            source, payload["widths_source"] = source_run(arguments)
+            arguments.hidden_widths = ",".join(map(str, source["final_widths"]))
+            if arguments.openings_from_source:
+                for option, value in openings_of_run(arguments, source).items():
+                    setattr(arguments, option, value)
+            del source
         widths = fixed_widths(arguments)
-        if arguments.start_widths is None:
+        if arguments.openings_from_source:
+            model, payload["started_from_growing"] = build_copy_start(arguments, device, widths)
+        elif arguments.start_widths is None:
             model = build_model(arguments.model, device, widths)
         else:
             model, payload["started_from_growing"] = build_thin_start(arguments, device)
@@ -5452,7 +5658,10 @@ def main(argv: list[str] | None = None) -> int:
         network = Network(model, tracked_channels, pair_counts)
         events, schedule = opening_events(arguments), opening_schedule(arguments)
         gates = close_channels(model) if events else []
-        openings = {date: event for date, event in zip(schedule, events, strict=True) if date}
+        openings: dict[int, list[tuple[int, int]]] = {}
+        for date, event in zip(schedule, events, strict=True):
+            if date:
+                openings.setdefault(date, []).append(event)
         payload["growth"] += [open_channels(network, gates, 0, *event, arguments.open_start or "default")
                               for date, event in zip(schedule, events, strict=True) if date == 0]
         restarts, dates = restart_dates(arguments), growth_dates(arguments)
@@ -5573,6 +5782,11 @@ def main(argv: list[str] | None = None) -> int:
                         else equal_cost_amounts(arguments, event, hidden_widths_of(model)),
                     )
                     del statistics_batches, scoring_batches, held_out_batches, test_batches
+                    refreshed = None
+                    if arguments.refreshed_scores is not None:
+                        # Before the step, which takes the training images off the GPU.
+                        refreshed = refreshed_scores(network, arguments, data, growth_inputs)
+                        reset_peak_memory(device)
                     if event == arguments.branch_event:
                         # The arms take over: this trajectory ends before the event.
                         payload["epochs"].append(epoch_record)
@@ -5590,6 +5804,8 @@ def main(argv: list[str] | None = None) -> int:
                         )
                         break
                     growth_record = grow_network(network, arguments, data, growth_inputs)
+                    if refreshed is not None:
+                        growth_record["refreshed"] = refreshed
                     accuracy_after = growth_record["test_accuracy_after"]
                     steps_since_install = 0 if "neuron_steps" in growth_record else None
                     del growth_inputs
@@ -5614,16 +5830,17 @@ def main(argv: list[str] | None = None) -> int:
             if "branch" in payload:
                 break
             if epoch + 1 in openings:
-                opening = open_channels(network, gates, epoch + 1, *openings[epoch + 1], arguments.open_start)
-                loss_after, accuracy_after = evaluate(
-                    model, data, arguments.limit_test_batches, arguments.eval_batch_size
-                )
-                opening |= {"test_loss_before": test_loss, "test_accuracy_before": test_accuracy,
-                            "test_loss_after": loss_after, "test_accuracy_after": accuracy_after}
-                payload["growth"].append(opening)
+                before = test_loss, test_accuracy
+                for block, number in openings[epoch + 1]:
+                    opening = open_channels(network, gates, epoch + 1, block, number, arguments.open_start)
+                    after = evaluate(model, data, arguments.limit_test_batches, arguments.eval_batch_size)
+                    opening |= {"test_loss_before": before[0], "test_accuracy_before": before[1],
+                                "test_loss_after": after[0], "test_accuracy_after": after[1]}
+                    payload["growth"].append(opening)
+                    print(f"epoch {epoch + 1}: opened channels {opening['channel_range']} of block "
+                          f"{opening['layer_index']}, test {before[1]:.4f}->{after[1]:.4f}", flush=True)
+                    before = after
                 optimizer = make_optimizer(model, arguments, learning_rate)
-                print(f"epoch {epoch + 1}: opened channels {opening['channel_range']} of block "
-                      f"{opening['layer_index']}, test {test_accuracy:.4f}->{accuracy_after:.4f}", flush=True)
             elif epoch + 1 in restarts:
                 optimizer = make_optimizer(model, arguments, learning_rate)
             payload["epochs"].append(epoch_record)
@@ -5642,7 +5859,7 @@ def main(argv: list[str] | None = None) -> int:
             final_loss, final_accuracy = evaluate(model, data, None, arguments.eval_batch_size)
             payload["final_test"] = {"loss": final_loss, "accuracy": final_accuracy}
             payload["final_parameters"] = count_parameters(model)
-            if arguments.start_widths is not None:
+            if arguments.start_widths is not None and widths is None:
                 payload["final_widths"] = hidden_widths_of(model)
             if gates:
                 payload["open_channels"] = [int(gate.sum().item()) for gate in gates]

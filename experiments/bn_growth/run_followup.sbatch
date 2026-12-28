@@ -53,6 +53,14 @@
 # memory, repeat it with --split-statistics 64. If a finished run of 623-632 was
 # discarded and repeated, submit the run of 633-642 of its seed alone, with only the
 # folder of the repeat.
+# The cause of their gain, TINY's networks again on new seeds, is --array=656-665
+# (seeds 10-19). 666-675 copy these runs with random channels, and 676-685 train
+# their final widths from the start: submit both after cause_health.py passed on
+# 656-665, with one --widths-source-dir <job dir>/results per job that made them,
+# and from the same commit as 656-665. 686-688 are the GPU check, nine epochs each:
+# 623 and 609 again, and the copy of 623, which needs the --widths-source-dir of the
+# job that made 623 (the other two ignore it). The remedies for too little memory and
+# for a repeated run are those of 623-642.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
