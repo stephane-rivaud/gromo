@@ -250,8 +250,8 @@ def fixed_problems(run: Run, fixed: Run, widths: Sequence[int], grown: Run | Non
     })
 
 
-def repeat_problems(run: Run, original: Run) -> list[str]:
-    """Differences between a repeat and the first epochs of the finished run."""
+def repeat_problems(run: Run, original: Run, changed: Mapping[str, Any] = NEUTRAL_OPTIONS) -> list[str]:
+    """Differences between a repeat and the first epochs of the finished run, whose options it has but for some."""
     def first(record: Run) -> dict[str, Any]:
         events = [event for event in record["growth"] if event["epoch"] <= REPEATED_EPOCHS]
         # The last event of TINY's run logs its new channels during the next epoch.
@@ -268,7 +268,7 @@ def repeat_problems(run: Run, original: Run) -> list[str]:
 
     return collected({
         "options": lambda: option_problems(
-            run, original, NEUTRAL_OPTIONS | {"stop_after_epoch": REPEATED_EPOCHS}),
+            run, original, {**changed, "stop_after_epoch": REPEATED_EPOCHS}),
         "repeat": repeated,
     })
 
