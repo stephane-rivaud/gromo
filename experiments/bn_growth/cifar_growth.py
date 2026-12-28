@@ -411,6 +411,8 @@ TINY_WIDTH_DATES, TINY_WIDTH_STEPS = (3, 8), 4
 #: Follow-up indices of seed 0: the network that TINY grows from a thin start (TG), and the fixed-width network whose
 #: new parameters are shared evenly over the blocks (R).
 TINY_GROWN, EVEN_SPLIT = 623, 643
+#: Follow-up index of the first CIFAR-100 run whose network grows to the even split with random channels (RB).
+EVEN_SPLIT_GROWN = 719
 #: Seeds of the runs that grow TG's networks again. Seed ``10 + s`` has the start and the final size of seed ``s``.
 CAUSE_SEEDS = range(10, 20)
 #: Training batches that refresh the BatchNorm statistics before the scores of ``--refreshed-scores``.
@@ -1548,6 +1550,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations += tiny_width_configurations(configurations)
     configurations += growth_cause_configurations(configurations)
     configurations += cifar100_configurations(configurations)
+    configurations += cifar100_control_configurations(configurations)
     return configurations
 
 
@@ -1779,6 +1782,22 @@ def cifar100_configurations(configurations: list[dict[str, Any]]) -> list[dict[s
     short = {"stop_after_epoch": TINY_WIDTH_DATES[1] + 1, "replicate_tag": 3}
     return [*stage(range(known)), *(configurations[index] | short for index in (FIXED_SPREAD, EARLY_WIDENED)),
             *stage(range(known, 2 * known))]
+
+
+def cifar100_control_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The control of the CIFAR-100 runs: does RB gain because it grows, or by its copied tensors and restarts?
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 771: RB (719-728) with every channel open from the
+        start (RR, seeds 0-9), then the first nine epochs of RB of seed 0, which must repeat the finished run 719
+    """
+    def always_open(grown: dict[str, Any]) -> dict[str, Any]:
+        return grown | {"open_epochs": ",".join("0" for _block in grown["open_layers"].split(","))}
+
+    return [*(always_open(configurations[EVEN_SPLIT_GROWN + seed]) for seed in range(len(GROWN_WIDTHS))),
+            configurations[EVEN_SPLIT_GROWN] | {"stop_after_epoch": TINY_WIDTH_DATES[1] + 1}]
 
 
 def apply_followup_index(arguments: argparse.Namespace) -> None:

@@ -70,6 +70,10 @@
 # runs are --array=690-698,700-708,710-718,720-728. 731-770 are seeds 10-19 of the four arms:
 # submit them only if cifar100_analysis.py --spread-only asks for them and the user agrees, before
 # any accuracy is read, and from the same commit.
+# Its control, 719-728 with every channel open from the start, is --array=771-780 (seeds 0-9). The
+# GPU check is --array=771,781: seed 0, which the stage keeps, and the first nine epochs of 719. The
+# other nine runs are --array=772-780: submit them after cifar100_control_health.py passed on
+# 771 and 781, and from the same commit.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU
