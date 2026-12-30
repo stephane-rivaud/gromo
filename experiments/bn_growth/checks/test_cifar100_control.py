@@ -412,6 +412,8 @@ def test_health_from_the_command_line(tmp_path: Path, monkeypatch: pytest.Monkey
     assert "771 RR seed 0" in printed and "781 GPU check seed 0" in printed
     assert health.main([*options, "771-780"]) == 1
     assert "index 781: 1 runs, expected 0" in capsys.readouterr().out
+    assert health.main([*options, "771-782"]) == 1
+    assert "index 782: 0 runs, expected 1" in capsys.readouterr().out
     (logs / "bn-followup-2_772.err").write_text("")
     assert health.main([*options, "771-781"]) == 1
     assert "2 logs, of which only one can be this run's" in capsys.readouterr().out
