@@ -43,7 +43,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -164,6 +164,59 @@ def run_problems(run: Run, log: str | None, finished: cifar100_analysis.Runs, ne
     return problems + collected({"record": lambda: control_problems(run, finished, others, folder, labels)})
 
 
+def read_folders(runs: Path, logs: Path) -> tuple[list[dict[str, Any]], dict[int, list[str]]]:
+    """The records of a folder in the order of their indices, and the logs of each index."""
+    records = sorted((json.loads(path.read_text()) for path in runs.glob("*.json")),
+                     key=lambda run: run["config"]["followup_index"])
+    found: dict[int, list[str]] = {}
+    for path in sorted(logs.rglob("bn-followup-*.err")):
+        found.setdefault(int(path.stem.rsplit("_", 1)[-1]), []).append(path.read_text())
+    return records, found
+
+
+def folder_report(runs: Sequence[Run], logs: Mapping[int, Sequence[str]], expected: Sequence[int],
+                  arm_of: Callable[[Run], str | None], problems_of: Callable[[Run, str | None], list[str]],
+                  finished: Sequence[Run], damaged: Sequence[str]) -> int:
+    """Print what is wrong with each run and with the folder, without a loss or an accuracy.
+
+    ``problems_of`` checks a run against its log, ``finished`` holds the finished runs that the new ones are compared
+    with, and ``damaged`` says what is wrong with them.
+
+    Returns
+    -------
+    int
+        0 if nothing is wrong, else 1
+    """
+    failures, hours = 0, 0.0
+    for run in runs:
+        index = run["config"]["followup_index"]
+        found = logs.get(index, [])
+        problems = [f"{len(found)} logs, of which only one can be this run's"] if len(found) > 1 else []
+        problems += problems_of(run, "\n".join(found) if found else None)
+        failures += bool(problems)
+        hours += run.get("seconds", 0) / 3600
+        shown = problems[:6] + ([f"and {len(problems) - 6} more"] if len(problems) > 6 else [])
+        memory = max((epoch["peak_memory_gib"] or 0 for epoch in run["epochs"]), default=0)
+        print(index, arm_of(run) or "GPU check", f"seed {run['config']['seed']}", run["environment"]["host"],
+              "FAIL" if problems else "PASS", f"| {run.get('seconds', 0) / 60:.1f} min, {memory:.1f} GiB |",
+              "; ".join(shown))
+    indices = [run["config"]["followup_index"] for run in runs]
+    wrong = [f"index {index}: {indices.count(index)} runs, expected {expected.count(index)}"
+             for index in sorted({*indices, *expected}) if indices.count(index) != expected.count(index)]
+    print("\n".join(wrong) if wrong else "the expected runs are all there")
+    print(f"{len(runs)} runs, {failures} with problems, {hours:.1f} GPU-hours")
+    print(f"commit, torch, driver, cuDNN: {versions(runs, VERSIONS)}")
+    commits = versions(runs, VERSIONS[:1])
+    if len(commits) > 1:
+        print("the new runs do not share one commit")
+    known = versions(finished, VERSIONS[1:])
+    print("\n".join(damaged) if damaged else "the finished runs have the results of their saved outputs")
+    changed = versions(runs, VERSIONS[1:]) != known
+    if changed:
+        print(f"stop and decide: the finished runs have other versions, {known}")
+    return 1 if failures or wrong or damaged or changed or len(commits) > 1 else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Check a folder of runs against their logs and the finished runs.
 
@@ -179,49 +232,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.add_argument(name, type=Path)
     parser.add_argument("--expect", type=index_list, required=True, help="the submitted follow-up indices")
     arguments = parser.parse_args(argv)
-    runs = sorted((json.loads(path.read_text()) for path in arguments.runs.glob("*.json")),
-                  key=lambda run: run["config"]["followup_index"])
+    runs, logs = read_folders(arguments.runs, arguments.logs)
     if not runs:
         print("no runs")
         return 2
-    logs: dict[int, list[str]] = {}
-    for path in sorted(arguments.logs.rglob("bn-followup-*.err")):
-        logs.setdefault(int(path.stem.rsplit("_", 1)[-1]), []).append(path.read_text())
     finished = group_runs(arguments.finished, cifar100_analysis.NEW)
     if cifar100_analysis.seeds_of(finished) != list(analysis.SEEDS):
         raise ValueError("the finished runs are those of seeds 0-9")
     labels = cifar100_analysis.label_file(arguments.cifar100)
     new = [run for run in runs if analysis.arm_of(run) is not None and run.get("status") == "done"]
-    failures, hours = 0, 0.0
-    for run in runs:
-        index = run["config"]["followup_index"]
-        found = logs.get(index, [])
-        problems = [f"{len(found)} logs, of which only one can be this run's"] if len(found) > 1 else []
-        problems += run_problems(run, "\n".join(found) if found else None, finished, new, arguments.runs, labels)
-        failures += bool(problems)
-        hours += run.get("seconds", 0) / 3600
-        shown = problems[:6] + ([f"and {len(problems) - 6} more"] if len(problems) > 6 else [])
-        memory = max((epoch["peak_memory_gib"] or 0 for epoch in run["epochs"]), default=0)
-        print(index, analysis.arm_of(run) or "GPU check", f"seed {run['config']['seed']}", run["environment"]["host"],
-              "FAIL" if problems else "PASS", f"| {run.get('seconds', 0) / 60:.1f} min, {memory:.1f} GiB |",
-              "; ".join(shown))
-    indices = [run["config"]["followup_index"] for run in runs]
-    wrong = [f"index {index}: {indices.count(index)} runs, expected {arguments.expect.count(index)}"
-             for index in sorted({*indices, *arguments.expect})
-             if indices.count(index) != arguments.expect.count(index)]
-    print("\n".join(wrong) if wrong else "the expected runs are all there")
-    print(f"{len(runs)} runs, {failures} with problems, {hours:.1f} GPU-hours")
-    print(f"commit, torch, driver, cuDNN: {versions(runs, VERSIONS)}")
-    commits = versions(runs, VERSIONS[:1])
-    if len(commits) > 1:
-        print("the new runs do not share one commit")
-    known = versions([run for arm in finished.values() for run in arm.values()], VERSIONS[1:])
-    damaged = finished_problems(finished, arguments.finished, labels)
-    print("\n".join(damaged) if damaged else "the finished runs have the results of their saved outputs")
-    changed = versions(runs, VERSIONS[1:]) != known
-    if changed:
-        print(f"stop and decide: the finished runs have other versions, {known}")
-    return 1 if failures or wrong or damaged or changed or len(commits) > 1 else 0
+    return folder_report(
+        runs, logs, arguments.expect, analysis.arm_of,
+        lambda run, log: run_problems(run, log, finished, new, arguments.runs, labels),
+        [run for arm in finished.values() for run in arm.values()],
+        finished_problems(finished, arguments.finished, labels))
 
 
 if __name__ == "__main__":
