@@ -74,6 +74,10 @@
 # GPU check is --array=771,781: seed 0, which the stage keeps, and the first nine epochs of 719. The
 # other nine runs are --array=772-780: submit them after cifar100_control_health.py passed on
 # 771 and 781, and from the same commit.
+# The even split from the start, 709-718, with a learning-rate warm-up is --array=782-791 (seeds 0-9). The
+# GPU check is --array=782,792: seed 0, which the stage keeps, and the first nine epochs of 709. The
+# other nine runs are --array=783-791: submit them after cifar100_warmup_health.py passed on 782 and
+# 792, and from the same commit.
 #
 # Every task runs on an RTX 2080 Ti, so the runs of one seed are bit-identical
 # until their first different growth decision (initialisation depends on the GPU

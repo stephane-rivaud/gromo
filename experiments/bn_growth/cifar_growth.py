@@ -188,6 +188,13 @@ CIFAR-100 (follow-up indices from 689; plan in
   ``dataset``, and the loss and accuracy on the plain training images at the end (``final_train``). The
   outputs on the test images are saved beside it (``test_outputs`` names the file).
 
+Warm-up (follow-up indices from 782; plan in ``docs/plans/2026-12-warmup-plan.md`` of the analysis), for
+networks of ``--hidden-widths`` that open no channels and never restart Adam:
+
+* ``--warmup-epochs N``: in the first ``N`` epochs, step ``n`` of all their steps uses the epoch's learning
+  rate times ``n`` over the number of these steps. The last of them, and every later one, uses the epoch's
+  rate. Every epoch then records ``lr_used``: the learning rates of its first and of its last step.
+
 Every run also records ``data_order``: a digest of the training images' random
 stream at the start of each epoch. Two runs with equal digests, seeds and batch
 settings train on the same images in the same order.
@@ -411,8 +418,11 @@ TINY_WIDTH_DATES, TINY_WIDTH_STEPS = (3, 8), 4
 #: Follow-up indices of seed 0: the network that TINY grows from a thin start (TG), and the fixed-width network whose
 #: new parameters are shared evenly over the blocks (R).
 TINY_GROWN, EVEN_SPLIT = 623, 643
-#: Follow-up index of the first CIFAR-100 run whose network grows to the even split with random channels (RB).
-EVEN_SPLIT_GROWN = 719
+#: Follow-up indices of the first CIFAR-100 runs with the even split: from the start (R), and grown to it with random
+#: channels (RB).
+EVEN_SPLIT_FIXED, EVEN_SPLIT_GROWN = 709, 719
+#: Epochs of the learning-rate warm-up of the runs that have one.
+WARMUP_EPOCHS = 5
 #: Seeds of the runs that grow TG's networks again. Seed ``10 + s`` has the start and the final size of seed ``s``.
 CAUSE_SEEDS = range(10, 20)
 #: Training batches that refresh the BatchNorm statistics before the scores of ``--refreshed-scores``.
@@ -656,6 +666,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                         help="with --select-by neurons-equal-cost: before every growth step, also score the blocks on "
                         "a copy of the network whose BatchNorm statistics are re-estimated on this many training "
                         "batches (logging only)")
+    parser.add_argument("--warmup-epochs", type=int, default=None, metavar="N",
+                        help="raise the learning rate step by step, from almost 0 to its usual value, over the first N "
+                        "epochs (only for networks of --hidden-widths that open no channels and never restart Adam)")
     parser.add_argument("--smoke", action="store_true",
                         help="tiny schedule for a quick end-to-end check")
     arguments = parser.parse_args(argv)
@@ -686,6 +699,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     check_sequence_arguments(parser, arguments)
     check_opening_arguments(parser, arguments)
     check_restart_arguments(parser, arguments)
+    check_warmup_arguments(parser, arguments)
     check_equal_cost_arguments(parser, arguments)
     if arguments.selection_cap is not None:
         if not 1 <= arguments.selection_cap <= arguments.max_added_neurons:
@@ -756,6 +770,8 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                 str(min(amount, arguments.max_added_neurons)) for _layer, amount in opening_events(arguments))
         if arguments.restart_dates is not None:
             arguments.restart_dates = f"{arguments.growth_every},{arguments.last_growth_epoch}"
+        if arguments.warmup_epochs is not None:
+            arguments.warmup_epochs = min(arguments.warmup_epochs, arguments.epochs)
         if arguments.stop_after_epoch is not None:
             arguments.stop_after_epoch = min(arguments.stop_after_epoch, arguments.epochs)
         if arguments.branch_event is not None and arguments.branch_set != "first":
@@ -1061,6 +1077,18 @@ def check_restart_arguments(parser: argparse.ArgumentParser, arguments: argparse
         parser.error("--restart-dates must be epochs in order, before the last one")
 
 
+def check_warmup_arguments(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    """Refuse a warm-up that is longer than the run, or for a kind of run that it was not tried on."""
+    if arguments.warmup_epochs is None:
+        return
+    if arguments.hidden_widths is None or arguments.optimizer != "adam":
+        parser.error("--warmup-epochs needs --hidden-widths and --optimizer adam")
+    if arguments.open_layers is not None or arguments.start_from_growing or arguments.restart_dates is not None:
+        parser.error("--warmup-epochs excludes --open-layers, --start-from-growing and --restart-dates")
+    if not 1 <= arguments.warmup_epochs <= arguments.epochs:
+        parser.error("--warmup-epochs must be between 1 and --epochs")
+
+
 def check_opening_schedule(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
     """Refuse ``--open-epochs`` that do not fit the events of ``--open-layers`` or the run."""
     if arguments.open_epochs is None:
@@ -1344,7 +1372,7 @@ def followup_configurations() -> list[dict[str, Any]]:
             "open_dates": None, "open_start": None, "start_from_growing": False,
             "open_epochs": None, "restart_dates": None, "start_widths": None, "target_widths": None,
             "first_growth_epoch": 1, "growths_per_date": 1, "widths_from_index": None,
-            "openings_from_source": False, "refreshed_scores": None}
+            "openings_from_source": False, "refreshed_scores": None, "warmup_epochs": None}
     configurations: list[dict[str, Any]] = []
     for seed in GRID_SEEDS:
         for variant, scoring in FOLLOWUP_CELL_ARMS:
@@ -1551,6 +1579,7 @@ def followup_configurations() -> list[dict[str, Any]]:
     configurations += growth_cause_configurations(configurations)
     configurations += cifar100_configurations(configurations)
     configurations += cifar100_control_configurations(configurations)
+    configurations += cifar100_warmup_configurations(configurations)
     return configurations
 
 
@@ -1800,6 +1829,20 @@ def cifar100_control_configurations(configurations: list[dict[str, Any]]) -> lis
             configurations[EVEN_SPLIT_GROWN] | {"stop_after_epoch": TINY_WIDTH_DATES[1] + 1}]
 
 
+def cifar100_warmup_configurations(configurations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The warm-up runs on CIFAR-100: does a gentle start do for the even split what growing does?
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        one dict of argument values per run, from follow-up index 782: R (709-718) with a learning-rate warm-up (RW,
+        seeds 0-9), then the first nine epochs of R of seed 0, which must repeat the finished run 709
+    """
+    return [*(configurations[EVEN_SPLIT_FIXED + seed] | {"warmup_epochs": WARMUP_EPOCHS}
+              for seed in range(len(GROWN_WIDTHS))),
+            configurations[EVEN_SPLIT_FIXED] | {"stop_after_epoch": TINY_WIDTH_DATES[1] + 1}]
+
+
 def apply_followup_index(arguments: argparse.Namespace) -> None:
     """Set the run's configuration from ``--followup-index``.
 
@@ -1908,6 +1951,8 @@ def run_name(arguments: argparse.Namespace) -> str:
         name += f"_refreshed{arguments.refreshed_scores}"
     if arguments.split_statistics is not None:
         name += f"_split{arguments.split_statistics}"
+    if arguments.warmup_epochs is not None:
+        name += f"_warmup{arguments.warmup_epochs}"
     if arguments.replicate_tag is not None:
         name += f"_rep{arguments.replicate_tag}"
     return name
@@ -2049,6 +2094,12 @@ def augment(images: torch.Tensor, generator: torch.Generator) -> torch.Tensor:
     return torch.where(flip[:, None, None, None], cropped.flip(3), cropped)
 
 
+def batches_per_epoch(data: Mapping[str, torch.Tensor], batch_size: int, limit: int | None = None) -> int:
+    """The number of training batches of an epoch: the last partial batch is dropped."""
+    batches = data["train_x"].shape[0] // batch_size
+    return batches if limit is None else min(batches, limit)
+
+
 def training_batches(
     data: dict[str, torch.Tensor],
     batch_size: int,
@@ -2064,10 +2115,7 @@ def training_batches(
     """
     number = data["train_x"].shape[0]
     order = torch.randperm(number, generator=generator, device=data["train_x"].device)
-    batches = number // batch_size
-    if limit is not None:
-        batches = min(batches, limit)
-    for index in range(batches):
+    for index in range(batches_per_epoch(data, batch_size, limit)):
         selection = order[index * batch_size : (index + 1) * batch_size]
         yield augment(data["train_x"][selection], generator), data["train_y"][selection]
 
@@ -4596,6 +4644,32 @@ def training_steps(
         yield StepResult(loss.item(), (outputs.argmax(1) == labels).sum().item(), labels)
 
 
+def warmed_up(
+    batches: Iterable[tuple[torch.Tensor, torch.Tensor]],
+    optimizer: torch.optim.Optimizer,
+    steps_before: int,
+    warmup_steps: int,
+    used_rates: list[float],
+) -> Iterator[tuple[torch.Tensor, torch.Tensor]]:
+    """The batches of an epoch, for ``training_steps``, with the learning rate of a warm-up at every step.
+
+    Step ``n`` of the run, counted from 1 with ``steps_before`` steps before this epoch, uses the learning rate that
+    ``training_steps`` has set for the epoch times ``n / warmup_steps``, and exactly that rate from step
+    ``warmup_steps`` on. ``used_rates`` receives the rate of every step, read after it.
+
+    Yields
+    ------
+    tuple[torch.Tensor, torch.Tensor]
+        images and labels
+    """
+    rates = [group["lr"] for group in optimizer.param_groups]
+    for step, batch in enumerate(batches, start=steps_before + 1):
+        for group, rate in zip(optimizer.param_groups, rates, strict=True):
+            group["lr"] = rate * min(step / warmup_steps, 1.0)
+        yield batch
+        used_rates.append(optimizer.param_groups[0]["lr"])
+
+
 def finish_epoch(
     network: Network,
     data: dict[str, torch.Tensor],
@@ -5850,6 +5924,10 @@ def main(argv: list[str] | None = None) -> int:
             totals = EpochTotals()
             payload["data_order"].append(digest([generator.get_state()]))
             batches = training_batches(data, arguments.batch_size, generator, arguments.limit_train_batches)
+            used_rates: list[float] = []
+            if arguments.warmup_epochs is not None:
+                steps = batches_per_epoch(data, arguments.batch_size, arguments.limit_train_batches)
+                batches = warmed_up(batches, optimizer, epoch * steps, arguments.warmup_epochs * steps, used_rates)
             for result in training_steps(model, optimizer, batches, learning_rate, epoch):
                 totals.add(result)
                 if steps_since_install is not None:
@@ -5864,6 +5942,8 @@ def main(argv: list[str] | None = None) -> int:
             test_loss, test_accuracy = epoch_record["test_loss"], epoch_record["test_accuracy"]
             epoch_record.update(seconds=time.time() - epoch_started, peak_memory_gib=peak_memory_gib(device),
                                 peak_memory_train_gib=train_peak)
+            if used_rates:
+                epoch_record["lr_used"] = [used_rates[0], used_rates[-1]]
             if restarts:
                 epoch_record["optimizer_steps"] = optimizer_steps(optimizer)
             grows = epoch + 1 in dates
